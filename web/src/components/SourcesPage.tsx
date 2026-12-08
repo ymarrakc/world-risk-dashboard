@@ -45,7 +45,7 @@ export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'allianc
     row('facts', 'Capital, official languages, currency', 'capital, official languages, currency', 'Wikidata; national-level languages only'),
     row('migration', 'Migration and diaspora', 'migration (emigrants / immigrants)', 'UN DESA mid-2024 migrant stock, top 5 corridors'),
     row('relations', 'Sanctions, embargoes, interstate conflict, WTO disputes', 'sanctions / embargoes', 'Relations view and Geopolitics tab; UCDP interstate dyads, WTO since 2018'),
-    row('alliances', 'Bloc memberships', 'alliances', 'Official member lists; context only'),
+    row('alliances', 'Bloc memberships', 'alliances', 'Official member lists (EU, NATO, AU, G7, GCC, SCO, CSTO, EAEU), G20 Research Group, and Wikipedia membership tables cross-checked with Wikidata P463 (BRICS, ASEAN, Arab League, OPEC), retrieved 2026-12-08; context only'),
     row('treaties', 'Treaty partners (defence treaties)', 'treaties', 'Only treaties whose text was read from a primary source; see data/curated/treaties.json'),
     row('exports', 'Main exports (HS chapters)', 'main exports', 'Top 5 HS chapters, % of goods exports; UN Comtrade'),
     row('geometry', 'Country shapes', 'geometry', 'Natural Earth 110m; Morocco clipped at 27°40′N'),

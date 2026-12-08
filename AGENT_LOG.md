@@ -173,3 +173,9 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-08 | Phase 6: benchmark = OECD Country Risk Classification (open, official), not agency credit ratings | Agency sovereign ratings aren't openly published as a dataset; the brief forbids scraping paid sites. ρ = 0.49 (n = 130) |
 | 2026-12-08 | Stability: drop-one (22 runs) and 1,000 ±20% weight perturbations | Median ρ 0.996; top/bottom-20 overlap 95%/95% |
 
+## Fix + alliances pass (2026-12-08)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-08 | Step 1: BRICS, ASEAN, Arab League, OPEC from Wikipedia membership tables × Wikidata P463; the Wikipedia table wins and differences are listed (ASEAN: Wikidata adds Australia; OPEC: Wikidata keeps Angola and the UAE); Palestine flagged; Saudi Arabia shown as BRICS "disputed"; OPEC+ skipped (no Wikidata members to cross-check); BRICS partners not shown (no Wikipedia partner table) | Rule relaxed by the user; never guess |
+

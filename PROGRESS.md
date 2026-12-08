@@ -8,3 +8,12 @@ Rules: see the pasted brief in the session; keep-as-is except listed items. Tick
 - [x] Phase 4: focus mode (tighter zoom, grey others, double-click / Esc / button to exit)
 - [x] Phase 5 (power plants via WRI GPPD; GEM fields/mines and USGS minerals skipped): energy section + energy sites layer + critical minerals
 - [x] Phase 6 (OECD CRC benchmark instead of agency ratings): validation (ratings benchmark, stability tests)
+
+## Fix + alliances pass
+- [x] 1. Alliance sources (BRICS, ASEAN, Arab League, OPEC via Wikipedia × Wikidata; OPEC+ skipped)
+- [ ] 2. Alliance dropdown + highlight + legend
+- [ ] 3. Main exports (Comtrade cache/retry; WITS fallback; hide if none)
+- [ ] 4. Coverage ≥ 80% to rank/color
+- [ ] 5. Currency label (metropolitan only)
+- [ ] 6. Docs (reserve currency limitation; OECD CRC scope)
+

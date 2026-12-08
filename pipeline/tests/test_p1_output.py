@@ -146,3 +146,35 @@ def test_sanction_points_match_relations(rel, countries):
                    if r["type"] == "sanction" and r["status"] == "active" and r["to"] == iso}
         assert c["indicators"]["sanctions_senders"]["value"] == sum(pts[s] for s in senders), iso
         assert sorted(c["indicators"]["sanctions_senders"]["detail"]) == sorted(senders), iso
+
+
+# ---------- fix pass: alliances from Wikipedia x Wikidata ----------
+
+PLAUSIBLE = {"NATO": (30, 34), "EU": (27, 27), "G7": (7, 7), "G20": (19, 19), "GCC": (6, 6), "AU": (54, 55),
+             "SCO": (9, 11), "CSTO": (5, 6), "EAEU": (5, 5), "BRICS": (9, 12), "ASEAN": (10, 11),
+             "Arab League": (20, 22), "OPEC": (10, 13)}
+
+
+def test_every_alliance_has_a_plausible_member_count_and_source(alliances, countries):
+    blocs = {b["id"]: b for b in alliances["blocs"]}
+    assert set(PLAUSIBLE) <= set(blocs), set(PLAUSIBLE) - set(blocs)
+    for bid, (lo, hi) in PLAUSIBLE.items():
+        b = blocs[bid]
+        full = sum(1 for m in b["members"] if m["status"] == "member")
+        assert lo <= full <= hi, (bid, full)
+        assert b["source"] and b["source_url"].startswith("https://") and b["as_of"], bid
+        for m in b["members"]:
+            assert m["iso3"] in countries or m["iso3"] == "ESH", (bid, m)
+
+
+def test_wiki_blocs_flag_unmatched_names_and_report_differences(alliances):
+    rep = {r["id"]: r for r in alliances["report"]}
+    for bid in ("BRICS", "ASEAN", "Arab League", "OPEC"):
+        r = rep[bid]
+        assert r["shipped"] and "wikidata_only" in r and "wikipedia_only" in r, bid
+        for u in r["unmatched"]:
+            assert "{" not in u and len(u) < 60, (bid, u)      # real names only, flagged not guessed
+    assert "Palestine" in " ".join(rep["Arab League"]["unmatched"])  # non-UN member is flagged
+    assert rep["OPEC+"]["shipped"] is False and rep["OPEC+"]["reason"]  # not cross-checkable
+    brics = next(b for b in alliances["blocs"] if b["id"] == "BRICS")
+    assert {m["status"] for m in brics["members"]} >= {"member"}

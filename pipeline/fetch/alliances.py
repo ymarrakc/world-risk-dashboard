@@ -214,13 +214,18 @@ def fetch_alliances(un: Dict[str, str]) -> dict:
         })
     overrides = load_overrides(un)
     blocs += overrides
+    # BRICS, ASEAN, Arab League, OPEC (+ OPEC+ if cross-checkable): Wikipedia table x Wikidata P463
+    from pipeline.fetch.alliances_wiki import fetch_wiki_blocs
+    wiki = fetch_wiki_blocs(un, today)
+    blocs += wiki["blocs"]
+    report += [{**r, "check": "Wikipedia table cross-checked with Wikidata P463"} for r in wiki["report"]]
     for o in overrides:
         n_members = sum(1 for m in o["members"] if m["status"] == "member")
         report.append({"id": o["id"], "shipped": True, "verified": True, "check": "official page read by hand",
                        "official_url": o["source_url"], "stated_count": o.get("official_count"),
                        "final_count": n_members, "note": o.get("note")})
     for nb in NOT_SHIPPED:
-        if not any(o["id"] == nb["id"] for o in overrides):
+        if not any(o["id"] == nb["id"] for o in overrides) and not any(r["id"] == nb["id"] for r in report):
             report.append({"id": nb["id"], "shipped": False, "official_url": nb["official"], "reason": nb["reason"]})
     return {"generated_at": today, "blocs": blocs, "report": report}
 

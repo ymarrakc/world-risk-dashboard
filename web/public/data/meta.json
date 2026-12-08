@@ -1633,6 +1633,78 @@
    ]
   },
   {
+   "id": "BRICS",
+   "wikidata_count": 10,
+   "shipped": true,
+   "wikipedia_url": "https://en.wikipedia.org/wiki/BRICS",
+   "wikipedia_members": 10,
+   "wikipedia_only": [],
+   "wikidata_only": [],
+   "unmatched": [],
+   "statuses": [
+    "disputed",
+    "member"
+   ],
+   "partners_note": "No Wikipedia partner-country table found; partners not shown.",
+   "check": "Wikipedia table cross-checked with Wikidata P463"
+  },
+  {
+   "id": "ASEAN",
+   "wikidata_count": 12,
+   "shipped": true,
+   "wikipedia_url": "https://en.wikipedia.org/wiki/ASEAN",
+   "wikipedia_members": 11,
+   "wikipedia_only": [],
+   "wikidata_only": [
+    "AUS"
+   ],
+   "unmatched": [],
+   "statuses": [
+    "member"
+   ],
+   "check": "Wikipedia table cross-checked with Wikidata P463"
+  },
+  {
+   "id": "Arab League",
+   "wikidata_count": 21,
+   "shipped": true,
+   "wikipedia_url": "https://en.wikipedia.org/wiki/Member_states_of_the_Arab_League",
+   "wikipedia_members": 21,
+   "wikipedia_only": [],
+   "wikidata_only": [],
+   "unmatched": [
+    "Palestine"
+   ],
+   "statuses": [
+    "member"
+   ],
+   "check": "Wikipedia table cross-checked with Wikidata P463"
+  },
+  {
+   "id": "OPEC",
+   "wikidata_count": 13,
+   "shipped": true,
+   "wikipedia_url": "https://en.wikipedia.org/wiki/OPEC",
+   "wikipedia_members": 11,
+   "wikipedia_only": [],
+   "wikidata_only": [
+    "AGO",
+    "ARE"
+   ],
+   "unmatched": [],
+   "statuses": [
+    "member"
+   ],
+   "check": "Wikipedia table cross-checked with Wikidata P463"
+  },
+  {
+   "id": "OPEC+",
+   "wikidata_count": 0,
+   "shipped": false,
+   "reason": "no Wikidata P463 members to cross-check",
+   "check": "Wikipedia table cross-checked with Wikidata P463"
+  },
+  {
    "id": "SCO",
    "shipped": true,
    "verified": true,
@@ -1661,36 +1733,6 @@
    "stated_count": 5,
    "final_count": 5,
    "note": "Full members only; observer states are not listed on the page as a membership list, so none are shown."
-  },
-  {
-   "id": "BRICS",
-   "shipped": false,
-   "official_url": "https://brics2026.gov.in/",
-   "reason": "checked 2026-12-08: brics2026.gov.in HTTP 403; brics.br does not resolve (DNS); gov.br BRICS page serves a CAPTCHA"
-  },
-  {
-   "id": "ASEAN",
-   "shipped": false,
-   "official_url": "https://asean.org/member-states/",
-   "reason": "checked 2026-12-08: asean.org HTTP 307 redirect loop; only the ASEANstats portal was readable, and it states Timor-Leste is the eleventh member without listing all members"
-  },
-  {
-   "id": "OPEC",
-   "shipped": false,
-   "official_url": "https://www.opec.org/opec_web/en/about_us/25.htm",
-   "reason": "checked 2026-12-08: HTTP 402/403 to automated clients; Wikidata alone is not accepted"
-  },
-  {
-   "id": "Arab League",
-   "shipped": false,
-   "official_url": "http://www.las.int/en/",
-   "reason": "checked 2026-12-08: las.int does not resolve (DNS); leagueofarabstates.net refuses connections"
-  },
-  {
-   "id": "OPEC+",
-   "shipped": false,
-   "official_url": "https://www.opec.org/",
-   "reason": "checked 2026-12-08: no reachable official page listing the Declaration of Cooperation participants (opec.org HTTP 402)"
   }
  ],
  "relations_counts": {
