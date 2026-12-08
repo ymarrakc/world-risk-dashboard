@@ -51,8 +51,9 @@ class QuotaExhausted(Exception):
     pass
 
 
-def _get(code: int, year: int):
-    """One Comtrade call. Raises QuotaExhausted on the public quota error (HTTP 403)."""
+def _get(code, year: int):
+    """One Comtrade call (code may be a comma-separated list of up to 5 reporters: <= 500 rows).
+    Raises QuotaExhausted on the public quota error (HTTP 403)."""
     for attempt in range(4):
         try:
             return fetch_json(API, {"reporterCode": code, "period": year, "flowCode": "X", "partnerCode": 0,
@@ -75,28 +76,25 @@ def fetch_main_exports(universe: Iterable[str], m49: Dict[int, str], pause: floa
     iso_to_m49 = {iso: code for code, iso in m49.items()}
     out: Dict[str, dict] = dict(done or {})
     tried = set(out.get("_no_data", {}).get("iso3", [])) if isinstance(out.get("_no_data"), dict) else set()
-    for iso in universe:
-        if iso in out or iso in tried:
-            continue
-        code = iso_to_m49.get(iso)
-        got = None
-        try:
-            for year in YEARS if code is not None else ():
-                res = _get(code, year)
+    todo = [iso for iso in universe if iso not in out and iso not in tried and iso in iso_to_m49]
+    try:
+        for year in YEARS:
+            remaining = [iso for iso in todo if iso not in out]
+            for i in range(0, len(remaining), 5):  # 5 reporters x ~97 chapters <= 500 rows per call
+                chunk = remaining[i:i + 5]
+                res = _get(",".join(str(iso_to_m49[x]) for x in chunk), year)
                 if res is not None and not res.from_cache:
                     time.sleep(pause)
-                got = top_chapters(res.data, names) if res is not None else None
-                if got:
-                    break
-        except QuotaExhausted:
-            print(f"Comtrade quota exhausted at {iso}; {len(out)} countries kept, rerun later to continue")
-            break
-        if got:
-            out[iso] = {**got, "source": SOURCE, "source_url": PAGE, "as_of": time.strftime("%Y-%m-%d")}
-        else:
-            out.setdefault("_no_data", {"iso3": []})["iso3"].append(iso)
-        if save and len(out) % 10 == 0:
-            save(out)
+                rows = (res.data.get("data") or []) if res is not None else []
+                for iso in chunk:
+                    got = top_chapters({"data": [r for r in rows if r.get("reporterCode") == iso_to_m49[iso]]}, names)
+                    if got:
+                        out[iso] = {**got, "source": SOURCE, "source_url": PAGE, "as_of": time.strftime("%Y-%m-%d")}
+                if save:
+                    save(out)
+    except QuotaExhausted:
+        print(f"Comtrade quota exhausted; {sum(1 for k in out if not k.startswith('_'))} countries kept, rerun later to continue")
+    out["_no_data"] = {"iso3": sorted(iso for iso in todo if iso not in out)}
     if save:
         save(out)
     return out
