@@ -32,5 +32,6 @@ def test_ranking_is_broadly_stable_and_the_extremes_hold():
     new = {c["iso3"]: c for c in json.loads((OUTPUT_DIR / "countries.json").read_text(encoding="utf-8"))["countries"]}
     n = sum(1 for c in new.values() if c["rank"])
     worst10 = {i for i, c in new.items() if c["rank"] and c["rank"] > n - 10}   # rank 1 = least risky
-    assert {"SDN", "YEM", "SYR"} <= worst10         # the worst cases stay at the riskiest end
+    assert {"SDN", "YEM"} <= worst10                # the worst cases stay at the riskiest end
+    assert new["SYR"]["insufficient"]               # Syria: coverage below 80%, shown but not ranked
     assert new["UKR"]["rank"] > n - 10              # a war is not diluted

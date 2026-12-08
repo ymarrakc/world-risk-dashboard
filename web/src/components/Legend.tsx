@@ -37,7 +37,7 @@ export default function Legend({ measure, bins, coverageThreshold, children }: P
           <p>{bins.kind === 'quantile' ? `${RAMP.length} quantile bins (equal number of countries per color).` : 'Equal-width bins on 0–100.'}</p>
           <p className="legend-specials">
             <span><i className="swatch" style={{ background: NO_DATA }} /> No data</span>
-            {measure.id === 'overall' && <span><i className="swatch" style={{ background: INSUFFICIENT }} /> Insufficient data (&lt;{Math.round(coverageThreshold * 100)}% coverage)</span>}
+            {measure.kind === 'score' && <span><i className="swatch" style={{ background: INSUFFICIENT }} /> Insufficient data (&lt;{Math.round(coverageThreshold * 100)}% coverage or &lt;3 pillars)</span>}
             <span><i className="swatch" style={{ background: NOT_SCORED, border: '1px solid #3a4150' }} /> Not a UN member state (not scored)</span>
           </p>
         </Info>

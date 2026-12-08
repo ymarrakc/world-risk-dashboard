@@ -56,7 +56,10 @@ describe('economic profile', () => {
 
   it('renders exports, sectors, resources and military spending (marked not scored, SIPRI credited)', () => {
     const html = renderToStaticMarkup(createElement(ProfileBody, { c: by('SAU'), defs }))
-    for (const s of ['Main exports', 'Key sectors', 'Natural resources', 'Military spending', 'not scored']) expect(html).toContain(s)
+    for (const s of ['Key sectors', 'Natural resources', 'Military spending', 'not scored']) expect(html).toContain(s)
+    // "Main exports" is shown only with data, never as an empty row
+    expect(html.includes('Main exports')).toBe(!!by('SAU').exports?.items.length)
+    expect(html).not.toContain('No UN Comtrade export data')
     if (by('SAU').exports) expect(by('SAU').exports!.items.length).toBeGreaterThan(0)
   })
 })

@@ -13,7 +13,7 @@ Rules: see the pasted brief in the session; keep-as-is except listed items. Tick
 - [x] 1. Alliance sources (BRICS, ASEAN, Arab League, OPEC via Wikipedia × Wikidata; OPEC+ skipped)
 - [x] 2. Alliance dropdown + highlight + legend
 - [ ] 3. Main exports (Comtrade cache/retry; WITS fallback; hide if none)
-- [ ] 4. Coverage ≥ 80% to rank/color
-- [ ] 5. Currency label (metropolitan only)
+- [x] 4. Coverage ≥ 80% to rank/color
+- [x] 5. Currency label (metropolitan only)
 - [ ] 6. Docs (reserve currency limitation; OECD CRC scope)
 

@@ -23,8 +23,9 @@ LATEST_START = 2015
 # A series is "stale" when its latest value is more than this many years older than the run year.
 STALE_AFTER_YEARS = 2
 
-# Coverage badge: share of data-limited scored indicators present (shown, not used to exclude).
-COVERAGE_THRESHOLD = 0.60
+# Countries need at least this share of the data-limited scored indicators to be ranked and
+# colored (fix pass: raised from 0.60 and made an exclusion rule, alongside the 3-of-4-pillars rule).
+COVERAGE_THRESHOLD = 0.80
 # A country needs at least this many of the 4 pillars for an overall score ("insufficient data" otherwise).
 MIN_PILLARS = 3
 # A pillar (A–C) needs at least this share of its indicators to get a score.

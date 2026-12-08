@@ -189,8 +189,9 @@ def test_coverage_and_min_pillars_rule(countries, meta):
         assert c["coverage"] == pytest.approx(present / len(ids))
         n = sum(1 for v in c["pillars"].values() if v is not None)
         assert c["n_pillars"] == n
-        assert c["insufficient"] == (n < meta["min_pillars"])
+        assert c["insufficient"] == (n < meta["min_pillars"] or c["coverage"] < meta["coverage_threshold"])
         assert (c["rank"] is None) == (c["insufficient"] or c["overall"] is None)
+    assert meta["coverage_threshold"] == 0.8
 
 
 # ---------- Step 2: war is not diluted, peace maps to zero, spillover, dependency ----------

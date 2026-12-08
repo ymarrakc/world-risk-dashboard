@@ -154,7 +154,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     const ramp = rampOf(measure.ramp)
     for (const c of countries) {
-      if (measure.id === 'overall' && c.insufficient) m.set(c.iso3, INSUFFICIENT)
+      if (measure.kind === 'score' && c.insufficient) m.set(c.iso3, INSUFFICIENT) // < 80% coverage or < 3 pillars
       else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m

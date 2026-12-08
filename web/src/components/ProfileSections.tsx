@@ -54,14 +54,16 @@ export function ProfileBody({ c, defs }: { c: Country; defs: IndicatorDef[] }) {
   const ex = c.exports
   return (
     <>
-      <div className="prof-block">
-        <div className="prof-title">Main exports {ex && <span className="muted">({ex.year}, % of goods exports)</span>}
-          <Info label="main exports" sourceId="exports"><p>Top 5 HS chapters by value of goods exports to the world, as a share of all goods exports. Services are not included.</p>
-            {ex && <p className="muted">Source: {ex.source}, as of {ex.as_of}.</p>}</Info></div>
-        {ex ? ex.items.map((x) => (
-          <div key={x.hs} className="prof-row"><span className="prof-name" title={`HS ${x.hs}: ${x.name}`}>{x.name}</span><span className="prof-bar"><i style={{ width: `${Math.min(100, x.share)}%` }} /></span><span className="prof-val">{x.share.toFixed(0)}%</span></div>
-        )) : <p className="muted">No UN Comtrade export data available.</p>}
-      </div>
+      {ex && ex.items.length > 0 && (
+        <div className="prof-block">
+          <div className="prof-title">Main exports <span className="muted">({ex.year}, % of goods exports)</span>
+            <Info label="main exports" sourceId="exports"><p>Top 5 HS chapters by value of goods exports to the world, as a share of all goods exports. Services are not included.</p>
+              <p className="muted">Source: {ex.source}, as of {ex.as_of}.</p></Info></div>
+          {ex.items.map((x) => (
+            <div key={x.hs} className="prof-row"><span className="prof-name" title={`HS ${x.hs}: ${x.name}`}>{x.name}</span><span className="prof-bar"><i style={{ width: `${Math.min(100, x.share)}%` }} /></span><span className="prof-val">{x.share.toFixed(0)}%</span></div>
+          ))}
+        </div>
+      )}
       <div className="prof-block">
         <div className="prof-title">Key sectors <span className="muted">(% of GDP, value added)</span>
           <Info label="key sectors" sourceId="agri_share"><p>Agriculture, industry (incl. construction) and services value added as % of GDP. They need not sum to 100 (taxes and subsidies on products are excluded).</p><Src v={sectors[0]?.v} /></Info></div>

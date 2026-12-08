@@ -47,44 +47,76 @@ def top_chapters(doc: dict, names: Dict[str, str], top: int = TOP) -> Optional[d
                        "share": round(100 * float(r["primaryValue"]) / total, 1)} for r in rows[:top]]}
 
 
-def fetch_main_exports(universe: Iterable[str], m49: Dict[int, str], pause: float = 1.3) -> Dict[str, dict]:
+class QuotaExhausted(Exception):
+    pass
+
+
+def _get(code: int, year: int):
+    """One Comtrade call. Raises QuotaExhausted on the public quota error (HTTP 403)."""
+    for attempt in range(4):
+        try:
+            return fetch_json(API, {"reporterCode": code, "period": year, "flowCode": "X", "partnerCode": 0,
+                                    "cmdCode": "AG2"}, retries=1)
+        except FetchError as e:
+            if e.status == 403:
+                raise QuotaExhausted(str(e))
+            if e.status == 429 and attempt < 3:
+                time.sleep(5 * (attempt + 1))
+                continue
+            return None
+    return None
+
+
+def fetch_main_exports(universe: Iterable[str], m49: Dict[int, str], pause: float = 1.3,
+                       done: Optional[Dict[str, dict]] = None, save=None) -> Dict[str, dict]:
+    """Fetch countries not yet in `done`; on quota exhaustion stop and keep what was fetched, so the
+    next run (`python -m pipeline.fetch.exports`) continues where this one stopped."""
     names = chapter_names(fetch_json(HS_REF).data)
     iso_to_m49 = {iso: code for code, iso in m49.items()}
-    out: Dict[str, dict] = {}
+    out: Dict[str, dict] = dict(done or {})
+    tried = set(out.get("_no_data", {}).get("iso3", [])) if isinstance(out.get("_no_data"), dict) else set()
     for iso in universe:
+        if iso in out or iso in tried:
+            continue
         code = iso_to_m49.get(iso)
-        for year in YEARS if code is not None else ():
-            res = None
-            for attempt in range(4):
-                try:
-                    res = fetch_json(API, {"reporterCode": code, "period": year, "flowCode": "X", "partnerCode": 0,
-                                           "cmdCode": "AG2"}, retries=1)
+        got = None
+        try:
+            for year in YEARS if code is not None else ():
+                res = _get(code, year)
+                if res is not None and not res.from_cache:
+                    time.sleep(pause)
+                got = top_chapters(res.data, names) if res is not None else None
+                if got:
                     break
-                except FetchError as e:
-                    if e.status == 429 and attempt < 3:
-                        time.sleep(5 * (attempt + 1))
-                        continue
-                    break
-            if res is not None and not res.from_cache:
-                time.sleep(pause)
-            got = top_chapters(res.data, names) if res is not None else None
-            if got:
-                out[iso] = {**got, "source": SOURCE, "source_url": PAGE, "as_of": time.strftime("%Y-%m-%d")}
-                break
+        except QuotaExhausted:
+            print(f"Comtrade quota exhausted at {iso}; {len(out)} countries kept, rerun later to continue")
+            break
+        if got:
+            out[iso] = {**got, "source": SOURCE, "source_url": PAGE, "as_of": time.strftime("%Y-%m-%d")}
+        else:
+            out.setdefault("_no_data", {"iso3": []})["iso3"].append(iso)
+        if save and len(out) % 10 == 0:
+            save(out)
+    if save:
+        save(out)
     return out
 
 
 def load_cached() -> Dict[str, dict]:
-    """Results of the last `python -m pipeline.fetch.exports` run (the build never waits on Comtrade)."""
-    return json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+    """Results of the last `python -m pipeline.fetch.exports` run (the build never waits on Comtrade).
+    Countries with no Comtrade data are listed under "_no_data" and are not shipped."""
+    if not CACHE.exists():
+        return {}
+    return {k: v for k, v in json.loads(CACHE.read_text(encoding="utf-8")).items() if not k.startswith("_")}
 
 
 def main() -> None:
     from pipeline.build import m49_table
     from pipeline.countries import load_un_members
-    out = fetch_main_exports(sorted(load_un_members()), m49_table(), pause=0.4)
-    CACHE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    print(f"main exports for {len(out)} countries -> {CACHE}")
+    done = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+    save = lambda d: CACHE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    out = fetch_main_exports(sorted(load_un_members()), m49_table(), pause=1.3, done=done, save=save)
+    print(f"main exports for {sum(1 for k in out if not k.startswith('_'))} countries -> {CACHE}")
 
 
 if __name__ == "__main__":

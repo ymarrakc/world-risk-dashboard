@@ -42,6 +42,34 @@ LANG_QUERY = """SELECT ?iso ?c ?rank (COALESCE(?en, ?mul) AS ?vLabel) WHERE {
   FILTER(BOUND(?en) || BOUND(?mul)) }"""
 
 
+# Currency of the metropolitan country only: statements qualified "applies to part" (P518) are
+# overseas/territorial (e.g. CFP franc for France); if every statement is qualified (the
+# Netherlands), keep the one whose part is the European/metropolitan territory.
+CURRENCY_QUERY = """SELECT ?iso ?c (COALESCE(?en, ?mul) AS ?vLabel) (SAMPLE(?partLabel) AS ?part) WHERE {
+  ?c wdt:P298 ?iso ; p:P38 ?st .
+  FILTER NOT EXISTS { ?c wdt:P576 ?dissolved }
+  ?st ps:P38 ?v ; wikibase:rank ?rank .
+  FILTER(?rank != wikibase:DeprecatedRank)
+  FILTER NOT EXISTS { ?st pq:P582 ?ended }
+  OPTIONAL { ?st pq:P518 ?p . ?p rdfs:label ?partLabel . FILTER(LANG(?partLabel) = "en") }
+  OPTIONAL { ?v rdfs:label ?en . FILTER(LANG(?en) = "en") }
+  OPTIONAL { ?v rdfs:label ?mul . FILTER(LANG(?mul) = "mul") }
+  FILTER(BOUND(?en) || BOUND(?mul)) } GROUP BY ?iso ?c ?en ?mul"""
+
+
+def metropolitan_currency(doc: dict) -> Dict[str, List[str]]:
+    by: Dict[str, List[tuple]] = {}
+    for b in doc["results"]["bindings"]:
+        by.setdefault(b["iso"]["value"], []).append((b["vLabel"]["value"], b.get("part", {}).get("value")))
+    out = {}
+    for iso, rows in by.items():
+        plain = [c for c, part in rows if not part]
+        if not plain:
+            plain = [c for c, part in rows if part and part.lower().startswith(("european", "metropolitan", "mainland"))]
+        out[iso] = sorted(set(plain))
+    return out
+
+
 def national_languages(doc: dict) -> Dict[str, List[str]]:
     """ISO3 -> national-level official languages (preferred rank wins where present)."""
     by: Dict[str, List[tuple]] = {}
@@ -79,7 +107,11 @@ def fetch_facts(universe: Iterable[str]) -> Dict[str, dict]:
             for k, p in PROPS.items() if k != "languages"}
     facts = parse_facts({**docs, "languages": {"results": {"bindings": []}}}, universe, date.today().isoformat())
     langs = national_languages(fetch_json(SPARQL, {"query": LANG_QUERY, "format": "json"}, timeout=120).data)
+    curr = metropolitan_currency(fetch_json(SPARQL, {"query": CURRENCY_QUERY, "format": "json"}, timeout=120).data)
     for iso, rec in facts.items():
         rec["languages"] = langs.get(iso, [])
+        if iso in curr:
+            rec["currency"] = curr[iso]
+            rec["currency_scope"] = "metropolitan country only (territory currencies left out)"
         rec["languages_scope"] = "national level (Wikidata P37 without regional qualifiers)"
     return facts

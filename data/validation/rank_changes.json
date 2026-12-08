@@ -1,13 +1,13 @@
 {
- "compared": 190,
- "median_abs_change": 15.0,
+ "compared": 176,
+ "median_abs_change": 17.0,
  "top_movers": [
   {
    "iso3": "TCD",
    "name": "Chad",
    "old_rank": 31,
-   "new_rank": 135,
-   "change": -104,
+   "new_rank": 130,
+   "change": -99,
    "pillars": {
     "economic": 22.6,
     "fiscal": 12.3,
@@ -23,8 +23,8 @@
    "iso3": "LBR",
    "name": "Liberia",
    "old_rank": 51,
-   "new_rank": 140,
-   "change": -89,
+   "new_rank": 135,
+   "change": -84,
    "pillars": {
     "economic": 30.0,
     "fiscal": 48.7,
@@ -40,8 +40,8 @@
    "iso3": "KGZ",
    "name": "Kyrgyzstan",
    "old_rank": 52,
-   "new_rank": 137,
-   "change": -85,
+   "new_rank": 132,
+   "change": -80,
    "pillars": {
     "economic": 26.3,
     "fiscal": 30.5,
@@ -54,28 +54,11 @@
    }
   },
   {
-   "iso3": "PNG",
-   "name": "Papua New Guinea",
-   "old_rank": 75,
-   "new_rank": 152,
-   "change": -77,
-   "pillars": {
-    "economic": 16.3,
-    "fiscal": 25.1,
-    "governance": 70.8,
-    "geopolitical": 31.2
-   },
-   "subscores": {
-    "security": 30.4,
-    "dependency": null
-   }
-  },
-  {
    "iso3": "JOR",
    "name": "Jordan",
    "old_rank": 107,
-   "new_rank": 31,
-   "change": 76,
+   "new_rank": 28,
+   "change": 79,
    "pillars": {
     "economic": 66.3,
     "fiscal": 73.8,
@@ -88,19 +71,19 @@
    }
   },
   {
-   "iso3": "SLE",
-   "name": "Sierra Leone",
-   "old_rank": 26,
-   "new_rank": 98,
-   "change": -72,
+   "iso3": "PNG",
+   "name": "Papua New Guinea",
+   "old_rank": 75,
+   "new_rank": 146,
+   "change": -71,
    "pillars": {
-    "economic": 33.7,
-    "fiscal": 77.5,
-    "governance": 77.9,
-    "geopolitical": 4.7
+    "economic": 16.3,
+    "fiscal": 25.1,
+    "governance": 70.8,
+    "geopolitical": 31.2
    },
    "subscores": {
-    "security": 0.0,
+    "security": 30.4,
     "dependency": null
    }
   },
@@ -108,8 +91,8 @@
    "iso3": "FIN",
    "name": "Finland",
    "old_rank": 137,
-   "new_rank": 72,
-   "change": 65,
+   "new_rank": 68,
+   "change": 69,
    "pillars": {
     "economic": 94.2,
     "fiscal": 77.0,
@@ -122,45 +105,28 @@
    }
   },
   {
-   "iso3": "COM",
-   "name": "Comoros",
-   "old_rank": 97,
-   "new_rank": 160,
-   "change": -63,
+   "iso3": "SLE",
+   "name": "Sierra Leone",
+   "old_rank": 26,
+   "new_rank": 94,
+   "change": -68,
    "pillars": {
-    "economic": 19.5,
-    "fiscal": 17.1,
-    "governance": 81.8,
-    "geopolitical": 13.5
+    "economic": 33.7,
+    "fiscal": 77.5,
+    "governance": 77.9,
+    "geopolitical": 4.7
    },
    "subscores": {
     "security": 0.0,
-    "dependency": 42.2
-   }
-  },
-  {
-   "iso3": "MDG",
-   "name": "Madagascar",
-   "old_rank": 37,
-   "new_rank": 100,
-   "change": -63,
-   "pillars": {
-    "economic": 56.3,
-    "fiscal": 46.5,
-    "governance": 80.2,
-    "geopolitical": 10.4
-   },
-   "subscores": {
-    "security": 0.0,
-    "dependency": 28.2
+    "dependency": null
    }
   },
   {
    "iso3": "CRI",
    "name": "Costa Rica",
    "old_rank": 139,
-   "new_rank": 77,
-   "change": 62,
+   "new_rank": 73,
+   "change": 66,
    "pillars": {
     "economic": 61.6,
     "fiscal": 51.3,
@@ -171,10 +137,57 @@
     "security": 43.5,
     "dependency": 65.8
    }
+  },
+  {
+   "iso3": "LVA",
+   "name": "Latvia",
+   "old_rank": 135,
+   "new_rank": 69,
+   "change": 66,
+   "pillars": {
+    "economic": 64.7,
+    "fiscal": 72.2,
+    "governance": 14.1,
+    "geopolitical": 69.8
+   },
+   "subscores": {
+    "security": 36.8,
+    "dependency": 52.7
+   }
+  },
+  {
+   "iso3": "HUN",
+   "name": "Hungary",
+   "old_rank": 91,
+   "new_rank": 29,
+   "change": 62,
+   "pillars": {
+    "economic": 76.8,
+    "fiscal": 70.1,
+    "governance": 38.0,
+    "geopolitical": 87.5
+   },
+   "subscores": {
+    "security": 50.0,
+    "dependency": 67.1
+   }
   }
  ],
- "newly_insufficient": [],
- "no_longer_insufficient": [
-  "CUB"
- ]
+ "newly_insufficient": [
+  "AND",
+  "DMA",
+  "ERI",
+  "FSM",
+  "GRD",
+  "KNA",
+  "LIE",
+  "MHL",
+  "NRU",
+  "PLW",
+  "SOM",
+  "SYR",
+  "TKM",
+  "TUV"
+ ],
+ "no_longer_insufficient": []
 }

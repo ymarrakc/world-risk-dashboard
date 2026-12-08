@@ -58,11 +58,13 @@ describe('weights', () => {
     }
   })
 
-  it('insufficient-data countries (fewer than 3 of 4 pillars) are never ranked', () => {
+  it('insufficient-data countries (< 3 of 4 pillars or < 80% coverage) are never ranked', () => {
     const s = scoreAll(countries, W(0.3, 0.2, 0.2, 0.3))
     for (const c of countries.filter((x) => x.insufficient)) {
       expect(s.get(c.iso3)!.rank).toBeNull()
-      expect(Object.values(c.pillars).filter((v) => v !== null).length).toBeLessThan(3)
+      const pillars = Object.values(c.pillars).filter((v) => v !== null).length
+      expect(pillars < 3 || c.coverage < 0.8).toBe(true)
     }
+    for (const c of countries.filter((x) => !x.insufficient)) expect(c.coverage).toBeGreaterThanOrEqual(0.8)
   })
 })

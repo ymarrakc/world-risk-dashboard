@@ -412,6 +412,10 @@ export default function CountryPanel(p: Props) {
                 <div className="cov-value">{pct(c.coverage)}</div>
               </div>
             </div>
+            {c.insufficient && (
+              <p className="callout">Limited coverage: {pct(c.coverage)} of the scored indicators{(c.n_pillars ?? 4) < (meta.min_pillars ?? 3) ? ` and ${c.n_pillars} of 4 pillars` : ''} are available
+                (at least {pct(meta.coverage_threshold)} needed). The values below are shown, but the country is not ranked or colored on the map.</p>
+            )}
             <div className="pillars">
               {meta.pillars.map((pl) => {
                 const row = (

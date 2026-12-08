@@ -172,9 +172,10 @@ def compute(values: pd.DataFrame, indicators: List[Mapping], pillars: Iterable[s
     pct = pillar_percentiles(raw)
     out = s.add_suffix("_score").join(subs.add_prefix("sub_")).join(raw.add_prefix("pillar_raw_")).join(pct.add_prefix("pillar_"))
     out["n_pillars"] = pct.notna().sum(axis=1)
-    out["insufficient"] = out["n_pillars"] < min_pillars
-    out["overall"] = overall_score(pct, weights).where(~out["insufficient"])
     out["coverage"] = coverage(values, indicators)
+    # insufficient = fewer than 3 of 4 pillars OR coverage below the threshold (80%)
+    out["insufficient"] = (out["n_pillars"] < min_pillars) | (out["coverage"] < threshold)
+    out["overall"] = overall_score(pct, weights).where(~out["insufficient"])
     ranked = out.loc[~out["insufficient"] & out["overall"].notna(), "overall"]
     out["rank"] = ranked.rank(ascending=True, method="min")  # 1 = LEAST risky (lowest overall), N = riskiest
     return out

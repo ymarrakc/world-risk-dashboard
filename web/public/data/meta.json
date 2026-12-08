@@ -7,7 +7,7 @@
  ],
  "latest_window_start": 2015,
  "stale_after_years": 2,
- "coverage_threshold": 0.6,
+ "coverage_threshold": 0.8,
  "inflation_target": 2.5,
  "pillars": [
   "economic",
@@ -1741,8 +1741,8 @@
  },
  "counts": {
   "countries": 193,
-  "scored": 191,
-  "insufficient": 2,
+  "scored": 176,
+  "insufficient": 17,
   "stale_values": 1202,
   "fallback_values": 20
  }
