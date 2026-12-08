@@ -1,11 +1,27 @@
-// Color scales. Dark theme: a single-hue blue ramp where brighter = higher value
-// (the dark end recedes into the dark surface). Values come from the validated
-// reference palette in the dataviz guidelines. No party or national colors anywhere.
+// Color scales (dark theme). No party or national colors anywhere.
+//  - RISK_RAMP (yellow -> orange -> red -> dark red) for everything risk-oriented: the
+//    least risky countries are the brightest, so they stay clearly visible on the dark globe.
+//  - CONTEXT_RAMP (blue -> teal) for context-only measures, so a reader can tell at a glance
+//    that the map is not showing risk.
+// Both are checked in colors.test.ts: lightness strictly monotonic, and every adjacent pair
+// separated in OKLab under normal vision and simulated protan/deutan/tritan vision
+// (risk >= 8, context >= 7 ΔE×100; values on hover + legend ticks are the secondary encoding).
 
 export const SURFACE = '#0b0f17'
+export const GLOBE = '#0f1a2b'
 
-// 7-step sequential ramp, low -> high
-export const RAMP = ['#0e3d7e', '#1757ac', '#2370cd', '#338ced', '#6aabf1', '#9dc8f7', '#cce3fd']
+// 7-step sequential ramps, low -> high
+export const RISK_RAMP = ['#fff5b8', '#fdd863', '#fdae3b', '#f6772a', '#e3411f', '#c01a1f', '#8f0a1e']
+export const CONTEXT_RAMP = ['#534a9c', '#4d6ab7', '#458bcb', '#42abd8', '#52cae0', '#74e7e4', '#a0ffe7']
+/** @deprecated kept as an alias: the risk ramp */
+export const RAMP = RISK_RAMP
+export type RampId = 'risk' | 'risk_reversed' | 'context'
+
+export function rampOf(id: RampId): string[] {
+  if (id === 'context') return CONTEXT_RAMP
+  if (id === 'risk_reversed') return [...RISK_RAMP].reverse()
+  return RISK_RAMP
+}
 
 export const NO_DATA = '#2a3140'
 export const INSUFFICIENT = '#5b6270'
@@ -17,7 +33,8 @@ export const RELATION_COLORS: Record<string, string> = {
   embargo: '#9887ef',
   trade_dispute: '#00a888',
 }
-export const CONFLICT_COLOR = '#d28e05'
+// Magenta: distinct from every step of both ramps for all tested color visions (colors.test.ts).
+export const CONFLICT_COLOR = '#e040fb'
 
 export interface Bins {
   /** upper-exclusive thresholds between bins; length RAMP.length - 1 */
@@ -54,9 +71,9 @@ export function binIndex(value: number, bins: Bins): number {
   return i
 }
 
-export function colorFor(value: number | null | undefined, bins: Bins): string {
+export function colorFor(value: number | null | undefined, bins: Bins, ramp: string[] = RISK_RAMP): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return NO_DATA
-  return RAMP[Math.min(binIndex(value, bins), RAMP.length - 1)]
+  return ramp[Math.min(binIndex(value, bins), ramp.length - 1)]
 }
 
 // ---- color interpolation for smooth recoloring ----

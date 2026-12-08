@@ -15,6 +15,7 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | CI | Pipeline + web jobs | CI failed on pandas 3 (`stack()` keeps NaN); agent pinned `pandas<3` and made the test NaN-safe |
 | 2026-12-08 | P1: conflict, sanctions, trade, alliances, leaders | UCDP bulk download; EU Sanctions Map, OFAC, UK lists; WTO data file; official bloc pages + Wikidata; Wikidata leaders; 29 new tests | Agent reviewed its own output and reversed two choices (coverage dilution, trade disputes in the score) |
 | 2026-12-08 | Docs | METHODOLOGY, DATA_SOURCES, VALIDATION, README | || 2026-12-08 | UX phase 1: make every number understandable | Scale labels, position bars (world + regional/EU median), "Rank #X of N · better than Y%", charts with axes, benchmarks and regional median, 20-year history, ⓘ tooltips; WGI ± standard error | Kept the scored value window at 2015+ so 20-year history could not change scores; verified 0 differences on all 193 countries |
+| 2026-12-08 | UX phase 2: colors | Yellow→dark-red risk ramp (reversed for higher-is-better indicators), blue→teal ramp for context measures, legend shows the risk direction, automated colorblind test | First pick for the conflict points (cyan) clashed with the teal context ramp; the test caught it and magenta was chosen by computing separation against both ramps |
 
 ## Decisions made autonomously (logged instead of asked)
 
@@ -43,3 +44,6 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Ranks: 1 = highest risk (same as the ranking table); "better than Y%" = (rank−1)/(N−1) | One convention across the app; equals 100 − risk percentile without ties (tested) |
 | 2026-12-08 | Show WGI standard errors (`GOV_WGI_*.SE`, same year) as ± | The brief asks to note WGI margins of error; showing the published number is more useful than a generic warning |
 | 2026-12-08 | Reserves benchmark cited to the IMF Survey 2011 article | The IMF 2011 policy-paper PDF returns 403 to scripted clients, so it could not be verified from here |
+| 2026-12-08 | Two ramps: risk (YlOrRd-like) and context (blue→teal) | The brief asks for yellow→red for risk; using it for population or GDP would wrongly suggest "risk" |
+| 2026-12-08 | Higher-is-better indicators use the reversed risk ramp; inflation colored by distance from 2.5% | Color always means risk, consistent with the score's direction rules (METHODOLOGY §3) |
+| 2026-12-08 | Conflict points changed from amber to magenta | Amber disappears on a yellow-orange map; magenta is ≥8 ΔE from every risk step under all simulated color visions |

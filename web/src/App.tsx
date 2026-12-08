@@ -6,10 +6,10 @@ import HowItWorks from './components/HowItWorks'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
-import { colorFor, CONFLICT_COLOR, INSUFFICIENT, mix, NOT_SCORED, RELATION_COLORS, SURFACE } from './colors'
+import { colorFor, CONFLICT_COLOR, INSUFFICIENT, mix, NOT_SCORED, rampOf, RELATION_COLORS, SURFACE } from './colors'
 import { buildAnchors, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
-import { binsFor, buildMeasures } from './measures'
+import { binsFor, buildMeasures, colorValueOf } from './measures'
 import { scoreAll } from './score'
 import type { Dataset, Weights } from './types'
 
@@ -87,9 +87,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // ---------- target colors + smooth recolor tween ----------
   const target = useMemo(() => {
     const m = new Map<string, string>()
+    const ramp = rampOf(measure.ramp)
     for (const c of countries) {
       if (measure.id === 'overall' && c.insufficient) m.set(c.iso3, INSUFFICIENT)
-      else m.set(c.iso3, colorFor(measure.value(c, scored), bins))
+      else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m
   }, [countries, measure, scored, bins])

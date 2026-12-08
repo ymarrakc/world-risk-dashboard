@@ -129,7 +129,14 @@ The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, sinc
   - BRICS, ASEAN, OPEC and the SCO are not shown. Their official pages could not be fetched (HTTP 403, JavaScript-only, or the site was down), and Wikidata alone was shown to be wrong: it lists Angola in OPEC and Australia in ASEAN, and it omits Iran and Belarus from the SCO.
   - The African Union's official list includes the Sahrawi Arab Democratic Republic, so it is shown as the AU publishes it.
 - Leaders come from Wikidata (head of state P35, head of government P6). They are labelled "per Wikidata, as of DATE" and never corrected from our own knowledge. Left/right ideology was cut (CLAUDE.md §11).
-- Map color scales are sequential (one hue family for "more risk") and carry no party or national colors.
+- **Map colors** carry no party or national colors:
+  - **Risk measures** (the scores and every scored indicator) use a 7-step yellow → orange → red → dark-red ramp, darker = more risk. For "higher is better" indicators (growth, reserves, WGI, current account) the ramp is reversed, so the color always means risk. Inflation is colored by its distance from 2.5%, so deflation also shows as risk.
+  - **Context measures** (population, GDP, unemployment, trade disputes) use a blue → teal ramp, so the map visibly says "not a risk measure".
+  - **Colorblind check (automated, `web/src/colors.test.ts`):**
+    - Lightness is strictly monotonic.
+    - Every adjacent pair of steps is ≥ 8 ΔE apart (OKLab ×100) for the risk ramp and ≥ 7 for the context ramp, under normal vision and simulated protanopia, deuteranopia and tritanopia (Machado et al. 2009).
+    - The safest color has contrast above 12:1 against the dark globe.
+    - Conflict columns are magenta, ≥ 8 ΔE from every risk step under every vision type.
 
 ## 9. Reading a number in the country panel (context, not scoring)
 
