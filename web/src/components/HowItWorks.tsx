@@ -37,7 +37,7 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         <li><strong>{meta.counts.countries} UN member states</strong> are scored. Polygons from Natural Earth; {meta.join_report.un_members_as_points ? (meta.join_report.un_members_as_points as string[]).length : 0} small states (e.g. Singapore, Malta, Pacific islands) are drawn as points so every member is clickable.</li>
         <li>Territories that aren't UN members (Kosovo, Taiwan, Palestine, Western Sahara, N. Cyprus, Somaliland, dependencies) are drawn dark grey and not scored. This follows one external convention, UN membership, and is not a judgment on any territory's status.</li>
         {ds.conflict && <li><strong>Conflict layer:</strong> UCDP georeferenced events from {ds.conflict.year}, aggregated to 1° cells, sized by fatalities.</li>}
-        {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, embargoes and trade disputes, each with its official source link. Clicking a country draws arcs to its counterparties.</li>}
+        {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, arms embargoes and WTO trade disputes, fetched from the EU Sanctions Map (EU and UN regimes), OFAC, the UK government and the WTO, each with its source link. Clicking a country draws arcs to its counterparties; UN sanctions show as a ring.</li>}
         {nBlocs > 0 && <li><strong>Blocs:</strong> {nBlocs} organizations; pick one to highlight its members.</li>}
       </ul>
 
@@ -80,7 +80,9 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         <li>Percentiles are relative: if every country gets worse, scores don't move.</li>
         <li>Latest years differ across countries; stale values are flagged but still used.</li>
         <li>Small and conflict-affected states have the most gaps, which is where risk is often highest.</li>
-        <li>Curated sanctions and dispute lists cover major regimes, not every measure in force.</li>
+        <li>Sanctions are counted by sender (UN, EU, US, UK), not by severity; US and UK arms embargoes are not captured.</li>
+        <li>BRICS, ASEAN, OPEC and the SCO are not shown: their official member lists could not be fetched, and Wikidata alone was wrong for them.</li>
+        <li>Trade disputes are shown for context but not scored: WTO case counts measure how litigious big trading economies are, not risk.</li>
       </ul>
     </main>
   )

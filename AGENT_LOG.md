@@ -11,6 +11,10 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Steps 3-4: fetchers | World Bank, WGI, IMF SDMX, V-Dem/OWID regime, Wikipedia (via Wikidata titles) | First Wikipedia run lost 18 summaries to rate limiting; added a polite delay + backoff → 193/193 |
 | 2026-12-08 | Steps 5-8: score, build, tests | Percentile score, pillars, weights, coverage; `build.py` writes 4 JSON files; output-level tests; live source-fidelity test (45/45 exact matches) | No |
 
+| 2026-12-08 | Front end (P0) | React + react-globe.gl globe, panel, ranking, sliders, About modal, How-it-works page, Pages deploy workflow; vitest parity tests | Agent caught its own bugs with headless-Chrome screenshots (blank page from Vite preview base path; fly-to race on deep links) |
+| 2026-12-08 | CI | Pipeline + web jobs | CI failed on pandas 3 (`stack()` keeps NaN); agent pinned `pandas<3` and made the test NaN-safe |
+| 2026-12-08 | P1: conflict, sanctions, trade, alliances, leaders | UCDP bulk download; EU Sanctions Map, OFAC, UK lists; WTO data file; official bloc pages + Wikidata; Wikidata leaders; 29 new tests | Agent reviewed its own output and reversed two choices (coverage dilution, trade disputes in the score) |
+| 2026-12-08 | Docs | METHODOLOGY, DATA_SOURCES, VALIDATION, README | |
 ## Decisions made autonomously (logged instead of asked)
 
 | Date | Decision | Why |
@@ -20,3 +24,15 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Kosovo is keyed as `XKX` (World Bank code); NE `KOS` and IMF `KOS`/`UVK` are aliased to it | One join key per entity |
 | 2026-12-08 | IMF fallback fills only *absent* World Bank values, never replaces stale ones | Simple, auditable source choice; staleness is flagged instead |
 | 2026-12-08 | Source-fidelity test is marked `live` and skipped in CI by default (`pytest -m live`) | Network-dependent; sources update between runs, which would make CI flaky |
+| 2026-12-08 | Small states use NE 50m label points; non-UN polygons dark grey with a note | UN-members-only decision applied visually |
+| 2026-12-08 | Map color = single-hue blue ramp; raw indicators use 7 quantile bins, scores use equal 0–100 bins | Neutral (no party colors); quantiles keep outliers (Argentina's 220% inflation) from washing out the map |
+| 2026-12-08 | Relation arc colors orange / violet / aqua (validated for color-blind separation on the dark surface); UN sanctions drawn as a ring on the target, not 193 arcs | Spec says expand blocs to members; expanding the UN to all members is meaningless |
+| 2026-12-08 | Sanctions from sender-published lists (EU Sanctions Map incl. UN regimes, OFAC, UK) rather than a hand-curated JSON | Same effort as curating 20 regimes, but complete per sender and every record has a source URL |
+| 2026-12-08 | Exclude regimes whose own title says the country is the injured party (textual rule, reported with reasons) | The EU map files e.g. the blocking statute under "United States" and Ukraine-protection regimes under "Ukraine" |
+| 2026-12-08 | Sanctions counted as number of senders, not programs | Avoids rewarding bureaucratic fragmentation (two US Russia programs = one sender) |
+| 2026-12-08 | Trade disputes: WTO cases since 2018, both parties, EU cases count for EU members; **context only, not scored** | When scored, Germany's conflict pillar matched Israel's; WTO counts measure litigiousness, not risk |
+| 2026-12-08 | Coverage counts only the 9 data-limited indicators | Complete-by-construction conflict counts lifted North Korea (no economic data) to rank 9 |
+| 2026-12-08 | UCDP latest complete year (2025) for the score; candidate 2026 data not used | Full-year comparability |
+| 2026-12-08 | Ship only blocs verified against an official list (EU, NATO, AU, G7, GCC) or an academic list (G20); withhold BRICS, ASEAN, OPEC, SCO | Their official sites were unreachable and Wikidata was demonstrably wrong for them; never invent data |
+| 2026-12-08 | Added a curl fallback for connection-level failures only | The local Python's old LibreSSL is reset by some TLS servers (Canada's G7 page); same honest User-Agent, refusals still fail |
+| 2026-12-08 | Leaders from Wikidata P35/P6 shown "per Wikidata, as of date"; ideology cut | CLAUDE.md §11 scope cut; don't fill gaps from model knowledge |

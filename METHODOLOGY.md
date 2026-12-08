@@ -15,7 +15,9 @@ The overall risk score answers one question: **compared with the other 192 UN me
 | Governance | Rule of Law | WGI `GOV_WGI_RL.EST` | higher = better |
 | Governance | Control of Corruption | WGI `GOV_WGI_CC.EST` | higher = better |
 | Governance | Government Effectiveness | WGI `GOV_WGI_GE.EST` | higher = better |
-| Conflict & sanctions | see section 7 | UCDP, curated relations | higher = worse |
+| Conflict & sanctions | Organized-violence fatalities, latest complete year | UCDP GED 26.1 (`best` estimate) | higher = worse |
+| Conflict & sanctions | Sanctions regimes concerning the country: number of senders (UN, EU, US, UK) | EU Sanctions Map, OFAC, UK Government | higher = worse |
+| Conflict & sanctions | Arms embargoes: number of senders (UN, EU) | EU Sanctions Map (arms measures) | higher = worse |
 
 **What each pillar measures:**
 - **Economic:** whether the country can pay its bills and absorb shocks. That means price stability, growth, how much the state owes, whether it earns or borrows foreign currency, and how many months of imports its reserves could cover.
@@ -24,7 +26,7 @@ The overall risk score answers one question: **compared with the other 192 UN me
 
 For each indicator, the **latest value** is the most recent non-missing year from 2015 to 2025, and that year is stored and displayed. IMF WEO years after 2025 are projections, so they are excluded. The 2025 IMF value may be an IMF staff estimate.
 
-Unemployment, population, GDP in US$, regime type and the Wikipedia summary are shown **for context only**. They are not scored.
+Unemployment, population, GDP in US$, **active WTO trade disputes**, regime type, leaders, bloc memberships and the Wikipedia summary are shown **for context only**. They are not scored.
 
 ## 2. Normalization: percentile ranks (0–100)
 
@@ -73,7 +75,7 @@ overall = Σ_p  w_p · pillar_p  /  Σ_p w_p        (sum over pillars with a val
 ## 5. Missing data and coverage
 
 - Nothing is interpolated, carried forward, or estimated by us. **Missing stays missing**, and the UI shows it as "no data."
-- **Coverage** = the share of the scored indicators the country has.
+- **Coverage** = the share of the 9 data-limited scored indicators (5 economic + 4 governance) the country has. The conflict indicators are complete by construction and excluded from coverage (section 7).
 - A country with **coverage below 60%** is drawn with an "insufficient data" style. It keeps its pillar values, but it gets no rank.
 - **IMF fallback.** When the World Bank has *no* value in the window for inflation, growth or current account, the IMF WEO value for the same concept is used. It is labelled with the IMF as its source in the data and the UI, and counted in `meta.json → counts.fallback_values`. The fallback is *not* used to replace an old World Bank value with a newer IMF one. Old values are flagged as stale instead, so the choice of source stays simple and auditable.
 - **Staleness.** A value whose year is more than 2 years before the run year is flagged `stale` and marked in the UI.
@@ -84,7 +86,34 @@ overall = Σ_p  w_p · pillar_p  /  Σ_p w_p        (sum over pillars with a val
 
 ## 7. Conflict & sanctions pillar
 
-The conflict pillar is filled in once its data modules exist. Until then, it is missing for every country, and the default weights become Economic 56% and Governance 44% (45/80 and 35/80) through the re-normalization in section 4.
+**What it measures:** exposure to organized violence and to external restrictive measures.
+
+| Indicator | How it is computed | Why this form |
+|---|---|---|
+| Fatalities | Sum of UCDP GED `best` estimates for events in the country in the latest complete year (2025), across all three UCDP violence types (state-based, non-state, one-sided) | Battle-related deaths are the standard intensity measure. CLAUDE.md asks for log scaling: a percentile rank is unchanged by any increasing transformation, so log scaling is implicit. The raw number is shown, and the ranking is the same either way |
+| Sanctions senders | Number of distinct senders (UN Security Council, EU, United States, United Kingdom) with at least one active sanctions regime concerning the country | Counting **senders**, not programs, avoids rewarding bureaucratic fragmentation. The US has two Russia programs, but that is still one sender |
+| Arms-embargo senders | Number of senders (UN, EU) whose regime includes arms measures | Arms embargoes are the most severe common measure and are recorded consistently by the EU Sanctions Map |
+
+**Zeros are real zeros.** UCDP covers every country. Each sanctions source lists every regime of its own sender. So a country absent from these lists has an observed value of 0, not missing data. These indicators are marked `always_available`.
+
+**Coverage counts only data-limited indicators.** Coverage is measured over the 9 macro and governance indicators, which can actually be missing. Counting the always-available conflict indicators would lift every country above the 60% threshold. Before this rule, North Korea (no economic data at all) ranked 9th, and Monaco ranked as the least risky country on a single economic indicator.
+
+**Ties at zero.** Many countries share 0 on these indicators. Average ranks give them all the same middle-low percentile (about 35–45) instead of 0. This only shifts the pillar's level; it never reorders countries.
+
+**Trade disputes are not scored, on purpose.** Active WTO disputes since 2018 are shown on the map, as arcs and in the panel. A first version scored them. That made Germany's conflict pillar roughly equal to Israel's, because the US, the EU, China and India dominate WTO litigation. Dispute counts measure how litigious large trading economies are, not sovereign risk. Disputes are counted for both parties, and EU-level disputes are counted for every EU member, because the EU is the WTO party for its members.
+
+**Sanctions scope rule.** A relation means "sanctions regime of SENDER concerning COUNTRY", using the sender's own country assignment. A mechanical text rule excludes regimes whose own title shows the country is the injured party, or that are not measures on the country. Examples:
+- EU regimes on Ukraine's territorial integrity and on the illegal annexation of Crimea
+- "misappropriation of state funds" regimes for Ukraine and Tunisia
+- the EU blocking statute, which the EU map files under the United States
+- legacy "claims" regimes
+- regimes against persons involved in the 2005 Beirut bombing
+
+The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, since Russia is covered by two other OFAC programs. Every excluded regime is listed with its reason in `relations.json → excluded`. Thematic regimes (terrorism, cyber, human rights, Magnitsky…) have no single country and are not drawn.
+
+**Known gaps:**
+- US and UK arms embargoes are not captured (OFAC and GOV.UK don't publish measure types in a machine-readable list).
+- Sanctions start dates are left empty rather than guessed. The legal acts are linked instead.
 
 ## 8. Neutrality decisions
 
@@ -93,7 +122,13 @@ The conflict pillar is filled in once its data modules exist. Until then, it is 
   - This follows a single external, checkable convention: UN membership. It is not a judgment on any territory's status.
 - Country names are the UN's official short names.
 - Natural Earth draws de facto boundaries. Its shapes are used for display only, and its `ISO_A3 = -99` quirk is handled explicitly (France and Norway resolve via `ISO_A3_EH`; Kosovo, Northern Cyprus and Somaliland resolve via `ADM0_A3`).
-- Conflict parties are named exactly as in UCDP. Sanctions are shown as facts (who imposed what, when, with a source link), never as justified or unjustified.
+- Conflict parties are named exactly as in UCDP's `conflict_name`, for example "Russia - Ukraine" and "Israel: Palestine". **UCDP assigns events in the Palestinian territories to Israel**; we follow its convention and the event points show their actual locations.
+- Sanctions are shown as facts (who imposed what, with a source link), never as justified or unjustified. The panel heading reads "Concerning {country}", not "against".
+- **Blocs:**
+  - Membership comes from each organization's own member page, cross-checked with Wikidata. A bloc is shipped only if the two can be reconciled against an official list or an official count.
+  - BRICS, ASEAN, OPEC and the SCO are not shown. Their official pages could not be fetched (HTTP 403, JavaScript-only, or the site was down), and Wikidata alone was shown to be wrong: it lists Angola in OPEC and Australia in ASEAN, and it omits Iran and Belarus from the SCO.
+  - The African Union's official list includes the Sahrawi Arab Democratic Republic, so it is shown as the AU publishes it.
+- Leaders come from Wikidata (head of state P35, head of government P6). They are labelled "per Wikidata, as of DATE" and never corrected from our own knowledge. Left/right ideology was cut (CLAUDE.md §11).
 - Map color scales are sequential (one hue family for "more risk") and carry no party or national colors.
 
 ## 9. Limitations
@@ -104,3 +139,6 @@ The conflict pillar is filled in once its data modules exist. Until then, it is 
 - The latest year differs across countries and sources, and stale values are flagged but still used.
 - IMF values for the last year may be staff estimates.
 - Small states and conflict-affected states have the most gaps, which is exactly where risk is often highest.
+- Sanctions are counted by sender, not by severity. A narrow listing regime and comprehensive sectoral sanctions both count as 1.
+- UCDP's latest complete year is 2025. Events in 2026 (UCDP candidate data) are not used for the score.
+- Bloc coverage is partial: 6 of the 10 planned blocs could be verified against official lists.

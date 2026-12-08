@@ -12,18 +12,28 @@ Every source was checked with a real request on **2026-12-07/08**. Exact `as_of`
 | [Wikidata SPARQL](https://query.wikidata.org/) | ISO3 → English Wikipedia title | Public endpoint, no key | CC0 | 193 | Live | Its "UN member" data is unreliable (historical states; Denmark's membership is on "Kingdom of Denmark"), so it is not used for the universe | 2026-12-07 |
 | [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/) | Page summary (lead extract + link) | `/page/summary/{title}`, no key | CC BY-SA 4.0 | 193 | Live (`as_of` = last revision) | Rate-limits bursts; we pause and back off | 2026-12-08 |
 | [Natural Earth admin-0](https://www.naturalearthdata.com/) | 110m country polygons; 50m label points for 28 small states | GitHub raw GeoJSON (`nvkelso/natural-earth-vector`) | Public domain | 165 polygons + 28 points = 193 | Rare | `ISO_A3 = -99` for France, Norway, Kosovo, N. Cyprus, Somaliland (handled) | 2026-12-07 |
-| [UCDP](https://ucdp.uu.se/downloads/) | Conflict events (GED 26.1 + candidate GED 2026), conflict list | **API needs a token (HTTP 401)**, so we use the yearly bulk downloads (no key) | CC BY 4.0 | Global | Yearly + monthly candidate releases | See the conflict section once built | 2026-12-07 |
+| [UCDP GED 26.1](https://ucdp.uu.se/downloads/) | Conflict fatalities (2025, `best`), events, conflict names; 1° event cells; 2015–2025 history | **API needs a token (HTTP 401)**, so we use the bulk download `ged261-csv.zip` (no key) | CC BY 4.0 | All countries (58 UN members with fatalities in 2025) | Yearly (+ monthly candidate data, not used) | Codes events in the Palestinian territories under Israel (followed). Country names mapped explicitly, and the build fails on any unmatched name | 2026-12-08 |
+| [EU Sanctions Map API](https://www.sanctionsmap.eu/) | EU and UN regimes concerning a country, and arms measures (embargoes) | `www.sanctionsmap.eu/api/v1/regime` (JSON, no key) | © European Union, reuse with acknowledgement | 29 EU + 14 UN sanction relations; 27 arms embargoes | Continuous | Lists regimes by "country concerned", which is not always the target; injured-party regimes excluded by a text rule (METHODOLOGY §7) | 2026-12-08 |
+| [OFAC programs](https://ofac.treasury.gov/sanctions-programs-and-country-information) | US sanctions programs concerning a country | HTML list, parsed | US government work (public domain) | 23 country programs | Continuous | Country mapping is an explicit table; thematic programs listed as excluded; any new program fails a test until classified | 2026-12-08 |
+| [UK sanctions regimes](https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act) | UK regimes concerning a country | GOV.UK collection page, parsed | Open Government Licence v3.0 | 26 country regimes | Continuous | Same exclusion rule as above | 2026-12-08 |
+| [WTO dispute settlement](https://www.wto.org/english/tratop_e/dispu_e/dispu_status_e.htm) | Disputes since 2018 (complainant → respondent), status | Data file behind the WTO's own pages: `/library/disputes/dispute_case_arrays_e.js` | WTO website terms (reuse with attribution) | 95 active disputes | Continuous | WTO codes `EEC` (EU), `ROM` (Romania), `CHT` (Chinese Taipei) mapped. **Context only, not scored** | 2026-12-08 |
+| Official bloc member pages: [EU](https://european-union.europa.eu/principles-countries-history/eu-countries_en), [NATO](https://www.nato.int/en/about-us/organization/nato-member-countries), [AU](https://au.int/en/member_states/countryprofiles2), [G7 (Canada)](https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g7/index.aspx?lang=eng), [GCC](https://www.gcc-sg.org/en/AboutUs/Pages/default.aspx), [G20 Research Group](https://www.g20.utoronto.ca/members.html) | Bloc memberships (context only) | HTML, parsed per site; Wikidata P463 cross-check | Each site's terms; Wikidata CC0 | EU 27, NATO 32, AU 55, G7 7, G20 19, GCC 6 | When membership changes | G20 is checked against an academic source (no reachable official list). **Wikidata disagreed** with the official lists for the EU (no Netherlands), NATO (no Netherlands or Denmark) and the GCC (3 of 6) | 2026-12-08 |
+| [Wikidata](https://www.wikidata.org/) (P35, P6) | Head of state, head of government, start dates (context only) | SPARQL | CC0 | 191 of 193 | Live | Labelled "per Wikidata, as of …"; may lag events | 2026-12-08 |
 
-## Checked but not used (deadline scope, CLAUDE.md §11)
+## Checked but not used
 
-| Source | Status on 2026-12-07 | Why not used |
+| Source | Status on 2026-12-07/08 | What we did instead |
 |---|---|---|
-| IMF DataMapper API | HTTP 403 (Access Denied) | Blocked; the SDMX API serves the same WEO data |
-| UCDP API | HTTP 401, token required | Bulk downloads have the same data without a token |
-| Global Sanctions Data Base | Site up, data on request | Access request not feasible in 5 days |
-| OpenSanctions | Up; CC BY-NC 4.0 (non-commercial) | Entity-level lists, not country-pair regimes |
-| Global Trade Alert | Up; API needs a key | Key not available |
-| SIPRI arms embargoes | Up; no API | — |
-| ParlGov, V-Party | Up | Ideology is out of scope (first cut in CLAUDE.md §11) |
-| Database of Political Institutions (IDB) | HTTP 403 | Blocked |
-| Manifesto Project API | Timed out; needs a key | Blocked |
+| IMF DataMapper API | HTTP 403 (Access Denied) | IMF SDMX 3.0 API (same WEO data) |
+| UCDP API | HTTP 401, token required | UCDP bulk download (same data) |
+| Global Sanctions Data Base | Site up; data on request | Sender-published lists: EU Sanctions Map, OFAC, UK |
+| OpenSanctions | Up; CC BY-NC 4.0; entity-level | Not needed for country-level regimes |
+| Global Trade Alert | Up; API needs a key | WTO dispute data |
+| SIPRI arms embargoes | Up; no API | Arms measures from the EU Sanctions Map (UN + EU embargoes) |
+| BRICS (brics2026.gov.in, brics.br) | HTTP 403 / unreachable | Bloc not shipped; see `data/curated/alliances_overrides.json` |
+| ASEAN (asean.org) | JavaScript/cookie redirect loop (HTTP 307) | Bloc not shipped |
+| OPEC (opec.org) | HTTP 403 | Bloc not shipped (Wikidata still lists Angola) |
+| SCO (eng.sectsco.org) | Member list rendered by JavaScript | Bloc not shipped (Wikidata lacks Iran and Belarus) |
+| ParlGov, V-Party | Up | Ideology out of scope (first cut in CLAUDE.md §11) |
+| Database of Political Institutions (IDB) | HTTP 403 | — |
+| Manifesto Project API | Timed out; needs a key | — |
