@@ -103,7 +103,7 @@ def test_facts_are_attributed_and_never_typed_by_hand(countries):
 def test_new_context_indicators_have_short_labels_and_values(countries):
     ids = {d["id"] for d in CONTEXT_INDICATORS}
     assert {"life_expectancy", "urban_population", "area_km2", "pop_density"} <= ids
-    assert {"unemployment", "gdp_per_capita"}.isdisjoint(ids)  # moved into the Economic pillar (Step 2)
+    assert "unemployment" not in ids and "gdp_per_capita" in ids  # final iteration: GDP per capita is context again
     for d in CONTEXT_INDICATORS:
         assert d["short"] and len(d["short"]) <= 18, d["id"]
     have = sum(1 for c in countries.values() if c["indicators"]["life_expectancy"])

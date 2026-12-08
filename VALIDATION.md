@@ -47,30 +47,32 @@ Most tests run against **the JSON the app actually ships** (`web/public/data/`),
 | Direction flips | reserves ↑ → risk ↓; debt ↑ → risk ↑; inflation symmetric around 2.5% | Pass |
 | Solo pillar = that pillar's percentile | `test_solo_pillar_score_equals…` (Python) and "Solo" (TS, every country, every pillar) | Exact (1e-9) |
 | Weights reorder a toy ranking as expected | `test_changing_weights_changes_ranking_as_expected` | Pass |
-| Minimum 3 of 4 pillars | Toy test + `test_coverage_and_min_pillars_rule` (real data) | 1 country insufficient (North Korea, 2 pillars) |
-| War not diluted | `test_war_is_not_diluted` | Ukraine security sub-score = 100 (≥ 90 required); Ukraine rank 6 |
+| Minimum 3 of 4 pillars | Toy test + `test_coverage_and_min_pillars_rule` (real data) | 2 countries insufficient (North Korea, Monaco: 2 pillars each) |
+| War not diluted; zero = 0 | `test_war_is_not_diluted`, `test_zero_fatality_country_scores_at_the_bottom…` | Ukraine security = 100; Spain (0 deaths) conflict score 0 and security ≤ 5; Sudan ≥ 80 |
 | Peace maps to 0 | `test_peaceful_country_without_sanctions…` | Iceland security = 0 |
 | Spillover | `test_bordering_an_active_conflict_gives_spillover` | Poland > 0 (borders Ukraine) and ≤ 50 |
 | Missing dependency ≠ 0 | Toy test + real data (10 countries without a dependency sub-score use security alone) | Pass |
 | Browser = pipeline | `score.test.ts` | 192/193 overall scores and all ranks identical |
-| Regression, old vs new | `test_regression.py` recomputes the biggest movers from the saved 3-pillar snapshot and requires a written reason for each | Median change 14 places over 190 countries. Cuba and Monaco now have enough pillars to be ranked |
+| Regression, old vs new | `test_regression.py` recomputes the biggest movers from the saved 3-pillar snapshot and requires a written reason for each | Median change 15 places over 190 countries |
 
 **Biggest rank changes (3 pillars at 45/35/20 → 4 pillars at 25 each).** Rank 1 = highest risk; "+" = moved toward riskier.
 
 | Country | Old rank | New rank | Change | Why |
 |---|---|---|---|---|
-| Kyrgyzstan | 52 | 121 | -69 | At peace, no sanctions: the old conflict pillar gave it the zero-tie midpoint (41); the new security score maps zero to 0. Sound fiscal position (primary surplus, interest 2.6% of revenue). |
-| Jordan | 107 | 40 | +67 | Neighbour spillover (Syria, Israel and others: 18k deaths next door) lifts security to 43; unemployment 16.5% and interest 18.6% of revenue are now scored. |
-| Rwanda | 93 | 27 | +66 | Neighbour spillover from the DR Congo conflict (10k deaths) lifts security to 41; low GDP per capita and 9.5% of revenue on interest now count. |
-| Botswana | 166 | 111 | +55 | Unemployment of 24.5% and a primary deficit of 4.9% of GDP are now scored; under the old weights its strong governance (45% economy, 35% governance) kept it low. |
-| Thailand | 74 | 129 | -55 | The old conflict pillar ranked its insurgency deaths by percentile (56); on the absolute log scale 122 deaths give a moderate security score. Its fiscal pillar is among the safest. |
-| Kiribati | 133 | 79 | +54 | A primary deficit of 14% of GDP and very high trade dependency (83) are now scored. |
-| Serbia | 81 | 133 | -52 | At peace with no sanctions: security 0 instead of the old zero-tie midpoint; sound fiscal pillar. |
-| Turkmenistan | 138 | 87 | +51 | Equal weights give governance (88) the same weight as the economy (previously 45% on a favourable economic pillar); its fiscal pillar is missing (IMF/WB report no primary balance or interest). |
-| Saint Vincent and the Grenadines | 110 | 60 | +50 | A primary deficit of 9.9% of GDP puts its fiscal pillar at 96; unemployment 18% is now scored. |
-| Bahrain | 73 | 120 | -47 | Debt moved from Economic to Fiscal: its fiscal pillar is 96 (interest 32% of revenue), but security is 0 and the economic pillar now low, so under equal weights it falls. |
+| Chad | 31 | 135 | -104 | GDP per capita is no longer scored (final spec: Economic = inflation, growth, unemployment), and its measured unemployment (1.1%) and growth (5.6%) look benign; spillover from Sudan and neighbours gives security 50, not more. |
+| Liberia | 51 | 141 | -90 | GDP per capita no longer scored; peace and no sanctions give security 0, and no dependency data exists, so Geopolitical rests on security alone. |
+| Kyrgyzstan | 52 | 139 | -87 | At peace with no sanctions (security 0) and a sound fiscal position; GDP per capita no longer scored. |
+| Jordan | 107 | 30 | +77 | Spillover from neighbouring conflicts (security 43), unemployment of 16.5%, interest at 18.6% of revenue, and high trade openness and energy imports (dependency 67). |
+| Papua New Guinea | 75 | 152 | -77 | GDP per capita no longer scored; no dependency data, so Geopolitical rests on security (30) alone. |
+| Sierra Leone | 26 | 99 | -73 | GDP per capita no longer scored; peace (security 0) and no dependency data. |
+| Finland | 137 | 72 | +65 | Unemployment of 9.5% and near-zero growth (Economic 94), a fiscal deficit, spillover from Russia (security 37) and an open economy; it ranked low before partly because of its high income, which is no longer scored. |
+| Comoros | 97 | 161 | -64 | GDP per capita no longer scored; peace and no sanctions (security 0). |
+| Madagascar | 37 | 100 | -63 | GDP per capita no longer scored; peace and no sanctions (security 0). |
+| Costa Rica | 139 | 77 | +62 | UCDP records 142 deaths in two non-state conflicts between armed groups in 2025 (security 43), plus high trade openness, energy imports and partner concentration (dependency 66). |
 
-The common causes are:
+**Final iteration:** Economic is now inflation, growth and unemployment only, so GDP per capita is context. That moves several low-income countries with benign measured unemployment toward safer ranks (Chad, Liberia, Sierra Leone). This is a direct consequence of the specification, reported here rather than adjusted.
+
+Earlier common causes:
 - **Countries at peace with no sanctions** lost the old "tie at zero ≈ 41" conflict percentile. Their security score is now 0 (Kyrgyzstan, Serbia).
 - **War next door** now counts through spillover (Jordan, Rwanda).
 - **The new fiscal indicators:** primary deficits and interest burdens (Kiribati, St Vincent, Bahrain).

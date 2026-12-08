@@ -91,23 +91,6 @@
    "benchmarks": []
   },
   {
-   "id": "gdp_per_capita",
-   "label": "GDP per capita (current US$)",
-   "unit": "US$",
-   "pillar": "economic",
-   "direction": "higher_better",
-   "source": "worldbank",
-   "code": "NY.GDP.PCAP.CD",
-   "fallback": null,
-   "help": {
-    "scale": "current US$ per person · context only",
-    "measures": "GDP divided by mid-year population, at market exchange rates.",
-    "why": "Context for living standards; not part of the score."
-   },
-   "short": "GDP per capita",
-   "benchmarks": []
-  },
-  {
    "id": "gov_debt",
    "label": "General government gross debt (% of GDP)",
    "unit": "% of GDP",
@@ -454,36 +437,19 @@
    "benchmarks": []
   },
   {
-   "id": "food_imports",
-   "label": "Food imports (% of merchandise imports)",
+   "id": "trade_openness",
+   "label": "Trade openness (exports + imports, % of GDP)",
    "unit": "%",
    "pillar": "geopolitical",
    "subscore": "dependency",
    "direction": "higher_worse",
    "source": "worldbank",
-   "code": "TM.VAL.FOOD.ZS.UN",
+   "code": "NE.TRD.GNFS.ZS",
    "fallback": null,
    "help": {
-    "scale": "% of merchandise imports · higher = more dependent",
-    "measures": "Food (SITC 0, 1, 22, 4) as a share of merchandise imports.",
-    "why": "A high food-import share exposes a country to food-price spikes and trade disruptions."
-   },
-   "benchmarks": []
-  },
-  {
-   "id": "export_concentration",
-   "label": "Export concentration (UNCTAD Herfindahl index, 0–1)",
-   "unit": "index (0-1)",
-   "pillar": "geopolitical",
-   "subscore": "dependency",
-   "direction": "higher_worse",
-   "source": "unctad",
-   "code": "US.ConcentDiversIndices",
-   "fallback": null,
-   "help": {
-    "scale": "0 (fully diversified) to 1 (a single product) · higher = more risk",
-    "measures": "UNCTAD Herfindahl-Hirschmann index of export concentration across products.",
-    "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile."
+    "scale": "% of GDP · higher = more exposed to external shocks",
+    "measures": "Exports plus imports of goods and services, as a share of GDP.",
+    "why": "A very open economy is more exposed to swings in world demand, prices and trade policy."
    },
    "benchmarks": []
   },
@@ -603,6 +569,50 @@
    },
    "short": "Area",
    "benchmarks": []
+  },
+  {
+   "id": "gdp_per_capita",
+   "label": "GDP per capita (current US$)",
+   "unit": "US$",
+   "source": "worldbank",
+   "code": "NY.GDP.PCAP.CD",
+   "help": {
+    "scale": "current US$ per person · context only",
+    "measures": "GDP divided by mid-year population, at market exchange rates.",
+    "why": "Context for living standards; not part of the score (the score measures vulnerability, not wealth)."
+   },
+   "short": "GDP per capita",
+   "benchmarks": []
+  },
+  {
+   "id": "food_imports",
+   "label": "Food imports (% of merchandise imports)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "TM.VAL.FOOD.ZS.UN",
+   "help": {
+    "scale": "% of merchandise imports · higher = more dependent",
+    "measures": "Food (SITC 0, 1, 22, 4) as a share of merchandise imports.",
+    "why": "A high food-import share exposes a country to food-price spikes and trade disruptions."
+   },
+   "short": "Food imports",
+   "benchmarks": [],
+   "group": "trade"
+  },
+  {
+   "id": "export_concentration",
+   "label": "Export concentration (UNCTAD Herfindahl index, 0–1)",
+   "unit": "index (0-1)",
+   "source": "unctad",
+   "code": "US.ConcentDiversIndices",
+   "help": {
+    "scale": "0 (fully diversified) to 1 (a single product) · higher = more risk",
+    "measures": "UNCTAD Herfindahl-Hirschmann index of export concentration across products.",
+    "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile."
+   },
+   "short": "Export conc.",
+   "benchmarks": [],
+   "group": "trade"
   },
   {
    "id": "external_debt_gni",
@@ -874,16 +884,6 @@
    "role": "primary"
   },
   {
-   "indicator": "gdp_per_capita",
-   "code": "NY.GDP.PCAP.CD",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
    "indicator": "gov_debt",
    "code": "GGXWDG_NGDP",
    "source": "IMF, World Economic Outlook",
@@ -1014,23 +1014,13 @@
    "role": "primary"
   },
   {
-   "indicator": "food_imports",
-   "code": "TM.VAL.FOOD.ZS.UN",
+   "indicator": "trade_openness",
+   "code": "NE.TRD.GNFS.ZS",
    "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.FOOD.ZS.UN?format=json&date=2005%3A2025&per_page=20000",
+   "source_url": "https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
-   "indicator": "export_concentration",
-   "code": "US.ConcentDiversIndices",
-   "source": "UNCTADstat, Product concentration and diversification indices (US.ConcentDiversIndices)",
-   "source_url": "https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-   "api_url": "https://unctadstat-api.unctad.org/bulkdownload/US.ConcentDiversIndices/US_ConcentDiversIndices",
-   "as_of": "2026-12-08",
-   "license": "UNCTADstat terms of use (free reuse with attribution)",
    "role": "primary"
   },
   {
@@ -1101,6 +1091,36 @@
    "api_url": "https://api.worldbank.org/v2/country/all/indicator/AG.SRF.TOTL.K2?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "gdp_per_capita",
+   "code": "NY.GDP.PCAP.CD",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "food_imports",
+   "code": "TM.VAL.FOOD.ZS.UN",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.FOOD.ZS.UN?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "export_concentration",
+   "code": "US.ConcentDiversIndices",
+   "source": "UNCTADstat, Product concentration and diversification indices (US.ConcentDiversIndices)",
+   "source_url": "https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
+   "api_url": "https://unctadstat-api.unctad.org/bulkdownload/US.ConcentDiversIndices/US_ConcentDiversIndices",
+   "as_of": "2026-12-08",
+   "license": "UNCTADstat terms of use (free reuse with attribution)",
    "role": "primary"
   },
   {
@@ -1639,9 +1659,9 @@
  },
  "counts": {
   "countries": 193,
-  "scored": 192,
-  "insufficient": 1,
-  "stale_values": 1185,
+  "scored": 191,
+  "insufficient": 2,
+  "stale_values": 1201,
   "fallback_values": 20
  }
 }

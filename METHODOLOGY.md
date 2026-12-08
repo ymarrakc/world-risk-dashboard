@@ -11,7 +11,6 @@ Four pillars, and **every indicator belongs to exactly one pillar**, so nothing 
 | A. Economic | Real GDP growth, annual % | World Bank `NY.GDP.MKTP.KD.ZG` (IMF `NGDP_RPCH` fallback) | higher = better |
 | A. Economic | Inflation, CPI annual % | World Bank `FP.CPI.TOTL.ZG` (IMF `PCPIPCH` fallback) | distance from 2.5% |
 | A. Economic | Unemployment, % of labor force (ILO modeled) | World Bank `SL.UEM.TOTL.ZS` | higher = worse |
-| A. Economic | GDP per capita, current US$ | World Bank `NY.GDP.PCAP.CD` | higher = better (income is a buffer) |
 | B. Fiscal & external | General government gross debt, % of GDP | IMF WEO `GGXWDG_NGDP` | higher = worse |
 | B. Fiscal & external | Primary balance, % of GDP | IMF WEO `GGXONLB_NGDP` | higher = better |
 | B. Fiscal & external | Interest payments, % of revenue | World Bank `GC.XPN.INTP.RV.ZS` | higher = worse |
@@ -23,12 +22,11 @@ Four pillars, and **every indicator belongs to exactly one pillar**, so nothing 
 | D. Geopolitical: security | Sanctions received, severity points (UN 2; EU, US, UK 1 each; max 5) | EU Sanctions Map, OFAC, UK | absolute |
 | D. Geopolitical: security | Arms embargoes, severity points (UN 2, EU 1; max 3) | EU Sanctions Map | absolute |
 | D. Geopolitical: dependency | Energy imports, net % of energy use | World Bank `EG.IMP.CONS.ZS` | higher = worse |
-| D. Geopolitical: dependency | Food imports, % of merchandise imports | World Bank `TM.VAL.FOOD.ZS.UN` | higher = worse |
-| D. Geopolitical: dependency | Export concentration (Herfindahl, 0–1) | UNCTADstat `US.ConcentDiversIndices` | higher = worse |
+| D. Geopolitical: dependency | Trade openness, exports + imports % of GDP | World Bank `NE.TRD.GNFS.ZS` | higher = more exposed |
 | D. Geopolitical: dependency | Top export partner, % of goods exports | UN Comtrade public API | higher = worse |
 
 **What each pillar measures:**
-- **Economic:** the cyclical and income position. That is growth, price stability, joblessness, and income per head, which is the buffer a country can draw on.
+- **Economic:** the cyclical position: price stability, growth and joblessness. GDP per capita is context only: the score measures vulnerability, not wealth.
 - **Fiscal & external solvency:** whether the state and the country can pay their bills. That covers the stock of public debt, whether the budget adds to it before interest, how much revenue interest absorbs, foreign-currency earnings, and reserve cover. Debt and reserves moved here from the old Economic pillar.
 - **Governance:** the World Bank's six estimates of how accountable, stable, effective, well-regulated, law-bound and clean the state is.
 - **Geopolitical exposure:** violence at home or next door, external restrictive measures, and dependence on outside supplies and buyers.
@@ -75,7 +73,7 @@ Every indicator is turned so that a larger number means more risk *before* ranki
 
 1. **Indicator scores.** For pillars A–C and the dependency components, each indicator becomes a percentile among countries, with higher = riskier (sections 2–3).
 2. **Pillar raw scores (A–C)** = the mean of the indicator scores the country has.
-   - A pillar needs **at least half of its indicators**: 2 of 4 for Economic, 3 of 5 for Fiscal, 3 of 6 for Governance. With fewer, the pillar is missing rather than resting on one number.
+   - A pillar needs **at least half of its indicators**: 2 of 3 for Economic, 3 of 5 for Fiscal, 3 of 6 for Governance. With fewer, the pillar is missing rather than resting on one number.
    - Missing indicators are skipped, never counted as 0. A 0 would mean "missing = safest."
 3. **Geopolitical raw score** = ½ security + ½ dependency (section 7). If dependency is missing, the score is security alone. It is never security + 0.
 4. **Pillar percentiles (before weighting).** Each pillar's raw score becomes a percentile among the countries that have that pillar.
@@ -94,12 +92,12 @@ overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country 
    - A test pins the formula, so the browser and the pipeline can't drift apart.
 6. **Rank** 1 is the highest risk.
 
-**Vulnerability, not wealth.** The score asks how exposed a country's finances, institutions and position are, not how rich it is. The United States, for example, scores in the risky half of the Fiscal pillar: its public debt and interest costs are high. Yet as issuer of the main reserve currency it borrows in its own currency, a buffer these indicators do not capture. GDP per capita enters only as one of four economic indicators.
+**Vulnerability, not wealth.** The score asks how exposed a country's finances, institutions and position are, not how rich it is. The United States, for example, scores in the risky half of the Fiscal pillar: its public debt and interest costs are high. Yet as issuer of the main reserve currency it borrows in its own currency, a buffer these indicators do not capture. GDP per capita is not scored at all.
 
 ## 5. Missing data and coverage
 
 - Nothing is interpolated, carried forward, or estimated by us. **Missing stays missing**, and the UI shows it as "no data."
-- **Coverage** = the share of the data-limited scored indicators the country has, which is 19 of the 23. The four security components are complete by construction and excluded. Coverage is a **badge, not an exclusion rule**; the exclusion rule is the 3-of-4-pillars minimum. A missing dependency sub-score lowers coverage, so the badge reflects it.
+- **Coverage** = the share of the data-limited scored indicators the country has, which is 18 of the 22. The four security components are complete by construction and excluded. Coverage is a **badge, not an exclusion rule**; the exclusion rule is the 3-of-4-pillars minimum. A missing dependency sub-score lowers coverage, so the badge reflects it.
 - **IMF fallback.** When the World Bank has *no* value in the window for inflation, growth or current account, the IMF WEO value is used and labelled as IMF. The fallback never replaces an old World Bank value with a newer IMF one.
 - **Staleness.** A value more than 2 years older than the run year is flagged `stale` and marked in the UI.
 
@@ -126,9 +124,9 @@ overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country 
 
 ### Trade & external dependency sub-score = the AVERAGE of four percentiles
 
-These are energy imports (% of energy use), food imports (% of merchandise imports), export concentration (UNCTAD Herfindahl index) and the top export partner's share of goods exports (UN Comtrade). Each is a percentile among countries, with higher = more dependent.
+These are trade openness (exports + imports, % of GDP), energy imports (% of energy use) and the top export partner's share of goods exports (UN Comtrade). Each is a percentile among countries, with higher = more dependent.
 - **Why the average:** these are partial, substitutable vulnerabilities. Several moderate dependencies add up, and one extreme one is real but not decisive, unlike a war. So they are averaged.
-- The sub-score needs **at least 2 of the 4** components; otherwise it is missing.
+- The sub-score needs **at least 2 of the 3** components; otherwise it is missing. Food imports and UNCTAD export concentration were used in an earlier version and are now context only.
 - If dependency is missing, the pillar uses security alone, and the coverage badge shows the gap. Missing is never treated as zero.
 
 **Trade disputes are not scored, on purpose.** Active WTO disputes since 2018 are shown in the relations view and the Geopolitics tab. A first version scored them. That made Germany's conflict pillar roughly equal to Israel's, because the US, the EU, China and India dominate WTO litigation. Dispute counts measure how litigious large trading economies are, not sovereign risk. Disputes are counted for both parties, and EU-level disputes are counted for every EU member, because the EU is the WTO party for its members.

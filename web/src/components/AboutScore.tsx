@@ -11,14 +11,14 @@ export function ScoreExplainer({ meta }: { meta: Meta }) {
       </p>
       <ol>
         <li>
-          <strong>Four pillars; every indicator in exactly one.</strong> {L.economic ?? 'Economic'} (growth, inflation,
-          unemployment, GDP per capita), {L.fiscal ?? 'Fiscal & external'} (government debt, primary balance, interest
+          <strong>Four pillars; every indicator in exactly one.</strong> {L.economic ?? 'Economic'} (inflation, growth,
+          unemployment), {L.fiscal ?? 'Fiscal & external'} (government debt, primary balance, interest
           / revenue, current account, reserves), {L.governance ?? 'Governance'} (the six World Bank WGI estimates) and{' '}
           {L.geopolitical ?? 'Geopolitical exposure'} (security &amp; sanctions, trade &amp; external dependency).
         </li>
         <li>
           <strong>Point everything the same way: higher = riskier.</strong> &quot;Higher is better&quot; indicators
-          (growth, income, reserves, balances, WGI) are flipped. Inflation is scored as its distance from{' '}
+          (growth, reserves, balances, WGI) are flipped. Inflation is scored as its distance from{' '}
           {meta.inflation_target}%, because deflation is a risk too.
         </li>
         <li>
@@ -30,8 +30,8 @@ export function ScoreExplainer({ meta }: { meta: Meta }) {
           <strong>Geopolitical exposure = ½ security + ½ dependency.</strong> Security is the <em>highest</em> of:
           own conflict deaths (log scale, 0 deaths = 0), conflict in land neighbours (capped at {meta.spillover_cap ?? 50}),
           sanctions and arms-embargo severity. Highest, so a war can&apos;t be averaged away by a clean sanctions record.
-          Dependency is the <em>average</em> of energy-import, food-import, export-concentration and top-partner
-          percentiles: several moderate dependencies add up. No dependency data → security alone.
+          Dependency is the <em>average</em> of trade-openness, top-partner and energy-import percentiles: several
+          moderate dependencies add up. No dependency data → security alone.
         </li>
         <li>
           <strong>Each pillar becomes a percentile among countries, then the weighted mean.</strong> Averaging pulls a

@@ -281,3 +281,22 @@ def test_meta_ships_help_and_benchmarks_for_every_indicator(meta):
     for d in meta["scored_indicators"] + meta["context_indicators"]:
         assert d["help"]["scale"] and d["help"]["measures"] and d["help"]["why"], d["id"]
         assert isinstance(d["benchmarks"], list)
+
+
+# ---------- final iteration, Phase 1 ----------
+
+def test_pillar_composition_as_specified(meta):
+    pil = {p: sorted(i["id"] for i in meta["scored_indicators"] if i["pillar"] == p) for p in meta["pillars"]}
+    assert pil["economic"] == sorted(["inflation", "gdp_growth", "unemployment"])
+    assert {"gov_debt", "current_account", "reserves_months"} <= set(pil["fiscal"])
+    dep = sorted(i["id"] for i in meta["scored_indicators"] if i.get("subscore") == "dependency")
+    assert dep == sorted(["trade_openness", "partner_concentration", "energy_imports"])
+
+
+def test_zero_fatality_country_scores_at_the_bottom_and_war_at_the_top(countries):
+    esp = by(countries, "ESP")
+    assert esp["indicators"]["conflict_fatalities"]["value"] == 0
+    assert esp["indicators"]["conflict_fatalities"]["score"] == 0.0     # zero risk, not a tie midpoint
+    assert esp["subscores"]["security"] <= 5                             # Spain: near 0
+    assert by(countries, "UKR")["subscores"]["security"] >= 95           # Ukraine: near 100
+    assert by(countries, "SDN")["indicators"]["conflict_fatalities"]["score"] >= 80

@@ -152,3 +152,11 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-08 | Blocs: SCO (10 members, 2 observers, 14 dialogue partners as named on the page) and CSTO (6) added from their official pages; BRICS, ASEAN, OPEC, OPEC+ **not added** | Their official pages blocked automated reading (403, DNS failure, CAPTCHA, 307 loop, 402); the rule forbids Wikidata or memory |
 | 2026-12-08 | Treaties: only the 3 whose text was read (US–KOR, US–PHL, ANZUS for AUS–USA); China–Russia, Russia–DPRK, China–DPRK and US–Japan listed as "not added" | "Add only what you can verify"; the Russian, Chinese and Japanese government pages were unreachable |
 | 2026-12-08 | Main exports fetch moved out of the build (`python -m pipeline.fetch.exports`, cached result read by the build); not shipped this session | Comtrade's public quota ran out after ~250 calls (HTTP 403, Retry-After ~17 min). Waiting would block everything else; the user asked to speed up |
+
+## Final iteration (2026-12-08)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-08 | Phase 1: Economic = inflation, growth, unemployment (GDP per capita back to context); dependency = trade openness (`NE.TRD.GNFS.ZS`, new), partner concentration, energy imports; food imports and export concentration kept as context | As specified; the conflict fix (log scale, 0 → 0) was already in place and is now tested on Spain (≈ 0) and Ukraine (≈ 100) |
+| 2026-12-08 | Effect reported, not adjusted: dropping GDP per capita moves Chad, Liberia and Sierra Leone ~100 places toward "safer" | The specification decides what is scored; VALIDATION.md states the consequence |
+
