@@ -382,3 +382,4 @@ details.pillar-sub[open] > summary .pillar-label::after { content: ' ▾'; }
 .rank-table-flip, .card-head .link-btn.small { white-space: nowrap; }
 .fx-rank { flex-basis: 100%; font-size: 11.5px; color: #cfcfcf; }
 .energy-legend { gap: 4px 8px; font-size: 11px; } .energy-legend .dot { width: 8px; height: 8px; }
+.alliance-legend { gap: 4px 10px; } .alliance-legend b { font-size: 12px; }

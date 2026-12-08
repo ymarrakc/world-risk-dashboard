@@ -14,11 +14,12 @@ import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
 import {
   colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
-  RELATION_SELF, relationShade, SURFACE, withAlpha,
+  RELATION_SELF, relationShade, withAlpha,
 } from './colors'
 import { dirLabel, KIND_LABEL, relationView } from './relations'
 import { overlayPaths } from './hatch'
 import { focusColor } from './focusMode'
+import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers } from './alliance'
 import { energyPoints, FUEL_COLORS, type EnergySitesFile } from './energy'
 import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
@@ -111,10 +112,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [countries, scoreWeights, meta.default_weights])
   const bins = useMemo(() => binsFor(measure, countries, scored), [measure, countries, scored])
 
-  const blocMembers = useMemo(() => {
-    const b = ds.alliances?.blocs.find((x) => x.id === blocId)
-    return b ? new Set(b.members.map((m) => m.iso3)) : null
-  }, [ds.alliances, blocId])
+  const bloc = useMemo(() => ds.alliances?.blocs.find((x) => x.id === blocId) ?? null, [ds.alliances, blocId])
+  const blocMembers = useMemo(() => (bloc ? new Set(bloc.members.map((m) => m.iso3)) : null), [bloc])
+  const blocStatus = useMemo(() => allianceStatus(bloc), [bloc])
 
   const nameOf = useCallback((code: string) => {
     const c = byIso.get(code)
@@ -181,11 +181,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
+    // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
+    if (bloc) return allianceColor(blocStatus.get(iso3))
     if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
-    const base = focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
-    if (blocMembers && !blocMembers.has(iso3)) return mix(base, SURFACE, 0.72)
-    return base
-  }, [shown, blocMembers, greyOthers, selected])
+    return focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
+  }, [shown, bloc, blocStatus, greyOthers, selected])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -433,16 +433,24 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <p>Oil and gas fields and coal mines (Global Energy Monitor) are not shown: GEM downloads require registration.</p></Info>
     </div>
   ) : null
+  const allianceRow = bloc ? (
+    <div className="legend-sub alliance-legend">
+      <b>{bloc.name}</b>
+      <span><i className="swatch" style={{ background: ALLIANCE_MEMBER }} /> members {fullMembers(bloc).length}</span>
+      {otherMembers(bloc).length > 0 && <span><i className="swatch" style={{ background: ALLIANCE_OTHER }} /> {[...new Set(otherMembers(bloc).map((m) => m.status.replace('_', ' ')))].join(' / ')} {otherMembers(bloc).length}</span>}
+      <Info label="alliance source" sourceId="alliances"><p>Source: {bloc.source}, as of {bloc.as_of}.</p></Info>
+    </div>
+  ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
   const legendCard = relationsOn && relView && selectedCountry ? (
-    <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf}>{modeRow}</RelationsLegend>
+    <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf}>{allianceRow}{modeRow}</RelationsLegend>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
-    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{modeRow}{conflictRow}{energyRow}</RegionCard>
+    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{allianceRow}{modeRow}{conflictRow}{energyRow}</RegionCard>
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
-      {modeRow}{conflictRow}{disputedRow}{energyRow}
+      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null

@@ -178,4 +178,5 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-08 | Step 1: BRICS, ASEAN, Arab League, OPEC from Wikipedia membership tables × Wikidata P463; the Wikipedia table wins and differences are listed (ASEAN: Wikidata adds Australia; OPEC: Wikidata keeps Angola and the UAE); Palestine flagged; Saudi Arabia shown as BRICS "disputed"; OPEC+ skipped (no Wikidata members to cross-check); BRICS partners not shown (no Wikipedia partner table) | Rule relaxed by the user; never guess |
+| 2026-12-08 | Step 2: "Alliance" dropdown (grouped: Military, Economic and trade, Political and regional, Energy; counts as "members + other"), single accent for members and a lighter shade for observers/partners/disputed, everything else greyed; overrides risk, relations and focus coloring until "None"; legend line with name, counts, shades, source + date | As specified. OPEC+ isn't listed because it couldn't be cross-checked |
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { blocLabel, groupedBlocs } from '../alliance'
 import type { Bloc } from '../types'
 
 interface Props {
@@ -36,10 +37,14 @@ export default function LayersMenu(p: Props) {
         <div className="layers-pop" role="menu">
           {p.blocs.length > 0 && (
             <label className="ctl">
-              <span>Highlight bloc</span>
-              <select value={p.blocId} onChange={(e) => p.setBlocId(e.target.value)} aria-label="Highlight a bloc">
+              <span>Alliance</span>
+              <select value={p.blocId} onChange={(e) => p.setBlocId(e.target.value)} aria-label="Alliance">
                 <option value="">None</option>
-                {p.blocs.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.members.length})</option>)}
+                {groupedBlocs(p.blocs).map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.blocs.map((b) => <option key={b.id} value={b.id}>{blocLabel(b)}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
           )}
