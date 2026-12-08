@@ -1,0 +1,281 @@
+{
+ "benchmark": {
+  "source": "OECD, Country Risk Classifications of the Participants to the Arrangement on Officially Supported Export Credits",
+  "source_url": "https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf",
+  "valid_as_of": "16 October 2026",
+  "parsed": 201,
+  "compared": 130,
+  "not_classified": [
+   "AND",
+   "AUS",
+   "AUT",
+   "BEL",
+   "BLZ",
+   "BRB",
+   "BRN",
+   "CAN",
+   "CHE",
+   "CHL",
+   "COM",
+   "CYP",
+   "CZE",
+   "DEU",
+   "DMA",
+   "DNK",
+   "ESP",
+   "EST",
+   "FIN",
+   "FRA",
+   "FSM",
+   "GBR",
+   "GRC",
+   "GRD",
+   "HRV",
+   "HUN",
+   "IRL",
+   "ISL",
+   "ISR",
+   "ITA",
+   "JPN",
+   "KIR",
+   "KNA",
+   "KOR",
+   "LCA",
+   "LIE",
+   "LTU",
+   "LUX",
+   "LVA",
+   "MAC",
+   "MCO",
+   "MHL",
+   "MLT",
+   "NLD",
+   "NOR",
+   "NRU",
+   "NZL",
+   "PLW",
+   "POL",
+   "PRT",
+   "SLB",
+   "SMR",
+   "STP",
+   "SVK",
+   "SVN",
+   "SWE",
+   "SXM",
+   "SYC",
+   "TON",
+   "TUV",
+   "USA",
+   "VCT",
+   "VUT",
+   "WSM"
+  ],
+  "spearman": {
+   "overall": 0.492,
+   "economic": 0.197,
+   "fiscal": 0.195,
+   "governance": 0.707,
+   "geopolitical": 0.211
+  },
+  "disagreements": [
+   {
+    "iso3": "ROU",
+    "name": "Romania",
+    "crc": 3,
+    "score": 71.1,
+    "gap_pct_points": 73.8,
+    "line": "The composite places Romania higher than its OECD category (3); its Economic pillar is at the 91st percentile."
+   },
+   {
+    "iso3": "MEX",
+    "name": "Mexico",
+    "crc": 3,
+    "score": 68.6,
+    "gap_pct_points": 67.7,
+    "line": "The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 95th percentile."
+   },
+   {
+    "iso3": "COL",
+    "name": "Colombia",
+    "crc": 4,
+    "score": 70.3,
+    "gap_pct_points": 61.9,
+    "line": "The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 83rd percentile."
+   },
+   {
+    "iso3": "PAN",
+    "name": "Panama",
+    "crc": 4,
+    "score": 68.7,
+    "gap_pct_points": 58.1,
+    "line": "The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 86th percentile."
+   },
+   {
+    "iso3": "BRA",
+    "name": "Brazil",
+    "crc": 4,
+    "score": 66.5,
+    "gap_pct_points": 51.2,
+    "line": "The composite places Brazil higher than its OECD category (4); its Economic pillar is at the 78th percentile."
+   },
+   {
+    "iso3": "ATG",
+    "name": "Antigua and Barbuda",
+    "crc": 7,
+    "score": 32.2,
+    "gap_pct_points": -74.2,
+    "line": "The composite places Antigua and Barbuda lower than its OECD category (7); its Economic pillar is at the 14th percentile."
+   },
+   {
+    "iso3": "TKM",
+    "name": "Turkmenistan",
+    "crc": 7,
+    "score": 35.1,
+    "gap_pct_points": -71.2,
+    "line": "The composite places Turkmenistan lower than its OECD category (7); its Economic pillar is at the 5th percentile."
+   },
+   {
+    "iso3": "TJK",
+    "name": "Tajikistan",
+    "crc": 7,
+    "score": 37.7,
+    "gap_pct_points": -68.1,
+    "line": "The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 4th percentile."
+   },
+   {
+    "iso3": "LBR",
+    "name": "Liberia",
+    "crc": 7,
+    "score": 39.1,
+    "gap_pct_points": -65.8,
+    "line": "The composite places Liberia lower than its OECD category (7); its Geopolitical exposure pillar is at the 5th percentile."
+   },
+   {
+    "iso3": "GHA",
+    "name": "Ghana",
+    "crc": 7,
+    "score": 39.8,
+    "gap_pct_points": -65.0,
+    "line": "The composite places Ghana lower than its OECD category (7); its Economic pillar is at the 33rd percentile."
+   }
+  ]
+ },
+ "stability": {
+  "drop_one": [
+   {
+    "indicator": "gdp_growth",
+    "spearman": 0.9633,
+    "moved_gt_10": 69
+   },
+   {
+    "indicator": "inflation",
+    "spearman": 0.9657,
+    "moved_gt_10": 87
+   },
+   {
+    "indicator": "unemployment",
+    "spearman": 0.9664,
+    "moved_gt_10": 70
+   },
+   {
+    "indicator": "gov_debt",
+    "spearman": 0.9844,
+    "moved_gt_10": 38
+   },
+   {
+    "indicator": "primary_balance",
+    "spearman": 0.9821,
+    "moved_gt_10": 53
+   },
+   {
+    "indicator": "interest_revenue",
+    "spearman": 0.9826,
+    "moved_gt_10": 43
+   },
+   {
+    "indicator": "current_account",
+    "spearman": 0.982,
+    "moved_gt_10": 55
+   },
+   {
+    "indicator": "reserves_months",
+    "spearman": 0.985,
+    "moved_gt_10": 47
+   },
+   {
+    "indicator": "wgi_voice_accountability",
+    "spearman": 0.9988,
+    "moved_gt_10": 0
+   },
+   {
+    "indicator": "wgi_political_stability",
+    "spearman": 0.9983,
+    "moved_gt_10": 2
+   },
+   {
+    "indicator": "wgi_government_effectiveness",
+    "spearman": 0.999,
+    "moved_gt_10": 0
+   },
+   {
+    "indicator": "wgi_regulatory_quality",
+    "spearman": 0.9988,
+    "moved_gt_10": 1
+   },
+   {
+    "indicator": "wgi_rule_of_law",
+    "spearman": 0.9994,
+    "moved_gt_10": 0
+   },
+   {
+    "indicator": "wgi_control_of_corruption",
+    "spearman": 0.9993,
+    "moved_gt_10": 0
+   },
+   {
+    "indicator": "conflict_fatalities",
+    "spearman": 0.9267,
+    "moved_gt_10": 102
+   },
+   {
+    "indicator": "neighbor_fatalities",
+    "spearman": 0.9597,
+    "moved_gt_10": 95
+   },
+   {
+    "indicator": "sanctions_senders",
+    "spearman": 0.9921,
+    "moved_gt_10": 5
+   },
+   {
+    "indicator": "arms_embargo_senders",
+    "spearman": 1.0,
+    "moved_gt_10": 0
+   },
+   {
+    "indicator": "energy_imports",
+    "spearman": 0.9697,
+    "moved_gt_10": 52
+   },
+   {
+    "indicator": "trade_openness",
+    "spearman": 0.9825,
+    "moved_gt_10": 36
+   },
+   {
+    "indicator": "partner_concentration",
+    "spearman": 0.9668,
+    "moved_gt_10": 68
+   }
+  ],
+  "perturbation": {
+   "draws": 1000,
+   "range": "each weight × U(0.8, 1.2), renormalized",
+   "median_spearman": 0.9962,
+   "min_spearman": 0.9825,
+   "median_top20_overlap": 0.95,
+   "median_bottom20_overlap": 0.95
+  }
+ }
+}

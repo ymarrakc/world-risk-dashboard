@@ -93,6 +93,67 @@ Earlier common causes:
 - **Exit frames** (`docs/validation/transitions/fx_exit_*.jpg`, Canada, 0/0.3/0.6/1.0 s) show whole shapes. Greying is a color change only, so the polygon set never changes on enter or exit.
 - **10 countries in a row** at 1024×768 and 1440×900: no console errors, no panel layout shift.
 
+## External benchmark and stability (final iteration, phase 6)
+
+**Benchmark: OECD Country Risk Classification** (valid as of 16 October 2026, [PDF](https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf)).
+- The OECD CRC (0 = lowest risk, 7 = highest) is an openly published, official sovereign-risk classification.
+- The rating agencies' sovereign ratings are not openly published as a dataset, so they were not used, and no paid site was scraped. The CRC is a country-risk classification, not a credit rating.
+- High-income OECD countries are not classified ("-") and are left out rather than guessed.
+- 201 rows parsed, 130 countries compared.
+
+| Spearman ρ with the CRC | Overall | Economic | Fiscal & external | Governance | Geopolitical |
+|---|---|---|---|---|---|
+| | 0.49 | 0.20 | 0.20 | 0.71 | 0.21 |
+
+![Composite score vs OECD CRC](docs/validation/crc_scatter.svg)
+
+The composite agrees in direction with the OECD classification (moderate correlation). Governance tracks it most closely. The other pillars measure things the CRC weighs differently, such as cyclical conditions, trade dependency and neighbour spillover. **Largest disagreements** (rank-percentile gap):
+- The composite places Romania higher than its OECD category (3); its Economic pillar is at the 91st percentile.
+- The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 95th percentile.
+- The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 83rd percentile.
+- The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 86th percentile.
+- The composite places Brazil higher than its OECD category (4); its Economic pillar is at the 78th percentile.
+- The composite places Antigua and Barbuda lower than its OECD category (7); its Economic pillar is at the 14th percentile.
+- The composite places Turkmenistan lower than its OECD category (7); its Economic pillar is at the 5th percentile.
+- The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 4th percentile.
+- The composite places Liberia lower than its OECD category (7); its Geopolitical exposure pillar is at the 5th percentile.
+- The composite places Ghana lower than its OECD category (7); its Economic pillar is at the 33rd percentile.
+
+**Stability: drop one indicator.** Each indicator is removed in turn and the score recomputed: Spearman ρ with the baseline, and the number of countries that move more than 10 ranks.
+
+| Dropped indicator | ρ with baseline | Countries moving > 10 ranks |
+|---|---|---|
+| conflict_fatalities | 0.927 | 102 |
+| neighbor_fatalities | 0.960 | 95 |
+| gdp_growth | 0.963 | 69 |
+| inflation | 0.966 | 87 |
+| unemployment | 0.966 | 70 |
+| partner_concentration | 0.967 | 68 |
+| energy_imports | 0.970 | 52 |
+| current_account | 0.982 | 55 |
+| primary_balance | 0.982 | 53 |
+| trade_openness | 0.983 | 36 |
+| interest_revenue | 0.983 | 43 |
+| gov_debt | 0.984 | 38 |
+| reserves_months | 0.985 | 47 |
+| sanctions_senders | 0.992 | 5 |
+| wgi_political_stability | 0.998 | 2 |
+| wgi_voice_accountability | 0.999 | 0 |
+| wgi_regulatory_quality | 0.999 | 1 |
+| wgi_government_effectiveness | 0.999 | 0 |
+| wgi_control_of_corruption | 0.999 | 0 |
+| wgi_rule_of_law | 0.999 | 0 |
+| arms_embargo_senders | 1.000 | 0 |
+
+**Stability: 1,000 weight perturbations** (each pillar weight × U(0.8, 1.2), renormalized):
+- median Spearman ρ 0.996 (minimum 0.983)
+- median top-20 overlap 95%
+- median bottom-20 overlap 95%
+
+The ranking is robust to reasonable disagreement about the weights. It is most sensitive to the conflict-deaths indicator, which drives the security sub-score.
+
+Reproduce: `python -m pipeline.validation.robustness`. Tests: `pipeline/tests/test_validation.py`.
+
 ## Bugs and data problems caught by validation
 
 These were found by the checks above, or by inspecting the output, while the project was being built. None was found by luck.
