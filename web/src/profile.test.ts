@@ -1,0 +1,74 @@
+// Steps 3–5: economic profile, currency line, treaty partners.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { CurrencyLine, ProfileBody, RENT_IDS } from './components/ProfileSections'
+import { buildMeasures } from './measures'
+import { currencyKind, fxChange, significantRents } from './profile'
+import type { Country, Meta, TreatiesFile } from './types'
+
+const DATA = join(__dirname, '..', 'public', 'data')
+const meta = JSON.parse(readFileSync(join(DATA, 'meta.json'), 'utf8')) as Meta
+const countries = (JSON.parse(readFileSync(join(DATA, 'countries.json'), 'utf8')) as { countries: Country[] }).countries
+const treaties = JSON.parse(readFileSync(join(DATA, 'treaties.json'), 'utf8')) as TreatiesFile
+const by = (iso: string) => countries.find((c) => c.iso3 === iso)!
+const defs = [...meta.context_indicators, ...meta.scored_indicators]
+
+describe('currency', () => {
+  it('change vs USD: rate 100 -> 200 per US$ = the currency lost 50%; needs the exact earlier year', () => {
+    expect(fxChange([[2020, 100], [2025, 200]], 5)!.pct).toBeCloseTo(-50, 9)
+    expect(fxChange([[2024, 2], [2025, 1]], 1)!.pct).toBeCloseTo(100, 9)
+    expect(fxChange([[2019, 100], [2025, 200]], 5)).toBeNull() // no interpolation
+  })
+
+  it('euro users and dollarized economies get a note, not a trend', () => {
+    expect(currencyKind(by('DEU'))).toBe('euro')
+    expect(currencyKind(by('ECU'))).toBe('usd')
+    expect(currencyKind(by('BRA'))).toBe('own')
+    const fx = defs.find((d) => d.id === 'fx_rate')
+    expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('DEU'), fx }))).toMatch(/shared currency \(euro\)/)
+    expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('ECU'), fx }))).toMatch(/uses the US dollar/)
+    expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('BRA'), fx }))).toMatch(/1 USD =.*1y.*5y.*10y/)
+  })
+
+  it('the 5-year currency measure is null for euro and dollar users and never ranks by value per unit', () => {
+    const m = buildMeasures(meta).find((x) => x.id === 'fx_change_5y')!
+    expect(m.value(by('DEU'), new Map())).toBeNull()
+    expect(m.value(by('ECU'), new Map())).toBeNull()
+    expect(m.unit).toBe('%')
+    expect(m.note).toMatch(/stability, not strength/)
+  })
+})
+
+describe('economic profile', () => {
+  it('natural resources: only items ≥ 1% of GDP, largest first, at most 4', () => {
+    const ids = RENT_IDS.map((id) => ({ id, label: id }))
+    for (const c of countries) {
+      const r = significantRents(c, ids)
+      expect(r.length).toBeLessThanOrEqual(4)
+      for (const x of r) expect(x.v!.value).toBeGreaterThanOrEqual(1)
+      for (let i = 1; i < r.length; i++) expect(r[i - 1].v!.value).toBeGreaterThanOrEqual(r[i].v!.value)
+    }
+    expect(significantRents(by('SAU'), ids)[0].id).toBe('rent_oil')
+  })
+
+  it('renders exports, sectors, resources and military spending (marked not scored, SIPRI credited)', () => {
+    const html = renderToStaticMarkup(createElement(ProfileBody, { c: by('SAU'), defs }))
+    for (const s of ['Main exports', 'Key sectors', 'Natural resources', 'Military spending', 'not scored']) expect(html).toContain(s)
+    if (by('SAU').exports) expect(by('SAU').exports!.items.length).toBeGreaterThan(0)
+  })
+})
+
+describe('treaty partners', () => {
+  it('every treaty has parties, clause, quote, source and as-of; unverified ones are listed as not added', () => {
+    for (const t of treaties.treaties) {
+      expect(t.parties.length).toBeGreaterThanOrEqual(2)
+      expect(t.quote.length).toBeGreaterThan(40); expect(t.article).toMatch(/^Article/)
+      expect(t.source_url).toMatch(/^https:\/\//); expect(t.as_of).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      for (const p of t.parties) expect(countries.some((c) => c.iso3 === p), p).toBe(true)
+    }
+    expect(treaties.not_added.map((n) => n.pair)).toEqual(expect.arrayContaining(['China–Russia', 'Russia–DPRK', 'China–DPRK']))
+  })
+})

@@ -1,6 +1,7 @@
 // Everything the globe can be colored by.
 import type { Bins, RampId } from './colors'
 import { linearBins, quantileBins } from './colors'
+import { currencyKind, fxChange } from './profile'
 import type { Country, IndicatorDef, Meta, PillarId } from './types'
 import type { Scored } from './score'
 
@@ -78,6 +79,15 @@ export function buildMeasures(meta: Meta): Measure[] {
   const groupOf = (p: PillarId) => label(p)
   for (const def of meta.scored_indicators) out.push(indicatorMeasure(def, groupOf(def.pillar!), true, meta.inflation_target))
   for (const def of meta.context_indicators) out.push(indicatorMeasure(def, 'Context', false, meta.inflation_target))
+  if (meta.context_indicators.some((d) => d.id === 'fx_rate')) {
+    out.push({
+      id: 'fx_change_5y', label: 'Currency change vs USD (5-year)', group: 'Context', unit: '%', kind: 'raw', ramp: 'risk_reversed',
+      note: 'Change in the currency\'s US-dollar value over 5 years; measures stability, not strength. Euro and US-dollar users: no own trend',
+      value: (c) => (currencyKind(c) === 'own' ? fxChange(c.history.fx_rate, 5)?.pct ?? null : null),
+      year: (c) => c.indicators.fx_rate?.year ?? null,
+      source: (c) => c.indicators.fx_rate?.source ?? null,
+    })
+  }
   return out
 }
 

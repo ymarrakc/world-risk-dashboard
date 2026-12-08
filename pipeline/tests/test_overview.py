@@ -123,3 +123,38 @@ def test_shipped_languages_are_national_level(countries):
     assert not {"Hawaiian", "Chamorro", "Carolinian", "Samoan"} & set(usa)
     assert "Catalan" not in countries["ESP"]["facts"]["languages"]
     assert countries["RUS"]["facts"]["languages"] == ["Russian"]
+
+
+# ---------- Steps 3–5: economic profile, currency, treaties ----------
+
+def test_military_spending_ships_latest_value_only_with_sipri_terms(countries):
+    import json
+    from pipeline.config import OUTPUT_DIR
+    meta = json.loads((OUTPUT_DIR / "meta.json").read_text(encoding="utf-8"))
+    for k in ("mil_gdp", "mil_usd"):
+        assert any(s["indicator"] == k and "SIPRI" in (s["license"] or "") for s in meta["sources"]), k
+        for c in countries.values():
+            assert c["history"].get(k, []) == [], (c["iso3"], k)  # SIPRI fair use: no time series
+    assert "mil_gdp" not in {i["id"] for i in meta["scored_indicators"]}
+
+
+def test_main_exports_are_top_chapters_with_valid_shares(countries):
+    have = [c for c in countries.values() if c.get("exports")]
+    if not have:
+        pytest.skip("main exports not fetched yet (run python -m pipeline.fetch.exports)")
+    assert len(have) >= 100
+    for c in have:
+        e = c["exports"]
+        shares = [x["share"] for x in e["items"]]
+        assert 1 <= len(shares) <= 5 and shares == sorted(shares, reverse=True) and sum(shares) <= 100.01, c["iso3"]
+        assert e["source_url"].startswith("https://") and e["as_of"] and 2015 <= e["year"] <= 2026
+    assert countries["SAU"]["exports"]["items"][0]["hs"] == "27"  # mineral fuels
+
+
+def test_treaties_have_primary_source_and_verified_clause():
+    import json
+    from pipeline.config import OUTPUT_DIR
+    t = json.loads((OUTPUT_DIR / "treaties.json").read_text(encoding="utf-8"))
+    for x in t["treaties"]:
+        assert x["source_url"].startswith("https://") and x["as_of"] and x["quote"] and x["article"].startswith("Article")
+    assert {n["pair"] for n in t["not_added"]} >= {"China–Russia", "Russia–DPRK", "China–DPRK"}

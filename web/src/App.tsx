@@ -439,7 +439,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {selectedCountryountry && !territory && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} nameOf={nameOf} ready={!transitioning}
+          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 

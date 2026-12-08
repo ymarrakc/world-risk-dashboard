@@ -22,9 +22,9 @@ describe('Overview (Phase 4)', () => {
       const html = renderToStaticMarkup(createElement(KeyFacts, { c, context: factDefs }))
       expect(html).toContain('Capital')
       for (const cap of c.facts?.capital ?? []) expect(html, c.iso3).toContain(esc(cap))
-      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes' && x.group !== 'solvency')) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
+      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes' && !x.group)) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
       expect(html).not.toContain('WTO disputes')                       // not a key fact
-      expect(html).toContain('About: languages and currency')           // source sits behind ⓘ
+      expect(html).toContain('About: official languages')           // source sits behind ⓘ
       expect(html).toMatch(/<summary>More facts<\/summary>/)            // everything past the headline is collapsed
     }
   })

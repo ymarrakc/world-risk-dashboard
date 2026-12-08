@@ -207,7 +207,25 @@ export interface AlliancesFile {
   blocs: Bloc[]
 }
 
+export interface Treaty {
+  id: string
+  parties: string[]
+  title: string
+  signed: string
+  in_force: string | null
+  clause_type: string
+  article: string
+  quote: string
+  status: string
+  source: string
+  source_url: string
+  as_of: string
+}
+
+export interface TreatiesFile { treaties: Treaty[]; not_added: { pair: string; title: string; reason: string }[] }
+
 export interface Dataset {
+  treaties?: TreatiesFile | null
   meta: Meta
   countries: Country[]
   geo: { type: 'FeatureCollection'; features: GeoFeature[] }

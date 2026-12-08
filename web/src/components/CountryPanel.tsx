@@ -7,9 +7,10 @@ import {
   type PeerGroup,
 } from '../stats'
 import type {
-  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile,
+  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile, TreatiesFile,
 } from '../types'
 import Info from './Info'
+import { CurrencyLine, ProfileBody } from './ProfileSections'
 import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
 
@@ -22,6 +23,7 @@ interface Props {
   scored: Scored | undefined
   relations: RelationsFile | null
   alliances: AlliancesFile | null
+  treaties?: TreatiesFile | null
   nameOf: (code: string) => string
   tab: Tab
   setTab: (t: Tab) => void
@@ -205,14 +207,14 @@ export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }
         </div>
         {head.map((d) => <Fact key={d.id} d={d} c={c} />)}
       </div>
+      <CurrencyLine c={c} fx={byId.get('fx_rate')} />
       <Section title="More facts">
         <div className="facts-grid">{rest.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
         {f && (
           <div className="facts-line">
             <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages)
               : <em className="muted">not listed at national level</em>}</span>
-            <span><span className="muted">Currency:</span> {f.currency.length ? listText(f.currency, 2) : <em className="muted">not listed</em>}</span>
-            <Info label="languages and currency" sourceId="facts">
+            <Info label="official languages" sourceId="facts">
               <p>Per Wikidata, as of {f.as_of}. Official languages are national-level statements only: languages official
                 only in a region or territory (e.g. Hawaiian in the US) are left out. When none is recorded at national level,
                 none is shown.</p>
@@ -308,6 +310,7 @@ export default function CountryPanel(p: Props) {
   const label = (pl: string) => meta.pillar_labels?.[pl as keyof typeof meta.pillar_labels] ?? PILLAR_FALLBACK[pl] ?? pl
   const factDefs = [...meta.context_indicators, ...meta.scored_indicators]
   const solvency = meta.context_indicators.filter((d) => d.group === 'solvency')
+  const treaties = (p.treaties?.treaties ?? []).filter((t) => t.parties.includes(c.iso3))
   const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
   const wars = useMemo(() => (p.relations?.relations ?? []).filter((r) => r.type === 'armed_conflict' && r.status === 'active'
     && (r.from === c.iso3 || r.to === c.iso3)), [c.iso3, p.relations])
@@ -442,6 +445,9 @@ export default function CountryPanel(p: Props) {
             {ready ? (
               <>
                 <KeyFacts c={c} context={factDefs} />
+                <Section title="Economic profile" summary="exports, sectors, resources, military spending">
+                  <ProfileBody c={c} defs={factDefs} />
+                </Section>
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}
@@ -530,6 +536,20 @@ export default function CountryPanel(p: Props) {
           ) : <p className="muted">Relations data not loaded.</p>
         )}
 
+        {ready && p.tab === 'alliances' && treaties.length > 0 && (
+          <div className="treaties">
+            <div className="prof-title">Treaty partners <Info label="treaties" sourceId="treaties"><p>Bilateral and plurilateral defence treaties, added only where the treaty text could be read from a primary source.
+              The clause type and article are quoted from the text; status is what the text and source state. Context only.</p>
+              {(p.treaties?.not_added.length ?? 0) > 0 && <p className="muted">Not added (text not verifiable): {p.treaties!.not_added.map((n) => n.pair).join(', ')}.</p>}</Info></div>
+            {treaties.map((t) => (
+              <div key={t.id} className="treaty-line">
+                <b>{t.parties.filter((x) => x !== c.iso3).map((x) => p.nameOf(x)).join(', ')}</b>
+                <span className="muted"> · {t.clause_type} ({t.article}) · signed {t.signed.slice(0, 4)}{t.in_force ? `, in force ${t.in_force.slice(0, 4)}` : ''}</span>{' '}
+                <Info label={t.title} sourceId="treaties"><p><b>{t.title}</b></p><p>{t.article}: &ldquo;{t.quote}&rdquo;</p><p>{t.status}</p><SrcNote source={t.source} asOf={t.as_of} /></Info>
+              </div>
+            ))}
+          </div>
+        )}
         {ready && p.tab === 'alliances' && (
           p.alliances ? (
             blocs.length ? (

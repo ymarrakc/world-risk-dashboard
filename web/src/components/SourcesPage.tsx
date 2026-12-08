@@ -46,6 +46,8 @@ export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'allianc
     row('migration', 'Migration and diaspora', 'migration (emigrants / immigrants)', 'UN DESA mid-2024 migrant stock, top 5 corridors'),
     row('relations', 'Sanctions, embargoes, interstate conflict, WTO disputes', 'sanctions / embargoes', 'Relations view and Geopolitics tab; UCDP interstate dyads, WTO since 2018'),
     row('alliances', 'Bloc memberships', 'alliances', 'Official member lists; context only'),
+    row('treaties', 'Treaty partners (defence treaties)', 'treaties', 'Only treaties whose text was read from a primary source; see data/curated/treaties.json'),
+    row('exports', 'Main exports (HS chapters)', 'main exports', 'Top 5 HS chapters, % of goods exports; UN Comtrade'),
     row('geometry', 'Country shapes', 'geometry', 'Natural Earth 110m; Morocco clipped at 27°40′N'),
     row('regions', 'Sub-national regions and cities', 'admin1 regions + cities', 'Natural Earth admin-1 10m and populated places'),
     row('regional_density', 'Regional population density (US, Canada)', 'regional population density (USA)',

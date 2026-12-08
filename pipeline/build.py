@@ -36,6 +36,7 @@ from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, d
 from pipeline.fetch.un_members import norm_name
 from pipeline.fetch.wgi import fetch_wgi
 from pipeline.fetch.comtrade import LICENSE as COMTRADE_LICENSE, fetch_partner_concentration
+from pipeline.fetch.exports import SOURCE as EXPORTS_SOURCE, PAGE as EXPORTS_PAGE, load_cached as load_exports
 from pipeline.fetch.unctad import LICENSE as UNCTAD_LICENSE, fetch_export_concentration
 from pipeline.fetch.migration import M49_URL, parse_m49
 from pipeline.http import fetch_text as _fetch_text
@@ -99,6 +100,9 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
         primary = fetch_series(ind, refresh, universe)
         fallback = fetch_weo(ind["fallback"], refresh=refresh) if ind.get("fallback") else None
         records[ind["id"]] = latest_records(primary, universe, run_year, fallback=fallback)
+        if ind.get("history") is False:  # e.g. SIPRI fair use: ship only the latest value
+            for rec in records[ind["id"]].values():
+                rec["history"] = []
         if ind["source"] == "comtrade":  # name the top partner (ISO3 or Comtrade partner code)
             partner = {(r["iso3"], r["year"]): r["partner"] for r in primary["rows"]}
             for iso, rec in records[ind["id"]].items():
@@ -110,7 +114,7 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
             sources.append({"indicator": ind["id"], "code": s["code"], "source": s["source"],
                             "source_url": s["source_url"], "api_url": s["api_url"],
                             "as_of": s["as_of"],
-                            "license": LICENSES.get(s["source"]) or (UNCTAD_LICENSE if ind["source"] == "unctad" else COMTRADE_LICENSE if ind["source"] == "comtrade" else None),
+                            "license": ind.get("license") or LICENSES.get(s["source"]) or (UNCTAD_LICENSE if ind["source"] == "unctad" else COMTRADE_LICENSE if ind["source"] == "comtrade" else None),
                             "role": "fallback" if s is fallback else "primary"})
     return records, sources
 
@@ -297,10 +301,12 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching key facts (Wikidata) and migration (UN DESA) ...")
     facts = fetch_facts(universe)
     migration = fetch_migration(universe)
+    exports = load_exports()  # filled by `python -m pipeline.fetch.exports` (slow, rate-limited; run separately)
     countries = assemble(un, records, scored, regimes,
                          extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
                                         "neighbours": conflict["neighbours"],
-                                        "region": regions, "facts": facts, "migration": migration})
+                                        "region": regions, "facts": facts, "migration": migration,
+                                        "exports": exports})
 
     any_regime = next(iter(regimes.values()), {})
     meta = {
@@ -331,6 +337,11 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "source_url": "https://www.wikidata.org/", "as_of": today.isoformat(), "license": "CC0", "role": "context"},
             {"indicator": "migration (emigrants / immigrants)", "source": DESA_SOURCE, "source_url": DESA_PAGE,
              "as_of": next(iter(migration.values()))["as_of"], "license": DESA_LICENSE, "role": "context"},
+            {"indicator": "main exports", "source": EXPORTS_SOURCE, "source_url": EXPORTS_PAGE,
+             "as_of": today.isoformat(), "license": "UN Comtrade terms of use (free public data, attribution)", "role": "context"},
+            {"indicator": "treaties", "source": "Treaty texts (see data/curated/treaties.json)",
+             "source_url": "https://avalon.law.yale.edu/subject_menus/20th.asp", "as_of": "2026-12-08",
+             "license": "Public-domain treaty texts", "role": "context"},
             {"indicator": "admin1 regions + cities", "source": admin1["source"], "source_url": admin1["source_url"],
              "as_of": admin1["as_of"], "license": "Public domain", "role": "map"},
             {"indicator": "regional population density (USA)", "source": "US Census Bureau, 2020 Census",
@@ -368,6 +379,8 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     write_json(output_dir / "small_states.json", {"source": geo_prov, "points": points})
     write_json(output_dir / "relations.json", conflict["relations_file"])
     write_json(output_dir / "conflict_events.json", conflict["conflict_file"])
+    treaties = json.loads((config.CURATED_DIR / "treaties.json").read_text(encoding="utf-8"))
+    write_json(output_dir / "treaties.json", {"treaties": treaties["treaties"], "not_added": treaties["not_added"]})
     write_json(output_dir / "alliances.json", {"generated_at": conflict["alliances"]["generated_at"],
                                                "blocs": conflict["alliances"]["blocs"],
                                                "report": conflict["alliances"]["report"]})

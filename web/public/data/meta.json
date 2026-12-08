@@ -651,6 +651,175 @@
    },
    "short": "Debt service",
    "benchmarks": []
+  },
+  {
+   "id": "agri_share",
+   "label": "Agriculture, value added (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NV.AGR.TOTL.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value added by agriculture, forestry and fishing.",
+    "why": "Shows the structure of the economy; not part of the score."
+   },
+   "short": "Agriculture",
+   "benchmarks": []
+  },
+  {
+   "id": "industry_share",
+   "label": "Industry incl. construction, value added (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NV.IND.TOTL.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value added by industry, including mining, manufacturing, construction, electricity, water and gas.",
+    "why": "Structure of the economy; not part of the score."
+   },
+   "short": "Industry",
+   "benchmarks": []
+  },
+  {
+   "id": "services_share",
+   "label": "Services, value added (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NV.SRV.TOTL.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value added by services.",
+    "why": "Structure of the economy; not part of the score."
+   },
+   "short": "Services",
+   "benchmarks": []
+  },
+  {
+   "id": "rent_oil",
+   "label": "Oil rents (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NY.GDP.PETR.RT.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value of crude oil production minus its cost.",
+    "why": "Resource dependence; the World Bank series ends in 2021."
+   },
+   "short": "Oil",
+   "benchmarks": []
+  },
+  {
+   "id": "rent_gas",
+   "label": "Natural gas rents (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NY.GDP.NGAS.RT.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value of natural gas production minus its cost.",
+    "why": "Resource dependence; the series ends in 2021."
+   },
+   "short": "Gas",
+   "benchmarks": []
+  },
+  {
+   "id": "rent_coal",
+   "label": "Coal rents (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NY.GDP.COAL.RT.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value of coal production minus its cost.",
+    "why": "Resource dependence; the series ends in 2021."
+   },
+   "short": "Coal",
+   "benchmarks": []
+  },
+  {
+   "id": "rent_minerals",
+   "label": "Mineral rents (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NY.GDP.MINR.RT.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Value of production of tin, gold, lead, zinc, iron, copper, nickel, silver, bauxite and phosphate minus cost.",
+    "why": "Resource dependence; the series ends in 2021."
+   },
+   "short": "Minerals",
+   "benchmarks": []
+  },
+  {
+   "id": "rent_forest",
+   "label": "Forest rents (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "NY.GDP.FRST.RT.ZS",
+   "group": "profile",
+   "help": {
+    "scale": "% of GDP · context only",
+    "measures": "Roundwood harvest value minus its cost.",
+    "why": "Resource dependence; the series ends in 2021."
+   },
+   "short": "Forest",
+   "benchmarks": []
+  },
+  {
+   "id": "mil_gdp",
+   "label": "Military expenditure (% of GDP)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "MS.MIL.XPND.GD.ZS",
+   "group": "profile",
+   "history": false,
+   "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)",
+   "help": {
+    "scale": "% of GDP · context only, NOT scored",
+    "measures": "Military expenditure (SIPRI definition) as a share of GDP.",
+    "why": "Context only. Information from the Stockholm International Peace Research Institute (SIPRI), https://www.sipri.org/databases/milex."
+   },
+   "short": "Military, % GDP",
+   "benchmarks": []
+  },
+  {
+   "id": "mil_usd",
+   "label": "Military expenditure (current US$)",
+   "unit": "US$",
+   "source": "worldbank",
+   "code": "MS.MIL.XPND.CD",
+   "group": "profile",
+   "history": false,
+   "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)",
+   "help": {
+    "scale": "current US$ · context only, NOT scored",
+    "measures": "Military expenditure in current US dollars.",
+    "why": "Context only. Information from SIPRI, https://www.sipri.org/databases/milex."
+   },
+   "short": "Military, US$",
+   "benchmarks": []
+  },
+  {
+   "id": "fx_rate",
+   "label": "Official exchange rate (local currency per US$, period average)",
+   "unit": "per US$",
+   "source": "worldbank",
+   "code": "PA.NUS.FCRF",
+   "group": "profile",
+   "help": {
+    "scale": "local currency units per US$ · context only",
+    "measures": "Official exchange rate, annual average, as reported by national authorities.",
+    "why": "Shows currency stability over time; value per unit is not strength. Not part of the score."
+   },
+   "short": "1 USD =",
+   "benchmarks": []
   }
  ],
  "sources": [
@@ -965,6 +1134,116 @@
    "role": "primary"
   },
   {
+   "indicator": "agri_share",
+   "code": "NV.AGR.TOTL.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NV.AGR.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "industry_share",
+   "code": "NV.IND.TOTL.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NV.IND.TOTL.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NV.IND.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "services_share",
+   "code": "NV.SRV.TOTL.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NV.SRV.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "rent_oil",
+   "code": "NY.GDP.PETR.RT.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PETR.RT.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PETR.RT.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "rent_gas",
+   "code": "NY.GDP.NGAS.RT.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.NGAS.RT.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.NGAS.RT.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "rent_coal",
+   "code": "NY.GDP.COAL.RT.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.COAL.RT.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.COAL.RT.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "rent_minerals",
+   "code": "NY.GDP.MINR.RT.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.MINR.RT.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MINR.RT.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "rent_forest",
+   "code": "NY.GDP.FRST.RT.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.FRST.RT.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.FRST.RT.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "mil_gdp",
+   "code": "MS.MIL.XPND.GD.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/MS.MIL.XPND.GD.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.XPND.GD.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)",
+   "role": "primary"
+  },
+  {
+   "indicator": "mil_usd",
+   "code": "MS.MIL.XPND.CD",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/MS.MIL.XPND.CD",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.XPND.CD?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)",
+   "role": "primary"
+  },
+  {
+   "indicator": "fx_rate",
+   "code": "PA.NUS.FCRF",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/PA.NUS.FCRF?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "conflict_fatalities",
    "source": "UCDP Georeferenced Event Dataset (GED 26.1)",
    "source_url": "https://ucdp.uu.se/downloads/",
@@ -1058,6 +1337,22 @@
    "source_url": "https://www.un.org/development/desa/pd/content/international-migrant-stock",
    "as_of": "2026-12-07",
    "license": "CC BY 3.0 IGO",
+   "role": "context"
+  },
+  {
+   "indicator": "main exports",
+   "source": "UN Comtrade (public API), exports by HS chapter",
+   "source_url": "https://comtradeplus.un.org/",
+   "as_of": "2026-12-08",
+   "license": "UN Comtrade terms of use (free public data, attribution)",
+   "role": "context"
+  },
+  {
+   "indicator": "treaties",
+   "source": "Treaty texts (see data/curated/treaties.json)",
+   "source_url": "https://avalon.law.yale.edu/subject_menus/20th.asp",
+   "as_of": "2026-12-08",
+   "license": "Public-domain treaty texts",
    "role": "context"
   },
   {
@@ -1346,7 +1641,7 @@
   "countries": 193,
   "scored": 192,
   "insufficient": 1,
-  "stale_values": 207,
+  "stale_values": 1185,
   "fallback_values": 20
  }
 }

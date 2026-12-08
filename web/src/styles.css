@@ -377,3 +377,5 @@ details.pillar-sub[open] > summary .pillar-label::after { content: ' ▾'; }
 .prof-inline { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; }
 .fx-ch { display: inline-flex; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .fx-ch .neg { color: #f0a46a; } .fx-ch .pos { color: #9fd3a8; }
+.treaties { margin-bottom: 10px; }
+.treaty-line { font-size: 12.5px; margin: 3px 0; }

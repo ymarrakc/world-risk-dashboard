@@ -157,6 +157,23 @@ CONTEXT_INDICATORS = [
      "source": "worldbank", "code": "DT.DOD.DSTC.IR.ZS", "group": "solvency", "direction": "higher_worse"},
     {"id": "debt_service_exports", "label": "External debt service (% of exports)", "unit": "%", "source": "worldbank",
      "code": "DT.TDS.DECT.EX.ZS", "group": "solvency", "direction": "higher_worse"},
+    # Economic profile (Overview, collapsed; context only)
+    {"id": "agri_share", "label": "Agriculture, value added (% of GDP)", "unit": "%", "source": "worldbank", "code": "NV.AGR.TOTL.ZS", "group": "profile"},
+    {"id": "industry_share", "label": "Industry incl. construction, value added (% of GDP)", "unit": "%", "source": "worldbank", "code": "NV.IND.TOTL.ZS", "group": "profile"},
+    {"id": "services_share", "label": "Services, value added (% of GDP)", "unit": "%", "source": "worldbank", "code": "NV.SRV.TOTL.ZS", "group": "profile"},
+    {"id": "rent_oil", "label": "Oil rents (% of GDP)", "unit": "%", "source": "worldbank", "code": "NY.GDP.PETR.RT.ZS", "group": "profile"},
+    {"id": "rent_gas", "label": "Natural gas rents (% of GDP)", "unit": "%", "source": "worldbank", "code": "NY.GDP.NGAS.RT.ZS", "group": "profile"},
+    {"id": "rent_coal", "label": "Coal rents (% of GDP)", "unit": "%", "source": "worldbank", "code": "NY.GDP.COAL.RT.ZS", "group": "profile"},
+    {"id": "rent_minerals", "label": "Mineral rents (% of GDP)", "unit": "%", "source": "worldbank", "code": "NY.GDP.MINR.RT.ZS", "group": "profile"},
+    {"id": "rent_forest", "label": "Forest rents (% of GDP)", "unit": "%", "source": "worldbank", "code": "NY.GDP.FRST.RT.ZS", "group": "profile"},
+    # SIPRI data via the World Bank: SIPRI fair use = non-commercial and < 10% of a data set, so only
+    # the latest year is shipped (no history) with SIPRI's credit line.
+    {"id": "mil_gdp", "label": "Military expenditure (% of GDP)", "unit": "%", "source": "worldbank", "code": "MS.MIL.XPND.GD.ZS",
+     "group": "profile", "history": False, "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)"},
+    {"id": "mil_usd", "label": "Military expenditure (current US$)", "unit": "US$", "source": "worldbank", "code": "MS.MIL.XPND.CD",
+     "group": "profile", "history": False, "license": "SIPRI terms and conditions (fair use: non-commercial, < 10% of the data set)"},
+    {"id": "fx_rate", "label": "Official exchange rate (local currency per US$, period average)", "unit": "per US$",
+     "source": "worldbank", "code": "PA.NUS.FCRF", "group": "profile"},
 ]
 
 # Short labels for the compact Overview grid.
@@ -165,6 +182,9 @@ SHORT_LABELS = {
     "gdp_usd": "GDP", "pop_density": "Density", "gdp_per_capita": "GDP per capita",
     "external_debt_gni": "External debt", "short_term_debt_reserves": "ST debt / reserves",
     "debt_service_exports": "Debt service",
+    "agri_share": "Agriculture", "industry_share": "Industry", "services_share": "Services",
+    "rent_oil": "Oil", "rent_gas": "Gas", "rent_coal": "Coal", "rent_minerals": "Minerals", "rent_forest": "Forest",
+    "mil_gdp": "Military, % GDP", "mil_usd": "Military, US$", "fx_rate": "1 USD =",
     "life_expectancy": "Life expectancy", "urban_population": "Urban population", "area_km2": "Area",
 }
 
@@ -325,6 +345,17 @@ INDICATOR_HELP = {
     "area_km2": {"scale": "km², land and inland water · context only",
                  "measures": "Total surface area of the country, including inland water bodies.",
                  "why": "Context; not part of the score."},
+    "agri_share": {"scale": "% of GDP · context only", "measures": "Value added by agriculture, forestry and fishing.", "why": "Shows the structure of the economy; not part of the score."},
+    "industry_share": {"scale": "% of GDP · context only", "measures": "Value added by industry, including mining, manufacturing, construction, electricity, water and gas.", "why": "Structure of the economy; not part of the score."},
+    "services_share": {"scale": "% of GDP · context only", "measures": "Value added by services.", "why": "Structure of the economy; not part of the score."},
+    "rent_oil": {"scale": "% of GDP · context only", "measures": "Value of crude oil production minus its cost.", "why": "Resource dependence; the World Bank series ends in 2021."},
+    "rent_gas": {"scale": "% of GDP · context only", "measures": "Value of natural gas production minus its cost.", "why": "Resource dependence; the series ends in 2021."},
+    "rent_coal": {"scale": "% of GDP · context only", "measures": "Value of coal production minus its cost.", "why": "Resource dependence; the series ends in 2021."},
+    "rent_minerals": {"scale": "% of GDP · context only", "measures": "Value of production of tin, gold, lead, zinc, iron, copper, nickel, silver, bauxite and phosphate minus cost.", "why": "Resource dependence; the series ends in 2021."},
+    "rent_forest": {"scale": "% of GDP · context only", "measures": "Roundwood harvest value minus its cost.", "why": "Resource dependence; the series ends in 2021."},
+    "mil_gdp": {"scale": "% of GDP · context only, NOT scored", "measures": "Military expenditure (SIPRI definition) as a share of GDP.", "why": "Context only. Information from the Stockholm International Peace Research Institute (SIPRI), https://www.sipri.org/databases/milex."},
+    "mil_usd": {"scale": "current US$ · context only, NOT scored", "measures": "Military expenditure in current US dollars.", "why": "Context only. Information from SIPRI, https://www.sipri.org/databases/milex."},
+    "fx_rate": {"scale": "local currency units per US$ · context only", "measures": "Official exchange rate, annual average, as reported by national authorities.", "why": "Shows currency stability over time; value per unit is not strength. Not part of the score."},
     "gdp_usd": {"scale": "current US$ · context only", "measures": "Gross domestic product at market exchange rates.",
                 "why": "Context for the size of the economy; not part of the score."},
 }

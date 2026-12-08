@@ -140,3 +140,15 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 - `score.test.ts`: weight tests for 4 pillars; a Solo test was added.
 - `stats.test.ts`: the rank/percentile identity is checked only for percentile-scored indicators.
 
+## Steps 3–5: Overview key stats, currency, blocs and treaties (2026-12-08)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-08 | "WTO disputes" removed from Key facts; a collapsed "Economic profile" holds main exports, key sectors, natural resources and military spending | Compact Overview; disputes stay in the Geopolitics tab |
+| 2026-12-08 | Main exports from Comtrade HS 2-digit chapters (top 5, % of goods exports) | The Comtrade public API works without a key; WITS returned "NoRecordsFound" |
+| 2026-12-08 | Resource rents shown only ≥ 1% of GDP, max 4; USGS skipped | The brief asks for a threshold. The World Bank series ends in 2021 (flagged stale); USGS has no verifiable country table |
+| 2026-12-08 | Military spending: latest year only, with SIPRI's credit line | SIPRI fair use requires < 10% of a data set and non-commercial use; the full time series would exceed that |
+| 2026-12-08 | Currency: 1 USD = X plus the 1/5/10-year change in the currency's dollar value; the euro and the US dollar get notes; the 5-year measure uses the reversed risk ramp and says it measures stability, not strength | As asked; no ranking by value per unit |
+| 2026-12-08 | Blocs: SCO (10 members, 2 observers, 14 dialogue partners as named on the page) and CSTO (6) added from their official pages; BRICS, ASEAN, OPEC, OPEC+ **not added** | Their official pages blocked automated reading (403, DNS failure, CAPTCHA, 307 loop, 402); the rule forbids Wikidata or memory |
+| 2026-12-08 | Treaties: only the 3 whose text was read (US–KOR, US–PHL, ANZUS for AUS–USA); China–Russia, Russia–DPRK, China–DPRK and US–Japan listed as "not added" | "Add only what you can verify"; the Russian, Chinese and Japanese government pages were unreachable |
+

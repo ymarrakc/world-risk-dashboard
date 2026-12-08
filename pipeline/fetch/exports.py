@@ -12,7 +12,13 @@ import re
 import time
 from typing import Dict, Iterable, List, Optional
 
+import json
+from pathlib import Path
+
+from pipeline.config import RAW_DIR
 from pipeline.http import FetchError, fetch_json
+
+CACHE = RAW_DIR / "comtrade_main_exports.json"
 
 API = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"
 HS_REF = "https://comtradeapi.un.org/files/v1/app/reference/HS.json"
@@ -66,3 +72,20 @@ def fetch_main_exports(universe: Iterable[str], m49: Dict[int, str], pause: floa
                 out[iso] = {**got, "source": SOURCE, "source_url": PAGE, "as_of": time.strftime("%Y-%m-%d")}
                 break
     return out
+
+
+def load_cached() -> Dict[str, dict]:
+    """Results of the last `python -m pipeline.fetch.exports` run (the build never waits on Comtrade)."""
+    return json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+
+
+def main() -> None:
+    from pipeline.build import m49_table
+    from pipeline.countries import load_un_members
+    out = fetch_main_exports(sorted(load_un_members()), m49_table(), pause=0.4)
+    CACHE.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    print(f"main exports for {len(out)} countries -> {CACHE}")
+
+
+if __name__ == "__main__":
+    main()

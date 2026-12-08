@@ -1,90 +1,115 @@
 # World Risk Dashboard
 
-An interactive 3D globe for **country risk and geopolitics**. It combines macro data, governance, organized violence, sanctions, trade disputes and alliances into a transparent, adjustable risk score. Every number shows its source and as-of date.
+An interactive 3D globe for **country risk and geopolitics**. It combines macro, fiscal, governance, conflict, sanctions and trade-dependency data into a transparent, adjustable four-pillar risk score. Every number carries its source and as-of date; the Sources page lists them all.
 
 > Final project for CSCI-B 490 (Agentic Programming), Indiana University, Fall 2026.
 
-**Live site:** https://ymarrakc.github.io/world-risk-dashboard/ · **How it works:** [/#/how](https://ymarrakc.github.io/world-risk-dashboard/#/how)
+**Live site:** https://ymarrakc.github.io/world-risk-dashboard/ · **How it works:** [/#/how](https://ymarrakc.github.io/world-risk-dashboard/#/how) · **Sources:** [/#/sources](https://ymarrakc.github.io/world-risk-dashboard/#/sources)
 
 ![tests](https://github.com/ymarrakc/world-risk-dashboard/actions/workflows/tests.yml/badge.svg) ![deploy](https://github.com/ymarrakc/world-risk-dashboard/actions/workflows/deploy.yml/badge.svg)
 
-![Globe colored by overall risk, with ranking and weight sliders](docs/screenshots/01-globe.png)
+![Globe colored by overall risk](docs/screenshots/01-globe.png)
 
 ## What it does
 
-- **Globe:** colors all 193 UN member states by any measure. Options are the overall risk score, the three pillars, any of the 12 scored indicators (inflation, debt, WGI political stability, UCDP fatalities, sanctions…) or context series. The globe supports drag, zoom and auto-rotate. Hovering lifts a country and shows a tooltip with the value, year and source. Clicking a country flies the camera to it, and colors tween smoothly when the measure or weights change.
+- **Default screen:** the globe, a measure picker, search and a one-line legend. Everything else is one click away:
+  - pillar weights and the ranking table: collapsible sections, closed by default
+  - bloc highlight, conflict events and rotation: the "Layers" menu
+- **Globe:** colors all 193 UN member states by any measure. That means the overall score, the four pillars, the two geopolitical sub-scores, any indicator or context series, or the 5-year currency change. Risk measures use a yellow → dark-red scale, context measures blue → teal; both are colorblind-checked.
+- **Focus view:** clicking a country flies the camera to it. Once the flight ends, its first-level regions fade in, with up to 3 city labels and decluttered region names.
+  - US and Canadian regions can be colored by official population density (Census Bureau, Statistics Canada).
+  - Western Sahara is drawn and labelled separately, as a UN non-self-governing territory.
+- **Relations view:** zoom out or press "World view", and every country is colored by its tie to the selected one: interstate armed conflict (UCDP), sanctions, arms embargo, WTO dispute.
+  - The direction is shown by shade.
+  - The legend names the parties behind each tie, with source and date.
+  - There are no arcs.
 - **Country panel:**
-  - **Overview:** score, rank, coverage, pillar bars, 5 key facts; more facts and migration in collapsed sections.
-  - **Economy** and **Governance:** 10-year trend lines, stale and IMF-fallback badges, V-Dem regime type, and leaders per Wikidata.
-  - **Conflict:** UCDP fatalities and conflicts, named as UCDP names them.
-  - **Geopolitics:** sanctions, arms embargoes and WTO disputes, each with a source link.
-  - **Alliances:** bloc chips.
-- **Layers:**
-  - Relation arcs to the selected country's counterparties: orange for sanctions, violet for arms embargoes, aqua for trade disputes. UN sanctions show as a ring.
-  - UCDP conflict events, aggregated to 1° cells and sized by fatalities.
-  - A bloc picker that highlights EU, NATO, AU, G7, G20 or GCC members.
+  - The headline score, the 4 pillar bars (Geopolitical exposure with its two sub-scores) and 5 key facts.
+  - The currency line: 1 USD = X, and the 1/5/10-year change.
+  - Everything else sits in collapsed sections: more facts, economic profile (main exports, sectors, natural resources, military spending), migration.
+  - The Economy, Governance and Exposure tabs use an accordion: one indicator open at a time, with its scale label, position bar, rank, 20-year chart, regional median and cited benchmarks.
+  - Explanations live in ⓘ tooltips, which link to the Sources page.
 - **Analysis tools:**
-  - A sortable, searchable ranking table linked to the globe.
-  - Pillar weight sliders that re-score and re-rank all countries live, in the browser, with the same formula as the pipeline.
-- **Transparency:** an "About the score" modal, a [How it works](https://ymarrakc.github.io/world-risk-dashboard/#/how) page, a data-as-of footer, and links to every source.
+  - Four weight sliders with "Solo" buttons, which re-score and re-rank live.
+  - A sortable, searchable ranking table (Rank 1 = highest risk).
 
-| Country panel (Argentina, Economy) | Sanctions and dispute arcs (Russia, Geopolitics) |
+| Focus view (US, regional density) | Relations view (Russia) |
 |---|---|
-| ![](docs/screenshots/02-country-economy.png) | ![](docs/screenshots/03-geopolitics-arcs.png) |
+| ![](docs/screenshots/06-focus-density.png) | ![](docs/screenshots/03-relations-view.png) |
 
-| NATO highlighted + UCDP conflict events (Ukraine, Conflict) | How it works |
+| Economy accordion | Overview: four pillars and economic profile |
 |---|---|
-| ![](docs/screenshots/04-bloc-conflict-layer.png) | ![](docs/screenshots/05-how-it-works.png) |
+| ![](docs/screenshots/02-country-economy.png) | ![](docs/screenshots/07-overview-facts.png) |
 
 **Demo deep links:**
-- [Russia, Geopolitics](https://ymarrakc.github.io/world-risk-dashboard/#/c/RUS/geopolitics)
-- [NATO + conflict layer](https://ymarrakc.github.io/world-risk-dashboard/?bloc=NATO&layers=conflict&measure=pillar_conflict)
-- [Inflation map](https://ymarrakc.github.io/world-risk-dashboard/?measure=inflation)
-- [Argentina, Economy](https://ymarrakc.github.io/world-risk-dashboard/#/c/ARG/economy)
+- [Ukraine](https://ymarrakc.github.io/world-risk-dashboard/#/c/UKR)
+- [Russia, Geopolitics](https://ymarrakc.github.io/world-risk-dashboard/#/c/RUS/geopolitics) (press "World view")
+- [USA, Economy](https://ymarrakc.github.io/world-risk-dashboard/#/c/USA/economy)
+- [Geopolitical exposure map](https://ymarrakc.github.io/world-risk-dashboard/?measure=pillar_geopolitical)
+- [Sources](https://ymarrakc.github.io/world-risk-dashboard/#/sources)
 
 ## How the risk score works
 
-1. **Orient** every indicator so that higher = riskier. Inflation is scored as its distance from 2.5%, because deflation is a risk too.
-2. **Percentile-rank** each indicator across UN members, from 0 to 100. Ranks are robust to outliers such as hyperinflation or war deaths, unlike z-scores.
-3. **Average the indicators into pillars:** Economic (5 indicators), Governance (4 WGI estimates), Conflict & sanctions (UCDP fatalities, sanctioning senders, arms-embargo senders). Missing values are skipped, never treated as 0.
-4. **Combine the pillars** with a weighted mean: 45 / 35 / 20 by default, adjustable with the sliders.
-5. Countries with **less than 60% coverage** of the data-limited indicators are shown as "insufficient data" and not ranked.
+1. **Four pillars, each indicator in exactly one:**
+   - Economic: growth, inflation, unemployment, GDP per capita.
+   - Fiscal & external: debt, primary balance, interest / revenue, current account, reserves.
+   - Governance: the 6 WGI estimates.
+   - Geopolitical exposure.
+2. **Indicators → percentiles (0–100), higher = riskier.** Inflation is scored as its distance from 2.5%.
+3. **Geopolitical exposure = ½ security + ½ dependency.**
+   - **Security is the *highest* of:** own conflict deaths (log scale, 0 → 0), conflict in land neighbours (capped at 50), and sanction and arms-embargo severity. So a war can't be averaged away.
+   - **Dependency is the *average* of:** energy-import, food-import, export-concentration and top-partner percentiles.
+4. **Each pillar → a percentile among countries *before* weighting,** so a 25% slider really means 25%.
+5. **Overall = the weighted mean of the pillar percentiles** (equal 25% defaults). At least 3 of the 4 pillars are needed; otherwise the country is "insufficient data".
 
-Regime type, leaders, alliances and trade disputes are **context only** and never enter the score. Full reasoning: [METHODOLOGY.md](METHODOLOGY.md).
+The score measures **vulnerability, not wealth**. Regime type, leaders, alliances, treaties, WTO disputes, external-debt "Solvency" figures and military spending are **context only**. Full reasoning: [METHODOLOGY.md](METHODOLOGY.md).
 
 ## Validation
 
-152 pipeline tests and 16 front-end tests, run in CI on every push. Highlights:
-- **Exact source fidelity:** 45/45 values match fresh source API calls.
-- **Join integrity:** 193/193 countries have geometry. The Natural Earth `-99` codes are caught, and every unscored polygon is on a reviewed list.
-- **Score math:** properties such as direction flips, symmetric inflation, weight reordering and skipping NaN values.
-- **Browser = pipeline:** the TypeScript scoring matches Python for all 193 countries.
-- **Data checks:** provenance on every value, staleness flags, relation-schema checks, bloc counts against official lists, and conflict cells summing to the country totals.
+155+ offline pipeline tests and 64+ front-end tests run in CI on every push. Headless-browser checks cover transitions, layout (1024×768 and 1440×900) and performance. Highlights:
+- **Exact source fidelity** against fresh API calls (`pytest -m live`).
+- **Four-pillar math:**
+  - each indicator in exactly one pillar
+  - Solo pillar = that pillar's percentile
+  - the 3-of-4 rule
+  - Ukraine's security sub-score is 100
+  - a peaceful island scores 0
+  - spillover for Poland
+  - missing dependency is never counted as zero
+- **Regression:** old vs new ranks, with a written reason for each of the 10 biggest movers.
+- **Torn-polygon fix:** transition frames before and after, in [`docs/validation/transitions/`](docs/validation/transitions/).
+- **Provenance:** every value has a source and an as-of date, and every indicator shown has a Sources-page entry.
 
-The 12 real bugs these checks caught are listed in [VALIDATION.md](VALIDATION.md).
+Details, results and known limitations are in [VALIDATION.md](VALIDATION.md).
 
 ## Data sources
 
-All sources are free and fetched by the pipeline. Nothing is hand-typed.
-- **Macro and governance:** World Bank WDI and WGI, IMF WEO (via SDMX).
-- **Context:** V-Dem regime types (via OWID), Wikidata (leaders, capital, languages, currency), UN DESA migrant stock.
-- **Conflict:** UCDP GED 26.1.
-- **Sanctions and embargoes:** EU Sanctions Map (EU and UN regimes), US OFAC, UK government.
-- **Trade disputes:** WTO dispute settlement data.
-- **Blocs:** each organization's official member page.
-- **Map:** Natural Earth.
-
-Licenses, endpoints, coverage and the sources that were blocked (with the fallback used for each) are in [DATA_SOURCES.md](DATA_SOURCES.md).
+All sources are free, fetched by the pipeline, and listed with license and as-of date in [DATA_SOURCES.md](DATA_SOURCES.md) and on the in-app Sources page:
+- World Bank WDI, WGI and IDS
+- IMF WEO
+- UCDP GED
+- the EU Sanctions Map, OFAC and the UK government
+- the WTO
+- UNCTADstat
+- UN Comtrade
+- UN DESA migrant stock
+- SIPRI (via the World Bank)
+- V-Dem (via OWID)
+- Wikidata
+- Natural Earth
+- the US Census Bureau and Statistics Canada
+- official bloc pages
+- treaty texts
 
 ## Running it locally
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pipeline.build          # fetch + process everything -> web/public/data/ (about 5 min first run; cached after)
+python -m pipeline.build          # fetch + process everything -> web/public/data/ (first run ~45 min: UN Comtrade is rate-limited; cached after)
 pytest                            # offline validation suite
 pytest -m live                    # source-fidelity checks against the live APIs
-python -m pipeline.fetch.un_members   # (optional) refresh the UN member list from un.org
+python -m pipeline.validation.rank_changes   # old vs new rank comparison
 
 cd web
 npm install
@@ -93,28 +118,41 @@ npm test                          # front-end tests
 npm run build && npm run preview  # production build at http://localhost:4173/world-risk-dashboard/
 ```
 
+The UNCTAD bulk file is a 7-Zip archive. On Linux, `bsdtar` (`libarchive-tools`) or `7z` is needed to rebuild.
+
 ## Repository layout
 
 ```
-pipeline/fetch/       one module per source (worldbank, wgi, imf, regime, facts, migration, naturalearth,
-                      un_members, ucdp, sanctions, trade, alliances, government)
-pipeline/transform/   indicators (latest value, fallback, staleness), score, conflict
-pipeline/build.py     runs everything and writes the JSON
-pipeline/tests/       pytest suite (fixtures are trimmed real API responses)
-data/curated/         UN member list (generated from un.org) and the alliance overrides template
+pipeline/fetch/       one module per source (worldbank, wgi, imf, unctad, comtrade, exports, regime, facts, migration,
+                      naturalearth, admin1, density, un_members, ucdp, sanctions, trade, alliances, government)
+pipeline/transform/   indicators, score (4 pillars), conflict, neighbors
+pipeline/validation/  rank_changes (old vs new scores)
+pipeline/tests/       pytest suite
+data/curated/         UN member list, bloc overrides (SCO, CSTO), treaties
+data/validation/      3-pillar score snapshot, rank changes and their reasons
 web/src/              React + TypeScript app (react-globe.gl, recharts)
-web/public/data/      pipeline output shipped with the site
+web/public/data/      pipeline output shipped with the site (admin1/ is loaded per country)
 ```
 
 ## How coding agents were used
 
-The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md). It covered the source checks, the pipeline, the tests, the front end and the docs. Every decision the agent made autonomously is logged with its reasoning in [AGENT_LOG.md](AGENT_LOG.md), along with the places where it had to correct itself. Examples: reversing a coverage rule that let North Korea rank 9th with no economic data, and pulling trade disputes out of the score after they made Germany look as conflict-exposed as Israel.
+The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md). It covered the source checks, the pipeline, the tests, the front end and the docs. Every autonomous decision, every self-correction and every change to an existing test is logged in [AGENT_LOG.md](AGENT_LOG.md). Examples:
+- diagnosing the torn-polygon bug from captured frames
+- catching a fade-in that never finished
+- reversing a coverage rule that let North Korea rank 9th
 
 ## Limitations
 
-- Scores are relative, so a world-wide deterioration doesn't move them. Data vintages also differ by country; 63 stale values are flagged.
-- Sanctions are counted by sender, not by severity. US and UK arms embargoes aren't captured.
-- BRICS, ASEAN, OPEC and the SCO are not shown, because their official member lists could not be fetched and Wikidata was wrong for them. They can be added through `data/curated/alliances_overrides.json`.
-- Leaders are as listed on Wikidata on the build date. Left/right ideology was not built.
+- Scores are relative: a worldwide deterioration doesn't move them. Data vintages differ by country, and stale values are flagged.
+- The sanctions severity proxy counts senders (the UN double), not the scope of each regime. US and UK arms embargoes aren't captured.
+- Resource rents end in 2021. Military spending shows the latest year only (SIPRI fair use). Partner concentration covers 113 countries.
+- Leaders and languages are as Wikidata lists them on the build date.
 
-See [VALIDATION.md](VALIDATION.md#known-limitations) for the full list.
+## Roadmap (not done, and why)
+
+- **BRICS, ASEAN, OPEC, OPEC+ in the bloc picker.** Their official member pages refused automated reading (HTTP 403, DNS failure, CAPTCHA, a 307 loop, 402). They can be added through `data/curated/alliances_overrides.json` once an official list is checked by hand.
+- **China–Russia, Russia–North Korea, China–North Korea and US–Japan treaties.** The primary texts couldn't be fetched (kremlin.ru timeouts and 404s, an MFA redirect, mofa.go.jp 403). They are listed as "not added" in `treaties.json`.
+- **USGS top minerals.** No verifiable country-level table; the app uses World Bank resource rents instead.
+- **Ethnic composition.** No open, cited source with population shares for all countries.
+- **Regional population density outside the US and Canada.** No official table matches the drawn regions.
+- **Left/right ideology of governments.** Cut early (CLAUDE.md §11).
