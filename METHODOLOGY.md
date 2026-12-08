@@ -122,6 +122,15 @@ The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, sinc
   - This follows a single external, checkable convention: UN membership. It is not a judgment on any territory's status.
 - Country names are the UN's official short names.
 - Natural Earth draws de facto boundaries. Its shapes are used for display only, and its `ISO_A3 = -99` quirk is handled explicitly (France and Norway resolve via `ISO_A3_EH`; Kosovo, Northern Cyprus and Somaliland resolve via `ADM0_A3`).
+- **Western Sahara and Morocco are separate polygons.** Western Sahara is on the UN list of non-self-governing territories, so it is drawn as its own unscored shape with that note in its tooltip.
+  - Natural Earth's current 110m Morocco polygon also covers Western Sahara, so the two shapes overlapped. Morocco is now clipped at the 27°40′N boundary.
+  - In the regional (admin-1) view, Natural Earth lists Moroccan regions inside Western Sahara. "Oued el Dahab" is dropped. "Laâyoune-Boujdour-Sakia El Hamra" and "Guelmim-Es-Semara" cross the line and are clipped to their parts north of 27°40′N.
+  - Cities south of the line are never labelled as Moroccan.
+  - Tests check that no Moroccan vertex lies south of 27°40′N.
+- **Regional view (focus):**
+  - Clicking a country shows its first-level regions from Natural Earth admin-1, which reflects de facto administration. Natural Earth codes South Sudan's regions as `SDS`, which is mapped to `SSD`.
+  - The three largest cities come from Natural Earth's `pop_max` urban-area estimate. That is an approximate figure, not a census count.
+  - **Population density by region is shown only for the United States (Census Bureau, 2020 Census) and Canada (Statistics Canada, Census 2021).** No other country has an official table of the same standing that matches these regions, so the others show only the World Bank country-level density. Nothing is estimated or interpolated.
 - Conflict parties are named exactly as in UCDP's `conflict_name`, for example "Russia - Ukraine" and "Israel: Palestine". **UCDP assigns events in the Palestinian territories to Israel**; we follow its convention and the event points show their actual locations.
 - Sanctions are shown as facts (who imposed what, with a source link), never as justified or unjustified. The panel heading reads "Concerning {country}", not "against".
 - **Blocs:**

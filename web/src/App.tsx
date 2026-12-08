@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AboutScore from './components/AboutScore'
 import CountryPanel, { type Tab } from './components/CountryPanel'
-import GlobeView, { type ArcDatum, type PointDatum, type RingDatum } from './components/GlobeView'
+import GlobeView, { type ArcDatum, type MarkerDatum, type PointDatum, type RingDatum } from './components/GlobeView'
+import RegionCard, { type RegionMode } from './components/RegionCard'
 import HowItWorks from './components/HowItWorks'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
-import { colorFor, CONFLICT_COLOR, INSUFFICIENT, mix, NOT_SCORED, rampOf, RELATION_COLORS, SURFACE } from './colors'
-import { buildAnchors, loadDataset } from './data'
+import { colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_COLORS, SURFACE } from './colors'
+import { buildAnchors, focusAltitude, loadAdmin1, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
 import { scoreAll } from './score'
-import type { Dataset, Weights } from './types'
+import type { Admin1File, Dataset, RegionFeature, Weights } from './types'
 
 const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
 const TWEEN_MS = 650
@@ -56,12 +57,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return m && ok.includes(m[1] as Tab) ? (m[1] as Tab) : 'overview'
   })
   const [autoRotate, setAutoRotate] = useState(true)
-  const [focus, setFocus] = useState<{ lat: number; lng: number; key: number } | null>(null)
+  const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showArcs, setShowArcs] = useState(true)
   const [search, setSearch] = useState('')
+  const [admin1, setAdmin1] = useState<Admin1File | null>(null)
+  const [regionMode, setRegionMode] = useState<RegionMode>('density')
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
@@ -131,7 +134,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
     if (!unMember) {
-      return `<div class="tip"><b>${escapeHtml(name)}</b><div class="tip-muted">Not a UN member state: not scored (see methodology)</div></div>`
+      const note = iso3 === 'ESH'
+        ? 'Non-self-governing territory (UN list); drawn separately from Morocco. Not scored.'
+        : 'Not a UN member state: not scored (see methodology)'
+      return `<div class="tip"><b>${escapeHtml(name)}</b><div class="tip-muted">${note}</div></div>`
     }
     const c = byIso.get(iso3)
     if (!c) return escapeHtml(name)
@@ -155,18 +161,55 @@ function Dashboard({ ds }: { ds: Dataset }) {
     window.history.replaceState(null, '', `#/c/${iso3}`)
     setAutoRotate(false)
     const a = anchors.get(iso3)
-    if (a) setFocus({ ...a, key: Date.now() })
+    if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: focusAltitude(a.span), key: Date.now() })
   }, [byIso, anchors])
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
     if (selected) {
       const a = anchors.get(selected)
-      if (a) setFocus({ ...a, key: Date.now() })
+      if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: focusAltitude(a.span), key: Date.now() })
       setAutoRotate(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // ---------- focus view: regions of the selected country, loaded on demand ----------
+  useEffect(() => {
+    let live = true
+    setAdmin1(null)
+    if (selected) loadAdmin1(selected).then((d) => { if (live) setAdmin1(d) })
+    return () => { live = false }
+  }, [selected])
+
+  const hasDensity = !!admin1?.sources.density
+  const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
+  const focusRegions = useMemo(
+    () => (admin1 && admin1.iso3 === selected && admin1.regions.features.length > 1
+      ? { iso3: admin1.iso3, features: admin1.regions.features } : null),
+    [admin1, selected],
+  )
+  const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
+    if (effectiveMode === 'density') return densityColor(f.properties.density?.value)
+    return plainRegionColor(shown.get(selected ?? '') ?? NOT_SCORED, idx)
+  }, [effectiveMode, shown, selected])
+  const regionLabelOf = useCallback((f: RegionFeature, iso3: string) => {
+    const d = f.properties.density
+    const src = admin1?.sources.density
+    return `<div class="tip"><b>${escapeHtml(f.properties.name)}</b>${f.properties.type ? ` <span class="tip-muted">${escapeHtml(f.properties.type)}</span>` : ''}
+      <div class="tip-muted">${escapeHtml(nameOf(iso3))}</div>
+      ${d && src ? `<div>Density: <b>${fmtValue(d.value, 'per km²')}</b> <span class="tip-muted">(${d.year}; published ${escapeHtml(d.published)})</span></div><div class="tip-muted">Population ${d.population.toLocaleString('en-US')} · ${escapeHtml(src.source)}</div>` : ''}
+      <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
+  }, [admin1, nameOf])
+  const markers = useMemo<MarkerDatum[]>(() => {
+    if (!admin1 || admin1.iso3 !== selected) return []
+    const cityNames = new Set(admin1.cities.map((c) => c.name))
+    // priority order for decluttering: cities first, then regions (largest first)
+    return [
+      ...admin1.cities.map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
+      ...admin1.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
+    ]
+  }, [admin1, selected])
 
   // ---------- relation arcs (selected country) ----------
   const { arcs, rings } = useMemo(() => {
@@ -245,6 +288,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
     <div className="app">
       <GlobeView
         features={ds.geo.features}
+        focusRegions={focusRegions}
+        regionColorOf={regionColorOf}
+        regionLabelOf={regionLabelOf}
+        markers={markers}
         smallStates={ds.smallStates}
         colorOf={colorOf}
         altitudeOf={altitudeOf}
@@ -314,6 +361,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
             {showConflict && <span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict?.year})</span>}
           </div>
         ) : null}
+        {selectedCountry && admin1 && admin1.iso3 === selectedCountry.iso3 && (
+          <RegionCard country={selectedCountry} data={admin1} mode={effectiveMode} hasDensity={hasDensity}
+            onMode={setRegionMode} />
+        )}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
           conflictAvailable={conflictAvailable} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />

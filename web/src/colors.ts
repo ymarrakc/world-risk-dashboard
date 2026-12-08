@@ -88,3 +88,16 @@ export function mix(a: string, b: string, t: number): string {
   const c = (x: number, y: number) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0')
   return `#${c(r1, r2)}${c(g1, g2)}${c(b1, b2)}`
 }
+
+// ---------- Phase 3: regional population density (people per km²) ----------
+// Fixed log-like breaks, so the US and Canada are read on the same scale. Uses the context
+// ramp: density is context, not risk.
+export const DENSITY_BREAKS = [1, 5, 10, 25, 50, 100]
+export const DENSITY_BINS: Bins = { breaks: DENSITY_BREAKS, min: 0, max: Infinity, kind: 'linear' }
+export function densityColor(value: number | null | undefined): string {
+  return colorFor(value, DENSITY_BINS, CONTEXT_RAMP)
+}
+/** Plain mode: regions keep the country's color, alternating a slight shade so borders read. */
+export function plainRegionColor(base: string, i: number): string {
+  return i % 2 ? mix(base, '#000000', 0.12) : base
+}

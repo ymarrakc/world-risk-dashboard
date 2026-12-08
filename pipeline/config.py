@@ -96,6 +96,8 @@ CONTEXT_INDICATORS = [
      "code": "SP.POP.TOTL"},
     {"id": "gdp_usd", "label": "GDP (current US$)", "unit": "US$", "source": "worldbank",
      "code": "NY.GDP.MKTP.CD"},
+    {"id": "pop_density", "label": "Population density (people per km² of land)", "unit": "per km²",
+     "source": "worldbank", "code": "EN.POP.DNST"},
 ]
 
 # ---------------------------------------------------------------------------
@@ -180,6 +182,9 @@ INDICATOR_HELP = {
     },
     "population": {"scale": "people · context only", "measures": "Total resident population.",
                    "why": "Context; not part of the score."},
+    "pop_density": {"scale": "people per km² of land area · context only",
+                    "measures": "Population divided by land area (excludes inland water).",
+                    "why": "Context; not part of the score. Regional densities appear in the focus view only where an official statistics office publishes them (US, Canada)."},
     "gdp_usd": {"scale": "current US$ · context only", "measures": "Gross domestic product at market exchange rates.",
                 "why": "Context for the size of the economy; not part of the score."},
 }

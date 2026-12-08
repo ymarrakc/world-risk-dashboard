@@ -334,6 +334,19 @@
     "why": "Context for the size of the economy; not part of the score."
    },
    "benchmarks": []
+  },
+  {
+   "id": "pop_density",
+   "label": "Population density (people per km² of land)",
+   "unit": "per km²",
+   "source": "worldbank",
+   "code": "EN.POP.DNST",
+   "help": {
+    "scale": "people per km² of land area · context only",
+    "measures": "Population divided by land area (excludes inland water).",
+    "why": "Context; not part of the score. Regional densities appear in the focus view only where an official statistics office publishes them (US, Canada)."
+   },
+   "benchmarks": []
   }
  ],
  "sources": [
@@ -488,6 +501,16 @@
    "role": "primary"
   },
   {
+   "indicator": "pop_density",
+   "code": "EN.POP.DNST",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/EN.POP.DNST",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/EN.POP.DNST?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "conflict_fatalities",
    "source": "UCDP Georeferenced Event Dataset (GED 26.1)",
    "source_url": "https://ucdp.uu.se/downloads/",
@@ -557,6 +580,30 @@
    "source_url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/",
    "as_of": "2026-12-08",
    "license": "Public domain",
+   "role": "map"
+  },
+  {
+   "indicator": "admin1 regions + cities",
+   "source": "Natural Earth admin-1 states & provinces, 10m (public domain)",
+   "source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+   "as_of": "2026-12-07",
+   "license": "Public domain",
+   "role": "map"
+  },
+  {
+   "indicator": "regional population density (USA)",
+   "source": "US Census Bureau, 2020 Census",
+   "source_url": "https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html",
+   "as_of": "2026-12-07",
+   "license": "US government work (public domain)",
+   "role": "map"
+  },
+  {
+   "indicator": "regional population density (CAN)",
+   "source": "Statistics Canada, Table 98-10-0001-01",
+   "source_url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000101",
+   "as_of": "2026-12-07",
+   "license": "Statistics Canada Open Licence",
    "role": "map"
   },
   {
@@ -678,7 +725,10 @@
    "VCT",
    "WSM"
   ],
-  "un_members_without_geometry": []
+  "un_members_without_geometry": [],
+  "clipped_at_boundary": {
+   "MAR": "lat >= 27.6667 (Western Sahara drawn separately)"
+  }
  },
  "alliances_report": [
   {
@@ -798,7 +848,7 @@
   "countries": 193,
   "scored": 193,
   "insufficient": 3,
-  "stale_values": 63,
+  "stale_values": 64,
   "fallback_values": 20
  }
 }

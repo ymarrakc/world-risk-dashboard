@@ -157,7 +157,7 @@ ul.plain { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; line-he
 .tip { background: rgba(14,19,28,0.95); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; max-width: 280px; font-family: var(--font); color: var(--text); }
 .tip-muted { color: var(--text-2); font-size: 11.5px; }
 
-.footer { position: absolute; z-index: 4; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 11.5px; color: var(--text-2); pointer-events: none; }
+.footer { position: absolute; z-index: 4; bottom: 8px; left: 50%; transform: translateX(-50%); text-align: center; font-size: 11.5px; color: var(--text-2); pointer-events: none; background: rgba(11,15,23,0.78); padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
 .footer a { pointer-events: auto; color: var(--text-2); }
 .footer a:hover { color: var(--accent); }
 
@@ -201,7 +201,7 @@ code { background: #1d2430; padding: 1px 5px; border-radius: 4px; font-size: 12.
   .sidebar, .panel { position: relative; top: auto; left: auto; right: auto; bottom: auto; width: auto; margin: 10px; }
   .table-card { max-height: 420px; }
   .flow { grid-template-columns: 1fr 1fr; }
-  .footer { position: relative; padding: 10px; }
+  .footer { position: relative; padding: 10px; left: auto; transform: none; white-space: normal; background: none; }
 }
 .ind-detail { font-size: 11.5px; color: #cfcfcf; margin-top: 2px; }
 
@@ -234,3 +234,23 @@ code { background: #1d2430; padding: 1px 5px; border-radius: 4px; font-size: 12.
 .kl.median { border-top: 1.5px dashed #b8b8b8; }
 .kl.bench { border-top: 1.5px dotted #e0a43a; }
 .legend-ends { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-2); margin-top: 2px; }
+
+/* ---------- Phase 3: focus view ---------- */
+.region-card { padding: 10px 12px; font-size: 12px; }
+.region-card .card-head { margin-bottom: 6px; }
+.region-card .card-head h2 { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.region-card .hint { margin-top: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.seg button { background: none; border: none; color: var(--text-2); font: inherit; font-size: 11.5px; padding: 3px 9px; cursor: pointer; }
+.seg button.on { background: rgba(51,140,237,0.25); color: var(--text); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.dens-ramp { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dens-ramp span { height: 9px; border-radius: 2px; }
+.dens-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-2); margin-top: 2px; }
+.cities { margin-top: 6px; color: #d8d8d8; line-height: 1.5; }
+.marker { pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font); text-shadow: 0 0 3px #000, 0 0 6px #000; }
+.marker.region { font-size: 10.5px; color: rgba(235, 240, 248, 0.82); letter-spacing: 0.2px; }
+.marker.city { font-size: 12px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 4px; transform: translate(-4px, -50%); }
+.marker.city i { width: 7px; height: 7px; border-radius: 50%; background: #fff; border: 1.5px solid #0b0f17; flex-shrink: 0; }
+.marker.city.capital i { border-radius: 1px; transform: rotate(45deg); }
+.marker.crowded { visibility: hidden; }

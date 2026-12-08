@@ -180,3 +180,23 @@ def fetch_text(url: str, params: Optional[Mapping[str, Any]] = None, *,
     return _fetch(url, params, "text", headers=headers, use_cache=use_cache, refresh=refresh,
                   cache_dir=cache_dir, session=session, retries=retries, backoff=backoff,
                   timeout=timeout, sleep=sleep, curl_fallback=curl_fallback, runner=runner)
+
+
+def download_file(url: str, dest: "Path", refresh: bool = False) -> "Path":
+    """Stream a (large or binary) file to dest once; later runs reuse it. Returns the path."""
+    from pathlib import Path
+    import requests
+
+    dest = Path(dest)
+    if dest.exists() and not refresh:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with requests.get(url, headers={"User-Agent": USER_AGENT}, stream=True, timeout=300) as r:
+        if r.status_code >= 400:
+            raise FetchError(url, f"HTTP {r.status_code}", status=r.status_code)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        with open(tmp, "wb") as fh:
+            for chunk in r.iter_content(1 << 20):
+                fh.write(chunk)
+        tmp.replace(dest)
+    return dest

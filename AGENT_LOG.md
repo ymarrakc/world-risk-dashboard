@@ -16,6 +16,7 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | P1: conflict, sanctions, trade, alliances, leaders | UCDP bulk download; EU Sanctions Map, OFAC, UK lists; WTO data file; official bloc pages + Wikidata; Wikidata leaders; 29 new tests | Agent reviewed its own output and reversed two choices (coverage dilution, trade disputes in the score) |
 | 2026-12-08 | Docs | METHODOLOGY, DATA_SOURCES, VALIDATION, README | || 2026-12-08 | UX phase 1: make every number understandable | Scale labels, position bars (world + regional/EU median), "Rank #X of N · better than Y%", charts with axes, benchmarks and regional median, 20-year history, ⓘ tooltips; WGI ± standard error | Kept the scored value window at 2015+ so 20-year history could not change scores; verified 0 differences on all 193 countries |
 | 2026-12-08 | UX phase 2: colors | Yellow→dark-red risk ramp (reversed for higher-is-better indicators), blue→teal ramp for context measures, legend shows the risk direction, automated colorblind test | First pick for the conflict points (cyan) clashed with the teal context ramp; the test caught it and magenta was chosen by computing separation against both ramps |
+| 2026-12-08 | UX phase 3: country focus view | Lazy per-country admin-1 regions (Natural Earth 10m, simplified), 3 largest cities, region labels, official density for US (Census) and Canada (StatCan), density/plain toggle, closer adaptive zoom | Found that Natural Earth's 110m Morocco polygon overlapped Western Sahara (a pre-existing bug); fixed by clipping at 27°40′N. Headless screenshots cut off the canvas, so a DevTools-protocol script with a real viewport was used instead |
 
 ## Decisions made autonomously (logged instead of asked)
 
@@ -47,3 +48,9 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Two ramps: risk (YlOrRd-like) and context (blue→teal) | The brief asks for yellow→red for risk; using it for population or GDP would wrongly suggest "risk" |
 | 2026-12-08 | Higher-is-better indicators use the reversed risk ramp; inflation colored by distance from 2.5% | Color always means risk, consistent with the score's direction rules (METHODOLOGY §3) |
 | 2026-12-08 | Conflict points changed from amber to magenta | Amber disappears on a yellow-orange map; magenta is ≥8 ΔE from every risk step under all simulated color visions |
+| 2026-12-08 | Regional density only for the US and Canada | Only official tables that map 1:1 onto the drawn regions; WorldPop/GPW would need our own zonal estimates (not a published figure) |
+| 2026-12-08 | Fly-to altitude 1.02 (40% closer than 1.7) for large countries, down to 0.4 for small ones | A fixed altitude left Morocco or Belgium a few pixels wide, with unreadable labels |
+| 2026-12-08 | Labels decluttered in screen space on every camera move (cities first, then the largest regions) | A fixed spacing in degrees can't account for zoom; more labels appear as you zoom in |
+| 2026-12-08 | Density colors use fixed breaks 1/5/10/25/50/100 per km² on the context ramp | US and Canada read on the same scale; density is context, not risk |
+| 2026-12-08 | Footer given a small dark backing | In the focus view the footer text sat on the colored map and was unreadable |
+| 2026-12-08 | Canvas re-measured on resize and after mount | Found while debugging the headless cut-off; it also protects real users who resize the window |

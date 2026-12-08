@@ -186,3 +186,46 @@ export interface Dataset {
   conflict: ConflictFile | null
   alliances: AlliancesFile | null
 }
+
+// ---------- Phase 3: sub-national focus view (data/admin1/{ISO3}.json, loaded lazily) ----------
+
+export interface RegionDensity {
+  value: number // people per km² of land area
+  published: string // as published by the statistics office
+  year: number
+  population: number
+}
+
+export interface RegionFeature {
+  type: 'Feature'
+  properties: {
+    name: string
+    type: string | null
+    code: string | null
+    lat: number | null
+    lng: number | null
+    area_rank_km2: number
+    density: RegionDensity | null
+  }
+  geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] }
+}
+
+export interface City {
+  name: string
+  lat: number
+  lng: number
+  pop_max: number
+  capital: boolean
+}
+
+export interface Admin1File {
+  iso3: string
+  regions: { type: 'FeatureCollection'; features: RegionFeature[] }
+  labels: { name: string; lat: number; lng: number }[]
+  cities: City[]
+  sources: {
+    regions: Provenance
+    cities: Provenance
+    density: (Provenance & { year: number; unit: string }) | null
+  }
+}

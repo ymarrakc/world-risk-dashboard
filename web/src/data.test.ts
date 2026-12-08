@@ -78,3 +78,13 @@ describe('data files', () => {
     }
   })
 })
+
+describe('focus view zoom (Phase 3)', () => {
+  it('comes ~40% closer than the old 1.7 for large countries and closer still for small ones', async () => {
+    const { focusAltitude } = await import('./data')
+    expect(focusAltitude(80)).toBeCloseTo(1.7 * 0.6, 5)
+    expect(focusAltitude(0)).toBe(0.4)
+    expect(focusAltitude(25)).toBeGreaterThan(0.4)
+    expect(focusAltitude(25)).toBeLessThan(1.02)
+  })
+})

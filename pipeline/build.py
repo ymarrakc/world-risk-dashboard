@@ -21,7 +21,9 @@ import pandas as pd
 
 from pipeline import config
 from pipeline.countries import load_un_members, un_members_meta
+from pipeline.fetch.admin1 import build_admin1
 from pipeline.fetch.alliances import fetch_alliances
+from pipeline.fetch.density import fetch_density
 from pipeline.fetch.government import fetch_leaders
 from pipeline.fetch.imf import fetch_weo
 from pipeline.fetch.naturalearth import fetch_geometry
@@ -249,6 +251,9 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching geometry ...")
     geo, points, join_report, geo_prov = fetch_geometry(un)
 
+    print("Building sub-national regions (admin-1, cities, density) ...")
+    admin1 = build_admin1(un, output_dir / "admin1", fetch_density(today.isoformat()), today.isoformat())
+
     print("Fetching leaders (Wikidata) ...")
     leaders = fetch_leaders(universe)
     regions = fetch_regions(universe)
@@ -277,6 +282,14 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "source_url": "https://en.wikipedia.org/api/rest_v1/", "as_of": today.isoformat(),
              "license": "CC BY-SA 4.0 (Wikipedia); CC0 (Wikidata)", "role": "context"},
             {"indicator": "geometry", **geo_prov, "license": "Public domain", "role": "map"},
+            {"indicator": "admin1 regions + cities", "source": admin1["source"], "source_url": admin1["source_url"],
+             "as_of": admin1["as_of"], "license": "Public domain", "role": "map"},
+            {"indicator": "regional population density (USA)", "source": "US Census Bureau, 2020 Census",
+             "source_url": "https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html",
+             "as_of": admin1["as_of"], "license": "US government work (public domain)", "role": "map"},
+            {"indicator": "regional population density (CAN)", "source": "Statistics Canada, Table 98-10-0001-01",
+             "source_url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000101",
+             "as_of": admin1["as_of"], "license": "Statistics Canada Open Licence", "role": "map"},
             {"indicator": "universe", "source": "United Nations member states",
              **{"source_url": un_members_meta()["source"], "as_of": un_members_meta()["as_of"]},
              "license": "UN website terms of use", "role": "universe"},

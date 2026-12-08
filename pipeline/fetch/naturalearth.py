@@ -11,7 +11,13 @@ from __future__ import annotations
 from typing import Dict, List, Tuple
 
 from pipeline.countries import resolve_natural_earth_iso3
+from pipeline.geo import MAR_ESH_BOUNDARY_LAT, clip_geometry_lat_min
 from pipeline.http import fetch_json
+
+# Neutrality (METHODOLOGY §8): Western Sahara is a UN non-self-governing territory and is drawn
+# as its own polygon. Natural Earth's current 110m Morocco polygon also covers Western Sahara
+# (the two overlap), so Morocco is clipped at the 27°40′N boundary.
+CLIP_LAT_MIN = {"MAR": MAR_ESH_BOUNDARY_LAT}
 
 NE_BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 NE_110M = NE_BASE + "ne_110m_admin_0_countries.geojson"
@@ -39,12 +45,15 @@ def build_geometry(fc110: dict, fc50: dict, un_members: Dict[str, str]) -> Tuple
             unresolved.append(p.get("NAME"))
             continue
         seen.add(iso)
+        geometry = f["geometry"]
+        if iso in CLIP_LAT_MIN:
+            geometry = clip_geometry_lat_min(geometry, CLIP_LAT_MIN[iso])
         features.append({
             "type": "Feature",
             "properties": {"iso3": iso, "name": p.get("NAME"), "un_member": iso in un_members,
                            "ne_iso_a3": p.get("ISO_A3")},
-            "geometry": {"type": f["geometry"]["type"],
-                         "coordinates": _round_coords(f["geometry"]["coordinates"])},
+            "geometry": {"type": geometry["type"],
+                         "coordinates": _round_coords(geometry["coordinates"])},
         })
 
     points, no_geometry = [], []
@@ -74,6 +83,8 @@ def build_geometry(fc110: dict, fc50: dict, un_members: Dict[str, str]) -> Tuple
             if f["properties"]["ne_iso_a3"] == "-99"),
         "un_members_as_points": [p["iso3"] for p in points],
         "un_members_without_geometry": no_geometry,
+        "clipped_at_boundary": {iso: f"lat >= {lat:.4f} (Western Sahara drawn separately)"
+                                for iso, lat in CLIP_LAT_MIN.items()},
     }
     return {"type": "FeatureCollection", "features": features}, points, report
 

@@ -1,0 +1,1378 @@
+{
+ "source": "Natural Earth admin-1 states & provinces, 10m (public domain)",
+ "source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+ "as_of": "2026-12-07",
+ "countries": {
+  "AFG": {
+   "regions": 34,
+   "cities": 3,
+   "density": false,
+   "vertices": 1286,
+   "bytes": 28202
+  },
+  "AGO": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 912,
+   "bytes": 19825
+  },
+  "ALB": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 812,
+   "bytes": 16326
+  },
+  "AND": {
+   "regions": 7,
+   "cities": 1,
+   "density": false,
+   "vertices": 88,
+   "bytes": 3531
+  },
+  "ARE": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 499,
+   "bytes": 11076
+  },
+  "ARG": {
+   "regions": 24,
+   "cities": 3,
+   "density": false,
+   "vertices": 973,
+   "bytes": 23429
+  },
+  "ARM": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 549,
+   "bytes": 11935
+  },
+  "ATG": {
+   "regions": 7,
+   "cities": 1,
+   "density": false,
+   "vertices": 110,
+   "bytes": 4177
+  },
+  "AUS": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 1315,
+   "bytes": 26684
+  },
+  "AUT": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 606,
+   "bytes": 12382
+  },
+  "AZE": {
+   "regions": 78,
+   "cities": 3,
+   "density": false,
+   "vertices": 1806,
+   "bytes": 45073
+  },
+  "BDI": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 692,
+   "bytes": 15521
+  },
+  "BEL": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 1127,
+   "bytes": 19993
+  },
+  "BEN": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 402,
+   "bytes": 9201
+  },
+  "BFA": {
+   "regions": 45,
+   "cities": 3,
+   "density": false,
+   "vertices": 1580,
+   "bytes": 34647
+  },
+  "BGD": {
+   "regions": 7,
+   "cities": 3,
+   "density": false,
+   "vertices": 975,
+   "bytes": 17878
+  },
+  "BGR": {
+   "regions": 28,
+   "cities": 3,
+   "density": false,
+   "vertices": 1455,
+   "bytes": 29677
+  },
+  "BHR": {
+   "regions": 5,
+   "cities": 1,
+   "density": false,
+   "vertices": 111,
+   "bytes": 3575
+  },
+  "BHS": {
+   "regions": 30,
+   "cities": 2,
+   "density": false,
+   "vertices": 496,
+   "bytes": 15624
+  },
+  "BIH": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 885,
+   "bytes": 18957
+  },
+  "BLR": {
+   "regions": 7,
+   "cities": 3,
+   "density": false,
+   "vertices": 932,
+   "bytes": 17056
+  },
+  "BLZ": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 385,
+   "bytes": 8745
+  },
+  "BOL": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 612,
+   "bytes": 13789
+  },
+  "BRA": {
+   "regions": 27,
+   "cities": 3,
+   "density": false,
+   "vertices": 2430,
+   "bytes": 48506
+  },
+  "BRB": {
+   "regions": 11,
+   "cities": 1,
+   "density": false,
+   "vertices": 96,
+   "bytes": 4927
+  },
+  "BRN": {
+   "regions": 4,
+   "cities": 1,
+   "density": false,
+   "vertices": 124,
+   "bytes": 3503
+  },
+  "BTN": {
+   "regions": 20,
+   "cities": 3,
+   "density": false,
+   "vertices": 909,
+   "bytes": 19536
+  },
+  "BWA": {
+   "regions": 15,
+   "cities": 3,
+   "density": false,
+   "vertices": 346,
+   "bytes": 9912
+  },
+  "CAF": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 896,
+   "bytes": 18280
+  },
+  "CAN": {
+   "regions": 13,
+   "cities": 3,
+   "density": true,
+   "vertices": 7734,
+   "bytes": 137867
+  },
+  "CHE": {
+   "regions": 26,
+   "cities": 3,
+   "density": false,
+   "vertices": 1285,
+   "bytes": 25366
+  },
+  "CHL": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 1930,
+   "bytes": 39031
+  },
+  "CHN": {
+   "regions": 31,
+   "cities": 3,
+   "density": false,
+   "vertices": 3989,
+   "bytes": 73777
+  },
+  "CIV": {
+   "regions": 19,
+   "cities": 3,
+   "density": false,
+   "vertices": 1387,
+   "bytes": 25675
+  },
+  "CMR": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 646,
+   "bytes": 12545
+  },
+  "COD": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 798,
+   "bytes": 15879
+  },
+  "COG": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 704,
+   "bytes": 14341
+  },
+  "COL": {
+   "regions": 32,
+   "cities": 3,
+   "density": false,
+   "vertices": 1511,
+   "bytes": 31814
+  },
+  "COM": {
+   "regions": 3,
+   "cities": 1,
+   "density": false,
+   "vertices": 64,
+   "bytes": 2391
+  },
+  "CPV": {
+   "regions": 22,
+   "cities": 2,
+   "density": false,
+   "vertices": 324,
+   "bytes": 10814
+  },
+  "CRI": {
+   "regions": 7,
+   "cities": 3,
+   "density": false,
+   "vertices": 513,
+   "bytes": 10772
+  },
+  "CUB": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 973,
+   "bytes": 20944
+  },
+  "CYP": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 302,
+   "bytes": 6651
+  },
+  "CZE": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 876,
+   "bytes": 17758
+  },
+  "DEU": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 1800,
+   "bytes": 32120
+  },
+  "DJI": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 191,
+   "bytes": 5206
+  },
+  "DMA": {
+   "regions": 10,
+   "cities": 1,
+   "density": false,
+   "vertices": 116,
+   "bytes": 4969
+  },
+  "DNK": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 793,
+   "bytes": 14256
+  },
+  "DOM": {
+   "regions": 32,
+   "cities": 3,
+   "density": false,
+   "vertices": 1038,
+   "bytes": 25191
+  },
+  "DZA": {
+   "regions": 48,
+   "cities": 3,
+   "density": false,
+   "vertices": 1017,
+   "bytes": 25836
+  },
+  "ECU": {
+   "regions": 24,
+   "cities": 3,
+   "density": false,
+   "vertices": 799,
+   "bytes": 19348
+  },
+  "EGY": {
+   "regions": 27,
+   "cities": 3,
+   "density": false,
+   "vertices": 752,
+   "bytes": 18529
+  },
+  "ERI": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 371,
+   "bytes": 8009
+  },
+  "ESP": {
+   "regions": 51,
+   "cities": 3,
+   "density": false,
+   "vertices": 1456,
+   "bytes": 34857
+  },
+  "EST": {
+   "regions": 15,
+   "cities": 3,
+   "density": false,
+   "vertices": 831,
+   "bytes": 17300
+  },
+  "ETH": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 873,
+   "bytes": 16678
+  },
+  "FIN": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 1481,
+   "bytes": 28549
+  },
+  "FJI": {
+   "regions": 4,
+   "cities": 3,
+   "density": false,
+   "vertices": 78,
+   "bytes": 2978
+  },
+  "FRA": {
+   "regions": 101,
+   "cities": 3,
+   "density": false,
+   "vertices": 1834,
+   "bytes": 50134
+  },
+  "FSM": {
+   "regions": 4,
+   "cities": 1,
+   "density": false,
+   "vertices": 19,
+   "bytes": 1820
+  },
+  "GAB": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 670,
+   "bytes": 13017
+  },
+  "GBR": {
+   "regions": 227,
+   "cities": 3,
+   "density": false,
+   "vertices": 3307,
+   "bytes": 100423
+  },
+  "GEO": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 538,
+   "bytes": 12234
+  },
+  "GHA": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 859,
+   "bytes": 15630
+  },
+  "GIN": {
+   "regions": 34,
+   "cities": 3,
+   "density": false,
+   "vertices": 1219,
+   "bytes": 28008
+  },
+  "GMB": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 241,
+   "bytes": 6210
+  },
+  "GNB": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 852,
+   "bytes": 17190
+  },
+  "GNQ": {
+   "regions": 7,
+   "cities": 3,
+   "density": false,
+   "vertices": 174,
+   "bytes": 4717
+  },
+  "GRC": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 1532,
+   "bytes": 28639
+  },
+  "GRD": {
+   "regions": 7,
+   "cities": 1,
+   "density": false,
+   "vertices": 68,
+   "bytes": 3525
+  },
+  "GTM": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 915,
+   "bytes": 21078
+  },
+  "GUY": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 572,
+   "bytes": 12253
+  },
+  "HND": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 887,
+   "bytes": 19835
+  },
+  "HRV": {
+   "regions": 21,
+   "cities": 3,
+   "density": false,
+   "vertices": 1309,
+   "bytes": 26319
+  },
+  "HTI": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 586,
+   "bytes": 12957
+  },
+  "HUN": {
+   "regions": 43,
+   "cities": 3,
+   "density": false,
+   "vertices": 1475,
+   "bytes": 33140
+  },
+  "IDN": {
+   "regions": 33,
+   "cities": 3,
+   "density": false,
+   "vertices": 2111,
+   "bytes": 43352
+  },
+  "IND": {
+   "regions": 35,
+   "cities": 3,
+   "density": false,
+   "vertices": 2494,
+   "bytes": 47592
+  },
+  "IRL": {
+   "regions": 34,
+   "cities": 3,
+   "density": false,
+   "vertices": 1891,
+   "bytes": 37857
+  },
+  "IRN": {
+   "regions": 31,
+   "cities": 3,
+   "density": false,
+   "vertices": 1288,
+   "bytes": 27813
+  },
+  "IRQ": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 792,
+   "bytes": 17306
+  },
+  "ISL": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 870,
+   "bytes": 17446
+  },
+  "ISR": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 289,
+   "bytes": 6722
+  },
+  "ITA": {
+   "regions": 110,
+   "cities": 3,
+   "density": false,
+   "vertices": 2663,
+   "bytes": 64063
+  },
+  "JAM": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 355,
+   "bytes": 9962
+  },
+  "JOR": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 319,
+   "bytes": 8554
+  },
+  "JPN": {
+   "regions": 47,
+   "cities": 3,
+   "density": false,
+   "vertices": 1084,
+   "bytes": 29552
+  },
+  "KAZ": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 1173,
+   "bytes": 22979
+  },
+  "KEN": {
+   "regions": 8,
+   "cities": 3,
+   "density": false,
+   "vertices": 627,
+   "bytes": 12256
+  },
+  "KGZ": {
+   "regions": 8,
+   "cities": 3,
+   "density": false,
+   "vertices": 649,
+   "bytes": 12852
+  },
+  "KHM": {
+   "regions": 24,
+   "cities": 3,
+   "density": false,
+   "vertices": 1109,
+   "bytes": 24753
+  },
+  "KIR": {
+   "regions": 1,
+   "cities": 1,
+   "density": false,
+   "vertices": 12,
+   "bytes": 1013
+  },
+  "KNA": {
+   "regions": 14,
+   "cities": 1,
+   "density": false,
+   "vertices": 106,
+   "bytes": 6001
+  },
+  "KOR": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 1349,
+   "bytes": 27682
+  },
+  "KWT": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 184,
+   "bytes": 5121
+  },
+  "LAO": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 912,
+   "bytes": 20070
+  },
+  "LBN": {
+   "regions": 6,
+   "cities": 3,
+   "density": false,
+   "vertices": 351,
+   "bytes": 7683
+  },
+  "LBR": {
+   "regions": 15,
+   "cities": 3,
+   "density": false,
+   "vertices": 735,
+   "bytes": 15316
+  },
+  "LBY": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 502,
+   "bytes": 13881
+  },
+  "LCA": {
+   "regions": 11,
+   "cities": 1,
+   "density": false,
+   "vertices": 99,
+   "bytes": 5103
+  },
+  "LIE": {
+   "regions": 11,
+   "cities": 1,
+   "density": false,
+   "vertices": 141,
+   "bytes": 5248
+  },
+  "LKA": {
+   "regions": 25,
+   "cities": 3,
+   "density": false,
+   "vertices": 1364,
+   "bytes": 26356
+  },
+  "LSO": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 659,
+   "bytes": 14215
+  },
+  "LTU": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 826,
+   "bytes": 16075
+  },
+  "LUX": {
+   "regions": 3,
+   "cities": 3,
+   "density": false,
+   "vertices": 148,
+   "bytes": 3680
+  },
+  "LVA": {
+   "regions": 119,
+   "cities": 3,
+   "density": false,
+   "vertices": 2507,
+   "bytes": 64486
+  },
+  "MAR": {
+   "regions": 15,
+   "cities": 3,
+   "density": false,
+   "vertices": 583,
+   "bytes": 13717
+  },
+  "MCO": {
+   "regions": 1,
+   "cities": 1,
+   "density": false,
+   "vertices": 6,
+   "bytes": 892
+  },
+  "MDA": {
+   "regions": 40,
+   "cities": 3,
+   "density": false,
+   "vertices": 1389,
+   "bytes": 31041
+  },
+  "MDG": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 1116,
+   "bytes": 24705
+  },
+  "MDV": {
+   "regions": 3,
+   "cities": 1,
+   "density": false,
+   "vertices": 15,
+   "bytes": 1502
+  },
+  "MEX": {
+   "regions": 33,
+   "cities": 3,
+   "density": false,
+   "vertices": 1586,
+   "bytes": 35405
+  },
+  "MHL": {
+   "regions": 2,
+   "cities": 1,
+   "density": false,
+   "vertices": 13,
+   "bytes": 1296
+  },
+  "MKD": {
+   "regions": 84,
+   "cities": 3,
+   "density": false,
+   "vertices": 2145,
+   "bytes": 52218
+  },
+  "MLI": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 499,
+   "bytes": 10596
+  },
+  "MLT": {
+   "regions": 67,
+   "cities": 1,
+   "density": false,
+   "vertices": 404,
+   "bytes": 19907
+  },
+  "MMR": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 1156,
+   "bytes": 22432
+  },
+  "MNE": {
+   "regions": 21,
+   "cities": 1,
+   "density": false,
+   "vertices": 594,
+   "bytes": 14661
+  },
+  "MNG": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 856,
+   "bytes": 19726
+  },
+  "MOZ": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 707,
+   "bytes": 15171
+  },
+  "MRT": {
+   "regions": 13,
+   "cities": 3,
+   "density": false,
+   "vertices": 351,
+   "bytes": 9766
+  },
+  "MUS": {
+   "regions": 15,
+   "cities": 2,
+   "density": false,
+   "vertices": 109,
+   "bytes": 5960
+  },
+  "MWI": {
+   "regions": 28,
+   "cities": 3,
+   "density": false,
+   "vertices": 703,
+   "bytes": 18545
+  },
+  "MYS": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 616,
+   "bytes": 13892
+  },
+  "NAM": {
+   "regions": 13,
+   "cities": 3,
+   "density": false,
+   "vertices": 628,
+   "bytes": 14332
+  },
+  "NER": {
+   "regions": 8,
+   "cities": 3,
+   "density": false,
+   "vertices": 316,
+   "bytes": 7262
+  },
+  "NGA": {
+   "regions": 37,
+   "cities": 3,
+   "density": false,
+   "vertices": 1726,
+   "bytes": 33297
+  },
+  "NIC": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 798,
+   "bytes": 18174
+  },
+  "NLD": {
+   "regions": 13,
+   "cities": 3,
+   "density": false,
+   "vertices": 211,
+   "bytes": 7005
+  },
+  "NOR": {
+   "regions": 20,
+   "cities": 3,
+   "density": false,
+   "vertices": 2168,
+   "bytes": 39133
+  },
+  "NPL": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 767,
+   "bytes": 16320
+  },
+  "NRU": {
+   "regions": 14,
+   "cities": 0,
+   "density": false,
+   "vertices": 61,
+   "bytes": 4669
+  },
+  "NZL": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 637,
+   "bytes": 17326
+  },
+  "OMN": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 319,
+   "bytes": 8499
+  },
+  "PAK": {
+   "regions": 8,
+   "cities": 3,
+   "density": false,
+   "vertices": 696,
+   "bytes": 13778
+  },
+  "PAN": {
+   "regions": 12,
+   "cities": 3,
+   "density": false,
+   "vertices": 1078,
+   "bytes": 20753
+  },
+  "PER": {
+   "regions": 26,
+   "cities": 3,
+   "density": false,
+   "vertices": 1133,
+   "bytes": 26176
+  },
+  "PHL": {
+   "regions": 114,
+   "cities": 3,
+   "density": false,
+   "vertices": 1974,
+   "bytes": 57161
+  },
+  "PLW": {
+   "regions": 15,
+   "cities": 2,
+   "density": false,
+   "vertices": 120,
+   "bytes": 5724
+  },
+  "PNG": {
+   "regions": 20,
+   "cities": 3,
+   "density": false,
+   "vertices": 919,
+   "bytes": 21063
+  },
+  "POL": {
+   "regions": 16,
+   "cities": 3,
+   "density": false,
+   "vertices": 1060,
+   "bytes": 21802
+  },
+  "PRK": {
+   "regions": 11,
+   "cities": 3,
+   "density": false,
+   "vertices": 955,
+   "bytes": 19537
+  },
+  "PRT": {
+   "regions": 20,
+   "cities": 3,
+   "density": false,
+   "vertices": 415,
+   "bytes": 11577
+  },
+  "PRY": {
+   "regions": 18,
+   "cities": 3,
+   "density": false,
+   "vertices": 768,
+   "bytes": 18620
+  },
+  "QAT": {
+   "regions": 7,
+   "cities": 1,
+   "density": false,
+   "vertices": 226,
+   "bytes": 5889
+  },
+  "ROU": {
+   "regions": 42,
+   "cities": 3,
+   "density": false,
+   "vertices": 1624,
+   "bytes": 34983
+  },
+  "RUS": {
+   "regions": 85,
+   "cities": 3,
+   "density": false,
+   "vertices": 11257,
+   "bytes": 200752
+  },
+  "RWA": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 375,
+   "bytes": 7829
+  },
+  "SAU": {
+   "regions": 13,
+   "cities": 3,
+   "density": false,
+   "vertices": 686,
+   "bytes": 14698
+  },
+  "SDN": {
+   "regions": 17,
+   "cities": 3,
+   "density": false,
+   "vertices": 567,
+   "bytes": 13609
+  },
+  "SEN": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 873,
+   "bytes": 18660
+  },
+  "SGP": {
+   "regions": 5,
+   "cities": 1,
+   "density": false,
+   "vertices": 75,
+   "bytes": 3248
+  },
+  "SLB": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 363,
+   "bytes": 9372
+  },
+  "SLE": {
+   "regions": 4,
+   "cities": 3,
+   "density": false,
+   "vertices": 466,
+   "bytes": 9099
+  },
+  "SLV": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 677,
+   "bytes": 15481
+  },
+  "SMR": {
+   "regions": 9,
+   "cities": 1,
+   "density": false,
+   "vertices": 67,
+   "bytes": 3756
+  },
+  "SOM": {
+   "regions": 13,
+   "cities": 3,
+   "density": false,
+   "vertices": 239,
+   "bytes": 7154
+  },
+  "SRB": {
+   "regions": 25,
+   "cities": 3,
+   "density": false,
+   "vertices": 1513,
+   "bytes": 30078
+  },
+  "SSD": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 452,
+   "bytes": 9916
+  },
+  "STP": {
+   "regions": 2,
+   "cities": 2,
+   "density": false,
+   "vertices": 53,
+   "bytes": 1800
+  },
+  "SUR": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 475,
+   "bytes": 10555
+  },
+  "SVK": {
+   "regions": 8,
+   "cities": 3,
+   "density": false,
+   "vertices": 635,
+   "bytes": 12536
+  },
+  "SVN": {
+   "regions": 193,
+   "cities": 2,
+   "density": false,
+   "vertices": 2666,
+   "bytes": 83210
+  },
+  "SWE": {
+   "regions": 21,
+   "cities": 3,
+   "density": false,
+   "vertices": 1265,
+   "bytes": 25507
+  },
+  "SWZ": {
+   "regions": 4,
+   "cities": 3,
+   "density": false,
+   "vertices": 211,
+   "bytes": 5261
+  },
+  "SYC": {
+   "regions": 13,
+   "cities": 1,
+   "density": false,
+   "vertices": 64,
+   "bytes": 4410
+  },
+  "SYR": {
+   "regions": 15,
+   "cities": 3,
+   "density": false,
+   "vertices": 584,
+   "bytes": 13445
+  },
+  "TCD": {
+   "regions": 22,
+   "cities": 3,
+   "density": false,
+   "vertices": 687,
+   "bytes": 16319
+  },
+  "TGO": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 320,
+   "bytes": 6423
+  },
+  "THA": {
+   "regions": 77,
+   "cities": 3,
+   "density": false,
+   "vertices": 2183,
+   "bytes": 52073
+  },
+  "TJK": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 555,
+   "bytes": 10779
+  },
+  "TKM": {
+   "regions": 5,
+   "cities": 3,
+   "density": false,
+   "vertices": 464,
+   "bytes": 9235
+  },
+  "TLS": {
+   "regions": 13,
+   "cities": 1,
+   "density": false,
+   "vertices": 382,
+   "bytes": 10257
+  },
+  "TON": {
+   "regions": 5,
+   "cities": 2,
+   "density": false,
+   "vertices": 77,
+   "bytes": 3268
+  },
+  "TTO": {
+   "regions": 16,
+   "cities": 2,
+   "density": false,
+   "vertices": 282,
+   "bytes": 9397
+  },
+  "TUN": {
+   "regions": 23,
+   "cities": 3,
+   "density": false,
+   "vertices": 816,
+   "bytes": 18259
+  },
+  "TUR": {
+   "regions": 81,
+   "cities": 3,
+   "density": false,
+   "vertices": 2122,
+   "bytes": 50476
+  },
+  "TUV": {
+   "regions": 1,
+   "cities": 1,
+   "density": false,
+   "vertices": 10,
+   "bytes": 991
+  },
+  "TZA": {
+   "regions": 30,
+   "cities": 3,
+   "density": false,
+   "vertices": 1351,
+   "bytes": 28532
+  },
+  "UGA": {
+   "regions": 112,
+   "cities": 3,
+   "density": false,
+   "vertices": 2223,
+   "bytes": 56227
+  },
+  "UKR": {
+   "regions": 25,
+   "cities": 3,
+   "density": false,
+   "vertices": 1674,
+   "bytes": 32567
+  },
+  "URY": {
+   "regions": 19,
+   "cities": 3,
+   "density": false,
+   "vertices": 907,
+   "bytes": 21250
+  },
+  "USA": {
+   "regions": 51,
+   "cities": 3,
+   "density": true,
+   "vertices": 4221,
+   "bytes": 88785
+  },
+  "UZB": {
+   "regions": 14,
+   "cities": 3,
+   "density": false,
+   "vertices": 574,
+   "bytes": 12981
+  },
+  "VCT": {
+   "regions": 6,
+   "cities": 1,
+   "density": false,
+   "vertices": 89,
+   "bytes": 3610
+  },
+  "VEN": {
+   "regions": 25,
+   "cities": 3,
+   "density": false,
+   "vertices": 1153,
+   "bytes": 24768
+  },
+  "VNM": {
+   "regions": 63,
+   "cities": 3,
+   "density": false,
+   "vertices": 1568,
+   "bytes": 40016
+  },
+  "VUT": {
+   "regions": 6,
+   "cities": 2,
+   "density": false,
+   "vertices": 327,
+   "bytes": 8029
+  },
+  "WSM": {
+   "regions": 11,
+   "cities": 1,
+   "density": false,
+   "vertices": 170,
+   "bytes": 6403
+  },
+  "YEM": {
+   "regions": 21,
+   "cities": 3,
+   "density": false,
+   "vertices": 693,
+   "bytes": 16415
+  },
+  "ZAF": {
+   "regions": 9,
+   "cities": 3,
+   "density": false,
+   "vertices": 638,
+   "bytes": 13663
+  },
+  "ZMB": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 780,
+   "bytes": 16074
+  },
+  "ZWE": {
+   "regions": 10,
+   "cities": 3,
+   "density": false,
+   "vertices": 808,
+   "bytes": 16800
+  }
+ },
+ "reports": {
+  "MAR": {
+   "dropped_outside_boundary": [
+    "Oued el Dahab"
+   ],
+   "clipped": [
+    "Guelmim - Es-Semara",
+    "Laâyoune - Boujdour - Sakia El Hamra"
+   ],
+   "density_unmatched": []
+  }
+ },
+ "density_countries": [
+  "CAN",
+  "USA"
+ ],
+ "notes": [
+  "Regions follow Natural Earth admin-1. Moroccan regions inside Western Sahara are not shown as Moroccan; the region crossing the boundary is clipped at 27°40′N (UN convention).",
+  "Population density only where an official statistics office publishes it (US, Canada)."
+ ]
+}
