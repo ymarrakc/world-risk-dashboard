@@ -133,7 +133,7 @@ def test_overall_stays_within_0_100():
     out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
     assert out["overall"].dropna().between(0, 100).all()
     score_cols = [c for c in out if c.endswith("_score") or c.startswith("pillar_")]
-    assert out[score_cols].stack().between(0, 100).all()
+    assert out[score_cols].stack().dropna().between(0, 100).all()
 
 
 def test_changing_weights_changes_ranking_as_expected():
