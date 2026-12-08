@@ -31,17 +31,17 @@ describe('relation view logic', () => {
     expect(rus.unRegimes.map((r) => r.id)).toEqual(['u1'])       // the UN is noted, not drawn
     const usa = relationView('USA', toy)
     expect(usa.byCountry.get('RUS')).toMatchObject({ kind: 'sanction', dir: 'by' })
-    expect(usa.byCountry.get('CHN')).toMatchObject({ kind: 'trade_dispute', dir: 'both' })
+    expect(usa.byCountry.has('CHN')).toBe(false)               // a WTO dispute is not hostility
     const deu = relationView('DEU', toy)
     expect(deu.byCountry.get('RUS')!.items[0].via).toBe('EU')
     expect(deu.byCountry.has('DEU')).toBe(false)               // never colors itself
   })
 
   it('the most severe relation wins: armed conflict > sanction > embargo > trade dispute', () => {
-    expect(RELATION_PRIORITY).toEqual(['armed_conflict', 'sanction', 'embargo', 'trade_dispute'])
+    expect(RELATION_PRIORITY).toEqual(['armed_conflict', 'sanction', 'embargo'])
     const ukr = relationView('UKR', toy)
     expect(ukr.byCountry.get('RUS')!.kind).toBe('armed_conflict')
-    expect(ukr.byCountry.get('USA')!.kind).toBe('trade_dispute')
+    expect(ukr.byCountry.has('USA')).toBe(false)             // trade disputes never color the map
   })
 
   it('real data: Russia–Ukraine shows as armed conflict per UCDP, and Russia is under US/UK/EU sanctions', () => {
@@ -114,5 +114,14 @@ describe('relations legend names the parties (Step 0)', () => {
     expect(p.names).toContain('RUS')
     expect(p.sources[0]).toMatch(/^UCDP/)
     expect(p.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})
+
+describe('WTO disputes are neutral (final iteration)', () => {
+  it('France and the UK are not shown as in conflict; no trade dispute colors any country', () => {
+    expect(relationView('FRA', rel).byCountry.has('GBR')).toBe(false)
+    for (const iso of ['USA', 'CHN', 'FRA', 'GBR', 'IND', 'BRA']) {
+      for (const c of relationView(iso, rel).byCountry.values()) expect(c.items.some((i) => i.r.type === 'trade_dispute'), iso).toBe(false)
+    }
   })
 })

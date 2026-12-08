@@ -8,6 +8,7 @@ import HowItWorks from './components/HowItWorks'
 import SourcesPage from './components/SourcesPage'
 import LayersMenu from './components/LayersMenu'
 import TerritoryCard from './components/TerritoryCard'
+import Info from './components/Info'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
@@ -16,6 +17,7 @@ import {
   RELATION_SELF, relationShade, SURFACE, withAlpha,
 } from './colors'
 import { dirLabel, KIND_LABEL, relationView } from './relations'
+import { overlayPaths } from './hatch'
 import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
@@ -73,6 +75,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
+  const [showDisputed, setShowDisputed] = useState(() => (params.get('layers') ?? '').includes('disputed'))
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
   const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
   const manualMode = useRef(false)
@@ -303,16 +306,21 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
   }, [admin1, nameOf])
   const eshAnchor = anchors.get('ESH')
+  // only label Western Sahara when the focused country is nearby (not at the edge of the globe)
+  const near = (a?: { lat: number; lng: number }, b?: { lat: number; lng: number }) => !!a && !!b && Math.abs(a.lat - b.lat) < 25 && Math.abs(a.lng - b.lng) < 30
   const markers = useMemo<MarkerDatum[]>(() => {
     if (!focusData || focusData.iso3 !== selected || colorMode !== 'risk' || fade < 1) return []
     const cityNames = new Set(focusData.cities.map((c) => c.name))
     // priority order for decluttering: cities first, then regions (largest first)
     return [
       ...focusData.cities.slice(0, 3).map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
-      ...(eshAnchor ? [{ kind: 'territory' as const, name: 'Western Sahara (non-self-governing territory)', ...eshAnchor }] : []),
+      ...(eshAnchor && near(eshAnchor, anchors.get(focusData.iso3)) ? [{ kind: 'territory' as const, name: 'Western Sahara (non-self-governing territory)', ...eshAnchor }] : []),
       ...focusData.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
     ]
-  }, [focusData, selected, colorMode, fade, eshAnchor])
+  }, [focusData, selected, colorMode, fade, eshAnchor, anchors])
+
+  // ---------- disputed-areas overlay (off by default) ----------
+  const disputedPaths = useMemo(() => (showDisputed && ds.disputed ? overlayPaths(ds.disputed.features) : []), [showDisputed, ds.disputed])
 
   // ---------- conflict events layer ----------
   const conflictPoints = useMemo<PointDatum[]>(() => {
@@ -362,6 +370,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const conflictRow = showConflict && ds.conflict ? (
     <div className="legend-sub"><span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict.year}), UCDP</span></div>
   ) : null
+  const disputedRow = showDisputed && ds.disputed ? (
+    <div className="legend-sub"><span><i className="swatch hatched" style={{ background: '#3a4252' }} /> Disputed areas (UN-member borders unchanged)</span>
+      <Info label="disputed areas" sourceId="disputed"><p>{ds.disputed.note}</p>
+        {[...new Map(ds.disputed.features.map((f) => [f.properties.group, f.properties])).entries()].map(([g, p]) => (
+          <p key={g}><b>{g}:</b> {p.note}{p.un_note ? ` ${p.un_note}` : ''}</p>))}
+        <p className="muted">Source: {ds.disputed.source}, as of {ds.disputed.as_of}.</p></Info></div>
+  ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
   const legendCard = relationsOn && relView && selectedCountry ? (
@@ -371,7 +386,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
-      {modeRow}{conflictRow}
+      {modeRow}{conflictRow}{disputedRow}
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
@@ -388,6 +403,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
+        overlayPaths={disputedPaths}
         smallStates={ds.smallStates}
         colorOf={colorOf}
         altitudeOf={altitudeOf}
@@ -425,7 +441,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           </form>
           <LayersMenu blocs={ds.alliances?.blocs ?? []} blocId={blocId} setBlocId={setBlocId}
             conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
-            autoRotate={autoRotate} setAutoRotate={setAutoRotate} />
+            autoRotate={autoRotate} setAutoRotate={setAutoRotate}
+            disputedAvailable={!!ds.disputed} showDisputed={showDisputed} setShowDisputed={setShowDisputed} />
         </div>
       </header>
 

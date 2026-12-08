@@ -94,7 +94,7 @@ def test_expected_member_counts(alliances):
     assert counts["GCC"] == 6
     assert counts["AU"] == 55  # includes the Sahrawi Republic, as listed by the AU (not a UN member)
     full = {b["id"]: sum(1 for m in b["members"] if m["status"] == "member") for b in alliances["blocs"]}
-    assert full["SCO"] == 10 and full["CSTO"] == 6  # official pages read 2026-12-08
+    assert full["SCO"] == 10 and full["CSTO"] == 6 and full["EAEU"] == 5  # official pages read 2026-12-08
 
 
 def test_unverifiable_blocs_are_not_shipped(alliances):

@@ -32,3 +32,18 @@ export function significantRents(c: Country, ids: { id: string; label: string }[
     .sort((a, b) => b.v!.value - a.v!.value)
     .slice(0, max)
 }
+
+/** Currency-strength rank: countries with their own currency, ranked by the 12-month change of
+ *  the currency's US-dollar value (annual averages, latest year vs the year before). Rank 1 = the
+ *  largest gain (least risky); value per unit plays no role. Euro and US-dollar users are not ranked. */
+export function fxRank(countries: Country[], iso3: string): { rank: number; n: number; tied: number; pct: number; year: number } | null {
+  const rows = countries
+    .filter((c) => currencyKind(c) === 'own')
+    .map((c) => ({ iso: c.iso3, ch: fxChange(c.history.fx_rate, 1) }))
+    .filter((x): x is { iso: string; ch: NonNullable<ReturnType<typeof fxChange>> } => !!x.ch)
+  const me = rows.find((x) => x.iso === iso3)
+  if (!me) return null
+  const better = rows.filter((x) => x.ch.pct > me.ch.pct).length
+  const tied = rows.filter((x) => x.ch.pct === me.ch.pct).length - 1
+  return { rank: better + 1, n: rows.length, tied, pct: me.ch.pct, year: me.ch.to }
+}

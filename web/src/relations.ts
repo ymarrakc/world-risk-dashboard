@@ -3,8 +3,11 @@
 // OFAC / UK (sanctions, UN + EU arms embargoes), WTO (trade disputes).
 import type { Relation, RelationsFile, RelationType } from './types'
 
-/** Highest first: a country with several relations is colored by the most severe one. */
-export const RELATION_PRIORITY: RelationType[] = ['armed_conflict', 'sanction', 'embargo', 'trade_dispute']
+/** Highest first: a country with several relations is colored by the most severe one.
+ *  WTO trade disputes are NOT a hostile relation (allies litigate too, e.g. France–UK); they are
+ *  listed as neutral information on the Geopolitics tab and never color the map. */
+export const RELATION_PRIORITY: RelationType[] = ['armed_conflict', 'sanction', 'embargo']
+export const NEUTRAL_TYPES: RelationType[] = ['trade_dispute']
 
 /** by = the selected country (or its bloc) imposes / brings it; on = imposed on / brought against it. */
 export type RelDir = 'by' | 'on' | 'both' | 'mutual'
@@ -39,7 +42,7 @@ export function relationView(selected: string, rel: RelationsFile | null): Relat
   }
 
   for (const r of rel.relations) {
-    if (r.status !== 'active') continue
+    if (r.status !== 'active' || NEUTRAL_TYPES.includes(r.type)) continue
     if (r.from === 'UN') {
       if (r.to === selected && r.type === 'sanction') unRegimes.push(r)
       continue

@@ -224,7 +224,13 @@ export interface Treaty {
 
 export interface TreatiesFile { treaties: Treaty[]; not_added: { pair: string; title: string; reason: string }[] }
 
+export interface DisputedFile {
+  source: string; source_url: string; as_of: string; note: string
+  features: { type: 'Feature'; properties: { name: string; group: string; note: string; un_note?: string; source: string; source_url: string; as_of: string }; geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] } }[]
+}
+
 export interface Dataset {
+  disputed?: DisputedFile | null
   treaties?: TreatiesFile | null
   meta: Meta
   countries: Country[]

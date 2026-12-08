@@ -17,8 +17,27 @@ describe('no arcs anywhere', () => {
   it('no arc, ring or path layer and no arc toggle exist in the front end', () => {
     for (const f of tsx) {
       const s = read(f)
-      for (const banned of ['arcsData', 'ringsData', 'pathsData', 'arcColor', 'Relation arcs']) expect(s, `${f}: ${banned}`).not.toContain(banned)
+      for (const banned of ['arcsData', 'ringsData', 'arcColor', 'Relation arcs']) expect(s, `${f}: ${banned}`).not.toContain(banned)
     }
+  })
+})
+
+describe('disputed-areas overlay', () => {
+  it('hatch strokes lie inside the area and outlines are closed rings (nothing connects two places)', async () => {
+    const { hatchSegments, inside, overlayPaths } = await import('./hatch')
+    const sq: [number, number][] = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]
+    const segs = hatchSegments([sq], 0.5)
+    expect(segs.length).toBeGreaterThan(5)
+    for (const [a, b] of segs) expect(inside([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [sq])).toBe(true)
+    const d = JSON.parse(readFileSync(join(SRC, '..', 'public', 'data', 'disputed.json'), 'utf8'))
+    const paths = overlayPaths(d.features)
+    for (const p of paths.filter((x) => x.kind === 'outline')) expect(p.points[0]).toEqual(p.points[p.points.length - 1])
+    for (const p of paths.filter((x) => x.kind === 'hatch')) expect(p.points).toHaveLength(2)
+    expect(new Set(paths.map((p) => p.group))).toContain('Western Sahara')
+  })
+
+  it('the layer is off by default (only on with ?layers=disputed)', () => {
+    expect(read('App.tsx')).toMatch(/useState\(\(\) => \(params.get\('layers'\) \?\? ''\).includes\('disputed'\)\)/)
   })
 })
 

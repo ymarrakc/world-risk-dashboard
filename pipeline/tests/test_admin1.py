@@ -142,3 +142,17 @@ def test_labels_do_not_crowd_each_other_or_the_cities():
             for j, b in enumerate(pts):
                 if j > i and j >= n_c:  # every label is far from cities and earlier labels
                     assert math.hypot(a[0] - b[0], a[1] - b[1]) >= gap * 0.999, (iso, i, j)
+
+
+# ---------- final iteration, phase 3: disputed areas overlay ----------
+
+def test_disputed_overlay_has_the_listed_areas_with_attribution():
+    d = json.loads((OUTPUT_DIR / "disputed.json").read_text(encoding="utf-8"))
+    groups = {f["properties"]["group"] for f in d["features"]}
+    assert groups == {"Western Sahara", "Somaliland", "Palestinian territories", "Kashmir region", "Crimea", "Northern Cyprus"}
+    for f in d["features"]:
+        p = f["properties"]
+        assert p["source"].startswith("Natural Earth") and p["source_url"].startswith("https://") and p["as_of"]
+        assert p["note"].startswith("Natural Earth classifies")
+    ws = [f for f in d["features"] if f["properties"]["group"] == "Western Sahara"][0]["properties"]
+    assert "Non-Self-Governing" in ws["un_note"]

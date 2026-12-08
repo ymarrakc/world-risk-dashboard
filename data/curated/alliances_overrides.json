@@ -152,6 +152,38 @@
      "status": "member"
     }
    ]
+  },
+  {
+   "id": "EAEU",
+   "name": "Eurasian Economic Union",
+   "type": "economic_bloc",
+   "source": "EAEU official website (home page: 'The Member-States of the Eurasian Economic Union are ...')",
+   "source_url": "https://eaeunion.org/?lang=en",
+   "as_of": "2026-12-08",
+   "official_count": 5,
+   "note": "Full members only; observer states are not listed on the page as a membership list, so none are shown.",
+   "members": [
+    {
+     "iso3": "ARM",
+     "status": "member"
+    },
+    {
+     "iso3": "BLR",
+     "status": "member"
+    },
+    {
+     "iso3": "KAZ",
+     "status": "member"
+    },
+    {
+     "iso3": "KGZ",
+     "status": "member"
+    },
+    {
+     "iso3": "RUS",
+     "status": "member"
+    }
+   ]
   }
  ]
 }

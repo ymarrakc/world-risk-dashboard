@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CurrencyLine, ProfileBody, RENT_IDS } from './components/ProfileSections'
 import { buildMeasures } from './measures'
-import { currencyKind, fxChange, significantRents } from './profile'
+import { currencyKind, fxChange, fxRank, significantRents } from './profile'
 import type { Country, Meta, TreatiesFile } from './types'
 
 const DATA = join(__dirname, '..', 'public', 'data')
@@ -70,5 +70,17 @@ describe('treaty partners', () => {
       for (const p of t.parties) expect(countries.some((c) => c.iso3 === p), p).toBe(true)
     }
     expect(treaties.not_added.map((n) => n.pair)).toEqual(expect.arrayContaining(['China–Russia', 'Russia–DPRK', 'China–DPRK']))
+  })
+})
+
+describe('currency-strength rank (12 months)', () => {
+  it('ranks own-currency countries by 12-month change; rank 1 = largest gain; euro/USD users unranked', () => {
+    expect(fxRank(countries, 'DEU')).toBeNull()
+    expect(fxRank(countries, 'ECU')).toBeNull()
+    const own = countries.map((c) => fxRank(countries, c.iso3)).filter((x): x is NonNullable<typeof x> => !!x)
+    expect(own.length).toBeGreaterThan(100)
+    const first = own.find((x) => x.rank === 1)!
+    expect(first.pct).toBe(Math.max(...own.map((x) => x.pct)))
+    for (const x of own) expect(x.rank).toBeLessThanOrEqual(x.n)
   })
 })

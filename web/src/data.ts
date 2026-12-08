@@ -1,5 +1,5 @@
 import type {
-  Admin1File, AlliancesFile, ConflictFile, Country, Dataset, GeoFeature, Meta, RelationsFile, SmallState, TreatiesFile,
+  Admin1File, AlliancesFile, ConflictFile, Country, Dataset, GeoFeature, Meta, RelationsFile, SmallState, TreatiesFile, DisputedFile,
 } from './types'
 
 const base = () => `${import.meta.env.BASE_URL}data/`
@@ -19,7 +19,7 @@ async function getOptional<T>(name: string): Promise<T | null> {
 }
 
 export async function loadDataset(): Promise<Dataset> {
-  const [meta, countries, geo, small, relations, conflict, alliances, treaties] = await Promise.all([
+  const [meta, countries, geo, small, relations, conflict, alliances, treaties, disputed] = await Promise.all([
     getJson<Meta>('meta.json'),
     getJson<{ countries: Country[] }>('countries.json'),
     getJson<{ type: 'FeatureCollection'; features: GeoFeature[] }>('countries.geojson'),
@@ -28,8 +28,9 @@ export async function loadDataset(): Promise<Dataset> {
     getOptional<ConflictFile>('conflict_events.json'),
     getOptional<AlliancesFile>('alliances.json'),
     getOptional<TreatiesFile>('treaties.json'),
+    getOptional<DisputedFile>('disputed.json'),
   ])
-  return { meta, countries: countries.countries, geo, smallStates: small.points, relations, conflict, alliances, treaties }
+  return { meta, countries: countries.countries, geo, smallStates: small.points, relations, conflict, alliances, treaties, disputed }
 }
 
 // ---------- geometry helpers ----------

@@ -132,9 +132,11 @@ NOT_SHIPPED = [
     {"id": "BRICS", "official": "https://brics2026.gov.in/",
      "reason": "checked 2026-12-08: brics2026.gov.in HTTP 403; brics.br does not resolve (DNS); gov.br BRICS page serves a CAPTCHA"},
     {"id": "ASEAN", "official": "https://asean.org/member-states/",
-     "reason": "checked 2026-12-08: HTTP 307 redirect loop (JavaScript/cookie wall)"},
+     "reason": "checked 2026-12-08: asean.org HTTP 307 redirect loop; only the ASEANstats portal was readable, and it states Timor-Leste is the eleventh member without listing all members"},
     {"id": "OPEC", "official": "https://www.opec.org/opec_web/en/about_us/25.htm",
      "reason": "checked 2026-12-08: HTTP 402/403 to automated clients; Wikidata alone is not accepted"},
+    {"id": "Arab League", "official": "http://www.las.int/en/",
+     "reason": "checked 2026-12-08: las.int does not resolve (DNS); leagueofarabstates.net refuses connections"},
     {"id": "OPEC+", "official": "https://www.opec.org/",
      "reason": "checked 2026-12-08: no reachable official page listing the Declaration of Cooperation participants (opec.org HTTP 402)"},
 ]

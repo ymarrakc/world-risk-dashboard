@@ -102,9 +102,9 @@ export default function RelationsLegend({ country, view, relations, nameOf, chil
         <div className="hint">UN Security Council sanctions concerning {name}: {view.unRegimes.length} regime{view.unRegimes.length > 1 ? 's' : ''} (not tied to one country).</div>
       )}
       <div className="hint">
-        Sources: UCDP GED, EU Sanctions Map, US OFAC, UK government, WTO{asOf ? `; as of ${asOf}` : ''}.{' '}
+        Sources: UCDP GED, EU Sanctions Map, US OFAC, UK government{asOf ? `; as of ${asOf}` : ''}. WTO trade disputes are not shown as hostility; they are listed on the Geopolitics tab.{' '}
         <Info label="relations view" sourceId="relations"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
-          <p>EU measures count for every EU member; a WTO case brought by the EU counts for every member. Details: Geopolitics tab.</p></Info>
+          <p>EU measures count for every EU member. WTO trade disputes are routine between allies too, so they never color the map. Details: Geopolitics tab.</p></Info>
       </div>
       </>}
     </div>

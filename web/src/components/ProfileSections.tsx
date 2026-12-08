@@ -1,6 +1,7 @@
 // Step 3/4: compact economic profile for the Overview (all context, never scored).
 import { fmtValue } from '../format'
-import { currencyKind, fxChange, significantRents } from '../profile'
+import { currencyKind, fxChange, fxRank, significantRents } from '../profile'
+import { rankSentence } from '../stats'
 import type { Country, IndicatorDef } from '../types'
 import Info from './Info'
 
@@ -15,7 +16,7 @@ function Src({ v }: { v?: { source: string; as_of: string } | null }) {
 const pctTxt = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(0)}%`
 
 /** "1 USD = X" and change vs USD over 1, 5, 10 years; notes for euro and US-dollar users. */
-export function CurrencyLine({ c, fx }: { c: Country; fx: IndicatorDef | undefined }) {
+export function CurrencyLine({ c, fx, countries }: { c: Country; fx: IndicatorDef | undefined; countries?: Country[] }) {
   const kind = currencyKind(c)
   const v = c.indicators.fx_rate
   const name = c.facts?.currency.join(', ') ?? ''
@@ -23,6 +24,7 @@ export function CurrencyLine({ c, fx }: { c: Country; fx: IndicatorDef | undefin
   if (!v) return <div className="facts-line"><span className="muted">Currency:</span> {name || <em className="muted">not listed</em>} <span className="muted">· no official exchange rate published</span></div>
   const h = c.history.fx_rate
   const ch = [1, 5, 10].map((y) => ({ y, c: fxChange(h, y) }))
+  const rk = countries ? fxRank(countries, c.iso3) : null
   return (
     <div className="facts-line">
       <span><span className="muted">Currency:</span> {name}</span>
@@ -30,10 +32,12 @@ export function CurrencyLine({ c, fx }: { c: Country; fx: IndicatorDef | undefin
       {kind === 'euro'
         ? <span className="muted">shared currency (euro): the rate and its changes are the euro&apos;s, not this country&apos;s own</span>
         : <span className="fx-ch">{ch.map(({ y, c: x }) => <span key={y} className={x ? (x.pct < 0 ? 'neg' : 'pos') : 'muted'}>{y}y {x ? pctTxt(x.pct) : '—'}</span>)}</span>}
+      {kind === 'own' && rk && <span className="fx-rank">Currency strength (12-month change {pctTxt(rk.pct)}): {rankSentence({ rank: rk.rank, n: rk.n, tied: rk.tied }, rk.year)}</span>}
       <Info label="currency" sourceId="fx_rate">
         <p>{fx?.label ?? 'Official exchange rate'}: local currency units per US dollar, period average. Change vs USD = how much one
           unit of the currency gained or lost in US-dollar terms over 1, 5 and 10 years (negative = it lost value).</p>
-        <p>This measures <b>stability</b>, not &quot;strength&quot;: a currency worth little per unit is not weak for that reason.
+        <p>This measures <b>stability</b>, not value per unit: a currency worth little per unit is not weak for that reason.
+          The currency-strength rank orders countries with their own currency by the 12-month change (annual averages); rank 1 = largest gain.
           Shared and dollarized currencies get a note instead of a trend.</p>
         <Src v={v} />
       </Info>

@@ -24,6 +24,7 @@ from pipeline.countries import load_un_members, un_members_meta
 from pipeline.fetch.admin1 import build_admin1
 from pipeline.fetch.alliances import fetch_alliances
 from pipeline.fetch.density import fetch_density
+from pipeline.fetch.disputed import SOURCE as DISPUTED_SOURCE, PAGE as DISPUTED_PAGE, fetch_disputed
 from pipeline.fetch.facts import fetch_facts
 from pipeline.fetch.migration import LICENSE as DESA_LICENSE, PAGE as DESA_PAGE, SOURCE as DESA_SOURCE, fetch_migration
 from pipeline.fetch.government import fetch_leaders
@@ -337,6 +338,8 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "source_url": "https://www.wikidata.org/", "as_of": today.isoformat(), "license": "CC0", "role": "context"},
             {"indicator": "migration (emigrants / immigrants)", "source": DESA_SOURCE, "source_url": DESA_PAGE,
              "as_of": next(iter(migration.values()))["as_of"], "license": DESA_LICENSE, "role": "context"},
+            {"indicator": "disputed areas", "source": DISPUTED_SOURCE, "source_url": DISPUTED_PAGE,
+             "as_of": today.isoformat(), "license": "Public domain", "role": "map"},
             {"indicator": "main exports", "source": EXPORTS_SOURCE, "source_url": EXPORTS_PAGE,
              "as_of": today.isoformat(), "license": "UN Comtrade terms of use (free public data, attribution)", "role": "context"},
             {"indicator": "treaties", "source": "Treaty texts (see data/curated/treaties.json)",
@@ -379,6 +382,7 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     write_json(output_dir / "small_states.json", {"source": geo_prov, "points": points})
     write_json(output_dir / "relations.json", conflict["relations_file"])
     write_json(output_dir / "conflict_events.json", conflict["conflict_file"])
+    write_json(output_dir / "disputed.json", fetch_disputed())
     treaties = json.loads((config.CURATED_DIR / "treaties.json").read_text(encoding="utf-8"))
     write_json(output_dir / "treaties.json", {"treaties": treaties["treaties"], "not_added": treaties["not_added"]})
     write_json(output_dir / "alliances.json", {"generated_at": conflict["alliances"]["generated_at"],

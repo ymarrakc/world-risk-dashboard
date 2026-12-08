@@ -4,6 +4,7 @@ import { MeshPhongMaterial } from 'three'
 import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
 import { polygonTransitionMs } from '../transition'
+import type { OverlayPath } from '../hatch'
 import type { GeoFeature, RegionFeature, SmallState } from '../types'
 
 export type { MarkerDatum }
@@ -27,6 +28,7 @@ interface RegionDatum { __region: true; iso3: string; idx: number; f: RegionFeat
 type PolyDatum = GeoFeature | RegionDatum
 const isRegion = (d: object): d is RegionDatum => '__region' in d
 const NO_MARKERS: MarkerDatum[] = []
+const NO_PATHS: OverlayPath[] = []
 
 interface Props {
   features: GeoFeature[]
@@ -37,6 +39,8 @@ interface Props {
   /** true while the camera flies / layers swap: labels and tooltips are hidden */
   transitioning: boolean
   onFlyEnd?: (key: number) => void
+  /** disputed-areas overlay: hatch strokes + dashed closed outlines (empty when the layer is off) */
+  overlayPaths?: OverlayPath[]
   regionColorOf: (f: RegionFeature, idx: number) => string
   regionLabelOf: (f: RegionFeature, iso3: string) => string
   markers: MarkerDatum[]
@@ -216,6 +220,16 @@ function GlobeView(props: Props) {
           const p = (d as GeoFeature).properties
           if (p.un_member || p.iso3 === 'ESH') props.onSelect(p.iso3)
         }}
+        pathsData={props.overlayPaths ?? NO_PATHS}
+        pathPoints="points"
+        pathPointLat={(p: number[]) => p[0]}
+        pathPointLng={(p: number[]) => p[1]}
+        pathPointAlt={(p: number[]) => p[2]}
+        pathColor={(d: object) => ((d as OverlayPath).kind === 'outline' ? 'rgba(235,235,235,0.9)' : 'rgba(235,235,235,0.55)')}
+        pathStroke={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.6 : 0.25)}
+        pathDashLength={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.012 : 1)}
+        pathDashGap={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.008 : 0)}
+        pathTransitionDuration={0}
         htmlElementsData={markers}
         htmlLat="lat"
         htmlLng="lng"

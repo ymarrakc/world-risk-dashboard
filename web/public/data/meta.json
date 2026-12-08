@@ -1360,6 +1360,14 @@
    "role": "context"
   },
   {
+   "indicator": "disputed areas",
+   "source": "Natural Earth 1:10m admin-0 disputed areas (public domain)",
+   "source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-breakaway-disputed-areas/",
+   "as_of": "2026-12-08",
+   "license": "Public domain",
+   "role": "map"
+  },
+  {
    "indicator": "main exports",
    "source": "UN Comtrade (public API), exports by HS chapter",
    "source_url": "https://comtradeplus.un.org/",
@@ -1629,6 +1637,16 @@
    "note": "The official page lists six member states and states no count; it does not describe any member's participation status, so all six are shown as listed."
   },
   {
+   "id": "EAEU",
+   "shipped": true,
+   "verified": true,
+   "check": "official page read by hand",
+   "official_url": "https://eaeunion.org/?lang=en",
+   "stated_count": 5,
+   "final_count": 5,
+   "note": "Full members only; observer states are not listed on the page as a membership list, so none are shown."
+  },
+  {
    "id": "BRICS",
    "shipped": false,
    "official_url": "https://brics2026.gov.in/",
@@ -1638,13 +1656,19 @@
    "id": "ASEAN",
    "shipped": false,
    "official_url": "https://asean.org/member-states/",
-   "reason": "checked 2026-12-08: HTTP 307 redirect loop (JavaScript/cookie wall)"
+   "reason": "checked 2026-12-08: asean.org HTTP 307 redirect loop; only the ASEANstats portal was readable, and it states Timor-Leste is the eleventh member without listing all members"
   },
   {
    "id": "OPEC",
    "shipped": false,
    "official_url": "https://www.opec.org/opec_web/en/about_us/25.htm",
    "reason": "checked 2026-12-08: HTTP 402/403 to automated clients; Wikidata alone is not accepted"
+  },
+  {
+   "id": "Arab League",
+   "shipped": false,
+   "official_url": "http://www.las.int/en/",
+   "reason": "checked 2026-12-08: las.int does not resolve (DNS); leagueofarabstates.net refuses connections"
   },
   {
    "id": "OPEC+",

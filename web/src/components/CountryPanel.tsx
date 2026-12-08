@@ -193,7 +193,7 @@ function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
 }
 
 /** Compact grid: capital + 4 headline stats by default; the rest in a collapsed "More facts". */
-export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }) {
+export function KeyFacts({ c, context, countries }: { c: Country; context: IndicatorDef[]; countries?: Country[] }) {
   const byId = new Map(context.map((d) => [d.id, d]))
   const ordered = GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d && !HIDDEN_FACTS.includes(d.id))
   const head = ordered.filter((d) => HEADLINE_FACTS.includes(d.id))
@@ -208,7 +208,7 @@ export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }
         </div>
         {head.map((d) => <Fact key={d.id} d={d} c={c} />)}
       </div>
-      <CurrencyLine c={c} fx={byId.get('fx_rate')} />
+      <CurrencyLine c={c} fx={byId.get('fx_rate')} countries={countries} />
       <Section title="More facts">
         <div className="facts-grid">{rest.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
         {f && (
@@ -369,6 +369,7 @@ export default function CountryPanel(p: Props) {
   }
 
   const received = rels.received.filter((r) => r.type !== 'armed_conflict')
+  const disputes = c.indicators.trade_disputes?.value ?? 0
   const imposed = rels.imposed.filter((r) => r.type !== 'armed_conflict')
 
   return (
@@ -445,7 +446,7 @@ export default function CountryPanel(p: Props) {
             </div>
             {ready ? (
               <>
-                <KeyFacts c={c} context={factDefs} />
+                <KeyFacts c={c} context={factDefs} countries={p.countries} />
                 <Section title="Economic profile" summary="exports, sectors, resources, military spending">
                   <ProfileBody c={c} defs={factDefs} />
                 </Section>
@@ -527,6 +528,7 @@ export default function CountryPanel(p: Props) {
                   </ul>
                 </Section>
               )}
+              {disputes > 0 && <div className="line-row muted">WTO trade disputes (since 2018): {disputes} active <Info label="WTO disputes" sourceId="relations"><p>Neutral information: disputes are routine trade litigation, including between allies, and are not shown as hostility on the map. Listed below with the other records.</p></Info></div>}
               <Section title={`Concerning ${c.name}`} summary={`${received.length} record${received.length === 1 ? '' : 's'}`}>
                 {relList(received, 'received')}
               </Section>
