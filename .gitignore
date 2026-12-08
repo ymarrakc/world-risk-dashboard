@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / front end
+node_modules/
+web/dist/
+
+# Data: raw API pulls are re-fetchable, so not committed
+data/raw/*
+!data/raw/.gitkeep
+
+# Secrets
+.env
