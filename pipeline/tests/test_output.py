@@ -1,0 +1,191 @@
+"""Validation of the pipeline OUTPUT actually shipped to the web app (web/public/data/).
+
+These tests read the committed JSON, so they validate the real data, not a toy example:
+schema + provenance, join integrity, score consistency, staleness, coverage.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+
+import pytest
+
+from pipeline.config import OUTPUT_DIR
+
+DATA = OUTPUT_DIR
+
+
+@pytest.fixture(scope="module")
+def meta():
+    return json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def countries():
+    return json.loads((DATA / "countries.json").read_text(encoding="utf-8"))["countries"]
+
+
+@pytest.fixture(scope="module")
+def geo():
+    return json.loads((DATA / "countries.geojson").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def small_states():
+    return json.loads((DATA / "small_states.json").read_text(encoding="utf-8"))["points"]
+
+
+# Polygons on the 110m map that are deliberately NOT scored (not UN member states).
+# Any new mismatch makes the join test fail until it is reviewed and listed here.
+EXPECTED_NON_UN_POLYGONS = {
+    "ATA": "Antarctica", "ATF": "French Southern and Antarctic Lands (France)",
+    "CYN": "Northern Cyprus (partially recognized)", "ESH": "Western Sahara (disputed)",
+    "FLK": "Falkland Islands (UK overseas territory; sovereignty disputed)",
+    "GRL": "Greenland (Kingdom of Denmark)", "NCL": "New Caledonia (France)",
+    "PRI": "Puerto Rico (United States)", "PSE": "Palestine (UN observer state)",
+    "SOL": "Somaliland (partially recognized)", "TWN": "Taiwan (not a UN member)",
+    "XKX": "Kosovo (not a UN member)",
+}
+
+
+# ---------- universe + join integrity ----------
+
+def test_one_record_per_un_member(countries, meta):
+    isos = [c["iso3"] for c in countries]
+    assert len(isos) == len(set(isos)) == meta["universe"]["count"] == 193
+
+
+def test_every_polygon_matches_a_record_or_is_explicitly_unscored(geo, countries):
+    records = {c["iso3"] for c in countries}
+    poly_isos = [f["properties"]["iso3"] for f in geo["features"]]
+    assert all(poly_isos), "a polygon has no resolved ISO3"
+    assert len(poly_isos) == len(set(poly_isos)), "duplicate polygon ISO3"
+    unmatched = {i for i in poly_isos if i not in records}
+    assert unmatched == set(EXPECTED_NON_UN_POLYGONS), (
+        f"unexpected: {sorted(unmatched - set(EXPECTED_NON_UN_POLYGONS))}, "
+        f"missing: {sorted(set(EXPECTED_NON_UN_POLYGONS) - unmatched)}")
+    for f in geo["features"]:
+        assert f["properties"]["un_member"] == (f["properties"]["iso3"] in records)
+
+
+def test_every_record_has_geometry(geo, small_states, countries):
+    shapes = {f["properties"]["iso3"] for f in geo["features"]} | {p["iso3"] for p in small_states}
+    missing = sorted(c["iso3"] for c in countries if c["iso3"] not in shapes)
+    assert missing == [], f"UN members with no polygon or point: {missing}"
+    # points are only for countries that really lack a 110m polygon
+    assert not ({p["iso3"] for p in small_states} & {f["properties"]["iso3"] for f in geo["features"]})
+
+
+def test_natural_earth_minus99_cases_are_caught_and_resolved(meta, geo):
+    """France and Norway have ISO_A3 = -99 in Natural Earth: without the fallback to
+    ISO_A3_EH they would silently drop off the map."""
+    resolved = dict(map(tuple, meta["join_report"]["ne_iso_a3_minus99_resolved"]))
+    assert resolved["France"] == "FRA"
+    assert resolved["Norway"] == "NOR"
+    assert resolved["Kosovo"] == "XKX"
+    by_iso = {f["properties"]["iso3"]: f["properties"] for f in geo["features"]}
+    assert by_iso["FRA"]["un_member"] and by_iso["NOR"]["un_member"]
+    assert meta["join_report"]["polygons_unresolved_iso3"] == []
+
+
+# ---------- schema + provenance ----------
+
+def test_every_value_has_provenance(countries, meta):
+    ids = [i["id"] for i in meta["scored_indicators"] + meta["context_indicators"]]
+    for c in countries:
+        assert set(ids) <= set(c["indicators"]), c["iso3"]
+        for ind_id in ids:
+            v = c["indicators"][ind_id]
+            if v is None:
+                continue  # explicit missing
+            for field in ("value", "year", "source", "source_url", "as_of"):
+                assert v.get(field) not in (None, ""), f"{c['iso3']}.{ind_id} lacks {field}"
+            assert isinstance(v["value"], (int, float)) and math.isfinite(v["value"])
+            assert v["source_url"].startswith("https://")
+            assert len(v["as_of"]) == 10  # YYYY-MM-DD
+
+
+def test_fallback_values_are_labelled_as_imf(countries):
+    for c in countries:
+        for ind_id, v in c["indicators"].items():
+            if v and v["fallback"]:
+                assert v["source"].startswith("IMF"), (c["iso3"], ind_id)
+
+
+def test_context_carries_provenance(countries):
+    for c in countries:
+        if c["regime"]:
+            assert c["regime"]["source"] and c["regime"]["as_of"] and c["regime"]["year"]
+        if c["wikipedia"]:
+            assert c["wikipedia"]["url"].startswith("https://en.wikipedia.org/")
+
+
+def test_sources_list_has_license_and_date(meta):
+    for s in meta["sources"]:
+        assert s["source"] and s["source_url"] and s["as_of"] and s["license"], s
+
+
+# ---------- score consistency ----------
+
+def test_scores_in_range(countries):
+    for c in countries:
+        vals = [c["overall"], *c["pillars"].values()] + [
+            v["score"] for v in c["indicators"].values() if v and "score" in v]
+        for x in vals:
+            assert x is None or 0.0 <= x <= 100.0, c["iso3"]
+
+
+def test_overall_equals_weighted_mean_of_pillars(countries, meta):
+    """The front end recomputes the overall score from the pillars when sliders move;
+    this pins the formula both sides must share."""
+    w = meta["default_weights"]
+    assert sum(w.values()) == pytest.approx(1.0)
+    for c in countries:
+        avail = {p: s for p, s in c["pillars"].items() if s is not None}
+        if not avail:
+            assert c["overall"] is None
+            continue
+        expected = sum(w[p] * s for p, s in avail.items()) / sum(w[p] for p in avail)
+        assert c["overall"] == pytest.approx(expected), c["iso3"]
+
+
+def test_pillar_is_mean_of_its_indicator_scores(countries, meta):
+    for c in countries:
+        for p in meta["pillars"]:
+            scores = [c["indicators"][i["id"]]["score"] for i in meta["scored_indicators"]
+                      if i["pillar"] == p and c["indicators"][i["id"]] is not None]
+            if scores:
+                assert c["pillars"][p] == pytest.approx(sum(scores) / len(scores)), (c["iso3"], p)
+            else:
+                assert c["pillars"][p] is None
+
+
+def test_coverage_and_insufficient_flag_consistent(countries, meta):
+    ids = [i["id"] for i in meta["scored_indicators"]]
+    for c in countries:
+        present = sum(1 for i in ids if c["indicators"][i] is not None)
+        assert c["coverage"] == pytest.approx(present / len(ids))
+        assert c["insufficient"] == (c["coverage"] < meta["coverage_threshold"])
+        assert (c["rank"] is None) == (c["insufficient"] or c["overall"] is None)
+
+
+def test_ranks_are_ordered_by_overall(countries):
+    ranked = sorted((c for c in countries if c["rank"]), key=lambda c: c["rank"])
+    overall = [c["overall"] for c in ranked]
+    assert overall == sorted(overall, reverse=True)
+    assert ranked[0]["rank"] == 1
+
+
+# ---------- staleness ----------
+
+def test_stale_flag_matches_year(countries, meta):
+    for c in countries:
+        for v in c["indicators"].values():
+            if v:
+                assert v["stale"] == (meta["run_year"] - v["year"] > meta["stale_after_years"])
+
+
+def test_stale_series_are_reported(countries, meta):
+    stale = [(c["iso3"], k) for c in countries for k, v in c["indicators"].items() if v and v["stale"]]
+    assert meta["counts"]["stale_values"] == len(stale)

@@ -1,0 +1,439 @@
+{
+ "generated_at": "2026-12-07",
+ "run_year": 2026,
+ "history_window": [
+  2015,
+  2025
+ ],
+ "stale_after_years": 2,
+ "coverage_threshold": 0.6,
+ "inflation_target": 2.5,
+ "pillars": [
+  "economic",
+  "governance",
+  "conflict"
+ ],
+ "default_weights": {
+  "economic": 0.45,
+  "governance": 0.35,
+  "conflict": 0.2
+ },
+ "scored_indicators": [
+  {
+   "id": "inflation",
+   "label": "Inflation (CPI, annual %)",
+   "unit": "%",
+   "pillar": "economic",
+   "direction": "distance_from_target",
+   "source": "worldbank",
+   "code": "FP.CPI.TOTL.ZG",
+   "fallback": "PCPIPCH"
+  },
+  {
+   "id": "gdp_growth",
+   "label": "Real GDP growth (annual %)",
+   "unit": "%",
+   "pillar": "economic",
+   "direction": "higher_better",
+   "source": "worldbank",
+   "code": "NY.GDP.MKTP.KD.ZG",
+   "fallback": "NGDP_RPCH"
+  },
+  {
+   "id": "gov_debt",
+   "label": "General government gross debt (% of GDP)",
+   "unit": "% of GDP",
+   "pillar": "economic",
+   "direction": "higher_worse",
+   "source": "imf",
+   "code": "GGXWDG_NGDP",
+   "fallback": null
+  },
+  {
+   "id": "current_account",
+   "label": "Current account balance (% of GDP)",
+   "unit": "% of GDP",
+   "pillar": "economic",
+   "direction": "higher_better",
+   "source": "worldbank",
+   "code": "BN.CAB.XOKA.GD.ZS",
+   "fallback": "BCA_NGDPD"
+  },
+  {
+   "id": "reserves_months",
+   "label": "Total reserves (months of imports)",
+   "unit": "months",
+   "pillar": "economic",
+   "direction": "higher_better",
+   "source": "worldbank",
+   "code": "FI.RES.TOTL.MO",
+   "fallback": null
+  },
+  {
+   "id": "wgi_political_stability",
+   "label": "Political Stability & Absence of Violence",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_PV.EST",
+   "fallback": null
+  },
+  {
+   "id": "wgi_rule_of_law",
+   "label": "Rule of Law",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_RL.EST",
+   "fallback": null
+  },
+  {
+   "id": "wgi_control_of_corruption",
+   "label": "Control of Corruption",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_CC.EST",
+   "fallback": null
+  },
+  {
+   "id": "wgi_government_effectiveness",
+   "label": "Government Effectiveness",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_GE.EST",
+   "fallback": null
+  }
+ ],
+ "context_indicators": [
+  {
+   "id": "unemployment",
+   "label": "Unemployment (% of labor force, ILO modeled)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "SL.UEM.TOTL.ZS"
+  },
+  {
+   "id": "population",
+   "label": "Population",
+   "unit": "people",
+   "source": "worldbank",
+   "code": "SP.POP.TOTL"
+  },
+  {
+   "id": "gdp_usd",
+   "label": "GDP (current US$)",
+   "unit": "US$",
+   "source": "worldbank",
+   "code": "NY.GDP.MKTP.CD"
+  }
+ ],
+ "sources": [
+  {
+   "indicator": "inflation",
+   "code": "FP.CPI.TOTL.ZG",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "inflation",
+   "code": "PCPIPCH",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.PCPIPCH.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "fallback"
+  },
+  {
+   "indicator": "gdp_growth",
+   "code": "NY.GDP.MKTP.KD.ZG",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "gdp_growth",
+   "code": "NGDP_RPCH",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.NGDP_RPCH.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "fallback"
+  },
+  {
+   "indicator": "gov_debt",
+   "code": "GGXWDG_NGDP",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.GGXWDG_NGDP.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "primary"
+  },
+  {
+   "indicator": "current_account",
+   "code": "BN.CAB.XOKA.GD.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/BN.CAB.XOKA.GD.ZS?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "current_account",
+   "code": "BCA_NGDPD",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.BCA_NGDPD.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "fallback"
+  },
+  {
+   "indicator": "reserves_months",
+   "code": "FI.RES.TOTL.MO",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/FI.RES.TOTL.MO",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FI.RES.TOTL.MO?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_political_stability",
+   "code": "GOV_WGI_PV.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_rule_of_law",
+   "code": "GOV_WGI_RL.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_RL.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_control_of_corruption",
+   "code": "GOV_WGI_CC.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_CC.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_government_effectiveness",
+   "code": "GOV_WGI_GE.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_GE.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "unemployment",
+   "code": "SL.UEM.TOTL.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "population",
+   "code": "SP.POP.TOTL",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "gdp_usd",
+   "code": "NY.GDP.MKTP.CD",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&date=2015%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "regime",
+   "source": "V-Dem Regimes of the World (v16), via Our World in Data",
+   "source_url": "https://ourworldindata.org/grapher/political-regime",
+   "as_of": "2026-03-17",
+   "license": "V-Dem CC BY-SA 4.0; OWID processing CC BY 4.0",
+   "role": "context"
+  },
+  {
+   "indicator": "wikipedia",
+   "source": "Wikipedia REST page summary (titles via Wikidata)",
+   "source_url": "https://en.wikipedia.org/api/rest_v1/",
+   "as_of": "2026-12-07",
+   "license": "CC BY-SA 4.0 (Wikipedia); CC0 (Wikidata)",
+   "role": "context"
+  },
+  {
+   "indicator": "geometry",
+   "source": "Natural Earth admin-0 countries (public domain)",
+   "source_url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/",
+   "as_of": "2026-12-08",
+   "license": "Public domain",
+   "role": "map"
+  },
+  {
+   "indicator": "universe",
+   "source": "United Nations member states",
+   "source_url": "https://www.un.org/en/about-us/member-states",
+   "as_of": "2026-12-07",
+   "license": "UN website terms of use",
+   "role": "universe"
+  }
+ ],
+ "universe": {
+  "source": "https://www.un.org/en/about-us/member-states",
+  "as_of": "2026-12-07",
+  "count": 193
+ },
+ "join_report": {
+  "polygons_total": 177,
+  "polygons_unresolved_iso3": [],
+  "polygons_not_un_member": [
+   [
+    "ATA",
+    "Antarctica"
+   ],
+   [
+    "ATF",
+    "Fr. S. Antarctic Lands"
+   ],
+   [
+    "CYN",
+    "N. Cyprus"
+   ],
+   [
+    "ESH",
+    "W. Sahara"
+   ],
+   [
+    "FLK",
+    "Falkland Is."
+   ],
+   [
+    "GRL",
+    "Greenland"
+   ],
+   [
+    "NCL",
+    "New Caledonia"
+   ],
+   [
+    "PRI",
+    "Puerto Rico"
+   ],
+   [
+    "PSE",
+    "Palestine"
+   ],
+   [
+    "SOL",
+    "Somaliland"
+   ],
+   [
+    "TWN",
+    "Taiwan"
+   ],
+   [
+    "XKX",
+    "Kosovo"
+   ]
+  ],
+  "ne_iso_a3_minus99_resolved": [
+   [
+    "France",
+    "FRA"
+   ],
+   [
+    "Kosovo",
+    "XKX"
+   ],
+   [
+    "N. Cyprus",
+    "CYN"
+   ],
+   [
+    "Norway",
+    "NOR"
+   ],
+   [
+    "Somaliland",
+    "SOL"
+   ]
+  ],
+  "un_members_as_points": [
+   "AND",
+   "ATG",
+   "BHR",
+   "BRB",
+   "COM",
+   "CPV",
+   "DMA",
+   "FSM",
+   "GRD",
+   "KIR",
+   "KNA",
+   "LCA",
+   "LIE",
+   "MCO",
+   "MDV",
+   "MHL",
+   "MLT",
+   "MUS",
+   "NRU",
+   "PLW",
+   "SGP",
+   "SMR",
+   "STP",
+   "SYC",
+   "TON",
+   "TUV",
+   "VCT",
+   "WSM"
+  ],
+  "un_members_without_geometry": []
+ },
+ "counts": {
+  "countries": 193,
+  "scored": 193,
+  "insufficient": 3,
+  "stale_values": 63,
+  "fallback_values": 20
+ }
+}
