@@ -152,6 +152,7 @@ The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md).
 
 - **BRICS, ASEAN, OPEC, OPEC+ in the bloc picker.** Their official member pages refused automated reading (HTTP 403, DNS failure, CAPTCHA, a 307 loop, 402). They can be added through `data/curated/alliances_overrides.json` once an official list is checked by hand.
 - **China–Russia, Russia–North Korea, China–North Korea and US–Japan treaties.** The primary texts couldn't be fetched (kremlin.ru timeouts and 404s, an MFA redirect, mofa.go.jp 403). They are listed as "not added" in `treaties.json`.
+- **Main exports (top HS chapters).** The code is done and tested. UN Comtrade's public API ran out of call quota on 2026-12-08 ("403 Out of call volume quota") after the partner-concentration fetch. Run `python -m pipeline.fetch.exports`, then `python -m pipeline.build`, once the quota resets. Until then the app shows "No UN Comtrade export data available".
 - **USGS top minerals.** No verifiable country-level table; the app uses World Bank resource rents instead.
 - **Ethnic composition.** No open, cited source with population shares for all countries.
 - **Regional population density outside the US and Canada.** No official table matches the drawn regions.
