@@ -1,0 +1,289 @@
+import { useMemo } from 'react'
+import { RELATION_COLORS } from '../colors'
+import { fmtValue, pct } from '../format'
+import type { Scored } from '../score'
+import type {
+  AlliancesFile, Country, IndicatorDef, Meta, PillarId, Relation, RelationsFile,
+} from '../types'
+import TrendChart from './TrendChart'
+
+export type Tab = 'overview' | 'economy' | 'governance' | 'conflict' | 'geopolitics' | 'alliances'
+
+interface Props {
+  country: Country
+  meta: Meta
+  scored: Scored | undefined
+  relations: RelationsFile | null
+  alliances: AlliancesFile | null
+  nameOf: (code: string) => string
+  tab: Tab
+  setTab: (t: Tab) => void
+  onClose: () => void
+}
+
+const PILLAR_LABEL: Record<PillarId, string> = {
+  economic: 'Economic', governance: 'Governance', conflict: 'Conflict & sanctions',
+}
+const TYPE_LABEL: Record<string, string> = {
+  sanction: 'Sanctions', embargo: 'Embargoes', trade_dispute: 'Trade disputes', armed_conflict: 'Armed conflict',
+}
+const BLOC_TYPE_LABEL: Record<string, string> = {
+  military_alliance: 'Military alliance', economic_bloc: 'Economic / trade bloc',
+  political_forum: 'Political / diplomatic forum', commodity_cartel: 'Commodity cartel',
+}
+
+function SourceLink({ url, source, asOf }: { url: string; source: string; asOf?: string | null }) {
+  return (
+    <a className="source" href={url} target="_blank" rel="noreferrer">
+      {source}{asOf ? ` · as of ${asOf}` : ''}
+    </a>
+  )
+}
+
+function Bar({ value }: { value: number | null }) {
+  return (
+    <div className="bar-track" aria-hidden>
+      {value !== null && <div className="bar-fill" style={{ width: `${Math.max(1.5, value)}%` }} />}
+    </div>
+  )
+}
+
+function IndicatorRow({ def, country }: { def: IndicatorDef; country: Country }) {
+  const v = country.indicators[def.id]
+  return (
+    <div className="ind-row">
+      <div className="ind-head">
+        <span className="ind-label">{def.label}</span>
+        <span className="ind-value">{v ? fmtValue(v.value, def.unit) : <em className="muted">no data</em>}</span>
+      </div>
+      {v && (
+        <>
+          <div className="ind-meta">
+            <span>{v.year}</span>
+            {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
+            {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
+            {typeof v.score === 'number' && <span className="muted">risk percentile {v.score.toFixed(0)}</span>}
+          </div>
+          <TrendChart points={country.history[def.id]} unit={def.unit} />
+          <SourceLink url={v.source_url} source={v.source} asOf={v.as_of} />
+        </>
+      )}
+    </div>
+  )
+}
+
+export function relationsFor(iso3: string, rel: RelationsFile | null) {
+  if (!rel) return { received: [] as Relation[], imposed: [] as Relation[] }
+  const inBloc = (bloc: string) => rel.blocs[bloc]?.members.includes(iso3) ?? false
+  const received = rel.relations.filter((r) => r.to === iso3)
+  const imposed = rel.relations.filter((r) => r.from === iso3 || (r.from in rel.blocs && inBloc(r.from)))
+  return { received, imposed }
+}
+
+export default function CountryPanel(p: Props) {
+  const { country: c, meta, scored } = p
+  const econ = meta.scored_indicators.filter((d) => d.pillar === 'economic')
+  const gov = meta.scored_indicators.filter((d) => d.pillar === 'governance')
+  const conf = meta.scored_indicators.filter((d) => d.pillar === 'conflict')
+  const context = meta.context_indicators
+  const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
+  const blocs = useMemo(
+    () => (p.alliances?.blocs ?? []).flatMap((b) => {
+      const m = b.members.find((x) => x.iso3 === c.iso3)
+      return m ? [{ bloc: b, status: m.status }] : []
+    }),
+    [c.iso3, p.alliances],
+  )
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'economy', label: 'Economy' },
+    { id: 'governance', label: 'Governance' },
+    { id: 'conflict', label: 'Conflict' },
+    { id: 'geopolitics', label: 'Geopolitics' },
+    { id: 'alliances', label: 'Alliances' },
+  ]
+
+  const relList = (list: Relation[], dir: 'received' | 'imposed') => {
+    if (list.length === 0) return <p className="muted">None in the dataset.</p>
+    const byType = new Map<string, Relation[]>()
+    list.forEach((r) => byType.set(r.type, [...(byType.get(r.type) ?? []), r]))
+    return [...byType.entries()].map(([type, rs]) => (
+      <div key={type} className="rel-group">
+        <h4><i className="dot" style={{ background: RELATION_COLORS[type] ?? '#888' }} />{TYPE_LABEL[type] ?? type} ({rs.length})</h4>
+        <ul className="rel-list">
+          {rs.map((r) => (
+            <li key={r.id + dir}>
+              <div className="rel-title">
+                {dir === 'received' ? <>by <strong>{p.nameOf(r.from)}</strong></> : <>on <strong>{p.nameOf(r.to)}</strong>{r.from !== c.iso3 && <span className="muted"> (as {p.nameOf(r.from)} member)</span>}</>}
+              </div>
+              <div className="rel-sub">{r.title}</div>
+              <div className="rel-meta">
+                <span className="badge">{r.subtype.replace(/_/g, ' ')}</span>
+                <span className={`badge ${r.status === 'active' ? '' : 'muted'}`}>{r.status}</span>
+                {r.start && <span className="muted">since {r.start}</span>}
+              </div>
+              <SourceLink url={r.source_url} source={r.source} asOf={r.as_of} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+
+  return (
+    <aside className="panel" aria-label={`${c.name} details`}>
+      <header className="panel-head">
+        <div>
+          <h2>{c.name}</h2>
+          <div className="panel-sub">
+            {c.iso3}
+            {c.regime && <> · {c.regime.regime} <span className="muted">(V-Dem {c.regime.year})</span></>}
+          </div>
+        </div>
+        <button className="icon-btn" onClick={p.onClose} aria-label="Close panel">×</button>
+      </header>
+      <nav className="tabs" role="tablist">
+        {tabs.map((t) => (
+          <button key={t.id} role="tab" aria-selected={p.tab === t.id}
+            className={p.tab === t.id ? 'active' : ''} onClick={() => p.setTab(t.id)}>{t.label}</button>
+        ))}
+      </nav>
+
+      <div className="panel-body">
+        {p.tab === 'overview' && (
+          <>
+            <div className="hero">
+              <div>
+                <div className="hero-label">Overall risk score</div>
+                <div className="hero-value">{c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
+                <div className="muted">
+                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? `Rank ${scored.rank} of ${meta.counts.countries - meta.counts.insufficient} (1 = highest risk)` : ''}
+                </div>
+              </div>
+              <div className="coverage">
+                <div className="hero-label">Data coverage</div>
+                <div className="cov-value">{pct(c.coverage)}</div>
+                <div className="muted">of scored indicators</div>
+              </div>
+            </div>
+            {c.insufficient && (
+              <p className="callout">Fewer than {pct(meta.coverage_threshold)} of the scored indicators are available, so no overall score is shown. Pillar values below use only what exists.</p>
+            )}
+            <h3>Pillars</h3>
+            {meta.pillars.map((pl) => (
+              <div key={pl} className="pillar-row">
+                <span className="pillar-label">{PILLAR_LABEL[pl]}</span>
+                <Bar value={c.pillars[pl]} />
+                <span className="pillar-value">{c.pillars[pl] === null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
+              </div>
+            ))}
+            <p className="hint">0 = least risky, 100 = most risky among UN members (percentile-based). See "About the score".</p>
+            <h3>Context</h3>
+            <div className="context-grid">
+              {context.map((d) => {
+                const v = c.indicators[d.id]
+                return (
+                  <div key={d.id} className="ctx">
+                    <div className="hero-label">{d.label}</div>
+                    <div>{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>} {v && <span className="muted">({v.year})</span>}</div>
+                  </div>
+                )
+              })}
+            </div>
+            {c.wikipedia ? (
+              <div className="wiki">
+                <p>{c.wikipedia.extract}</p>
+                <SourceLink url={c.wikipedia.url} source="Wikipedia (CC BY-SA 4.0)" asOf={c.wikipedia.as_of} />
+              </div>
+            ) : <p className="muted">No Wikipedia summary available.</p>}
+          </>
+        )}
+
+        {p.tab === 'economy' && econ.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+
+        {p.tab === 'governance' && (
+          <>
+            <div className="ind-row">
+              <div className="ind-head"><span className="ind-label">Regime type</span>
+                <span className="ind-value">{c.regime ? c.regime.regime : <em className="muted">no data</em>}</span></div>
+              {c.regime && <>
+                <div className="ind-meta"><span>{c.regime.year}</span><span className="muted">context only, not scored</span></div>
+                <SourceLink url={c.regime.source_url} source={c.regime.source} asOf={c.regime.as_of} />
+              </>}
+            </div>
+            {c.leaders && c.leaders.length > 0 && (
+              <div className="ind-row">
+                <div className="ind-label">Leaders</div>
+                <ul className="plain">
+                  {c.leaders.map((l) => (
+                    <li key={l.role + l.name}><span className="muted">{l.role}:</span> {l.name}{l.since ? <span className="muted"> (since {l.since})</span> : null}</li>
+                  ))}
+                </ul>
+                <SourceLink url={c.leaders[0].source_url} source="Wikidata (P35 / P6)" asOf={c.leaders[0].as_of} />
+              </div>
+            )}
+            {gov.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+          </>
+        )}
+
+        {p.tab === 'conflict' && (
+          <>
+            {c.conflict ? (
+              <div className="ind-row">
+                <div className="ind-head"><span className="ind-label">Organized-violence fatalities ({c.conflict.year})</span>
+                  <span className="ind-value">{fmtValue(c.conflict.fatalities, 'fatalities')}</span></div>
+                <div className="ind-meta"><span>{c.conflict.events.toLocaleString('en-US')} events</span><span className="muted">UCDP best estimate</span></div>
+                {c.conflict.conflicts.length > 0 ? (
+                  <ul className="plain conflicts">
+                    {c.conflict.conflicts.map((k) => (
+                      <li key={k.name}><strong>{k.name}</strong> <span className="muted">· {k.type} · {fmtValue(k.fatalities, 'fatalities')} deaths</span></li>
+                    ))}
+                  </ul>
+                ) : <p className="muted">No UCDP-recorded organized violence in {c.conflict.year}.</p>}
+                <SourceLink url={c.conflict.source_url} source={c.conflict.source} asOf={c.conflict.as_of} />
+              </div>
+            ) : <p className="muted">Conflict data not loaded.</p>}
+            {conf.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+          </>
+        )}
+
+        {p.tab === 'geopolitics' && (
+          p.relations ? (
+            <>
+              <p className="hint">Facts as published by the cited source: who imposed what, and when. Arcs on the globe: solid direction = imposed by → on.</p>
+              <h3>Received</h3>
+              {relList(rels.received, 'received')}
+              <h3>Imposed</h3>
+              {relList(rels.imposed, 'imposed')}
+            </>
+          ) : <p className="muted">Relations data not loaded.</p>
+        )}
+
+        {p.tab === 'alliances' && (
+          p.alliances ? (
+            blocs.length ? (
+              <>
+                <p className="hint">Membership is shown for context only and never enters the risk score.</p>
+                <div className="chips">
+                  {blocs.map(({ bloc, status }) => (
+                    <a key={bloc.id} className={`chip ${status !== 'member' ? 'chip-partner' : ''}`} href={bloc.official_source_url ?? bloc.source_url} target="_blank" rel="noreferrer"
+                      title={`${BLOC_TYPE_LABEL[bloc.type]} · ${status} · source: ${bloc.source} (${bloc.as_of})`}>
+                      {bloc.name}{status !== 'member' && <span className="chip-status"> {status}</span>}
+                    </a>
+                  ))}
+                </div>
+                <ul className="plain bloc-list">
+                  {blocs.map(({ bloc, status }) => (
+                    <li key={bloc.id}><strong>{bloc.name}</strong> <span className="muted">· {BLOC_TYPE_LABEL[bloc.type]} · {status}</span><br />
+                      <SourceLink url={bloc.source_url} source={bloc.source} asOf={bloc.as_of} /></li>
+                  ))}
+                </ul>
+              </>
+            ) : <p className="muted">Not a member of any of the tracked blocs.</p>
+          ) : <p className="muted">Alliance data not loaded.</p>
+        )}
+      </div>
+    </aside>
+  )
+}

@@ -1,0 +1,87 @@
+import type { Dataset } from '../types'
+import { ScoreExplainer } from './AboutScore'
+
+const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
+
+export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => void }) {
+  const { meta } = ds
+  const nRelations = ds.relations?.relations.length ?? 0
+  const nBlocs = ds.alliances?.blocs.length ?? 0
+  return (
+    <main className="how">
+      <button className="link-btn back" onClick={onBack}>← Back to the globe</button>
+      <h1>How it works</h1>
+      <p className="lede">
+        Country risk is scattered across dozens of datasets: the World Bank for macro data, the IMF for debt,
+        WGI for governance, UCDP for conflict, official lists for sanctions and blocs. This dashboard pulls them
+        into one place, puts them on a common scale, and shows the source and date of every number.
+      </p>
+
+      <h2>1. The pipeline</h2>
+      <div className="flow">
+        {[
+          ['Fetch', 'Python modules call each source API (or download the bulk file) with retries and a disk cache. Blocked sources fail loudly instead of being worked around.'],
+          ['Join', 'Everything is keyed on ISO 3166-1 alpha-3 codes. Edge cases are handled explicitly: Natural Earth "-99" codes, Kosovo, Taiwan.'],
+          ['Score', 'Orient → percentile → pillar mean → weighted overall. Pure functions with unit tests.'],
+          ['Publish', 'Static JSON in web/public/data. No backend: this page is a static site on GitHub Pages.'],
+        ].map(([t, d], i) => (
+          <div key={t} className="flow-step"><div className="flow-num">{i + 1}</div><h3>{t}</h3><p>{d}</p></div>
+        ))}
+      </div>
+
+      <h2>2. The score</h2>
+      <ScoreExplainer meta={meta} />
+
+      <h2>3. What's on the map</h2>
+      <ul>
+        <li><strong>{meta.counts.countries} UN member states</strong> are scored. Polygons from Natural Earth; {meta.join_report.un_members_as_points ? (meta.join_report.un_members_as_points as string[]).length : 0} small states (e.g. Singapore, Malta, Pacific islands) are drawn as points so every member is clickable.</li>
+        <li>Territories that aren't UN members (Kosovo, Taiwan, Palestine, Western Sahara, N. Cyprus, Somaliland, dependencies) are drawn dark grey and not scored. This follows one external convention, UN membership, and is not a judgment on any territory's status.</li>
+        {ds.conflict && <li><strong>Conflict layer:</strong> UCDP georeferenced events from {ds.conflict.year}, aggregated to 1° cells, sized by fatalities.</li>}
+        {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, embargoes and trade disputes, each with its official source link. Clicking a country draws arcs to its counterparties.</li>}
+        {nBlocs > 0 && <li><strong>Blocs:</strong> {nBlocs} organizations; pick one to highlight its members.</li>}
+      </ul>
+
+      <h2>4. Validation</h2>
+      <p>The data and the math are tested, not just the code. Highlights:</p>
+      <ul>
+        <li><strong>Source fidelity:</strong> for 5 countries, every scored value in the shipped data must exactly equal a fresh, uncached call to the source API.</li>
+        <li><strong>Join integrity:</strong> every map polygon must match a country record or appear on an explicit, reviewed list of unscored territories, and every record must have a shape. The test catches the Natural Earth <code>-99</code> codes for France and Norway.</li>
+        <li><strong>Score math:</strong> percentiles stay in [0, 100]; raising reserves lowers risk; inflation is symmetric around the target; weights sum to 1; changing weights reorders the ranking as expected; missing values are skipped, not zeroed.</li>
+        <li><strong>Browser = pipeline:</strong> a front-end test recomputes every overall score and rank from the pillars and checks them against the pipeline's numbers.</li>
+        <li><strong>Staleness and provenance:</strong> every value carries a source and an as-of date; values more than {meta.stale_after_years} years old are flagged ({meta.counts.stale_values} currently).</li>
+      </ul>
+      <p>Details and results: <a href={`${REPO}/blob/main/VALIDATION.md`} target="_blank" rel="noreferrer">VALIDATION.md</a>.</p>
+
+      <h2>5. Neutrality</h2>
+      <ul>
+        <li>All political, conflict and sanctions labels come from named external datasets, with source and date shown.</li>
+        <li>Conflict parties are named as in UCDP. Sanctions are shown as facts (who, what, when, source), never as justified or unjustified.</li>
+        <li>Colors are a neutral single-hue scale with no party or national colors.</li>
+      </ul>
+
+      <h2>6. Sources</h2>
+      <table className="src-table">
+        <thead><tr><th>Used for</th><th>Source</th><th>As of</th><th>License</th></tr></thead>
+        <tbody>
+          {meta.sources.map((s, i) => (
+            <tr key={i}>
+              <td>{s.indicator}{s.code ? <span className="muted"> · {s.code}</span> : null}{s.role === 'fallback' ? <span className="muted"> (fallback)</span> : null}</td>
+              <td><a href={s.source_url} target="_blank" rel="noreferrer">{s.source}</a></td>
+              <td>{s.as_of}</td>
+              <td className="muted">{s.license}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">Full list with caveats: <a href={`${REPO}/blob/main/DATA_SOURCES.md`} target="_blank" rel="noreferrer">DATA_SOURCES.md</a> · Code: <a href={REPO} target="_blank" rel="noreferrer">GitHub</a></p>
+
+      <h2>7. Limitations</h2>
+      <ul>
+        <li>Percentiles are relative: if every country gets worse, scores don't move.</li>
+        <li>Latest years differ across countries; stale values are flagged but still used.</li>
+        <li>Small and conflict-affected states have the most gaps, which is where risk is often highest.</li>
+        <li>Curated sanctions and dispute lists cover major regimes, not every measure in force.</li>
+      </ul>
+    </main>
+  )
+}

@@ -1,0 +1,166 @@
+// Shapes of the JSON files written by pipeline/build.py (web/public/data/).
+
+export type PillarId = 'economic' | 'governance' | 'conflict'
+export type Weights = Record<PillarId, number>
+
+export interface Provenance {
+  source: string
+  source_url: string
+  as_of: string
+}
+
+export interface IndicatorValue extends Provenance {
+  value: number
+  year: number
+  source_code?: string
+  stale: boolean
+  fallback: boolean
+  score?: number | null
+}
+
+export interface ConflictSummary extends Provenance {
+  year: number
+  fatalities: number
+  events: number
+  conflicts: { name: string; type: string; fatalities: number }[]
+}
+
+export interface Country {
+  iso3: string
+  name: string
+  indicators: Record<string, IndicatorValue | null>
+  history: Record<string, [number, number][]>
+  pillars: Record<PillarId, number | null>
+  overall: number | null
+  coverage: number
+  insufficient: boolean
+  rank: number | null
+  regime: ({ regime: string; year: number } & Provenance) | null
+  wikipedia: { title: string; extract: string; url: string; as_of: string | null; source: string } | null
+  conflict?: ConflictSummary | null
+  leaders?: { role: string; name: string; since: string | null; source_url: string; as_of: string }[] | null
+}
+
+export interface IndicatorDef {
+  id: string
+  label: string
+  unit: string
+  pillar?: PillarId
+  direction?: 'higher_worse' | 'higher_better' | 'distance_from_target'
+  source: string
+  code: string
+  fallback?: string | null
+}
+
+export interface SourceEntry {
+  indicator: string
+  code?: string
+  source: string
+  source_url: string
+  as_of: string
+  license: string
+  role: string
+}
+
+export interface Meta {
+  generated_at: string
+  run_year: number
+  history_window: [number, number]
+  stale_after_years: number
+  coverage_threshold: number
+  inflation_target: number
+  pillars: PillarId[]
+  default_weights: Weights
+  scored_indicators: IndicatorDef[]
+  context_indicators: IndicatorDef[]
+  sources: SourceEntry[]
+  universe: { source: string; as_of: string; count: number }
+  join_report: Record<string, unknown>
+  counts: Record<string, number>
+}
+
+export interface GeoFeature {
+  type: 'Feature'
+  properties: { iso3: string; name: string; un_member: boolean }
+  geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] }
+}
+
+export interface SmallState {
+  iso3: string
+  name: string
+  lat: number
+  lng: number
+}
+
+export type RelationType = 'sanction' | 'embargo' | 'trade_dispute' | 'armed_conflict'
+
+export interface Relation {
+  id: string
+  from: string // ISO3 or bloc id (e.g. "EU", "UN")
+  to: string
+  type: RelationType
+  subtype: string
+  status: 'active' | 'eased' | 'ended'
+  start: string | null
+  end: string | null
+  title: string
+  source: string
+  source_url: string
+  as_of: string
+}
+
+export interface RelationsFile {
+  generated_at: string
+  blocs: Record<string, { name: string; members: string[]; source_url: string; as_of: string }>
+  relations: Relation[]
+  notes?: string[]
+}
+
+export interface ConflictEvent {
+  lat: number
+  lng: number
+  iso3: string
+  fatalities: number
+  events: number
+  year: number
+}
+
+export interface ConflictFile {
+  source: string
+  source_url: string
+  as_of: string
+  year: number
+  cells: ConflictEvent[]
+}
+
+export interface BlocMember {
+  iso3: string
+  status: string // "member" | "partner" | ...
+}
+
+export interface Bloc {
+  id: string
+  name: string
+  type: 'military_alliance' | 'economic_bloc' | 'political_forum' | 'commodity_cartel'
+  members: BlocMember[]
+  source: string
+  source_url: string
+  as_of: string
+  official_source_url?: string
+  official_count?: number | null
+}
+
+export interface AlliancesFile {
+  generated_at: string
+  blocs: Bloc[]
+}
+
+export interface Dataset {
+  meta: Meta
+  countries: Country[]
+  geo: { type: 'FeatureCollection'; features: GeoFeature[] }
+  smallStates: SmallState[]
+  relations: RelationsFile | null
+  conflict: ConflictFile | null
+  alliances: AlliancesFile | null
+}
