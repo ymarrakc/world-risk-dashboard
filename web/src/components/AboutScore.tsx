@@ -2,49 +2,51 @@ import type { Meta } from '../types'
 
 export function ScoreExplainer({ meta }: { meta: Meta }) {
   const w = meta.default_weights
+  const L: Partial<Record<string, string>> = meta.pillar_labels ?? {}
   return (
     <div className="explainer">
       <p>
-        The score answers one question: <strong>compared with the other UN member states, how risky does this
-        country look on these indicators?</strong> It is built in five steps.
+        The score answers one question: <strong>compared with the other UN member states, how vulnerable does this
+        country look on these indicators?</strong> It measures vulnerability, not wealth.
       </p>
       <ol>
         <li>
-          <strong>Indicators in three pillars.</strong> Economic (inflation, GDP growth, government debt, current
-          account, reserves), Governance (four World Bank WGI estimates), and Conflict &amp; sanctions. Each uses its
-          latest available year, which is always shown.
+          <strong>Four pillars; every indicator in exactly one.</strong> {L.economic ?? 'Economic'} (growth, inflation,
+          unemployment, GDP per capita), {L.fiscal ?? 'Fiscal & external'} (government debt, primary balance, interest
+          / revenue, current account, reserves), {L.governance ?? 'Governance'} (the six World Bank WGI estimates) and{' '}
+          {L.geopolitical ?? 'Geopolitical exposure'} (security &amp; sanctions, trade &amp; external dependency).
         </li>
         <li>
-          <strong>Point everything the same way: higher = riskier.</strong> Debt is kept as is. For "higher is
-          better" indicators (growth, reserves, current account, WGI) we rank the negative. Inflation is scored as
-          its distance from {meta.inflation_target}%, because deflation is a risk too: −3% counts like +8%.
+          <strong>Point everything the same way: higher = riskier.</strong> &quot;Higher is better&quot; indicators
+          (growth, income, reserves, balances, WGI) are flipped. Inflation is scored as its distance from{' '}
+          {meta.inflation_target}%, because deflation is a risk too.
         </li>
         <li>
-          <strong>Percentile ranks, 0–100.</strong> <code>(rank − 1) / (n − 1) × 100</code>. The indicators are
-          in different units (%, months, index points), so they can't be averaged raw. A percentile reads as
-          "riskier than X% of countries." We use ranks instead of z-scores because ranks only use order: one
-          hyperinflation or war outlier can't squash everyone else toward the middle. The cost is that the size
-          of the gaps is lost.
+          <strong>Percentile ranks, 0–100</strong> for each indicator: <code>(rank − 1) / (n − 1) × 100</code>. Ranks
+          use only order, so one hyperinflation outlier can&apos;t squash everyone else. A pillar needs at least half of
+          its indicators; missing ones are skipped, never counted as zero.
         </li>
         <li>
-          <strong>Pillar = mean of the available indicator scores.</strong> Missing indicators are skipped, never
-          counted as zero (that would mean "missing = safest").
+          <strong>Geopolitical exposure = ½ security + ½ dependency.</strong> Security is the <em>highest</em> of:
+          own conflict deaths (log scale, 0 deaths = 0), conflict in land neighbours (capped at {meta.spillover_cap ?? 50}),
+          sanctions and arms-embargo severity. Highest, so a war can&apos;t be averaged away by a clean sanctions record.
+          Dependency is the <em>average</em> of energy-import, food-import, export-concentration and top-partner
+          percentiles: several moderate dependencies add up. No dependency data → security alone.
         </li>
         <li>
-          <strong>Overall = weighted mean of the pillars.</strong> Default weights: Economic {Math.round(w.economic * 100)}%,
-          Governance {Math.round(w.governance * 100)}%, Conflict &amp; sanctions {Math.round(w.conflict * 100)}%. A
-          pillar a country has no data for is dropped, and its weight is spread over the others. The weights are a
-          judgment call, so they are sliders: move one and every score and the ranking update live.
+          <strong>Each pillar becomes a percentile among countries, then the weighted mean.</strong> Averaging pulls a
+          pillar toward the middle, more so with more indicators; turning pillars into percentiles first makes a 25%
+          slider really mean 25%. Defaults: {meta.pillars.map((p) => `${L[p] ?? p} ${Math.round(w[p] * 100)}%`).join(', ')}.
+          A country needs at least {meta.min_pillars ?? 3} of the 4 pillars, otherwise &quot;insufficient data&quot;.
         </li>
       </ol>
       <p>
-        <strong>Coverage.</strong> Countries with fewer than {Math.round(meta.coverage_threshold * 100)}% of the
-        indicators get an "insufficient data" style and no rank. Nothing is interpolated or filled in. Values more
-        than {meta.stale_after_years} years old are flagged <em>stale</em>.
+        <strong>Coverage</strong> shows the share of data-limited indicators available; values more than{' '}
+        {meta.stale_after_years} years old are flagged <em>stale</em>. Nothing is interpolated.
       </p>
       <p>
-        <strong>Not in the score, on purpose:</strong> regime type, government ideology and alliance membership.
-        They are shown for context only. Scoring them would turn an analysis into a political judgment.
+        <strong>Not in the score, on purpose:</strong> regime type, ideology, alliance membership and WTO disputes
+        (context only).
       </p>
     </div>
   )

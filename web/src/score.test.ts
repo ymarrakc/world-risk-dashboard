@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { normalizeWeights, overallScore, scoreAll } from './score'
+import { soloWeights } from './components/WeightSliders'
 import type { Country, Meta } from './types'
 
 const DATA = join(__dirname, '..', 'public', 'data')
@@ -27,30 +28,41 @@ describe('parity with the Python pipeline', () => {
 })
 
 describe('weights', () => {
+  const W = (e: number, f: number, g: number, x: number) => ({ economic: e, fiscal: f, governance: g, geopolitical: x })
+
   it('normalizes to sum 1 and rejects all-zero', () => {
-    const w = normalizeWeights({ economic: 2, governance: 1, conflict: 1 })
-    expect(w.economic + w.governance + w.conflict).toBeCloseTo(1, 12)
+    const w = normalizeWeights(W(2, 1, 1, 0))
+    expect(w.economic + w.fiscal + w.governance + w.geopolitical).toBeCloseTo(1, 12)
     expect(w.economic).toBeCloseTo(0.5, 12)
-    expect(() => normalizeWeights({ economic: 0, governance: 0, conflict: 0 })).toThrow()
+    expect(() => normalizeWeights(W(0, 0, 0, 0))).toThrow()
+  })
+
+  it('default weights are equal 25/25/25/25', () => {
+    expect(meta.pillars).toEqual(['economic', 'fiscal', 'governance', 'geopolitical'])
+    for (const p of meta.pillars) expect(meta.default_weights[p]).toBeCloseTo(0.25, 12)
   })
 
   it('skips missing pillars instead of treating them as zero risk', () => {
-    expect(overallScore({ economic: 80, governance: null, conflict: null }, meta.default_weights)).toBeCloseTo(80, 12)
+    expect(overallScore({ economic: 80, fiscal: 40, governance: null, geopolitical: null }, meta.default_weights)).toBeCloseTo(60, 12)
   })
 
-  it('moving the governance slider up promotes governance-risky countries', () => {
-    const econHeavy = scoreAll(countries, { economic: 1, governance: 0, conflict: 0 })
-    const govHeavy = scoreAll(countries, { economic: 0, governance: 1, conflict: 0 })
-    // the country with the highest governance pillar must be rank 1 under governance-only weights
-    const ranked = countries.filter((c) => !c.insufficient && c.pillars.governance !== null)
-    const topGov = ranked.reduce((a, b) => (b.pillars.governance! > a.pillars.governance! ? b : a))
-    expect(govHeavy.get(topGov.iso3)!.rank).toBe(1)
-    const topEcon = ranked.reduce((a, b) => (b.pillars.economic! > a.pillars.economic! ? b : a))
-    expect(econHeavy.get(topEcon.iso3)!.rank).toBe(1)
+  it('Solo: a single pillar at 100% ranks countries exactly by that pillar percentile', () => {
+    for (const p of meta.pillars) {
+      const solo = scoreAll(countries, soloWeights(p))
+      for (const c of countries.filter((x) => !x.insufficient && x.pillars[p] !== null)) {
+        expect(solo.get(c.iso3)!.overall).toBeCloseTo(c.pillars[p]!, 9)
+      }
+      const ranked = countries.filter((c) => !c.insufficient && c.pillars[p] !== null)
+      const top = ranked.reduce((a, b) => (b.pillars[p]! > a.pillars[p]! ? b : a))
+      expect(solo.get(top.iso3)!.rank).toBe(1)
+    }
   })
 
-  it('insufficient-data countries are never ranked', () => {
-    const s = scoreAll(countries, { economic: 0.3, governance: 0.3, conflict: 0.4 })
-    for (const c of countries.filter((x) => x.insufficient)) expect(s.get(c.iso3)!.rank).toBeNull()
+  it('insufficient-data countries (fewer than 3 of 4 pillars) are never ranked', () => {
+    const s = scoreAll(countries, W(0.3, 0.2, 0.2, 0.3))
+    for (const c of countries.filter((x) => x.insufficient)) {
+      expect(s.get(c.iso3)!.rank).toBeNull()
+      expect(Object.values(c.pillars).filter((v) => v !== null).length).toBeLessThan(3)
+    }
   })
 })

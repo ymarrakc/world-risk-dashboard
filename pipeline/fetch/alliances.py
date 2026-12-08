@@ -129,10 +129,14 @@ BLOCS = [
 ]
 
 NOT_SHIPPED = [
-    {"id": "BRICS", "official": "https://brics2026.gov.in/", "reason": "official site returned HTTP 403; 2025 site brics.br unreachable"},
-    {"id": "ASEAN", "official": "https://asean.org/member-states/", "reason": "official site answers with a JavaScript/cookie redirect (HTTP 307 loop)"},
-    {"id": "OPEC", "official": "https://www.opec.org/", "reason": "official site returned HTTP 403; Wikidata still lists Angola without an end date"},
-    {"id": "SCO", "official": "https://eng.sectsco.org/", "reason": "member list rendered by JavaScript; Wikidata lacks Iran and Belarus"},
+    {"id": "BRICS", "official": "https://brics2026.gov.in/",
+     "reason": "checked 2026-12-08: brics2026.gov.in HTTP 403; brics.br does not resolve (DNS); gov.br BRICS page serves a CAPTCHA"},
+    {"id": "ASEAN", "official": "https://asean.org/member-states/",
+     "reason": "checked 2026-12-08: HTTP 307 redirect loop (JavaScript/cookie wall)"},
+    {"id": "OPEC", "official": "https://www.opec.org/opec_web/en/about_us/25.htm",
+     "reason": "checked 2026-12-08: HTTP 402/403 to automated clients; Wikidata alone is not accepted"},
+    {"id": "OPEC+", "official": "https://www.opec.org/",
+     "reason": "checked 2026-12-08: no reachable official page listing the Declaration of Cooperation participants (opec.org HTTP 402)"},
 ]
 
 
@@ -208,6 +212,11 @@ def fetch_alliances(un: Dict[str, str]) -> dict:
         })
     overrides = load_overrides(un)
     blocs += overrides
+    for o in overrides:
+        n_members = sum(1 for m in o["members"] if m["status"] == "member")
+        report.append({"id": o["id"], "shipped": True, "verified": True, "check": "official page read by hand",
+                       "official_url": o["source_url"], "stated_count": o.get("official_count"),
+                       "final_count": n_members, "note": o.get("note")})
     for nb in NOT_SHIPPED:
         if not any(o["id"] == nb["id"] for o in overrides):
             report.append({"id": nb["id"], "shipped": False, "official_url": nb["official"], "reason": nb["reason"]})

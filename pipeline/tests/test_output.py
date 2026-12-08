@@ -142,31 +142,87 @@ def test_overall_equals_weighted_mean_of_pillars(countries, meta):
     assert sum(w.values()) == pytest.approx(1.0)
     for c in countries:
         avail = {p: s for p, s in c["pillars"].items() if s is not None}
-        if not avail:
+        if c["insufficient"] or not avail:  # fewer than 3 of 4 pillars: no overall score at all
             assert c["overall"] is None
             continue
         expected = sum(w[p] * s for p, s in avail.items()) / sum(w[p] for p in avail)
         assert c["overall"] == pytest.approx(expected), c["iso3"]
 
 
-def test_pillar_is_mean_of_its_indicator_scores(countries, meta):
+def test_pillar_raw_scores_follow_the_method(countries, meta):
+    """A–C raw = mean of available indicator scores; geopolitical raw = 50/50 of the sub-scores
+    (security alone when dependency is missing); security = the HIGHEST component."""
+    import math
     for c in countries:
         for p in meta["pillars"]:
-            scores = [c["indicators"][i["id"]]["score"] for i in meta["scored_indicators"]
-                      if i["pillar"] == p and c["indicators"][i["id"]] is not None]
-            if scores:
-                assert c["pillars"][p] == pytest.approx(sum(scores) / len(scores)), (c["iso3"], p)
+            raw = c["pillars_raw"][p]
+            defs = [i for i in meta["scored_indicators"] if i["pillar"] == p]
+            if p == "geopolitical":
+                sec = [c["indicators"][i["id"]]["score"] for i in defs if i.get("subscore") == "security"]
+                assert c["subscores"]["security"] == pytest.approx(max(sec)), c["iso3"]
+                dep = c["subscores"]["dependency"]
+                expected = c["subscores"]["security"] if dep is None else (c["subscores"]["security"] + dep) / 2
+                assert raw == pytest.approx(expected), c["iso3"]
+                continue
+            scores = [c["indicators"][i["id"]]["score"] for i in defs if c["indicators"][i["id"]] is not None]
+            if len(scores) >= math.ceil(len(defs) * 0.5):
+                assert raw == pytest.approx(sum(scores) / len(scores)), (c["iso3"], p)
             else:
-                assert c["pillars"][p] is None
+                assert raw is None and c["pillars"][p] is None, (c["iso3"], p)
 
 
-def test_coverage_and_insufficient_flag_consistent(countries, meta):
+def test_pillars_are_percentiles_of_raw_scores(countries, meta):
+    for p in meta["pillars"]:
+        have = [c for c in countries if c["pillars_raw"][p] is not None]
+        n = len(have)
+        for c in have:
+            below = sum(1 for d in have if d["pillars_raw"][p] < c["pillars_raw"][p])
+            ties = sum(1 for d in have if d["pillars_raw"][p] == c["pillars_raw"][p])
+            expected = (below + (ties + 1) / 2 - 1) / (n - 1) * 100  # average rank
+            assert c["pillars"][p] == pytest.approx(expected), (c["iso3"], p)
+
+
+def test_coverage_and_min_pillars_rule(countries, meta):
     ids = [i["id"] for i in meta["scored_indicators"] if not i.get("always_available")]
     for c in countries:
         present = sum(1 for i in ids if c["indicators"][i] is not None)
         assert c["coverage"] == pytest.approx(present / len(ids))
-        assert c["insufficient"] == (c["coverage"] < meta["coverage_threshold"])
+        n = sum(1 for v in c["pillars"].values() if v is not None)
+        assert c["n_pillars"] == n
+        assert c["insufficient"] == (n < meta["min_pillars"])
         assert (c["rank"] is None) == (c["insufficient"] or c["overall"] is None)
+
+
+# ---------- Step 2: war is not diluted, peace maps to zero, spillover, dependency ----------
+
+def by(countries, iso):
+    return next(c for c in countries if c["iso3"] == iso)
+
+
+def test_war_is_not_diluted(countries):
+    assert by(countries, "UKR")["subscores"]["security"] >= 90
+
+
+def test_peaceful_country_without_sanctions_scores_about_zero_on_security(countries):
+    isl = by(countries, "ISL")  # no land neighbours, no conflict, no sanctions
+    assert isl["subscores"]["security"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_bordering_an_active_conflict_gives_spillover(countries):
+    pol = by(countries, "POL")
+    assert "UKR" in pol["neighbours"]
+    assert pol["indicators"]["neighbor_fatalities"]["value"] > 0 and pol["indicators"]["neighbor_fatalities"]["score"] > 0
+    assert pol["indicators"]["neighbor_fatalities"]["score"] <= 50  # spillover never equals a war at home
+
+
+def test_missing_dependency_is_not_zero(countries):
+    missing = [c for c in countries if c["subscores"]["dependency"] is None]
+    for c in missing:
+        assert c["pillars_raw"]["geopolitical"] == pytest.approx(c["subscores"]["security"]), c["iso3"]
+
+
+def test_wto_disputes_are_not_scored(meta):
+    assert "trade_disputes" not in {i["id"] for i in meta["scored_indicators"]}
 
 
 def test_ranks_are_ordered_by_overall(countries):

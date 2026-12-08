@@ -1,6 +1,6 @@
 // Shapes of the JSON files written by pipeline/build.py (web/public/data/).
 
-export type PillarId = 'economic' | 'governance' | 'conflict'
+export type PillarId = 'economic' | 'fiscal' | 'governance' | 'geopolitical'
 export type Weights = Record<PillarId, number>
 
 export interface Provenance {
@@ -33,7 +33,14 @@ export interface Country {
   name: string
   indicators: Record<string, IndicatorValue | null>
   history: Record<string, [number, number][]>
+  /** pillar percentile among countries that have the pillar (0–100, higher = riskier) */
   pillars: Record<PillarId, number | null>
+  /** raw pillar score before the percentile step */
+  pillars_raw?: Record<PillarId, number | null>
+  /** geopolitical sub-scores (0–100): security = highest component, dependency = average */
+  subscores?: { security: number | null; dependency: number | null }
+  n_pillars?: number
+  neighbours?: string[] | null
   overall: number | null
   coverage: number
   insufficient: boolean
@@ -44,6 +51,7 @@ export interface Country {
   region?: ({ id: string; name: string } & Provenance) | null
   facts?: ({ capital: string[]; languages: string[]; currency: string[]; languages_scope?: string } & Provenance) | null
   migration?: Migration | null
+  exports?: ({ year: number; total_usd: number; items: { hs: string; name: string; share: number }[] } & Provenance) | null
 }
 
 export interface MigrationLink { name: string; iso3: string | null; value: number }
@@ -81,6 +89,10 @@ export interface IndicatorDef {
   code: string
   fallback?: string | null
   always_available?: boolean
+  subscore?: 'security' | 'dependency'
+  method?: string
+  max_points?: number
+  group?: string
   help?: IndicatorHelp
   benchmarks?: Benchmark[]
   /** short label for the compact Overview grid */
@@ -106,6 +118,10 @@ export interface Meta {
   coverage_threshold: number
   inflation_target: number
   pillars: PillarId[]
+  pillar_labels?: Record<PillarId, string>
+  subscores?: Record<string, string>
+  min_pillars?: number
+  spillover_cap?: number
   default_weights: Weights
   scored_indicators: IndicatorDef[]
   context_indicators: IndicatorDef[]

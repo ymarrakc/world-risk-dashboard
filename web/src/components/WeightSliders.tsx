@@ -1,23 +1,22 @@
 import { normalizeWeights, PILLARS } from '../score'
 import { useSessionOpen } from '../ui'
-import Info from './Info'
 import type { PillarId, Weights } from '../types'
-
-const LABEL: Record<PillarId, string> = {
-  economic: 'Economic',
-  governance: 'Governance',
-  conflict: 'Conflict & sanctions',
-}
+import Info from './Info'
 
 interface Props {
   weights: Weights
   defaults: Weights
+  labels: Record<PillarId, string>
   onChange: (w: Weights) => void
-  conflictAvailable: boolean
   onAbout: () => void
 }
 
-export default function WeightSliders({ weights, defaults, onChange, conflictAvailable, onAbout }: Props) {
+/** Weights for every pillar except `p`, which gets all of it (others set to 0). */
+export function soloWeights(p: PillarId): Weights {
+  return Object.fromEntries(PILLARS.map((q) => [q, q === p ? 1 : 0])) as Weights
+}
+
+export default function WeightSliders({ weights, defaults, labels, onChange, onAbout }: Props) {
   let norm: Weights | null = null
   try { norm = normalizeWeights(weights) } catch { norm = null }
   const [open, setOpen] = useSessionOpen('weights')
@@ -29,21 +28,23 @@ export default function WeightSliders({ weights, defaults, onChange, conflictAva
       {open && (
         <div className="coll-body">
           {PILLARS.map((p) => (
-            <label key={p} className="slider-row">
-              <span className="slider-label">{LABEL[p]}{p === 'conflict' && !conflictAvailable ? ' (no data yet)' : ''}</span>
+            <div key={p} className="slider-row four">
+              <span className="slider-label" title={labels[p]}>{labels[p]}</span>
               <input
                 type="range" min={0} max={100} step={1}
                 value={Math.round(weights[p] * 100)}
                 onChange={(e) => onChange({ ...weights, [p]: Number(e.target.value) / 100 })}
-                aria-label={`${LABEL[p]} weight`}
+                aria-label={`${labels[p]} weight`}
               />
               <span className="slider-value">{norm ? `${Math.round(norm[p] * 100)}%` : '—'}</span>
-            </label>
+              <button type="button" className="solo-btn" title={`Score on ${labels[p]} only (others set to 0)`}
+                aria-label={`Solo ${labels[p]}`} onClick={() => onChange(soloWeights(p))}>Solo</button>
+            </div>
           ))}
           <div className="row-gap coll-foot">
             <button className="link-btn" onClick={onAbout}>About the score</button>
             <button className="link-btn" onClick={() => onChange({ ...defaults })}>Reset</button>
-            <Info label="weights" sourceId="score"><p>Weights are normalized to sum to 100%. Moving a slider recomputes every score and the ranking live.</p></Info>
+            <Info label="weights" sourceId="score"><p>Each % is the slider&apos;s share after normalizing to 100%. Pillars are percentiles among countries, so a weight means what it says. Moving a slider re-scores and re-ranks every country live.</p></Info>
             {!norm && <strong className="warn-text">All weights are zero: set at least one above zero.</strong>}
           </div>
         </div>

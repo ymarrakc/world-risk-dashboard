@@ -30,8 +30,8 @@ interface Props {
   ready?: boolean
 }
 
-const PILLAR_LABEL: Record<string, string> = {
-  economic: 'Economic', governance: 'Governance', conflict: 'Conflict & sanctions',
+const PILLAR_FALLBACK: Record<string, string> = {
+  economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure',
 }
 const SENDER_LABEL: Record<string, string> = {
   UN: 'UN Security Council', EU: 'European Union', USA: 'United States', GBR: 'United Kingdom',
@@ -136,8 +136,12 @@ function IndicatorDetail({ def, v, country, countries, peer, values, rank }: {
             {rankText(rank)}{' '}
             <Info label="rank and risk percentile" sourceId={def.id}>
               <p>Rank 1 = highest risk on this indicator, the same convention as the ranking table. Ties share a rank.</p>
-              <p>Risk percentile: <b>{v.score.toFixed(0)}</b> / 100. This is the inverted 0–100 form used in the score
-                (100 = riskiest), computed from ranks so that outliers cannot distort it.</p>
+              {def.subscore === 'security'
+                ? <p>Security component score: <b>{v.score.toFixed(0)}</b> / 100 on an absolute scale (0 = none; deaths on a log
+                    scale relative to the worst case; neighbour spillover capped at 50; sanctions/embargo severity points).
+                    The security sub-score is the highest of these components.</p>
+                : <p>Risk percentile: <b>{v.score.toFixed(0)}</b> / 100. This is the inverted 0–100 form used in the score
+                    (100 = riskiest), computed from ranks so that outliers cannot distort it.</p>}
             </Info>
           </span>
         )}
@@ -188,8 +192,7 @@ function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
 /** Compact grid: capital + 4 headline stats by default; the rest in a collapsed "More facts". */
 export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }) {
   const byId = new Map(context.map((d) => [d.id, d]))
-  const ordered = [...GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d),
-    ...context.filter((d) => !GRID_ORDER.includes(d.id) && !HIDDEN_FACTS.includes(d.id))]
+  const ordered = GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d && !HIDDEN_FACTS.includes(d.id))
   const head = ordered.filter((d) => HEADLINE_FACTS.includes(d.id))
   const rest = ordered.filter((d) => !HEADLINE_FACTS.includes(d.id))
   const f = c.facts
@@ -263,6 +266,35 @@ export function relationsFor(iso3: string, rel: RelationsFile | null) {
   return { received, imposed }
 }
 
+/** Rank among the countries that report a context indicator (1 = highest risk). */
+export function reportingRank(countries: Country[], id: string, iso3: string): { rank: number; n: number } | null {
+  const vals = countries.map((c) => ({ iso: c.iso3, v: c.indicators[id]?.value })).filter((x): x is { iso: string; v: number } => typeof x.v === 'number')
+  const me = vals.find((x) => x.iso === iso3)
+  if (!me) return null
+  return { rank: 1 + vals.filter((x) => x.v > me.v).length, n: vals.length }
+}
+
+/** Unscored external-debt context (World Bank IDS covers low- and middle-income countries only). */
+export function SolvencySection({ c, countries, defs }: { c: Country; countries: Country[]; defs: IndicatorDef[] }) {
+  const rows = defs.map((d) => ({ d, v: c.indicators[d.id], r: reportingRank(countries, d.id, c.iso3) }))
+  const any = rows.some((x) => x.v)
+  return (
+    <Section title="Solvency (external debt)" summary={any ? 'context, not scored' : 'not reported (high-income or no data)'}>
+      <div className="line-row muted small">Ranked among reporting countries only{' '}
+        <Info label="solvency basis" sourceId="external_debt_gni"><p>World Bank International Debt Statistics covers low- and middle-income
+          countries only, so these figures are ranked only among the countries that report them, and are not part of the score.</p></Info></div>
+      {rows.map(({ d, v, r }) => (
+        <div key={d.id} className="line-row solv-row">
+          <span>{d.short ?? d.label} <Info label={d.label} sourceId={d.id}><p>{d.help?.measures}</p><p><b>Scale.</b> {d.help?.scale}.</p>
+            <SrcNote source={v?.source ?? d.source} asOf={v?.as_of} /></Info></span>
+          <b>{v ? fmtValue(v.value, d.unit) : <em className="muted">not reported</em>}</b>
+          <span className="muted">{v ? `${v.year}${r ? ` · #${r.rank} of ${r.n} reporting` : ''}` : ''}</span>
+        </div>
+      ))}
+    </Section>
+  )
+}
+
 /** Placeholder blocks with fixed heights, so the layout doesn't jump while the globe is moving. */
 function Skeleton({ rows = 4 }: { rows?: number }) {
   return <div className="skeleton" aria-hidden>{Array.from({ length: rows }, (_, i) => <div key={i} className="sk-line" />)}</div>
@@ -272,7 +304,10 @@ export default function CountryPanel(p: Props) {
   const { country: c, meta, scored } = p
   const ready = p.ready ?? true
   const byPillar = (pl: string) => meta.scored_indicators.filter((d) => d.pillar === pl)
-  const context = meta.context_indicators
+  const bySub = (k: string) => meta.scored_indicators.filter((d) => d.subscore === k)
+  const label = (pl: string) => meta.pillar_labels?.[pl as keyof typeof meta.pillar_labels] ?? PILLAR_FALLBACK[pl] ?? pl
+  const factDefs = [...meta.context_indicators, ...meta.scored_indicators]
+  const solvency = meta.context_indicators.filter((d) => d.group === 'solvency')
   const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
   const wars = useMemo(() => (p.relations?.relations ?? []).filter((r) => r.type === 'armed_conflict' && r.status === 'active'
     && (r.from === c.iso3 || r.to === c.iso3)), [c.iso3, p.relations])
@@ -297,7 +332,7 @@ export default function CountryPanel(p: Props) {
     { id: 'overview', label: 'Overview' },
     { id: 'economy', label: 'Economy' },
     { id: 'governance', label: 'Governance' },
-    { id: 'conflict', label: 'Conflict' },
+    { id: 'conflict', label: 'Exposure' },
     { id: 'geopolitics', label: 'Geopolitics' },
     { id: 'alliances', label: 'Alliances' },
   ]
@@ -357,6 +392,9 @@ export default function CountryPanel(p: Props) {
             <div className="hero">
               <div>
                 <div className="hero-label">Overall risk score <Info label="the score" sourceId="score"><p>0 = least risky, 100 = most risky among UN member states (percentile-based). Rank 1 = highest risk; ranks update live with the weight sliders.</p>
+                  <p><b>Vulnerability, not wealth.</b> A rich country can score mid-table: the US has high public debt and interest costs,
+                    which the fiscal pillar counts, even though as issuer of the main reserve currency it borrows in its own currency,
+                    a buffer these indicators do not capture.</p>
                   <p>&quot;Better than&quot; = share of the other ranked countries with a higher risk score.</p></Info></div>
                 <div className="hero-value">{c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
                 <div className="muted">
@@ -369,17 +407,41 @@ export default function CountryPanel(p: Props) {
               </div>
             </div>
             <div className="pillars">
-              {meta.pillars.map((pl) => (
-                <div key={pl} className="pillar-row">
-                  <span className="pillar-label">{PILLAR_LABEL[pl] ?? pl}</span>
-                  <Bar value={c.pillars[pl]} />
-                  <span className="pillar-value">{c.pillars[pl] === null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
-                </div>
-              ))}
+              {meta.pillars.map((pl) => {
+                const row = (
+                  <div className="pillar-row">
+                    <span className="pillar-label">{label(pl)}</span>
+                    <Bar value={c.pillars[pl]} />
+                    <span className="pillar-value">{c.pillars[pl] == null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
+                  </div>
+                )
+                if (pl !== 'geopolitical' || !c.subscores) return <div key={pl}>{row}</div>
+                return (
+                  <details key={pl} className="pillar-sub">
+                    <summary>{row}</summary>
+                    <div className="sub-bars">
+                      {Object.entries(meta.subscores ?? {}).map(([k, name]) => {
+                        const v = (c.subscores as Record<string, number | null>)[k]
+                        return (
+                          <div key={k} className="pillar-row">
+                            <span className="pillar-label">{name}</span>
+                            <Bar value={v} />
+                            <span className="pillar-value">{v == null ? 'no data' : v.toFixed(0)}</span>
+                          </div>
+                        )
+                      })}
+                      <Info label="geopolitical sub-scores" sourceId="score"><p>Sub-scores are 0–100 before the pillar becomes a percentile.
+                        Security = the highest of conflict deaths, neighbour conflict, sanctions and embargoes (so a war is never averaged away).
+                        Dependency = the average of energy-import, food-import, export- and partner-concentration percentiles.
+                        The pillar is their 50/50 mean, or security alone if dependency is missing.</p></Info>
+                    </div>
+                  </details>
+                )
+              })}
             </div>
             {ready ? (
               <>
-                <KeyFacts c={c} context={context} />
+                <KeyFacts c={c} context={factDefs} />
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}
@@ -388,7 +450,15 @@ export default function CountryPanel(p: Props) {
 
         {p.tab !== 'overview' && !ready && <Skeleton rows={6} />}
 
-        {ready && p.tab === 'economy' && acc(byPillar('economic'))}
+        {ready && p.tab === 'economy' && (
+          <>
+            <h3 className="grp">{label('economic')} <span className="muted">· {c.pillars.economic == null ? 'no data' : c.pillars.economic.toFixed(0)}</span></h3>
+            {acc(byPillar('economic'))}
+            <h3 className="grp">{label('fiscal')} <span className="muted">· {c.pillars.fiscal == null ? 'no data' : c.pillars.fiscal.toFixed(0)}</span></h3>
+            {acc(byPillar('fiscal'))}
+            {solvency.length > 0 && <SolvencySection c={c} countries={p.countries} defs={solvency} />}
+          </>
+        )}
 
         {ready && p.tab === 'governance' && (
           <>
@@ -425,7 +495,10 @@ export default function CountryPanel(p: Props) {
                 ) : <p className="muted">No UCDP-recorded organized violence in {c.conflict.year}.</p>}
               </Section>
             )}
-            {acc(byPillar('conflict'))}
+            <h3 className="grp">{meta.subscores?.security ?? 'Security & sanctions'} <span className="muted">· {c.subscores?.security == null ? 'no data' : c.subscores.security.toFixed(0)}</span></h3>
+            {acc(bySub('security'))}
+            <h3 className="grp">{meta.subscores?.dependency ?? 'Trade & external dependency'} <span className="muted">· {c.subscores?.dependency == null ? 'no data' : c.subscores.dependency.toFixed(0)}</span></h3>
+            {acc(bySub('dependency'))}
           </>
         )}
 

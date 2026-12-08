@@ -7,7 +7,7 @@ import type { Scored } from './score'
 export interface Measure {
   id: string
   label: string
-  group: 'Score' | 'Economic' | 'Governance' | 'Conflict & sanctions' | 'Context'
+  group: string
   unit: string
   /** shown in the legend: what "higher" means */
   note: string
@@ -23,11 +23,6 @@ export interface Measure {
   source?: (c: Country) => string | null
 }
 
-const PILLAR_LABEL: Record<PillarId, string> = {
-  economic: 'Economic pillar',
-  governance: 'Governance pillar',
-  conflict: 'Conflict & sanctions pillar',
-}
 
 const DIRECTION_NOTE: Record<string, string> = {
   higher_worse: 'Higher value = more risk',
@@ -64,17 +59,24 @@ export function buildMeasures(meta: Meta): Measure[] {
       value: (c, s) => (c.insufficient ? null : s.get(c.iso3)?.overall ?? null),
     },
   ]
+  const label = (p: PillarId) => meta.pillar_labels?.[p] ?? p
   for (const p of meta.pillars) {
     out.push({
-      id: `pillar_${p}`, label: PILLAR_LABEL[p], group: 'Score', unit: 'score', kind: 'score', ramp: 'risk',
-      note: '0 = lowest risk, 100 = highest (percentile-based)',
+      id: `pillar_${p}`, label: `${label(p)} pillar`, group: 'Score', unit: 'score', kind: 'score', ramp: 'risk',
+      note: '0 = lowest risk, 100 = highest (percentile among countries)',
       value: (c) => c.pillars[p],
     })
   }
-  const groupOf: Record<PillarId, Measure['group']> = {
-    economic: 'Economic', governance: 'Governance', conflict: 'Conflict & sanctions',
+  for (const [k, name] of Object.entries(meta.subscores ?? {})) {
+    out.push({
+      id: `sub_${k}`, label: `${name} (sub-score)`, group: 'Score', unit: 'score', kind: 'score', ramp: 'risk',
+      note: k === 'security' ? '0 = no conflict, neighbour war or sanctions; 100 = worst (highest component)'
+        : '0 = least dependent, 100 = most (average of percentiles)',
+      value: (c) => (c.subscores as Record<string, number | null> | undefined)?.[k] ?? null,
+    })
   }
-  for (const def of meta.scored_indicators) out.push(indicatorMeasure(def, groupOf[def.pillar!], true, meta.inflation_target))
+  const groupOf = (p: PillarId) => label(p)
+  for (const def of meta.scored_indicators) out.push(indicatorMeasure(def, groupOf(def.pillar!), true, meta.inflation_target))
   for (const def of meta.context_indicators) out.push(indicatorMeasure(def, 'Context', false, meta.inflation_target))
   return out
 }

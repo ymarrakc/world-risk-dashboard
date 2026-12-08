@@ -11,27 +11,45 @@ from pipeline.transform.score import (
     compute,
     coverage,
     indicator_scores,
+    log_scaled,
     normalize_weights,
     orient,
     overall_score,
     percentile_rank,
     pillar_scores,
+    subscores,
 )
 
 IND = [
     {"id": "inflation", "pillar": "economic", "direction": "distance_from_target"},
-    {"id": "debt", "pillar": "economic", "direction": "higher_worse"},
-    {"id": "reserves", "pillar": "economic", "direction": "higher_better"},
+    {"id": "growth", "pillar": "economic", "direction": "higher_better"},
+    {"id": "debt", "pillar": "fiscal", "direction": "higher_worse"},
+    {"id": "reserves", "pillar": "fiscal", "direction": "higher_better"},
     {"id": "stability", "pillar": "governance", "direction": "higher_better"},
+    {"id": "conflict_fatalities", "pillar": "geopolitical", "subscore": "security", "method": "log_scaled",
+     "direction": "higher_worse", "always_available": True},
+    {"id": "neighbor_fatalities", "pillar": "geopolitical", "subscore": "security", "method": "log_scaled_spillover",
+     "direction": "higher_worse", "always_available": True},
+    {"id": "sanctions", "pillar": "geopolitical", "subscore": "security", "method": "points", "max_points": 5,
+     "direction": "higher_worse", "always_available": True},
+    {"id": "energy", "pillar": "geopolitical", "subscore": "dependency", "direction": "higher_worse"},
+    {"id": "food", "pillar": "geopolitical", "subscore": "dependency", "direction": "higher_worse"},
 ]
+W4 = {"economic": 0.25, "fiscal": 0.25, "governance": 0.25, "geopolitical": 0.25}
 
 
 def frame():
     return pd.DataFrame({
         "inflation": [2.5, 10.0, -3.0, 4.0, np.nan],
+        "growth": [3.0, -2.0, 1.0, 2.0, np.nan],
         "debt": [40.0, 120.0, 60.0, 80.0, 50.0],
         "reserves": [12.0, 1.0, 6.0, 3.0, np.nan],
         "stability": [1.2, -2.0, 0.3, -0.5, np.nan],
+        "conflict_fatalities": [0.0, 90000.0, 0.0, 100.0, 0.0],
+        "neighbor_fatalities": [0.0, 0.0, 90000.0, 0.0, 0.0],
+        "sanctions": [0.0, 3.0, 0.0, 0.0, 0.0],
+        "energy": [10.0, 80.0, np.nan, 40.0, np.nan],
+        "food": [5.0, 30.0, np.nan, 10.0, np.nan],
     }, index=["AAA", "BBB", "CCC", "DDD", "EEE"])
 
 
@@ -104,12 +122,20 @@ def test_inflation_band_is_symmetric():
 # ---------- pillars, weights, overall ----------
 
 def test_pillar_mean_ignores_missing():
-    scores = pd.DataFrame({"inflation": [10.0], "debt": [np.nan], "reserves": [30.0],
+    scores = pd.DataFrame({"inflation": [10.0], "growth": [30.0], "debt": [np.nan], "reserves": [np.nan],
                            "stability": [np.nan]}, index=["X"])
-    p = pillar_scores(scores, IND, PILLARS)
+    p = pillar_scores(scores, IND[:5], ["economic", "fiscal", "governance"])
     assert p.loc["X", "economic"] == 20.0     # mean of 10 and 30, NaN skipped (not treated as 0)
-    assert np.isnan(p.loc["X", "governance"])  # nothing available -> missing, not zero
-    assert np.isnan(p.loc["X", "conflict"])
+    assert np.isnan(p.loc["X", "fiscal"])     # nothing available -> missing, not zero
+    assert np.isnan(p.loc["X", "governance"])
+
+
+def test_pillar_needs_half_of_its_indicators():
+    ind = [{"id": f"i{k}", "pillar": "fiscal", "direction": "higher_worse"} for k in range(5)]
+    scores = pd.DataFrame({"i0": [50.0, 50.0], "i1": [50.0, 50.0], "i2": [np.nan, 50.0], "i3": [np.nan] * 2, "i4": [np.nan] * 2},
+                          index=["TWO", "THREE"])
+    p = pillar_scores(scores, ind, ["fiscal"])
+    assert np.isnan(p.loc["TWO", "fiscal"]) and p.loc["THREE", "fiscal"] == 50.0  # 3 of 5 needed
 
 
 def test_default_weights_sum_to_one():
@@ -122,40 +148,99 @@ def test_default_weights_sum_to_one():
 
 
 def test_overall_renormalizes_over_available_pillars():
-    p = pd.DataFrame({"economic": [80.0, 80.0], "governance": [20.0, np.nan],
-                      "conflict": [np.nan, np.nan]}, index=["A", "B"])
-    o = overall_score(p, {"economic": 0.45, "governance": 0.35, "conflict": 0.20})
-    assert o["A"] == pytest.approx((0.45 * 80 + 0.35 * 20) / 0.80)
-    assert o["B"] == pytest.approx(80.0)  # only economic available
+    p = pd.DataFrame({"economic": [80.0, 80.0], "fiscal": [40.0, 40.0], "governance": [20.0, np.nan],
+                      "geopolitical": [np.nan, np.nan]}, index=["A", "B"])
+    o = overall_score(p, W4)
+    assert o["A"] == pytest.approx((80 + 40 + 20) / 3)
+    assert o["B"] == pytest.approx(60.0)  # missing pillars are skipped, never zero
 
 
-def test_overall_stays_within_0_100():
+def test_overall_stays_within_0_100_and_pillar_percentiles_too():
     out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
     assert out["overall"].dropna().between(0, 100).all()
-    score_cols = [c for c in out if c.endswith("_score") or c.startswith("pillar_")]
+    for p in PILLARS:
+        assert out[f"pillar_{p}"].dropna().between(0, 100).all()
+    score_cols = [c for c in out if c.endswith("_score") or c.startswith("pillar_") or c.startswith("sub_")]
     assert out[score_cols].stack().dropna().between(0, 100).all()
 
 
 def test_changing_weights_changes_ranking_as_expected():
     # P is risky on economics only, Q on governance only
-    p = pd.DataFrame({"economic": [90.0, 10.0], "governance": [10.0, 90.0],
-                      "conflict": [np.nan, np.nan]}, index=["P", "Q"])
-    econ_heavy = overall_score(p, {"economic": 0.9, "governance": 0.1, "conflict": 0.0})
-    gov_heavy = overall_score(p, {"economic": 0.1, "governance": 0.9, "conflict": 0.0})
+    p = pd.DataFrame({"economic": [90.0, 10.0], "fiscal": [50.0, 50.0], "governance": [10.0, 90.0],
+                      "geopolitical": [50.0, 50.0]}, index=["P", "Q"])
+    econ_heavy = overall_score(p, {"economic": 0.7, "fiscal": 0.1, "governance": 0.1, "geopolitical": 0.1})
+    gov_heavy = overall_score(p, {"economic": 0.1, "fiscal": 0.1, "governance": 0.7, "geopolitical": 0.1})
     assert econ_heavy["P"] > econ_heavy["Q"]
     assert gov_heavy["Q"] > gov_heavy["P"]
 
 
+def test_solo_pillar_score_equals_that_pillars_percentile():
+    out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
+    pct = out[[f"pillar_{p}" for p in PILLARS]].rename(columns=lambda c: c[len("pillar_"):])
+    for p in PILLARS:
+        solo = overall_score(pct, {q: (1.0 if q == p else 0.0) for q in PILLARS})
+        has = pct[p].notna()
+        assert np.allclose(solo[has], pct.loc[has, p])
+
+
+def test_pillars_are_percentiles_before_weighting():
+    out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
+    # each pillar score IS the percentile rank of its raw score among countries that have it
+    for p in PILLARS:
+        raw = out[f"pillar_raw_{p}"]
+        assert np.allclose(out[f"pillar_{p}"].dropna(), percentile_rank(raw).dropna())
+        assert out[f"pillar_{p}"].max() == 100.0
+
+
+def test_minimum_three_pillars_rule():
+    out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
+    # EEE has only fiscal (debt alone = 1 of 2) ... check: economic none, governance none -> < 3 pillars
+    assert out.loc["EEE", "n_pillars"] < 3
+    assert bool(out.loc["EEE", "insufficient"]) and np.isnan(out.loc["EEE", "overall"]) and np.isnan(out.loc["EEE", "rank"])
+    assert not out.loc["AAA", "insufficient"] and out.loc["AAA", "n_pillars"] == 4
+
+
+# ---------- geopolitical exposure: security (highest) and dependency (average) ----------
+
+def test_zero_fatalities_map_to_zero_and_the_worst_case_to_100():
+    s = log_scaled(pd.Series([0.0, 100.0, 90000.0]), 90000.0)
+    assert s.iloc[0] == 0.0 and s.iloc[2] == 100.0 and 0 < s.iloc[1] < 100
+
+
+def test_security_is_the_highest_component_so_a_war_is_not_diluted():
+    sc = indicator_scores(frame(), IND)
+    sub = subscores(sc, IND)
+    assert sub.loc["BBB", "security"] == 100.0          # at war, also sanctioned: max, not mean
+    assert sub.loc["AAA", "security"] == 0.0            # peaceful, no neighbour conflict, no sanctions
+    assert sub.loc["CCC", "security"] == 50.0           # neighbour at war: spillover capped at half
+
+
+def test_missing_dependency_is_not_treated_as_zero():
+    out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
+    assert np.isnan(out.loc["CCC", "sub_dependency"])
+    # geopolitical raw score uses security alone, not (security + 0) / 2
+    assert out.loc["CCC", "pillar_raw_geopolitical"] == out.loc["CCC", "sub_security"] == 50.0
+    assert out.loc["AAA", "pillar_raw_geopolitical"] == pytest.approx((out.loc["AAA", "sub_security"] + out.loc["AAA", "sub_dependency"]) / 2)
+
+
+def test_each_real_indicator_is_in_exactly_one_pillar():
+    seen = {}
+    for i in SCORED_INDICATORS:
+        assert i["pillar"] in PILLARS, i["id"]
+        assert i["id"] not in seen, f"{i['id']} counted twice"
+        seen[i["id"]] = i["pillar"]
+    assert {i["subscore"] for i in SCORED_INDICATORS if i["pillar"] == "geopolitical"} == {"security", "dependency"}
+    assert "trade_disputes" not in seen  # WTO disputes are context only
+
+
 # ---------- coverage ----------
 
-def test_coverage_and_insufficient_flag():
+def test_coverage_counts_data_limited_indicators():
     v = frame()
     cov = coverage(v, IND)
     assert cov["AAA"] == 1.0
-    assert cov["EEE"] == 0.25  # only debt present
-    out = compute(v, IND, PILLARS, DEFAULT_WEIGHTS, threshold=0.6)
-    assert bool(out.loc["EEE", "insufficient"]) is True
-    assert np.isnan(out.loc["EEE", "rank"])      # insufficient countries are not ranked
+    assert cov["EEE"] == pytest.approx(1 / 7)  # only debt among the 7 data-limited indicators
+    out = compute(v, IND, PILLARS, DEFAULT_WEIGHTS)
     assert out["rank"].dropna().min() == 1
 
 
@@ -166,7 +251,5 @@ def test_rank_one_is_highest_overall():
 
 
 def test_coverage_ignores_always_available_indicators():
-    ind = IND + [{"id": "fatalities", "pillar": "conflict", "direction": "higher_worse", "always_available": True}]
-    v = frame().assign(fatalities=[0.0, 10.0, 0.0, 5.0, 0.0])
-    # EEE has 1 of the 4 data-limited indicators; the always-present count must not lift it to 2/5
-    assert coverage(v, ind)["EEE"] == 0.25
+    # EEE has 1 of the 7 data-limited indicators; the 3 always-present counts must not lift it to 4/10
+    assert coverage(frame(), IND)["EEE"] == pytest.approx(1 / 7)

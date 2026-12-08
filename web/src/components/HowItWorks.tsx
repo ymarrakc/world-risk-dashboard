@@ -22,7 +22,7 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         {[
           ['Fetch', 'Python modules call each source API (or download the bulk file) with retries and a disk cache. Blocked sources fail loudly instead of being worked around.'],
           ['Join', 'Everything is keyed on ISO 3166-1 alpha-3 codes. Edge cases are handled explicitly: Natural Earth "-99" codes, Kosovo, Taiwan.'],
-          ['Score', 'Orient → percentile → pillar mean → weighted overall. Pure functions with unit tests.'],
+          ['Score', 'Orient → percentile → 4 pillars (security = highest component) → pillar percentiles → weighted overall. Pure functions with unit tests.'],
           ['Publish', 'Static JSON in web/public/data. No backend: this page is a static site on GitHub Pages.'],
         ].map(([t, d], i) => (
           <div key={t} className="flow-step"><div className="flow-num">{i + 1}</div><h3>{t}</h3><p>{d}</p></div>

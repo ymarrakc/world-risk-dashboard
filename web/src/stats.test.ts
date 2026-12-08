@@ -23,7 +23,7 @@ const allDefs = [...meta.scored_indicators, ...meta.context_indicators]
 
 const toy = (iso3: string, v: number | null, hist: [number, number][] = [], region = 'R1'): Country => ({
   iso3, name: iso3, indicators: { x: v === null ? null : { value: v, year: 2025, source: 's', source_url: 'https://s', as_of: '2026-01-01', stale: false, fallback: false } },
-  history: { x: hist }, pillars: { economic: null, governance: null, conflict: null }, overall: null, coverage: 1,
+  history: { x: hist }, pillars: { economic: null, fiscal: null, governance: null, geopolitical: null }, overall: null, coverage: 1,
   insufficient: false, rank: null, regime: null,
   region: { id: region, name: region, source: 's', source_url: 'https://s', as_of: '2026-01-01' },
 })
@@ -82,6 +82,7 @@ describe('ranks', () => {
         const mine = c.indicators[d.id]!.score!
         expect(r.rank).toBe(1 + scored.filter((x) => x.indicators[d.id]!.score! > mine).length)
         expect(r.n).toBe(scored.length)
+        if (d.subscore === 'security') continue // absolute 0–100 components, not percentiles
         // without ties, "better than Y%" is exactly 100 − risk percentile
         const ties = scored.filter((x) => x.indicators[d.id]!.score === mine).length
         expect(Math.abs(r.betterThan - (100 - mine))).toBeLessThanOrEqual((100 * ties) / (r.n - 1) + 1)
@@ -136,7 +137,7 @@ describe('labels and scales', () => {
 
   it('every indicator row (accordion) shows value + rank when collapsed, and scale label + full rank text when open', () => {
     const scored = scoreAll(countries, meta.default_weights)
-    const tabs: [Tab, string][] = [['economy', 'economic'], ['governance', 'governance'], ['conflict', 'conflict']]
+    const tabs: [Tab, string][] = [['economy', 'economic'], ['economy', 'fiscal'], ['governance', 'governance'], ['conflict', 'geopolitical']]
     for (const iso of ['USA', 'BRA', 'DEU', 'NGA', 'IND']) {
       const c = countries.find((x) => x.iso3 === iso)!
       for (const [tab, pillar] of tabs) {
@@ -160,7 +161,7 @@ describe('labels and scales', () => {
   it('WGI bars use the fixed −2.5..+2.5 scale; others the middle 90%, with pinning beyond', () => {
     const wgi = meta.scored_indicators.find((d) => d.id === 'wgi_rule_of_law')!
     expect(scaleDomain(wgi, [])).toEqual({ lo: -2.5, hi: 2.5, fixed: true })
-    expect(scaleDomain({ id: 'sanctions_senders', unit: 'count' }, [0, 1])).toEqual({ lo: 0, hi: 4, fixed: true })
+    expect(scaleDomain({ id: 'sanctions_senders', unit: 'points' }, [0, 1])).toEqual({ lo: 0, hi: 5, fixed: true })
     expect(positionPct(0, -2.5, 2.5)).toEqual({ pct: 50, out: 0 })
     expect(positionPct(300, 0, 30)).toEqual({ pct: 100, out: 1 })
   })

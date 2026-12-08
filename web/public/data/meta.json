@@ -11,15 +11,45 @@
  "inflation_target": 2.5,
  "pillars": [
   "economic",
+  "fiscal",
   "governance",
-  "conflict"
+  "geopolitical"
  ],
+ "pillar_labels": {
+  "economic": "Economic",
+  "fiscal": "Fiscal & external",
+  "governance": "Governance",
+  "geopolitical": "Geopolitical exposure"
+ },
+ "subscores": {
+  "security": "Security & sanctions",
+  "dependency": "Trade & external dependency"
+ },
+ "min_pillars": 3,
+ "spillover_cap": 50.0,
  "default_weights": {
-  "economic": 0.45,
-  "governance": 0.35,
-  "conflict": 0.2
+  "economic": 0.25,
+  "fiscal": 0.25,
+  "governance": 0.25,
+  "geopolitical": 0.25
  },
  "scored_indicators": [
+  {
+   "id": "gdp_growth",
+   "label": "Real GDP growth (annual %)",
+   "unit": "%",
+   "pillar": "economic",
+   "direction": "higher_better",
+   "source": "worldbank",
+   "code": "NY.GDP.MKTP.KD.ZG",
+   "fallback": "NGDP_RPCH",
+   "help": {
+    "scale": "% per year · higher = less risk",
+    "measures": "Annual change in real (inflation-adjusted) GDP.",
+    "why": "Weak or negative growth makes debts harder to service and raises unemployment and social stress."
+   },
+   "benchmarks": []
+  },
   {
    "id": "inflation",
    "label": "Inflation (CPI, annual %)",
@@ -44,26 +74,44 @@
    ]
   },
   {
-   "id": "gdp_growth",
-   "label": "Real GDP growth (annual %)",
+   "id": "unemployment",
+   "label": "Unemployment (% of labor force, ILO modeled)",
    "unit": "%",
+   "pillar": "economic",
+   "direction": "higher_worse",
+   "source": "worldbank",
+   "code": "SL.UEM.TOTL.ZS",
+   "fallback": null,
+   "help": {
+    "scale": "% of labor force · context only",
+    "measures": "Share of the labor force without work but seeking it (ILO modeled estimate).",
+    "why": "Context for social and economic conditions; not part of the score."
+   },
+   "short": "Unemployment",
+   "benchmarks": []
+  },
+  {
+   "id": "gdp_per_capita",
+   "label": "GDP per capita (current US$)",
+   "unit": "US$",
    "pillar": "economic",
    "direction": "higher_better",
    "source": "worldbank",
-   "code": "NY.GDP.MKTP.KD.ZG",
-   "fallback": "NGDP_RPCH",
+   "code": "NY.GDP.PCAP.CD",
+   "fallback": null,
    "help": {
-    "scale": "% per year · higher = less risk",
-    "measures": "Annual change in real (inflation-adjusted) GDP.",
-    "why": "Weak or negative growth makes debts harder to service and raises unemployment and social stress."
+    "scale": "current US$ per person · context only",
+    "measures": "GDP divided by mid-year population, at market exchange rates.",
+    "why": "Context for living standards; not part of the score."
    },
+   "short": "GDP per capita",
    "benchmarks": []
   },
   {
    "id": "gov_debt",
    "label": "General government gross debt (% of GDP)",
    "unit": "% of GDP",
-   "pillar": "economic",
+   "pillar": "fiscal",
    "direction": "higher_worse",
    "source": "imf",
    "code": "GGXWDG_NGDP",
@@ -83,10 +131,42 @@
    ]
   },
   {
+   "id": "primary_balance",
+   "label": "Primary balance (% of GDP)",
+   "unit": "% of GDP",
+   "pillar": "fiscal",
+   "direction": "higher_better",
+   "source": "imf",
+   "code": "GGXONLB_NGDP",
+   "fallback": null,
+   "help": {
+    "scale": "% of GDP · surplus (+) = less risk, deficit (−) = more",
+    "measures": "Government revenue minus spending, excluding interest payments (IMF WEO, primary net lending/borrowing).",
+    "why": "A persistent primary deficit means debt keeps rising even before interest is paid."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "interest_revenue",
+   "label": "Interest payments (% of revenue)",
+   "unit": "%",
+   "pillar": "fiscal",
+   "direction": "higher_worse",
+   "source": "worldbank",
+   "code": "GC.XPN.INTP.RV.ZS",
+   "fallback": null,
+   "help": {
+    "scale": "% of government revenue · higher = more risk",
+    "measures": "Interest payments on government debt as a share of government revenue.",
+    "why": "When interest eats a large share of revenue, little room is left for other spending or for shocks."
+   },
+   "benchmarks": []
+  },
+  {
    "id": "current_account",
    "label": "Current account balance (% of GDP)",
    "unit": "% of GDP",
-   "pillar": "economic",
+   "pillar": "fiscal",
    "direction": "higher_better",
    "source": "worldbank",
    "code": "BN.CAB.XOKA.GD.ZS",
@@ -115,7 +195,7 @@
    "id": "reserves_months",
    "label": "Total reserves (months of imports)",
    "unit": "months",
-   "pillar": "economic",
+   "pillar": "fiscal",
    "direction": "higher_better",
    "source": "worldbank",
    "code": "FI.RES.TOTL.MO",
@@ -135,6 +215,30 @@
    ]
   },
   {
+   "id": "wgi_voice_accountability",
+   "label": "Voice & Accountability",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_VA.EST",
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of citizens' ability to participate in selecting their government, and of freedom of expression, association and the media.",
+    "why": "Accountability constrains abrupt policy shifts and abuse of power.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
+  },
+  {
    "id": "wgi_political_stability",
    "label": "Political Stability & Absence of Violence",
    "unit": "index (-2.5 to 2.5)",
@@ -147,6 +251,54 @@
     "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
     "measures": "Perceptions of the likelihood of political instability and politically motivated violence, including terrorism.",
     "why": "Instability can disrupt policy, payments and the economy.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
+  },
+  {
+   "id": "wgi_government_effectiveness",
+   "label": "Government Effectiveness",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_GE.EST",
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of the quality of public services, the civil service and policy implementation.",
+    "why": "Effective governments are better at managing crises and carrying out reforms.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
+  },
+  {
+   "id": "wgi_regulatory_quality",
+   "label": "Regulatory Quality",
+   "unit": "index (-2.5 to 2.5)",
+   "pillar": "governance",
+   "direction": "higher_better",
+   "source": "wgi",
+   "code": "GOV_WGI_RQ.EST",
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of the government's ability to make and enforce sound policies that permit and promote private-sector development.",
+    "why": "Poor regulation raises the cost and uncertainty of doing business and investing.",
     "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
    },
    "benchmarks": [
@@ -207,77 +359,148 @@
    ]
   },
   {
-   "id": "wgi_government_effectiveness",
-   "label": "Government Effectiveness",
-   "unit": "index (-2.5 to 2.5)",
-   "pillar": "governance",
-   "direction": "higher_better",
-   "source": "wgi",
-   "code": "GOV_WGI_GE.EST",
-   "fallback": null,
-   "help": {
-    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
-    "measures": "Perceptions of the quality of public services, the civil service and policy implementation.",
-    "why": "Effective governments are better at managing crises and carrying out reforms.",
-    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
-   },
-   "benchmarks": [
-    {
-     "value": 0.0,
-     "label": "world average (0)",
-     "source": "World Bank, Worldwide Governance Indicators",
-     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
-    }
-   ]
-  },
-  {
    "id": "conflict_fatalities",
    "label": "Organized-violence fatalities (UCDP, latest year)",
    "unit": "fatalities",
-   "pillar": "conflict",
+   "pillar": "geopolitical",
+   "subscore": "security",
+   "method": "log_scaled",
    "direction": "higher_worse",
    "source": "derived",
    "code": "UCDP GED best",
    "fallback": null,
    "always_available": true,
    "help": {
-    "scale": "deaths in the latest UCDP year · higher = more risk",
+    "scale": "deaths in the latest UCDP year · higher = more risk (log scale; 0 deaths = 0)",
     "measures": "Deaths from organized violence (state-based, non-state, one-sided) recorded by UCDP, best estimate.",
     "why": "Armed violence destroys capital, displaces people and disrupts the state. The score uses its rank, so scale differences do not dominate."
    },
    "benchmarks": []
   },
   {
+   "id": "neighbor_fatalities",
+   "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+   "unit": "fatalities",
+   "pillar": "geopolitical",
+   "subscore": "security",
+   "method": "log_scaled_spillover",
+   "direction": "higher_worse",
+   "source": "derived",
+   "code": "UCDP GED best × Natural Earth borders",
+   "fallback": null,
+   "always_available": true,
+   "help": {
+    "scale": "deaths in countries sharing a land border · higher = more risk",
+    "measures": "Total UCDP organized-violence fatalities in the latest year in all countries that share a land border (Natural Earth 1:50m borders).",
+    "why": "Wars spill over: refugees, trade disruption, cross-border attacks. Counted at most half as heavily as a war at home."
+   },
+   "benchmarks": []
+  },
+  {
    "id": "sanctions_senders",
-   "label": "Sanctions regimes concerning the country (no. of senders: UN, EU, US, UK)",
-   "unit": "count",
-   "pillar": "conflict",
+   "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+   "unit": "points",
+   "pillar": "geopolitical",
+   "subscore": "security",
+   "method": "points",
+   "max_points": 5,
    "direction": "higher_worse",
    "source": "derived",
    "code": "sanctions",
    "fallback": null,
    "always_available": true,
    "help": {
-    "scale": "count, 0–4 (UN, EU, US, UK) · higher = more risk",
-    "measures": "How many of the four tracked authorities run a sanctions regime concerning the country.",
-    "why": "Sanctions restrict trade and finance and signal geopolitical isolation. Counted by sender, not by severity."
+    "scale": "severity points 0–5 (UN 2; EU, US, UK 1 each) · higher = more risk",
+    "measures": "Sanctions regimes concerning the country, by sender. A UN Security Council regime counts double because it binds every UN member.",
+    "why": "Sanctions restrict trade and finance and signal geopolitical isolation."
    },
    "benchmarks": []
   },
   {
    "id": "arms_embargo_senders",
-   "label": "Arms embargoes (no. of senders: UN, EU)",
-   "unit": "count",
-   "pillar": "conflict",
+   "label": "Arms embargoes (severity points: UN 2, EU 1)",
+   "unit": "points",
+   "pillar": "geopolitical",
+   "subscore": "security",
+   "method": "points",
+   "max_points": 3,
    "direction": "higher_worse",
    "source": "derived",
    "code": "embargoes",
    "fallback": null,
    "always_available": true,
    "help": {
-    "scale": "count, 0–2 (UN, EU) · higher = more risk",
+    "scale": "severity points 0–3 (UN 2, EU 1) · higher = more risk",
     "measures": "How many of the UN and the EU have an arms embargo concerning the country.",
     "why": "Arms embargoes are usually imposed in response to conflict or serious human-rights concerns."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "energy_imports",
+   "label": "Energy imports, net (% of energy use)",
+   "unit": "%",
+   "pillar": "geopolitical",
+   "subscore": "dependency",
+   "direction": "higher_worse",
+   "source": "worldbank",
+   "code": "EG.IMP.CONS.ZS",
+   "fallback": null,
+   "help": {
+    "scale": "% of energy use · higher = more dependent; negative = net exporter",
+    "measures": "Energy imports net of exports, as a share of energy use.",
+    "why": "Countries that import most of their energy are exposed to supply cut-offs and price shocks."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "food_imports",
+   "label": "Food imports (% of merchandise imports)",
+   "unit": "%",
+   "pillar": "geopolitical",
+   "subscore": "dependency",
+   "direction": "higher_worse",
+   "source": "worldbank",
+   "code": "TM.VAL.FOOD.ZS.UN",
+   "fallback": null,
+   "help": {
+    "scale": "% of merchandise imports · higher = more dependent",
+    "measures": "Food (SITC 0, 1, 22, 4) as a share of merchandise imports.",
+    "why": "A high food-import share exposes a country to food-price spikes and trade disruptions."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "export_concentration",
+   "label": "Export concentration (UNCTAD Herfindahl index, 0–1)",
+   "unit": "index (0-1)",
+   "pillar": "geopolitical",
+   "subscore": "dependency",
+   "direction": "higher_worse",
+   "source": "unctad",
+   "code": "US.ConcentDiversIndices",
+   "fallback": null,
+   "help": {
+    "scale": "0 (fully diversified) to 1 (a single product) · higher = more risk",
+    "measures": "UNCTAD Herfindahl-Hirschmann index of export concentration across products.",
+    "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "partner_concentration",
+   "label": "Top export partner (% of exports)",
+   "unit": "%",
+   "pillar": "geopolitical",
+   "subscore": "dependency",
+   "direction": "higher_worse",
+   "source": "comtrade",
+   "code": "UN Comtrade X, TOTAL",
+   "fallback": null,
+   "help": {
+    "scale": "% of exports going to the largest partner · higher = more risk",
+    "measures": "Share of the country's goods exports bought by its single largest partner (UN Comtrade, latest available year).",
+    "why": "Reliance on one buyer exposes a country to that partner's demand, policy or political leverage."
    },
    "benchmarks": []
   }
@@ -295,20 +518,6 @@
     "why": "Shown for context; not scored, because case counts mostly reflect how litigious large traders are."
    },
    "short": "WTO disputes",
-   "benchmarks": []
-  },
-  {
-   "id": "unemployment",
-   "label": "Unemployment (% of labor force, ILO modeled)",
-   "unit": "%",
-   "source": "worldbank",
-   "code": "SL.UEM.TOTL.ZS",
-   "help": {
-    "scale": "% of labor force · context only",
-    "measures": "Share of the labor force without work but seeking it (ILO modeled estimate).",
-    "why": "Context for social and economic conditions; not part of the score."
-   },
-   "short": "Unemployment",
    "benchmarks": []
   },
   {
@@ -354,20 +563,6 @@
    "benchmarks": []
   },
   {
-   "id": "gdp_per_capita",
-   "label": "GDP per capita (current US$)",
-   "unit": "US$",
-   "source": "worldbank",
-   "code": "NY.GDP.PCAP.CD",
-   "help": {
-    "scale": "current US$ per person · context only",
-    "measures": "GDP divided by mid-year population, at market exchange rates.",
-    "why": "Context for living standards; not part of the score."
-   },
-   "short": "GDP per capita",
-   "benchmarks": []
-  },
-  {
    "id": "life_expectancy",
    "label": "Life expectancy at birth (years)",
    "unit": "years",
@@ -408,29 +603,57 @@
    },
    "short": "Area",
    "benchmarks": []
+  },
+  {
+   "id": "external_debt_gni",
+   "label": "External debt stocks (% of GNI)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.DOD.DECT.GN.ZS",
+   "group": "solvency",
+   "direction": "higher_worse",
+   "help": {
+    "scale": "% of GNI · low- and middle-income countries only · context, not scored",
+    "measures": "Total external debt owed to non-residents, as a share of gross national income.",
+    "why": "Ranked only among reporting (low/middle-income) countries; high-income countries are not in this dataset."
+   },
+   "short": "External debt",
+   "benchmarks": []
+  },
+  {
+   "id": "short_term_debt_reserves",
+   "label": "Short-term external debt (% of reserves)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.DOD.DSTC.IR.ZS",
+   "group": "solvency",
+   "direction": "higher_worse",
+   "help": {
+    "scale": "% of total reserves · low- and middle-income countries only · context, not scored",
+    "measures": "External debt due within a year, as a share of foreign-exchange reserves.",
+    "why": "Above 100% means reserves would not cover a year of maturing short-term debt (rollover risk)."
+   },
+   "short": "ST debt / reserves",
+   "benchmarks": []
+  },
+  {
+   "id": "debt_service_exports",
+   "label": "External debt service (% of exports)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.TDS.DECT.EX.ZS",
+   "group": "solvency",
+   "direction": "higher_worse",
+   "help": {
+    "scale": "% of exports of goods, services and primary income · low/middle-income only · context, not scored",
+    "measures": "Principal and interest paid on external debt, as a share of export earnings.",
+    "why": "Shows how much foreign-currency income is absorbed by debt payments."
+   },
+   "short": "Debt service",
+   "benchmarks": []
   }
  ],
  "sources": [
-  {
-   "indicator": "inflation",
-   "code": "FP.CPI.TOTL.ZG",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
-   "indicator": "inflation",
-   "code": "PCPIPCH",
-   "source": "IMF, World Economic Outlook",
-   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
-   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.PCPIPCH.A",
-   "as_of": "2026-09-30",
-   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
-   "role": "fallback"
-  },
   {
    "indicator": "gdp_growth",
    "code": "NY.GDP.MKTP.KD.ZG",
@@ -452,6 +675,46 @@
    "role": "fallback"
   },
   {
+   "indicator": "inflation",
+   "code": "FP.CPI.TOTL.ZG",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "inflation",
+   "code": "PCPIPCH",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.PCPIPCH.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "fallback"
+  },
+  {
+   "indicator": "unemployment",
+   "code": "SL.UEM.TOTL.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "gdp_per_capita",
+   "code": "NY.GDP.PCAP.CD",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "gov_debt",
    "code": "GGXWDG_NGDP",
    "source": "IMF, World Economic Outlook",
@@ -459,6 +722,26 @@
    "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.GGXWDG_NGDP.A",
    "as_of": "2026-09-30",
    "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "primary"
+  },
+  {
+   "indicator": "primary_balance",
+   "code": "GGXONLB_NGDP",
+   "source": "IMF, World Economic Outlook",
+   "source_url": "https://data.imf.org/en/datasets/IMF.RES:WEO",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/*.GGXONLB_NGDP.A",
+   "as_of": "2026-09-30",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "primary"
+  },
+  {
+   "indicator": "interest_revenue",
+   "code": "GC.XPN.INTP.RV.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/GC.XPN.INTP.RV.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GC.XPN.INTP.RV.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
    "role": "primary"
   },
   {
@@ -492,11 +775,41 @@
    "role": "primary"
   },
   {
+   "indicator": "wgi_voice_accountability",
+   "code": "GOV_WGI_VA.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_VA.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "wgi_political_stability",
    "code": "GOV_WGI_PV.EST",
    "source": "World Bank, Worldwide Governance Indicators",
    "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
    "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_government_effectiveness",
+   "code": "GOV_WGI_GE.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_GE.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
+   "as_of": "2026-09-25",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "wgi_regulatory_quality",
+   "code": "GOV_WGI_RQ.EST",
+   "source": "World Bank, Worldwide Governance Indicators",
+   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_RQ.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
    "as_of": "2026-09-25",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -522,23 +835,43 @@
    "role": "primary"
   },
   {
-   "indicator": "wgi_government_effectiveness",
-   "code": "GOV_WGI_GE.EST",
-   "source": "World Bank, Worldwide Governance Indicators",
-   "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_GE.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
-   "as_of": "2026-09-25",
+   "indicator": "energy_imports",
+   "code": "EG.IMP.CONS.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/EG.IMP.CONS.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/EG.IMP.CONS.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
   },
   {
-   "indicator": "unemployment",
-   "code": "SL.UEM.TOTL.ZS",
+   "indicator": "food_imports",
+   "code": "TM.VAL.FOOD.ZS.UN",
    "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "source_url": "https://data.worldbank.org/indicator/TM.VAL.FOOD.ZS.UN",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.FOOD.ZS.UN?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "export_concentration",
+   "code": "US.ConcentDiversIndices",
+   "source": "UNCTADstat, Product concentration and diversification indices (US.ConcentDiversIndices)",
+   "source_url": "https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
+   "api_url": "https://unctadstat-api.unctad.org/bulkdownload/US.ConcentDiversIndices/US_ConcentDiversIndices",
+   "as_of": "2026-12-08",
+   "license": "UNCTADstat terms of use (free reuse with attribution)",
+   "role": "primary"
+  },
+  {
+   "indicator": "partner_concentration",
+   "code": "comtrade-X-TOTAL-top-partner",
+   "source": "UN Comtrade (public API), exports by partner, HS total",
+   "source_url": "https://comtradeplus.un.org/",
+   "api_url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+   "as_of": "2026-12-08",
+   "license": "UN Comtrade terms of use (free public data, attribution)",
    "role": "primary"
   },
   {
@@ -567,16 +900,6 @@
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/EN.POP.DNST",
    "api_url": "https://api.worldbank.org/v2/country/all/indicator/EN.POP.DNST?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
-   "indicator": "gdp_per_capita",
-   "code": "NY.GDP.PCAP.CD",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -612,11 +935,49 @@
    "role": "primary"
   },
   {
+   "indicator": "external_debt_gni",
+   "code": "DT.DOD.DECT.GN.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DECT.GN.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DECT.GN.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "short_term_debt_reserves",
+   "code": "DT.DOD.DSTC.IR.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DSTC.IR.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DSTC.IR.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "debt_service_exports",
+   "code": "DT.TDS.DECT.EX.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.TDS.DECT.EX.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.TDS.DECT.EX.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "conflict_fatalities",
    "source": "UCDP Georeferenced Event Dataset (GED 26.1)",
    "source_url": "https://ucdp.uu.se/downloads/",
    "as_of": "2026-03-30",
    "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "neighbor_fatalities",
+   "source": "UCDP Georeferenced Event Dataset (GED 26.1) × Natural Earth 1:50m land borders",
+   "source_url": "https://ucdp.uu.se/downloads/",
+   "as_of": "2026-03-30",
+   "license": "CC BY 4.0; Natural Earth public domain",
    "role": "primary"
   },
   {
@@ -933,28 +1294,48 @@
    ]
   },
   {
+   "id": "SCO",
+   "shipped": true,
+   "verified": true,
+   "check": "official page read by hand",
+   "official_url": "https://eng.sectsco.org/20170109/192193.html",
+   "stated_count": 10,
+   "final_count": 10,
+   "note": "The page states '15 dialogue partners' but names 14; the 14 named are listed. Observers and dialogue partners are separate statuses, not members."
+  },
+  {
+   "id": "CSTO",
+   "shipped": true,
+   "verified": true,
+   "check": "official page read by hand",
+   "official_url": "https://en.odkb-csto.org/",
+   "stated_count": null,
+   "final_count": 6,
+   "note": "The official page lists six member states and states no count; it does not describe any member's participation status, so all six are shown as listed."
+  },
+  {
    "id": "BRICS",
    "shipped": false,
    "official_url": "https://brics2026.gov.in/",
-   "reason": "official site returned HTTP 403; 2025 site brics.br unreachable"
+   "reason": "checked 2026-12-08: brics2026.gov.in HTTP 403; brics.br does not resolve (DNS); gov.br BRICS page serves a CAPTCHA"
   },
   {
    "id": "ASEAN",
    "shipped": false,
    "official_url": "https://asean.org/member-states/",
-   "reason": "official site answers with a JavaScript/cookie redirect (HTTP 307 loop)"
+   "reason": "checked 2026-12-08: HTTP 307 redirect loop (JavaScript/cookie wall)"
   },
   {
    "id": "OPEC",
    "shipped": false,
-   "official_url": "https://www.opec.org/",
-   "reason": "official site returned HTTP 403; Wikidata still lists Angola without an end date"
+   "official_url": "https://www.opec.org/opec_web/en/about_us/25.htm",
+   "reason": "checked 2026-12-08: HTTP 402/403 to automated clients; Wikidata alone is not accepted"
   },
   {
-   "id": "SCO",
+   "id": "OPEC+",
    "shipped": false,
-   "official_url": "https://eng.sectsco.org/",
-   "reason": "member list rendered by JavaScript; Wikidata lacks Iran and Belarus"
+   "official_url": "https://www.opec.org/",
+   "reason": "checked 2026-12-08: no reachable official page listing the Declaration of Cooperation participants (opec.org HTTP 402)"
   }
  ],
  "relations_counts": {
@@ -963,9 +1344,9 @@
  },
  "counts": {
   "countries": 193,
-  "scored": 193,
-  "insufficient": 3,
-  "stale_values": 71,
+  "scored": 192,
+  "insufficient": 1,
+  "stale_values": 207,
   "fallback_values": 20
  }
 }

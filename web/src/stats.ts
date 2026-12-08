@@ -103,12 +103,12 @@ export function rankInfo(rank: number, n: number): RankInfo {
 
 /** Fixed scales where the indicator has one; otherwise the middle 90% of countries. */
 export const FIXED_DOMAIN: Record<string, [number, number]> = {
-  sanctions_senders: [0, 4],
-  arms_embargo_senders: [0, 2],
+  sanctions_senders: [0, 5],
+  arms_embargo_senders: [0, 3],
 }
 
 export function scaleDomain(def: Pick<IndicatorDef, 'id' | 'unit'>, values: number[]): { lo: number; hi: number; fixed: boolean } {
-  if (def.unit.startsWith('index')) return { lo: -2.5, hi: 2.5, fixed: true }
+  if (def.unit === 'index (-2.5 to 2.5)') return { lo: -2.5, hi: 2.5, fixed: true }
   if (FIXED_DOMAIN[def.id]) return { lo: FIXED_DOMAIN[def.id][0], hi: FIXED_DOMAIN[def.id][1], fixed: true }
   const lo = quantile(values, 0.05) ?? 0
   let hi = quantile(values, 0.95) ?? 1

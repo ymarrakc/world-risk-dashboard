@@ -1,9 +1,157 @@
 {
-  "_readme": "Verified member lists for blocs whose official page the pipeline could not fetch (BRICS, ASEAN, OPEC, SCO). Fill in only from the organization's official page, with that page's URL and the date you checked it. Entries without source_url, as_of and members are ignored. Statuses: member | partner | observer.",
-  "blocs": [
-    {"id": "BRICS", "name": "BRICS", "type": "political_forum", "source": "", "source_url": "", "as_of": "", "members": []},
-    {"id": "ASEAN", "name": "ASEAN", "type": "economic_bloc", "source": "", "source_url": "", "as_of": "", "members": []},
-    {"id": "OPEC", "name": "OPEC", "type": "commodity_cartel", "source": "", "source_url": "", "as_of": "", "members": []},
-    {"id": "SCO", "name": "Shanghai Cooperation Organisation", "type": "political_forum", "source": "", "source_url": "", "as_of": "", "members": []}
-  ]
+ "_readme": "Verified member lists for blocs the pipeline cannot parse automatically. Filled in ONLY from the organization's official page (URL + date read). Entries without source_url, as_of and members are ignored. Statuses: member | observer | dialogue_partner | partner.",
+ "blocs": [
+  {
+   "id": "SCO",
+   "name": "Shanghai Cooperation Organisation",
+   "type": "political_forum",
+   "source": "SCO official website, 'About SCO' (member states, observers, dialogue partners)",
+   "source_url": "https://eng.sectsco.org/20170109/192193.html",
+   "as_of": "2026-12-08",
+   "official_count": 10,
+   "note": "The page states '15 dialogue partners' but names 14; the 14 named are listed. Observers and dialogue partners are separate statuses, not members.",
+   "members": [
+    {
+     "iso3": "BLR",
+     "status": "member"
+    },
+    {
+     "iso3": "IND",
+     "status": "member"
+    },
+    {
+     "iso3": "IRN",
+     "status": "member"
+    },
+    {
+     "iso3": "KAZ",
+     "status": "member"
+    },
+    {
+     "iso3": "CHN",
+     "status": "member"
+    },
+    {
+     "iso3": "KGZ",
+     "status": "member"
+    },
+    {
+     "iso3": "PAK",
+     "status": "member"
+    },
+    {
+     "iso3": "RUS",
+     "status": "member"
+    },
+    {
+     "iso3": "TJK",
+     "status": "member"
+    },
+    {
+     "iso3": "UZB",
+     "status": "member"
+    },
+    {
+     "iso3": "AFG",
+     "status": "observer"
+    },
+    {
+     "iso3": "MNG",
+     "status": "observer"
+    },
+    {
+     "iso3": "AZE",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "ARM",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "EGY",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "KHM",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "QAT",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "KWT",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "LAO",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "MDV",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "MMR",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "NPL",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "ARE",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "SAU",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "TUR",
+     "status": "dialogue_partner"
+    },
+    {
+     "iso3": "LKA",
+     "status": "dialogue_partner"
+    }
+   ]
+  },
+  {
+   "id": "CSTO",
+   "name": "Collective Security Treaty Organization",
+   "type": "military_alliance",
+   "source": "CSTO official website, member-state list on the home page",
+   "source_url": "https://en.odkb-csto.org/",
+   "as_of": "2026-12-08",
+   "official_count": null,
+   "note": "The official page lists six member states and states no count; it does not describe any member's participation status, so all six are shown as listed.",
+   "members": [
+    {
+     "iso3": "ARM",
+     "status": "member"
+    },
+    {
+     "iso3": "BLR",
+     "status": "member"
+    },
+    {
+     "iso3": "KAZ",
+     "status": "member"
+    },
+    {
+     "iso3": "KGZ",
+     "status": "member"
+    },
+    {
+     "iso3": "RUS",
+     "status": "member"
+    },
+    {
+     "iso3": "TJK",
+     "status": "member"
+    }
+   ]
+  }
+ ]
 }

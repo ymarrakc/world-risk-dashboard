@@ -1,0 +1,15 @@
+{
+ "_readme": "Why the 10 biggest rank changes (3-pillar 45/35/20 -> 4-pillar 25 each) happened; checked against each country's pillar values. A test requires a reason for every top mover.",
+ "reasons": {
+  "KGZ": "At peace, no sanctions: the old conflict pillar gave it the zero-tie midpoint (41); the new security score maps zero to 0. Sound fiscal position (primary surplus, interest 2.6% of revenue).",
+  "JOR": "Neighbour spillover (Syria, Israel and others: 18k deaths next door) lifts security to 43; unemployment 16.5% and interest 18.6% of revenue are now scored.",
+  "RWA": "Neighbour spillover from the DR Congo conflict (10k deaths) lifts security to 41; low GDP per capita and 9.5% of revenue on interest now count.",
+  "BWA": "Unemployment of 24.5% and a primary deficit of 4.9% of GDP are now scored; under the old weights its strong governance (45% economy, 35% governance) kept it low.",
+  "THA": "The old conflict pillar ranked its insurgency deaths by percentile (56); on the absolute log scale 122 deaths give a moderate security score. Its fiscal pillar is among the safest.",
+  "KIR": "A primary deficit of 14% of GDP and very high trade dependency (83) are now scored.",
+  "SRB": "At peace with no sanctions: security 0 instead of the old zero-tie midpoint; sound fiscal pillar.",
+  "TKM": "Equal weights give governance (88) the same weight as the economy (previously 45% on a favourable economic pillar); its fiscal pillar is missing (IMF/WB report no primary balance or interest).",
+  "VCT": "A primary deficit of 9.9% of GDP puts its fiscal pillar at 96; unemployment 18% is now scored.",
+  "BHR": "Debt moved from Economic to Fiscal: its fiscal pillar is 96 (interest 32% of revenue), but security is 0 and the economic pillar now low, so under equal weights it falls."
+ }
+}

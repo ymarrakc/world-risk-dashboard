@@ -1,11 +1,14 @@
 # Validation
 
-**Summary:** 152 pipeline tests (107 offline + 45 live source-fidelity checks) and 16 front-end tests, all passing on 2026-12-08. CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+**Summary (2026-12-08):**
+- 155 offline pipeline tests plus the live source-fidelity checks (`pytest -m live`), and 64 front-end tests. All pass.
+- Headless-browser checks of transitions, layout and performance at 1024×768 and 1440×900 (below).
+- CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ```bash
-pytest                 # 107 offline tests: parsers, score math, and the shipped data itself
+pytest                 # 155 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 45 live checks: shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 16 front-end tests (browser scoring parity, data loading, color scales)
+cd web && npm test     # 64 front-end tests (scoring parity, panel rendering, colors, relations, Sources page)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -34,6 +37,53 @@ Most tests run against **the JSON the app actually ships** (`web/public/data/`),
 | **HTTP layer** | Blocked sources fail loudly | 401/403/404 are never retried or cached; 429 and 5xx back off; an HTML error page served with status 200 is rejected; the curl fallback only follows connection-level failures | Pass |
 | **Front end** | The app builds and loads all data | Every JSON file in `public/data` parses and has the fields the UI reads; every map measure yields a number or null for every country; every country gets a map anchor; `npm run build` in CI | Pass. A headless-Chrome screenshot was also checked after each UI change |
 
+## Four-pillar score (Step 2): what is tested
+
+| Check | How | Result |
+|---|---|---|
+| Each indicator in exactly one pillar | `test_each_real_indicator_is_in_exactly_one_pillar` | 23 indicators, 4 pillars; WTO disputes not scored |
+| Weights normalize; equal defaults | Python and TS tests | 25/25/25/25 |
+| Pillar percentiles in [0, 100] and computed from the raw pillar scores | `test_pillars_are_percentiles_of_raw_scores` (real data, average-rank ties) | Pass for all 4 pillars |
+| Direction flips | reserves ↑ → risk ↓; debt ↑ → risk ↑; inflation symmetric around 2.5% | Pass |
+| Solo pillar = that pillar's percentile | `test_solo_pillar_score_equals…` (Python) and "Solo" (TS, every country, every pillar) | Exact (1e-9) |
+| Weights reorder a toy ranking as expected | `test_changing_weights_changes_ranking_as_expected` | Pass |
+| Minimum 3 of 4 pillars | Toy test + `test_coverage_and_min_pillars_rule` (real data) | 1 country insufficient (North Korea, 2 pillars) |
+| War not diluted | `test_war_is_not_diluted` | Ukraine security sub-score = 100 (≥ 90 required); Ukraine rank 6 |
+| Peace maps to 0 | `test_peaceful_country_without_sanctions…` | Iceland security = 0 |
+| Spillover | `test_bordering_an_active_conflict_gives_spillover` | Poland > 0 (borders Ukraine) and ≤ 50 |
+| Missing dependency ≠ 0 | Toy test + real data (10 countries without a dependency sub-score use security alone) | Pass |
+| Browser = pipeline | `score.test.ts` | 192/193 overall scores and all ranks identical |
+| Regression, old vs new | `test_regression.py` recomputes the biggest movers from the saved 3-pillar snapshot and requires a written reason for each | Median change 14 places over 190 countries. Cuba and Monaco now have enough pillars to be ranked |
+
+**Biggest rank changes (3 pillars at 45/35/20 → 4 pillars at 25 each).** Rank 1 = highest risk; "+" = moved toward riskier.
+
+| Country | Old rank | New rank | Change | Why |
+|---|---|---|---|---|
+| Kyrgyzstan | 52 | 121 | -69 | At peace, no sanctions: the old conflict pillar gave it the zero-tie midpoint (41); the new security score maps zero to 0. Sound fiscal position (primary surplus, interest 2.6% of revenue). |
+| Jordan | 107 | 40 | +67 | Neighbour spillover (Syria, Israel and others: 18k deaths next door) lifts security to 43; unemployment 16.5% and interest 18.6% of revenue are now scored. |
+| Rwanda | 93 | 27 | +66 | Neighbour spillover from the DR Congo conflict (10k deaths) lifts security to 41; low GDP per capita and 9.5% of revenue on interest now count. |
+| Botswana | 166 | 111 | +55 | Unemployment of 24.5% and a primary deficit of 4.9% of GDP are now scored; under the old weights its strong governance (45% economy, 35% governance) kept it low. |
+| Thailand | 74 | 129 | -55 | The old conflict pillar ranked its insurgency deaths by percentile (56); on the absolute log scale 122 deaths give a moderate security score. Its fiscal pillar is among the safest. |
+| Kiribati | 133 | 79 | +54 | A primary deficit of 14% of GDP and very high trade dependency (83) are now scored. |
+| Serbia | 81 | 133 | -52 | At peace with no sanctions: security 0 instead of the old zero-tie midpoint; sound fiscal pillar. |
+| Turkmenistan | 138 | 87 | +51 | Equal weights give governance (88) the same weight as the economy (previously 45% on a favourable economic pillar); its fiscal pillar is missing (IMF/WB report no primary balance or interest). |
+| Saint Vincent and the Grenadines | 110 | 60 | +50 | A primary deficit of 9.9% of GDP puts its fiscal pillar at 96; unemployment 18% is now scored. |
+| Bahrain | 73 | 120 | -47 | Debt moved from Economic to Fiscal: its fiscal pillar is 96 (interest 32% of revenue), but security is 0 and the economic pillar now low, so under equal weights it falls. |
+
+The common causes are:
+- **Countries at peace with no sanctions** lost the old "tie at zero ≈ 41" conflict percentile. Their security score is now 0 (Kyrgyzstan, Serbia).
+- **War next door** now counts through spillover (Jordan, Rwanda).
+- **The new fiscal indicators:** primary deficits and interest burdens (Kiribati, St Vincent, Bahrain).
+- **Equal weights** give governance the same weight as the economy (Turkmenistan, Botswana).
+
+## Declutter and transition fix (Step 1): browser evidence
+
+- **Torn polygons, before and after.** Frames at 0 / 0.3 / 0.6 / 1.0 s after clicking, for USA→Canada, Canada→Brazil and Brazil→Morocco at 1440×900, and USA→Canada at 1024×768: [`docs/validation/transitions/`](docs/validation/transitions/). `BEFORE-FIX_USA-CAN_0.0.jpg` shows the shards. All the after-frames show whole shapes. The cause and the fix are in AGENT_LOG.md.
+- **10 countries in a row** (USA, CAN, BRA, MAR, RUS, UKR, CHN, IND, NGA, FRA) at both sizes: 0 console errors, no layout shift in the panel header or score, and the scroll reset to the top every time.
+- **Layout** at 1024×768 and 1440×900: no overlaps between the top bar, sidebar, panel and footer; no clipped tabs; the close button works.
+- **Performance** (headless Chrome, GPU): load 293 ms; 60 fps rotating, focused and during transitions; 0 long tasks. Click → panel header within 1 frame; → labels 1.46–1.49 s by design (flight + fade). Before/after numbers are in AGENT_LOG.md.
+- **Unit tests:** no arc/ring/path layer anywhere in the code; every indicator and every ⓘ link target has a Sources-page row with a source, link and date; polygon transitions are off when the set changes; the region loader caches and cancels.
+
 ## Bugs and data problems caught by validation
 
 These were found by the checks above, or by inspecting the output, while the project was being built. None was found by luck.
@@ -50,6 +100,10 @@ These were found by the checks above, or by inspecting the output, while the pro
 10. **Wikipedia rate limiting.** The first run silently lost 18 of 193 summaries. Coverage reporting caught it; the fix was a polite delay plus backoff, giving 193/193. (The Wikipedia summary was later removed in the declutter pass.)
 11. **Blank page in production preview.** Vite's preview mode used base `/`, so assets 404'd under `/world-risk-dashboard/`. Caught by the headless-browser screenshot check.
 12. **Fly-to race.** Deep links selected the country before the globe was ready, so the camera never moved. Caught by a screenshot; fixed by gating on globe readiness.
+13. **Torn polygons on click.** New polygons were animated up from inside the globe. Reproduced with captured frames and fixed (Step 1).
+14. **Fade-in never finishing.** The swap effect's cleanup cancelled the fade, so the focus regions stayed transparent and the labels never appeared. Caught by a screenshot.
+15. **Mixed UCDP sides.** "Government of Mali, Wagner" would have been read as one government called "Mali, Wagner". Caught by a unit test before it reached the data.
+16. **Wikidata label gaps.** Oslo had only a language-neutral (`mul`) label, so Norway showed no capital; Denmark was dropped by a "sovereign state" filter. Both were caught by output tests.
 
 ## Known limitations
 

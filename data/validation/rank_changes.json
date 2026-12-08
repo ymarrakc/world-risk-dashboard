@@ -1,0 +1,181 @@
+{
+ "compared": 190,
+ "median_abs_change": 14.0,
+ "top_movers": [
+  {
+   "iso3": "KGZ",
+   "name": "Kyrgyzstan",
+   "old_rank": 52,
+   "new_rank": 121,
+   "change": -69,
+   "pillars": {
+    "economic": 45.5,
+    "fiscal": 30.5,
+    "governance": 72.4,
+    "geopolitical": 28.1
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 58.7
+   }
+  },
+  {
+   "iso3": "JOR",
+   "name": "Jordan",
+   "old_rank": 107,
+   "new_rank": 40,
+   "change": 67,
+   "pillars": {
+    "economic": 74.9,
+    "fiscal": 73.8,
+    "governance": 46.9,
+    "geopolitical": 79.7
+   },
+   "subscores": {
+    "security": 43.0,
+    "dependency": 59.5
+   }
+  },
+  {
+   "iso3": "RWA",
+   "name": "Rwanda",
+   "old_rank": 93,
+   "new_rank": 27,
+   "change": 66,
+   "pillars": {
+    "economic": 84.3,
+    "fiscal": 88.2,
+    "governance": 40.1,
+    "geopolitical": 79.2
+   },
+   "subscores": {
+    "security": 40.5,
+    "dependency": 61.0
+   }
+  },
+  {
+   "iso3": "BWA",
+   "name": "Botswana",
+   "old_rank": 166,
+   "new_rank": 111,
+   "change": 55,
+   "pillars": {
+    "economic": 82.2,
+    "fiscal": 29.9,
+    "governance": 28.1,
+    "geopolitical": 46.4
+   },
+   "subscores": {
+    "security": 12.7,
+    "dependency": 62.1
+   }
+  },
+  {
+   "iso3": "THA",
+   "name": "Thailand",
+   "old_rank": 74,
+   "new_rank": 129,
+   "change": -55,
+   "pillars": {
+    "economic": 43.5,
+    "fiscal": 23.5,
+    "governance": 53.1,
+    "geopolitical": 40.6
+   },
+   "subscores": {
+    "security": 42.2,
+    "dependency": 28.0
+   }
+  },
+  {
+   "iso3": "KIR",
+   "name": "Kiribati",
+   "old_rank": 133,
+   "new_rank": 79,
+   "change": 54,
+   "pillars": {
+    "economic": 82.7,
+    "fiscal": 47.1,
+    "governance": 33.9,
+    "geopolitical": 57.3
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 83.2
+   }
+  },
+  {
+   "iso3": "SRB",
+   "name": "Serbia",
+   "old_rank": 81,
+   "new_rank": 133,
+   "change": -52,
+   "pillars": {
+    "economic": 61.3,
+    "fiscal": 29.4,
+    "governance": 55.7,
+    "geopolitical": 7.8
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 34.0
+   }
+  },
+  {
+   "iso3": "TKM",
+   "name": "Turkmenistan",
+   "old_rank": 138,
+   "new_rank": 87,
+   "change": 51,
+   "pillars": {
+    "economic": 7.3,
+    "fiscal": null,
+    "governance": 88.0,
+    "geopolitical": 62.5
+   },
+   "subscores": {
+    "security": 32.3,
+    "dependency": 55.2
+   }
+  },
+  {
+   "iso3": "VCT",
+   "name": "Saint Vincent and the Grenadines",
+   "old_rank": 110,
+   "new_rank": 60,
+   "change": 50,
+   "pillars": {
+    "economic": 77.0,
+    "fiscal": 95.7,
+    "governance": 25.0,
+    "geopolitical": 44.8
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 74.1
+   }
+  },
+  {
+   "iso3": "BHR",
+   "name": "Bahrain",
+   "old_rank": 73,
+   "new_rank": 120,
+   "change": -47,
+   "pillars": {
+    "economic": 18.3,
+    "fiscal": 96.3,
+    "governance": 45.1,
+    "geopolitical": 17.2
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 44.2
+   }
+  }
+ ],
+ "newly_insufficient": [],
+ "no_longer_insufficient": [
+  "CUB",
+  "MCO"
+ ]
+}

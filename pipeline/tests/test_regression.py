@@ -1,0 +1,35 @@
+"""Regression: old (3-pillar) vs new (4-pillar) scores; the documented biggest movers stay true."""
+
+from __future__ import annotations
+
+import json
+
+from pipeline.config import CURATED_DIR, OUTPUT_DIR
+from pipeline.validation.rank_changes import OUT, SNAPSHOT, compute
+
+REASONS = CURATED_DIR.parent / "validation" / "rank_change_reasons.json"
+
+
+def test_documented_rank_changes_match_the_data():
+    old = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["countries"]
+    new = json.loads((OUTPUT_DIR / "countries.json").read_text(encoding="utf-8"))["countries"]
+    now = compute(old, new)
+    saved = json.loads(OUT.read_text(encoding="utf-8"))
+    assert [r["iso3"] for r in now["top_movers"]] == [r["iso3"] for r in saved["top_movers"]]
+    assert [r["change"] for r in now["top_movers"]] == [r["change"] for r in saved["top_movers"]]
+
+
+def test_every_top_mover_has_a_written_reason():
+    saved = json.loads(OUT.read_text(encoding="utf-8"))
+    reasons = json.loads(REASONS.read_text(encoding="utf-8"))["reasons"]
+    for r in saved["top_movers"]:
+        assert reasons.get(r["iso3"]), f"no documented reason for {r['iso3']}"
+
+
+def test_ranking_is_broadly_stable_and_the_extremes_hold():
+    saved = json.loads(OUT.read_text(encoding="utf-8"))
+    assert saved["median_abs_change"] <= 20  # most countries move moderately; big movers are explained
+    new = {c["iso3"]: c for c in json.loads((OUTPUT_DIR / "countries.json").read_text(encoding="utf-8"))["countries"]}
+    top10 = {i for i, c in new.items() if c["rank"] and c["rank"] <= 10}
+    assert {"SDN", "YEM", "SYR"} <= top10          # the worst cases stay at the top
+    assert new["UKR"]["rank"] <= 10                 # a war is not diluted

@@ -1,0 +1,2129 @@
+{
+"description": "Scores before the four-pillar change (3 pillars, weights 45/35/20), commit 16491d1",
+"generated_at": "2026-12-08",
+"countries": {
+"AFG": {
+"name": "Afghanistan",
+"overall": 74.64633426154509,
+"rank": 13.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.20578138368046,
+"governance": 95.703125,
+"conflict": 90.53819444444444
+}
+},
+"AGO": {
+"name": "Angola",
+"overall": 60.89398327414568,
+"rank": 40.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.7950785721756,
+"governance": 73.56770833333334,
+"conflict": 54.6875
+}
+},
+"ALB": {
+"name": "Albania",
+"overall": 39.02735851985758,
+"rank": 149.0,
+"insufficient": false,
+"pillars": {
+"economic": 34.03649115523906,
+"governance": 44.53125,
+"conflict": 40.625
+}
+},
+"AND": {
+"name": "Andorra",
+"overall": 17.476132378586655,
+"rank": 190.0,
+"insufficient": false,
+"pillars": {
+"economic": 14.805178433896268,
+"governance": 7.682291666666667,
+"conflict": 40.625
+}
+},
+"ARE": {
+"name": "United Arab Emirates",
+"overall": 28.150125325140205,
+"rank": 183.0,
+"insufficient": false,
+"pillars": {
+"economic": 28.19530164845972,
+"governance": 20.963541666666668,
+"conflict": 40.625
+}
+},
+"ARG": {
+"name": "Argentina",
+"overall": 55.39750224945742,
+"rank": 58.0,
+"insufficient": false,
+"pillars": {
+"economic": 62.312736480275746,
+"governance": 46.61458333333333,
+"conflict": 55.208333333333336
+}
+},
+"ARM": {
+"name": "Armenia",
+"overall": 47.78476210185422,
+"rank": 100.0,
+"insufficient": false,
+"pillars": {
+"economic": 44.990443559676045,
+"governance": 55.46875,
+"conflict": 40.625
+}
+},
+"ATG": {
+"name": "Antigua and Barbuda",
+"overall": 42.65322161496535,
+"rank": 131.0,
+"insufficient": false,
+"pillars": {
+"economic": 57.89257581103409,
+"governance": 24.21875,
+"conflict": 40.625
+}
+},
+"AUS": {
+"name": "Australia",
+"overall": 37.445485665846725,
+"rank": 155.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.24459777595568,
+"governance": 11.458333333333334,
+"conflict": 40.625
+}
+},
+"AUT": {
+"name": "Austria",
+"overall": 40.89674304539011,
+"rank": 141.0,
+"insufficient": false,
+"pillars": {
+"economic": 61.280956767533574,
+"governance": 14.84375,
+"conflict": 40.625
+}
+},
+"AZE": {
+"name": "Azerbaijan",
+"overall": 48.611112259394154,
+"rank": 96.0,
+"insufficient": false,
+"pillars": {
+"economic": 43.991129094949976,
+"governance": 59.11458333333333,
+"conflict": 40.625
+}
+},
+"BDI": {
+"name": "Burundi",
+"overall": 77.3222489882737,
+"rank": 9.0,
+"insufficient": false,
+"pillars": {
+"economic": 69.53651781344774,
+"governance": 91.53645833333331,
+"conflict": 69.96527777777777
+}
+},
+"BEL": {
+"name": "Belgium",
+"overall": 42.91829236622485,
+"rank": 128.0,
+"insufficient": false,
+"pillars": {
+"economic": 61.82363581383299,
+"governance": 19.921875,
+"conflict": 40.625
+}
+},
+"BEN": {
+"name": "Benin",
+"overall": 53.277403314310575,
+"rank": 67.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.89365088365311,
+"governance": 58.20312500000001,
+"conflict": 56.770833333333336
+}
+},
+"BFA": {
+"name": "Burkina Faso",
+"overall": 62.204308782616536,
+"rank": 33.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.47099482556762,
+"governance": 73.95833333333333,
+"conflict": 61.28472222222223
+}
+},
+"BGD": {
+"name": "Bangladesh",
+"overall": 61.09556579001655,
+"rank": 36.0,
+"insufficient": false,
+"pillars": {
+"economic": 52.02949805188861,
+"governance": 76.5625,
+"conflict": 54.427083333333336
+}
+},
+"BGR": {
+"name": "Bulgaria",
+"overall": 44.75475803839687,
+"rank": 121.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.447494714956,
+"governance": 46.223958333333336,
+"conflict": 40.625
+}
+},
+"BHR": {
+"name": "Bahrain",
+"overall": 51.87527989824265,
+"rank": 73.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.49888588498368,
+"governance": 43.359375,
+"conflict": 40.625
+}
+},
+"BHS": {
+"name": "Bahamas (The)",
+"overall": 43.65381652673882,
+"rank": 123.0,
+"insufficient": false,
+"pillars": {
+"economic": 60.1161200594196,
+"governance": 24.218749999999996,
+"conflict": 40.625
+}
+},
+"BIH": {
+"name": "Bosnia and Herzegovina",
+"overall": 52.918568933466474,
+"rank": 68.0,
+"insufficient": false,
+"pillars": {
+"economic": 44.20272262992548,
+"governance": 62.36979166666667,
+"conflict": 55.989583333333336
+}
+},
+"BLR": {
+"name": "Belarus",
+"overall": 67.02637076126445,
+"rank": 23.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.07480539540247,
+"governance": 73.4375,
+"conflict": 73.69791666666667
+}
+},
+"BLZ": {
+"name": "Belize",
+"overall": 50.9408865529991,
+"rank": 80.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.09317382147949,
+"governance": 46.35416666666667,
+"conflict": 40.625
+}
+},
+"BOL": {
+"name": "Bolivia (Plurinational State of)",
+"overall": 72.19646488665788,
+"rank": 14.0,
+"insufficient": false,
+"pillars": {
+"economic": 82.42732937775824,
+"governance": 77.08333333333334,
+"conflict": 40.625
+}
+},
+"BRA": {
+"name": "Brazil",
+"overall": 58.79698396926669,
+"rank": 48.0,
+"insufficient": false,
+"pillars": {
+"economic": 58.17250295639512,
+"governance": 59.765625,
+"conflict": 58.506944444444436
+}
+},
+"BRB": {
+"name": "Barbados",
+"overall": 46.58837145486273,
+"rank": 109.0,
+"insufficient": false,
+"pillars": {
+"economic": 72.30864952932458,
+"governance": 16.927083333333336,
+"conflict": 40.625
+}
+},
+"BRN": {
+"name": "Brunei Darussalam",
+"overall": 29.452929514836512,
+"rank": 179.0,
+"insufficient": false,
+"pillars": {
+"economic": 35.44516744037743,
+"governance": 15.364583333333332,
+"conflict": 40.625
+}
+},
+"BTN": {
+"name": "Bhutan",
+"overall": 35.51806549757937,
+"rank": 164.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.429613142768986,
+"governance": 14.713541666666666,
+"conflict": 40.625
+}
+},
+"BWA": {
+"name": "Botswana",
+"overall": 35.11563513815153,
+"rank": 166.0,
+"insufficient": false,
+"pillars": {
+"economic": 38.71182808478119,
+"governance": 27.34375,
+"conflict": 40.625
+}
+},
+"CAF": {
+"name": "Central African Republic",
+"overall": 70.07617868014968,
+"rank": 17.0,
+"insufficient": false,
+"pillars": {
+"economic": 42.51592947440669,
+"governance": 93.61979166666669,
+"conflict": 90.88541666666667
+}
+},
+"CAN": {
+"name": "Canada",
+"overall": 40.62409661275905,
+"rank": 142.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.40945080613121,
+"governance": 11.328124999999998,
+"conflict": 40.625
+}
+},
+"CHE": {
+"name": "Switzerland",
+"overall": 27.339403916349777,
+"rank": 186.0,
+"insufficient": false,
+"pillars": {
+"economic": 38.95156888818469,
+"governance": 4.817708333333334,
+"conflict": 40.625
+}
+},
+"CHL": {
+"name": "Chile",
+"overall": 39.7357992606823,
+"rank": 147.0,
+"insufficient": false,
+"pillars": {
+"economic": 50.80177613484955,
+"governance": 25.0,
+"conflict": 40.625
+}
+},
+"CHN": {
+"name": "China (the People's Republic of)",
+"overall": 48.86585442314571,
+"rank": 95.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.793912606990475,
+"governance": 44.66145833333333,
+"conflict": 72.13541666666667
+}
+},
+"CIV": {
+"name": "C\u00f4te D'Ivoire",
+"overall": 53.876873130119705,
+"rank": 65.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.945713437303056,
+"governance": 63.932291666666664,
+"conflict": 40.625
+}
+},
+"CMR": {
+"name": "Cameroon",
+"overall": 60.447826073377044,
+"rank": 41.0,
+"insufficient": false,
+"pillars": {
+"economic": 42.02043911367739,
+"governance": 85.546875,
+"conflict": 57.98611111111111
+}
+},
+"COD": {
+"name": "Democratic Republic of the Congo",
+"overall": 70.92868502160538,
+"rank": 16.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.230989862826775,
+"governance": 95.96354166666666,
+"conflict": 98.4375
+}
+},
+"COG": {
+"name": "Congo",
+"overall": 59.44099056949544,
+"rank": 43.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.296529969249136,
+"governance": 85.80729166666666,
+"conflict": 40.625
+}
+},
+"COL": {
+"name": "Colombia",
+"overall": 58.61765826048403,
+"rank": 49.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.39032082576697,
+"governance": 65.10416666666667,
+"conflict": 59.02777777777777
+}
+},
+"COM": {
+"name": "Comoros",
+"overall": 48.53153885454695,
+"rank": 97.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.648790047141386,
+"governance": 76.04166666666667,
+"conflict": 40.625
+}
+},
+"CPV": {
+"name": "Cabo Verde",
+"overall": 30.46199978163242,
+"rank": 175.0,
+"insufficient": false,
+"pillars": {
+"economic": 29.99078655177575,
+"governance": 25.260416666666664,
+"conflict": 40.625
+}
+},
+"CRI": {
+"name": "Costa Rica",
+"overall": 41.5866429431006,
+"rank": 139.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.638913330346995,
+"governance": 22.65625,
+"conflict": 56.59722222222223
+}
+},
+"CUB": {
+"name": "Cuba",
+"overall": 76.6698707460733,
+"rank": null,
+"insufficient": true,
+"pillars": {
+"economic": 95.81151832460732,
+"governance": 64.32291666666666,
+"conflict": 55.208333333333336
+}
+},
+"CYP": {
+"name": "Cyprus",
+"overall": 47.89223133184045,
+"rank": 99.0,
+"insufficient": false,
+"pillars": {
+"economic": 67.20553721890471,
+"governance": 27.213541666666664,
+"conflict": 40.625
+}
+},
+"CZE": {
+"name": "Czechia",
+"overall": 27.47711488240975,
+"rank": 185.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.548102516466116,
+"governance": 16.015625,
+"conflict": 40.625
+}
+},
+"DEU": {
+"name": "Germany",
+"overall": 36.785360886916685,
+"rank": 158.0,
+"insufficient": false,
+"pillars": {
+"economic": 50.82800104500004,
+"governance": 16.536458333333332,
+"conflict": 40.625
+}
+},
+"DJI": {
+"name": "Djibouti",
+"overall": 52.144096419169436,
+"rank": 72.0,
+"insufficient": false,
+"pillars": {
+"economic": 40.600885561117266,
+"governance": 73.56770833333333,
+"conflict": 40.625
+}
+},
+"DMA": {
+"name": "Dominica",
+"overall": 45.80880809242308,
+"rank": 116.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.740059649829064,
+"governance": 30.859375,
+"conflict": 40.625
+}
+},
+"DNK": {
+"name": "Denmark",
+"overall": 23.08583958326051,
+"rank": 188.0,
+"insufficient": false,
+"pillars": {
+"economic": 27.676287036875202,
+"governance": 7.161458333333333,
+"conflict": 40.625
+}
+},
+"DOM": {
+"name": "Dominican Republic",
+"overall": 47.57981126254691,
+"rank": 103.0,
+"insufficient": false,
+"pillars": {
+"economic": 54.76358521306722,
+"governance": 42.31770833333333,
+"conflict": 40.625
+}
+},
+"DZA": {
+"name": "Algeria",
+"overall": 51.01102702214075,
+"rank": 79.0,
+"insufficient": false,
+"pillars": {
+"economic": 42.94406467883131,
+"governance": 67.31770833333333,
+"conflict": 40.625
+}
+},
+"ECU": {
+"name": "Ecuador",
+"overall": 57.61394229032943,
+"rank": 56.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.79853687974441,
+"governance": 69.921875,
+"conflict": 58.15972222222223
+}
+},
+"EGY": {
+"name": "Egypt",
+"overall": 63.697730429553594,
+"rank": 27.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.93670033727959,
+"governance": 69.53125,
+"conflict": 52.95138888888889
+}
+},
+"ERI": {
+"name": "Eritrea",
+"overall": 60.90914691214851,
+"rank": 39.0,
+"insufficient": false,
+"pillars": {
+"economic": 46.20435424921891,
+"governance": 91.40625,
+"conflict": 40.625
+}
+},
+"ESP": {
+"name": "Spain",
+"overall": 40.397728781262835,
+"rank": 145.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.56381858799148,
+"governance": 25.911458333333332,
+"conflict": 40.625
+}
+},
+"EST": {
+"name": "Estonia",
+"overall": 38.96797627623341,
+"rank": 150.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.1215445027409,
+"governance": 12.109375000000002,
+"conflict": 40.625
+}
+},
+"ETH": {
+"name": "Ethiopia",
+"overall": 62.525249769258494,
+"rank": 30.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.39812448724111,
+"governance": 74.86979166666666,
+"conflict": 61.458333333333336
+}
+},
+"FIN": {
+"name": "Finland",
+"overall": 41.845875290900864,
+"rank": 137.0,
+"insufficient": false,
+"pillars": {
+"economic": 70.58053305385377,
+"governance": 5.598958333333334,
+"conflict": 40.625
+}
+},
+"FJI": {
+"name": "Fiji",
+"overall": 47.61405157798588,
+"rank": 101.0,
+"insufficient": false,
+"pillars": {
+"economic": 66.38481369182048,
+"governance": 27.473958333333336,
+"conflict": 40.625
+}
+},
+"FRA": {
+"name": "France",
+"overall": 47.035309220910264,
+"rank": 105.0,
+"insufficient": false,
+"pillars": {
+"economic": 67.42800197239319,
+"governance": 24.479166666666664,
+"conflict": 40.625
+}
+},
+"FSM": {
+"name": "Micronesia (Federated States of)",
+"overall": 36.73884859865809,
+"rank": 159.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.2052538303513,
+"governance": 23.6328125,
+"conflict": 40.625
+}
+},
+"GAB": {
+"name": "Gabon",
+"overall": 54.28843626301774,
+"rank": 62.0,
+"insufficient": false,
+"pillars": {
+"economic": 50.22719632522461,
+"governance": 67.31770833333334,
+"conflict": 40.625
+}
+},
+"GBR": {
+"name": "United Kingdom of Great Britain and Northern Ireland",
+"overall": 46.96577571623749,
+"rank": 106.0,
+"insufficient": false,
+"pillars": {
+"economic": 71.93204788793516,
+"governance": 18.489583333333332,
+"conflict": 40.625
+}
+},
+"GEO": {
+"name": "Georgia",
+"overall": 43.07753825554656,
+"rank": 126.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.897422975288634,
+"governance": 48.567708333333336,
+"conflict": 40.625
+}
+},
+"GHA": {
+"name": "Ghana",
+"overall": 47.06616544078948,
+"rank": 104.0,
+"insufficient": false,
+"pillars": {
+"economic": 44.09765159681613,
+"governance": 45.83333333333334,
+"conflict": 55.90277777777777
+}
+},
+"GIN": {
+"name": "Guinea",
+"overall": 59.251110137082875,
+"rank": 45.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.868786415739734,
+"governance": 83.46354166666666,
+"conflict": 55.989583333333336
+}
+},
+"GMB": {
+"name": "Gambia (Republic of The)",
+"overall": 54.346399299782334,
+"rank": 61.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.229845666182975,
+"governance": 59.76562499999999,
+"conflict": 40.625
+}
+},
+"GNB": {
+"name": "Guinea Bissau",
+"overall": 67.60498339327309,
+"rank": 21.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.80158346653278,
+"governance": 87.23958333333334,
+"conflict": 57.552083333333336
+}
+},
+"GNQ": {
+"name": "Equatorial Guinea",
+"overall": 59.38306772153426,
+"rank": 44.0,
+"insufficient": false,
+"pillars": {
+"economic": 48.48436345526131,
+"governance": 84.11458333333334,
+"conflict": 40.625
+}
+},
+"GRC": {
+"name": "Greece",
+"overall": 49.90927554108269,
+"rank": 87.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.88982527648007,
+"governance": 37.23958333333333,
+"conflict": 40.625
+}
+},
+"GRD": {
+"name": "Grenada",
+"overall": 45.915365320255596,
+"rank": 115.0,
+"insufficient": false,
+"pillars": {
+"economic": 61.2934044153828,
+"governance": 29.16666666666667,
+"conflict": 40.625
+}
+},
+"GTM": {
+"name": "Guatemala",
+"overall": 49.262512310931626,
+"rank": 92.0,
+"insufficient": false,
+"pillars": {
+"economic": 21.10901655515669,
+"governance": 73.828125,
+"conflict": 69.61805555555556
+}
+},
+"GUY": {
+"name": "Guyana",
+"overall": 38.28956028921122,
+"rank": 152.0,
+"insufficient": false,
+"pillars": {
+"economic": 28.244740457506413,
+"governance": 49.86979166666667,
+"conflict": 40.625
+}
+},
+"HND": {
+"name": "Honduras",
+"overall": 55.58854434541451,
+"rank": 57.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.72415718734088,
+"governance": 77.34375,
+"conflict": 53.211805555555564
+}
+},
+"HRV": {
+"name": "Croatia",
+"overall": 45.5046458552729,
+"rank": 117.0,
+"insufficient": false,
+"pillars": {
+"economic": 58.8615972709768,
+"governance": 31.119791666666664,
+"conflict": 40.625
+}
+},
+"HTI": {
+"name": "Haiti",
+"overall": 76.2525506020924,
+"rank": 12.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.78170967131645,
+"governance": 94.40104166666666,
+"conflict": 95.05208333333333
+}
+},
+"HUN": {
+"name": "Hungary",
+"overall": 49.432773397187844,
+"rank": 91.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.236024215972975,
+"governance": 36.71875,
+"conflict": 40.625
+}
+},
+"IDN": {
+"name": "Indonesia",
+"overall": 45.029327341413094,
+"rank": 119.0,
+"insufficient": false,
+"pillars": {
+"economic": 29.656221252522915,
+"governance": 58.333333333333336,
+"conflict": 56.336805555555564
+}
+},
+"IND": {
+"name": "India",
+"overall": 43.27949689382265,
+"rank": 125.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.296065628247867,
+"governance": 51.17187500000001,
+"conflict": 58.680555555555564
+}
+},
+"IRL": {
+"name": "Ireland",
+"overall": 26.066234372272984,
+"rank": 187.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.04591434579181,
+"governance": 12.630208333333334,
+"conflict": 40.625
+}
+},
+"IRN": {
+"name": "Iran (Islamic Republic of)",
+"overall": 77.02659111457682,
+"rank": 10.0,
+"insufficient": false,
+"pillars": {
+"economic": 61.279191674368235,
+"governance": 86.328125,
+"conflict": 96.18055555555554
+}
+},
+"IRQ": {
+"name": "Iraq",
+"overall": 71.62317792178652,
+"rank": 15.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.34394476446388,
+"governance": 90.10416666666666,
+"conflict": 89.40972222222221
+}
+},
+"ISL": {
+"name": "Iceland",
+"overall": 36.41979195769664,
+"rank": 161.0,
+"insufficient": false,
+"pillars": {
+"economic": 58.21875064673327,
+"governance": 5.989583333333334,
+"conflict": 40.625
+}
+},
+"ISR": {
+"name": "Israel",
+"overall": 40.1700267834693,
+"rank": 146.0,
+"insufficient": false,
+"pillars": {
+"economic": 34.78177248178362,
+"governance": 34.635416666666664,
+"conflict": 61.979166666666664
+}
+},
+"ITA": {
+"name": "Italy",
+"overall": 42.685517286598255,
+"rank": 130.0,
+"insufficient": false,
+"pillars": {
+"economic": 55.837607859107244,
+"governance": 26.953125,
+"conflict": 40.625
+}
+},
+"JAM": {
+"name": "Jamaica",
+"overall": 46.12569515760805,
+"rank": 113.0,
+"insufficient": false,
+"pillars": {
+"economic": 52.544947572462334,
+"governance": 41.015625,
+"conflict": 40.625
+}
+},
+"JOR": {
+"name": "Jordan",
+"overall": 46.81228241471372,
+"rank": 107.0,
+"insufficient": false,
+"pillars": {
+"economic": 50.019771106771216,
+"governance": 46.22395833333334,
+"conflict": 40.625
+}
+},
+"JPN": {
+"name": "Japan",
+"overall": 30.376995056108868,
+"rank": 176.0,
+"insufficient": false,
+"pillars": {
+"economic": 44.38522049505674,
+"governance": 6.510416666666666,
+"conflict": 40.625
+}
+},
+"KAZ": {
+"name": "Kazakhstan",
+"overall": 44.86338212330749,
+"rank": 120.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.5112195332759,
+"governance": 54.16666666666667,
+"conflict": 40.625
+}
+},
+"KEN": {
+"name": "Kenya",
+"overall": 57.85209553791781,
+"rank": 53.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.7118326768544,
+"governance": 69.53125,
+"conflict": 55.729166666666664
+}
+},
+"KGZ": {
+"name": "Kyrgyzstan",
+"overall": 57.892256358004765,
+"rank": 52.0,
+"insufficient": false,
+"pillars": {
+"economic": 52.86820857334392,
+"governance": 74.21875,
+"conflict": 40.625
+}
+},
+"KHM": {
+"name": "Cambodia",
+"overall": 46.01952622658497,
+"rank": 114.0,
+"insufficient": false,
+"pillars": {
+"economic": 23.508862293645628,
+"governance": 68.61979166666666,
+"conflict": 57.118055555555564
+}
+},
+"KIR": {
+"name": "Kiribati",
+"overall": 42.539613794687526,
+"rank": 133.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.766271395601905,
+"governance": 31.770833333333336,
+"conflict": 40.625
+}
+},
+"KNA": {
+"name": "Saint Kitts and Nevis",
+"overall": 42.70032474441145,
+"rank": 129.0,
+"insufficient": false,
+"pillars": {
+"economic": 57.490883691284715,
+"governance": 24.869791666666668,
+"conflict": 40.625
+}
+},
+"KOR": {
+"name": "Republic of Korea",
+"overall": 29.853629585965606,
+"rank": 177.0,
+"insufficient": false,
+"pillars": {
+"economic": 36.43688519103468,
+"governance": 15.234375,
+"conflict": 40.625
+}
+},
+"KWT": {
+"name": "Kuwait",
+"overall": 28.879378198260742,
+"rank": 180.0,
+"insufficient": false,
+"pillars": {
+"economic": 16.85290062576461,
+"governance": 37.630208333333336,
+"conflict": 40.625
+}
+},
+"LAO": {
+"name": "Lao People\u2019s Democratic Republic",
+"overall": 53.967433648877034,
+"rank": 64.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.05841736787488,
+"governance": 62.760416666666664,
+"conflict": 40.625
+}
+},
+"LBN": {
+"name": "Lebanon",
+"overall": 83.67549772183845,
+"rank": 5.0,
+"insufficient": false,
+"pillars": {
+"economic": 78.08000265346818,
+"governance": 85.80729166666667,
+"conflict": 92.53472222222221
+}
+},
+"LBR": {
+"name": "Liberia",
+"overall": 58.2137139363097,
+"rank": 51.0,
+"insufficient": false,
+"pillars": {
+"economic": 52.772373562169705,
+"governance": 75.26041666666667,
+"conflict": 40.625
+}
+},
+"LBY": {
+"name": "Libya",
+"overall": 61.0684434302144,
+"rank": 38.0,
+"insufficient": false,
+"pillars": {
+"economic": 27.94819990664928,
+"governance": 94.40104166666669,
+"conflict": 77.25694444444444
+}
+},
+"LCA": {
+"name": "Saint Lucia",
+"overall": 48.06991884712039,
+"rank": 98.0,
+"insufficient": false,
+"pillars": {
+"economic": 67.39785206767495,
+"governance": 27.473958333333336,
+"conflict": 40.625
+}
+},
+"LIE": {
+"name": "Liechtenstein",
+"overall": 27.955204097972597,
+"rank": 184.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.028925773272434,
+"governance": 3.90625,
+"conflict": 40.625
+}
+},
+"LKA": {
+"name": "Sri Lanka",
+"overall": 53.97061186126653,
+"rank": 63.0,
+"insufficient": false,
+"pillars": {
+"economic": 60.25587358059231,
+"governance": 53.51562499999999,
+"conflict": 40.625
+}
+},
+"LSO": {
+"name": "Lesotho",
+"overall": 50.77102778006703,
+"rank": 82.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.98075617792673,
+"governance": 60.15625,
+"conflict": 40.625
+}
+},
+"LTU": {
+"name": "Lithuania",
+"overall": 35.89791721071615,
+"rank": 163.0,
+"insufficient": false,
+"pillars": {
+"economic": 50.27372806085071,
+"governance": 14.713541666666668,
+"conflict": 40.625
+}
+},
+"LUX": {
+"name": "Luxembourg",
+"overall": 31.86276246120771,
+"rank": 173.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.00347676564676,
+"governance": 4.817708333333334,
+"conflict": 40.625
+}
+},
+"LVA": {
+"name": "Latvia",
+"overall": 42.46041794156977,
+"rank": 135.0,
+"insufficient": false,
+"pillars": {
+"economic": 60.09722505534023,
+"governance": 20.833333333333332,
+"conflict": 40.625
+}
+},
+"MAR": {
+"name": "Morocco",
+"overall": 52.4072193598349,
+"rank": 71.0,
+"insufficient": false,
+"pillars": {
+"economic": 46.89065721938619,
+"governance": 58.59375,
+"conflict": 53.993055555555564
+}
+},
+"MCO": {
+"name": "Monaco",
+"overall": 12.455279232111693,
+"rank": null,
+"insufficient": true,
+"pillars": {
+"economic": 3.1413612565445024,
+"governance": 8.333333333333332,
+"conflict": 40.625
+}
+},
+"MDA": {
+"name": "Republic of Moldova",
+"overall": 52.507418610015776,
+"rank": 69.0,
+"insufficient": false,
+"pillars": {
+"economic": 60.44762005929433,
+"governance": 49.08854166666667,
+"conflict": 40.625
+}
+},
+"MDG": {
+"name": "Madagascar",
+"overall": 61.07304883344475,
+"rank": 37.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.39207611135872,
+"governance": 78.77604166666666,
+"conflict": 40.625
+}
+},
+"MDV": {
+"name": "Maldives",
+"overall": 55.07402957588588,
+"rank": 59.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.21427868715381,
+"governance": 52.864583333333336,
+"conflict": 40.625
+}
+},
+"MEX": {
+"name": "Mexico",
+"overall": 65.01440415461177,
+"rank": 25.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.56133022012491,
+"governance": 73.95833333333333,
+"conflict": 61.631944444444436
+}
+},
+"MHL": {
+"name": "Marshall Islands",
+"overall": 31.945735068629645,
+"rank": 172.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.401691356214023,
+"governance": 28.971354166666664,
+"conflict": 40.625
+}
+},
+"MKD": {
+"name": "North Macedonia",
+"overall": 47.58939463344879,
+"rank": 102.0,
+"insufficient": false,
+"pillars": {
+"economic": 52.35432603729362,
+"governance": 45.44270833333333,
+"conflict": 40.625
+}
+},
+"MLI": {
+"name": "Mali",
+"overall": 62.64909088453329,
+"rank": 29.0,
+"insufficient": false,
+"pillars": {
+"economic": 36.312215854518406,
+"governance": 88.41145833333334,
+"conflict": 76.82291666666667
+}
+},
+"MLT": {
+"name": "Malta",
+"overall": 34.22007327974809,
+"rank": 167.0,
+"insufficient": false,
+"pillars": {
+"economic": 38.24078784388465,
+"governance": 25.390625,
+"conflict": 40.625
+}
+},
+"MMR": {
+"name": "Myanmar",
+"overall": 81.82624210225859,
+"rank": 7.0,
+"insufficient": false,
+"pillars": {
+"economic": 66.71263677045118,
+"governance": 94.79166666666666,
+"conflict": 93.1423611111111
+}
+},
+"MNE": {
+"name": "Montenegro",
+"overall": 49.69432756865989,
+"rank": 89.0,
+"insufficient": false,
+"pillars": {
+"economic": 64.01980200442938,
+"governance": 36.458333333333336,
+"conflict": 40.625
+}
+},
+"MNG": {
+"name": "Mongolia",
+"overall": 49.584451561308036,
+"rank": 90.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.64831828438823,
+"governance": 49.47916666666667,
+"conflict": 40.625
+}
+},
+"MOZ": {
+"name": "Mozambique",
+"overall": 76.61360537551202,
+"rank": 11.0,
+"insufficient": false,
+"pillars": {
+"economic": 78.49898416780448,
+"governance": 84.63541666666666,
+"conflict": 58.333333333333336
+}
+},
+"MRT": {
+"name": "Mauritania",
+"overall": 54.43344220413057,
+"rank": 60.0,
+"insufficient": false,
+"pillars": {
+"economic": 43.46031137954943,
+"governance": 76.43229166666667,
+"conflict": 40.625
+}
+},
+"MUS": {
+"name": "Mauritius",
+"overall": 42.52760747935996,
+"rank": 134.0,
+"insufficient": false,
+"pillars": {
+"economic": 57.512160139318425,
+"governance": 24.348958333333336,
+"conflict": 40.625
+}
+},
+"MWI": {
+"name": "Malawi",
+"overall": 67.68478389633546,
+"rank": 20.0,
+"insufficient": false,
+"pillars": {
+"economic": 84.35160310296769,
+"governance": 61.71875,
+"conflict": 40.625
+}
+},
+"MYS": {
+"name": "Malaysia",
+"overall": 37.55531056252361,
+"rank": 154.0,
+"insufficient": false,
+"pillars": {
+"economic": 42.10786606486728,
+"governance": 29.947916666666664,
+"conflict": 40.625
+}
+},
+"NAM": {
+"name": "Namibia",
+"overall": 49.74855399808979,
+"rank": 88.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.53266629205139,
+"governance": 37.23958333333333,
+"conflict": 40.625
+}
+},
+"NER": {
+"name": "Niger",
+"overall": 67.56350661780772,
+"rank": 22.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.06357952105418,
+"governance": 82.55208333333333,
+"conflict": 73.95833333333333
+}
+},
+"NGA": {
+"name": "Nigeria",
+"overall": 59.46509610601622,
+"rank": 42.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.33505153188789,
+"governance": 84.50520833333334,
+"conflict": 60.9375
+}
+},
+"NIC": {
+"name": "Nicaragua",
+"overall": 50.221014656552,
+"rank": 86.0,
+"insufficient": false,
+"pillars": {
+"economic": 22.829106644189636,
+"governance": 81.25,
+"conflict": 57.552083333333336
+}
+},
+"NLD": {
+"name": "Netherlands (Kingdom of the)",
+"overall": 33.5588327236065,
+"rank": 169.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.10122549690334,
+"governance": 12.109374999999998,
+"conflict": 40.625
+}
+},
+"NOR": {
+"name": "Norway",
+"overall": 28.66999045128649,
+"rank": 181.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.30078896582183,
+"governance": 5.598958333333333,
+"conflict": 40.625
+}
+},
+"NPL": {
+"name": "Nepal",
+"overall": 42.55717241822723,
+"rank": 132.0,
+"insufficient": false,
+"pillars": {
+"economic": 17.960768954085204,
+"governance": 68.48958333333334,
+"conflict": 52.51736111111111
+}
+},
+"NRU": {
+"name": "Naoero",
+"overall": 37.87994188440816,
+"rank": 153.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.006352335721836,
+"governance": 32.29166666666667,
+"conflict": 40.625
+}
+},
+"NZL": {
+"name": "New Zealand",
+"overall": 35.123567133894824,
+"rank": 165.0,
+"insufficient": false,
+"pillars": {
+"economic": 55.43952418643295,
+"governance": 5.859374999999999,
+"conflict": 40.625
+}
+},
+"OMN": {
+"name": "Oman",
+"overall": 41.56093158386023,
+"rank": 140.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.49014889005978,
+"governance": 31.901041666666668,
+"conflict": 40.625
+}
+},
+"PAK": {
+"name": "Pakistan",
+"overall": 63.58019859628223,
+"rank": 28.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.825209843590144,
+"governance": 83.07291666666666,
+"conflict": 60.416666666666664
+}
+},
+"PAN": {
+"name": "Panama",
+"overall": 51.19081212463467,
+"rank": 77.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.81291583252148,
+"governance": 50.0,
+"conflict": 40.625
+}
+},
+"PER": {
+"name": "Peru",
+"overall": 42.98489827892389,
+"rank": 127.0,
+"insufficient": false,
+"pillars": {
+"economic": 25.108223027238292,
+"governance": 67.31770833333333,
+"conflict": 40.625
+}
+},
+"PHL": {
+"name": "Philippines",
+"overall": 51.23525085211157,
+"rank": 76.0,
+"insufficient": false,
+"pillars": {
+"economic": 39.68076578247014,
+"governance": 62.63020833333334,
+"conflict": 57.291666666666664
+}
+},
+"PLW": {
+"name": "Palau",
+"overall": 43.41061700424734,
+"rank": 124.0,
+"insufficient": false,
+"pillars": {
+"economic": 59.47440352795705,
+"governance": 24.348958333333332,
+"conflict": 40.625
+}
+},
+"PNG": {
+"name": "Papua New Guinea",
+"overall": 51.66287004935992,
+"rank": 75.0,
+"insufficient": false,
+"pillars": {
+"economic": 34.217064615861545,
+"governance": 72.265625,
+"conflict": 54.86111111111111
+}
+},
+"POL": {
+"name": "Poland",
+"overall": 36.71019858330389,
+"rank": 160.0,
+"insufficient": false,
+"pillars": {
+"economic": 44.17949222215681,
+"governance": 24.869791666666664,
+"conflict": 40.625
+}
+},
+"PRK": {
+"name": "Democratic People's Republic of Korea",
+"overall": 81.04087752525251,
+"rank": null,
+"insufficient": true,
+"pillars": {
+"economic": null,
+"governance": 83.203125,
+"conflict": 77.25694444444444
+}
+},
+"PRT": {
+"name": "Portugal",
+"overall": 36.93117791736849,
+"rank": 156.0,
+"insufficient": false,
+"pillars": {
+"economic": 48.01257129785591,
+"governance": 20.572916666666664,
+"conflict": 40.625
+}
+},
+"PRY": {
+"name": "Paraguay",
+"overall": 46.21528900096002,
+"rank": 111.0,
+"insufficient": false,
+"pillars": {
+"economic": 35.22379037250375,
+"governance": 63.541666666666664,
+"conflict": 40.625
+}
+},
+"QAT": {
+"name": "Qatar",
+"overall": 31.792291578214545,
+"rank": 174.0,
+"insufficient": false,
+"pillars": {
+"economic": 30.868479741711333,
+"governance": 20.442708333333336,
+"conflict": 53.73263888888889
+}
+},
+"ROU": {
+"name": "Romania",
+"overall": 52.48512581880573,
+"rank": 70.0,
+"insufficient": false,
+"pillars": {
+"economic": 68.29738607882754,
+"governance": 38.932291666666664,
+"conflict": 40.625
+}
+},
+"RUS": {
+"name": "Russian Federation",
+"overall": 65.57332004955802,
+"rank": 24.0,
+"insufficient": false,
+"pillars": {
+"economic": 41.17084239407955,
+"governance": 80.59895833333333,
+"conflict": 94.18402777777777
+}
+},
+"RWA": {
+"name": "Rwanda",
+"overall": 49.26113388401797,
+"rank": 93.0,
+"insufficient": false,
+"pillars": {
+"economic": 56.725166347200435,
+"governance": 37.109375,
+"conflict": 53.73263888888889
+}
+},
+"SAU": {
+"name": "Saudi Arabia",
+"overall": 33.746081950134055,
+"rank": 168.0,
+"insufficient": false,
+"pillars": {
+"economic": 24.996115753384327,
+"governance": 33.723958333333336,
+"conflict": 53.47222222222223
+}
+},
+"SDN": {
+"name": "Sudan",
+"overall": 92.85708378190084,
+"rank": 2.0,
+"insufficient": false,
+"pillars": {
+"economic": 86.48989297212535,
+"governance": 97.65625,
+"conflict": 98.78472222222221
+}
+},
+"SEN": {
+"name": "Senegal",
+"overall": 50.60239508092789,
+"rank": 84.0,
+"insufficient": false,
+"pillars": {
+"economic": 58.13842425391383,
+"governance": 46.61458333333333,
+"conflict": 40.625
+}
+},
+"SGP": {
+"name": "Singapore",
+"overall": 29.836660706178993,
+"rank": 178.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.41248675447183,
+"governance": 3.645833333333333,
+"conflict": 40.625
+}
+},
+"SLB": {
+"name": "Solomon Islands",
+"overall": 40.39957759698007,
+"rank": 144.0,
+"insufficient": false,
+"pillars": {
+"economic": 33.338760400696465,
+"governance": 49.34895833333333,
+"conflict": 40.625
+}
+},
+"SLE": {
+"name": "Sierra Leone",
+"overall": 63.69913081467618,
+"rank": 26.0,
+"insufficient": false,
+"pillars": {
+"economic": 64.86091569928041,
+"governance": 75.390625,
+"conflict": 40.625
+}
+},
+"SLV": {
+"name": "El Salvador",
+"overall": 58.54822863697827,
+"rank": 50.0,
+"insufficient": false,
+"pillars": {
+"economic": 64.55451271180357,
+"governance": 61.067708333333336,
+"conflict": 40.625
+}
+},
+"SMR": {
+"name": "San Marino",
+"overall": 33.20046055462371,
+"rank": 170.0,
+"insufficient": false,
+"pillars": {
+"economic": 46.91248178805269,
+"governance": 11.328125,
+"conflict": 40.625
+}
+},
+"SOM": {
+"name": "Somalia",
+"overall": 81.84092472015124,
+"rank": 6.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.29715524231138,
+"governance": 98.828125,
+"conflict": 93.83680555555554
+}
+},
+"SRB": {
+"name": "Serbia",
+"overall": 50.86814035427167,
+"rank": 81.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.31056652801111,
+"governance": 58.72395833333334,
+"conflict": 40.625
+}
+},
+"SSD": {
+"name": "South Sudan",
+"overall": 86.54091064546517,
+"rank": 4.0,
+"insufficient": false,
+"pillars": {
+"economic": 74.32509464424359,
+"governance": 97.13541666666667,
+"conflict": 95.48611111111113
+}
+},
+"STP": {
+"name": "Sao Tome and Principe",
+"overall": 61.212437021998085,
+"rank": 35.0,
+"insufficient": false,
+"pillars": {
+"economic": 77.2602767155513,
+"governance": 52.34375,
+"conflict": 40.625
+}
+},
+"SUR": {
+"name": "Suriname",
+"overall": 62.00561154154086,
+"rank": 34.0,
+"insufficient": false,
+"pillars": {
+"economic": 82.46617379601673,
+"governance": 47.916666666666664,
+"conflict": 40.625
+}
+},
+"SVK": {
+"name": "Slovakia",
+"overall": 50.669395700311604,
+"rank": 83.0,
+"insufficient": false,
+"pillars": {
+"economic": 69.12354137106283,
+"governance": 32.682291666666664,
+"conflict": 40.625
+}
+},
+"SVN": {
+"name": "Slovenia",
+"overall": 39.664712455853625,
+"rank": 148.0,
+"insufficient": false,
+"pillars": {
+"economic": 54.18836564263768,
+"governance": 20.442708333333332,
+"conflict": 40.625
+}
+},
+"SWE": {
+"name": "Sweden",
+"overall": 32.89189684687519,
+"rank": 171.0,
+"insufficient": false,
+"pillars": {
+"economic": 48.96115965972265,
+"governance": 7.8125,
+"conflict": 40.625
+}
+},
+"SWZ": {
+"name": "Eswatini",
+"overall": 53.571385585223204,
+"rank": 66.0,
+"insufficient": false,
+"pillars": {
+"economic": 36.765501917779964,
+"governance": 75.78125,
+"conflict": 52.51736111111111
+}
+},
+"SYC": {
+"name": "Seychelles",
+"overall": 38.63747765175537,
+"rank": 151.0,
+"insufficient": false,
+"pillars": {
+"economic": 53.12089941130823,
+"governance": 18.880208333333332,
+"conflict": 40.625
+}
+},
+"SYR": {
+"name": "Syrian Arab Republic",
+"overall": 94.02910875301255,
+"rank": 1.0,
+"insufficient": false,
+"pillars": {
+"economic": 91.57317377212667,
+"governance": 97.39583333333334,
+"conflict": 93.66319444444444
+}
+},
+"TCD": {
+"name": "Chad",
+"overall": 62.32175842121223,
+"rank": 31.0,
+"insufficient": false,
+"pillars": {
+"economic": 43.10313599775559,
+"governance": 90.10416666666666,
+"conflict": 56.944444444444436
+}
+},
+"TGO": {
+"name": "Togo",
+"overall": 57.75971382646949,
+"rank": 55.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.73532084894455,
+"governance": 74.47916666666666,
+"conflict": 55.555555555555564
+}
+},
+"THA": {
+"name": "Thailand",
+"overall": 51.77671686983696,
+"rank": 74.0,
+"insufficient": false,
+"pillars": {
+"economic": 47.399262797168554,
+"governance": 54.94791666666667,
+"conflict": 56.07638888888889
+}
+},
+"TJK": {
+"name": "Tajikistan",
+"overall": 41.905823665580805,
+"rank": 136.0,
+"insufficient": false,
+"pillars": {
+"economic": 14.203334997586973,
+"governance": 78.25520833333334,
+"conflict": 40.625
+}
+},
+"TKM": {
+"name": "Turkmenistan",
+"overall": 41.78613354095315,
+"rank": 138.0,
+"insufficient": false,
+"pillars": {
+"economic": 13.633537498414405,
+"governance": 78.64583333333334,
+"conflict": 40.625
+}
+},
+"TLS": {
+"name": "Timor-Leste",
+"overall": 46.13655580858946,
+"rank": 112.0,
+"insufficient": false,
+"pillars": {
+"economic": 40.61885087093954,
+"governance": 56.380208333333336,
+"conflict": 40.625
+}
+},
+"TON": {
+"name": "Tonga",
+"overall": 40.5468404464174,
+"rank": 143.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.211150066112744,
+"governance": 34.50520833333333,
+"conflict": 40.625
+}
+},
+"TTO": {
+"name": "Trinidad and Tobago",
+"overall": 49.13400816927625,
+"rank": 94.0,
+"insufficient": false,
+"pillars": {
+"economic": 54.8753422280213,
+"governance": 46.61458333333333,
+"conflict": 40.625
+}
+},
+"TUN": {
+"name": "Tunisia",
+"overall": 57.80065174948288,
+"rank": 54.0,
+"insufficient": false,
+"pillars": {
+"economic": 62.28559185070269,
+"governance": 61.848958333333336,
+"conflict": 40.625
+}
+},
+"TUR": {
+"name": "T\u00fcrkiye",
+"overall": 59.197859883778676,
+"rank": 46.0,
+"insufficient": false,
+"pillars": {
+"economic": 48.637026593582235,
+"governance": 67.31770833333334,
+"conflict": 68.75
+}
+},
+"TUV": {
+"name": "Tuvalu",
+"overall": 28.42162863358871,
+"rank": 182.0,
+"insufficient": false,
+"pillars": {
+"economic": 22.8235265931601,
+"governance": 28.645833333333336,
+"conflict": 40.625
+}
+},
+"TZA": {
+"name": "United Republic of Tanzania",
+"overall": 50.401269458777186,
+"rank": 85.0,
+"insufficient": false,
+"pillars": {
+"economic": 36.67488892073943,
+"governance": 63.020833333333336,
+"conflict": 59.20138888888889
+}
+},
+"UGA": {
+"name": "Uganda",
+"overall": 59.155444732282064,
+"rank": 47.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.47351915815767,
+"governance": 75.0,
+"conflict": 53.211805555555564
+}
+},
+"UKR": {
+"name": "Ukraine",
+"overall": 69.84665711448235,
+"rank": 18.0,
+"insufficient": false,
+"pillars": {
+"economic": 73.83940778526943,
+"governance": 69.01041666666666,
+"conflict": 62.32638888888889
+}
+},
+"URY": {
+"name": "Uruguay",
+"overall": 35.901220766573985,
+"rank": 162.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.6988933701644,
+"governance": 12.890625,
+"conflict": 40.625
+}
+},
+"USA": {
+"name": "United States of America",
+"overall": 46.78867759552287,
+"rank": 108.0,
+"insufficient": false,
+"pillars": {
+"economic": 63.23409836042119,
+"governance": 29.166666666666664,
+"conflict": 40.625
+}
+},
+"UZB": {
+"name": "Uzbekistan",
+"overall": 45.41351151756232,
+"rank": 118.0,
+"insufficient": false,
+"pillars": {
+"economic": 35.26497929828663,
+"governance": 61.197916666666664,
+"conflict": 40.625
+}
+},
+"VCT": {
+"name": "Saint Vincent and the Grenadines",
+"overall": 46.54407404347338,
+"rank": 110.0,
+"insufficient": false,
+"pillars": {
+"economic": 66.13382194845936,
+"governance": 24.739583333333336,
+"conflict": 40.625
+}
+},
+"VEN": {
+"name": "Venezuela, Bolivarian Republic of",
+"overall": 81.24488175818702,
+"rank": 8.0,
+"insufficient": false,
+"pillars": {
+"economic": 68.7627387836255,
+"governance": 94.66145833333331,
+"conflict": 85.85069444444444
+}
+},
+"VNM": {
+"name": "Viet Nam",
+"overall": 36.82791402850269,
+"rank": 157.0,
+"insufficient": false,
+"pillars": {
+"economic": 27.7310126559319,
+"governance": 46.35416666666667,
+"conflict": 40.625
+}
+},
+"VUT": {
+"name": "Vanuatu",
+"overall": 44.02814479995557,
+"rank": 122.0,
+"insufficient": false,
+"pillars": {
+"economic": 45.95953474064201,
+"governance": 43.48958333333333,
+"conflict": 40.625
+}
+},
+"WSM": {
+"name": "Samoa",
+"overall": 22.05188272828449,
+"rank": 189.0,
+"insufficient": false,
+"pillars": {
+"economic": 14.64365143322479,
+"governance": 20.963541666666668,
+"conflict": 40.625
+}
+},
+"YEM": {
+"name": "Yemen",
+"overall": 92.60565666948733,
+"rank": 3.0,
+"insufficient": false,
+"pillars": {
+"economic": 87.7830179075027,
+"governance": 98.69791666666669,
+"conflict": 92.79513888888887
+}
+},
+"ZAF": {
+"name": "South Africa",
+"overall": 51.12339465038316,
+"rank": 78.0,
+"insufficient": false,
+"pillars": {
+"economic": 49.41483533418479,
+"governance": 51.432291666666664,
+"conflict": 54.427083333333336
+}
+},
+"ZMB": {
+"name": "Zambia",
+"overall": 62.237338485178014,
+"rank": 32.0,
+"insufficient": false,
+"pillars": {
+"economic": 72.75253459669189,
+"governance": 61.067708333333336,
+"conflict": 40.625
+}
+},
+"ZWE": {
+"name": "Zimbabwe",
+"overall": 67.86043169322974,
+"rank": 19.0,
+"insufficient": false,
+"pillars": {
+"economic": 51.90049635532536,
+"governance": 85.9375,
+"conflict": 72.13541666666667
+}
+}
+}
+}

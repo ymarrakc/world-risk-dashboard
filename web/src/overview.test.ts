@@ -13,15 +13,16 @@ const DATA = join(__dirname, '..', 'public', 'data')
 const meta = JSON.parse(readFileSync(join(DATA, 'meta.json'), 'utf8')) as Meta
 const countries = (JSON.parse(readFileSync(join(DATA, 'countries.json'), 'utf8')) as { countries: Country[] }).countries
 const by = (iso: string) => countries.find((c) => c.iso3 === iso)!
+const factDefs = [...meta.context_indicators, ...meta.scored_indicators]
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;')
 
 describe('Overview (Phase 4)', () => {
   it('every country renders capital, short-labelled facts and a source for languages/currency', () => {
     for (const c of countries) {
-      const html = renderToStaticMarkup(createElement(KeyFacts, { c, context: meta.context_indicators }))
+      const html = renderToStaticMarkup(createElement(KeyFacts, { c, context: factDefs }))
       expect(html).toContain('Capital')
       for (const cap of c.facts?.capital ?? []) expect(html, c.iso3).toContain(esc(cap))
-      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes')) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
+      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes' && x.group !== 'solvency')) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
       expect(html).not.toContain('WTO disputes')                       // not a key fact
       expect(html).toContain('About: languages and currency')           // source sits behind ⓘ
       expect(html).toMatch(/<summary>More facts<\/summary>/)            // everything past the headline is collapsed
@@ -29,14 +30,14 @@ describe('Overview (Phase 4)', () => {
   })
 
   it('the US shows no territory languages (national level only)', () => {
-    const html = renderToStaticMarkup(createElement(KeyFacts, { c: by('USA'), context: meta.context_indicators }))
+    const html = renderToStaticMarkup(createElement(KeyFacts, { c: by('USA'), context: factDefs }))
     for (const l of ['Carolinian', 'Chamorro', 'Hawaiian', 'Samoan']) expect(html).not.toContain(l)
   })
 
   it('missing facts show as missing, never filled in', () => {
     const ury = by('URY')
     expect(ury.facts!.languages).toEqual([])
-    const html = renderToStaticMarkup(createElement(KeyFacts, { c: ury, context: meta.context_indicators }))
+    const html = renderToStaticMarkup(createElement(KeyFacts, { c: ury, context: factDefs }))
     expect(html).toMatch(/Official languages:.*not listed at national level/)
   })
 
@@ -60,7 +61,7 @@ describe('Overview (Phase 4)', () => {
     expect(html).not.toMatch(/Wikipedia/)        // the summary paragraph was removed
     expect(html).not.toMatch(/class="source"/)   // no inline source lines on the main screens
     // default view: only 5 key facts visible outside collapsed sections
-    const visible = html.split('<details')[0]
+    const visible = html.split('<summary>More facts')[0]
     expect((visible.match(/class="fact"/g) ?? []).length).toBe(5)
   })
 })

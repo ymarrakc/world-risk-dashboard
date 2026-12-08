@@ -1,18 +1,15 @@
 // Live re-scoring when the weight sliders move. Must match pipeline/transform/score.py:
-//   overall = Σ w_p · pillar_p / Σ w_p   over the pillars the country has (missing pillars skipped)
-// Ranks: 1 = highest overall; countries flagged "insufficient" are not ranked.
+//   overall = Σ w_p · P_p / Σ w_p   over the pillars the country has (missing pillars skipped),
+//   where P_p is the pillar's percentile among countries (computed in the pipeline).
+// Ranks: 1 = highest overall; countries with fewer than 3 of 4 pillars ("insufficient") are not ranked.
 import type { Country, PillarId, Weights } from './types'
 
-export const PILLARS: PillarId[] = ['economic', 'governance', 'conflict']
+export const PILLARS: PillarId[] = ['economic', 'fiscal', 'governance', 'geopolitical']
 
 export function normalizeWeights(w: Weights): Weights {
   const total = PILLARS.reduce((s, p) => s + Math.max(0, w[p] ?? 0), 0)
   if (total <= 0) throw new Error('weights must not all be zero')
-  return {
-    economic: Math.max(0, w.economic) / total,
-    governance: Math.max(0, w.governance) / total,
-    conflict: Math.max(0, w.conflict) / total,
-  }
+  return Object.fromEntries(PILLARS.map((p) => [p, Math.max(0, w[p] ?? 0) / total])) as Weights
 }
 
 export function overallScore(pillars: Record<PillarId, number | null>, weights: Weights): number | null {
@@ -38,7 +35,8 @@ export function scoreAll(countries: Country[], weights: Weights): Map<string, Sc
   const out = new Map<string, Scored>()
   const rankable: { iso3: string; overall: number }[] = []
   for (const c of countries) {
-    const overall = overallScore(c.pillars, weights)
+    // fewer than 3 of 4 pillars: no overall score (same rule as the pipeline)
+    const overall = c.insufficient ? null : overallScore(c.pillars, weights)
     out.set(c.iso3, { overall, rank: null })
     if (!c.insufficient && overall !== null) rankable.push({ iso3: c.iso3, overall })
   }

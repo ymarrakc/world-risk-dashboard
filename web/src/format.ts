@@ -19,6 +19,10 @@ export function fmtValue(value: number | null | undefined, unit: string): string
       return Math.round(value).toLocaleString('en-US')
     case 'count':
       return String(Math.round(value))
+    case 'points':
+      return `${Math.round(value)} pts`
+    case 'index (0-1)':
+      return value.toFixed(3)
     case 'years':
       return `${value.toFixed(1)} years`
     case 'km²':

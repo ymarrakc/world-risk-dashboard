@@ -17,9 +17,10 @@ const COLS: { key: SortKey; label: string; title: string }[] = [
   { key: 'rank', label: '#', title: 'Rank (1 = highest risk)' },
   { key: 'name', label: 'Country', title: 'Country' },
   { key: 'overall', label: 'Score', title: 'Overall risk score (0–100)' },
-  { key: 'economic', label: 'Econ', title: 'Economic pillar (0–100)' },
-  { key: 'governance', label: 'Gov', title: 'Governance pillar (0–100)' },
-  { key: 'conflict', label: 'Confl', title: 'Conflict & sanctions pillar (0–100)' },
+  { key: 'economic', label: 'Econ', title: 'Economic pillar (percentile 0–100)' },
+  { key: 'fiscal', label: 'Fisc', title: 'Fiscal & external pillar (percentile 0–100)' },
+  { key: 'governance', label: 'Gov', title: 'Governance pillar (percentile 0–100)' },
+  { key: 'geopolitical', label: 'Geo', title: 'Geopolitical exposure pillar (percentile 0–100)' },
   { key: 'coverage', label: 'Cov', title: 'Share of indicators available' },
 ]
 
@@ -87,12 +88,13 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
                   className={`${selected === c.iso3 ? 'selected' : ''} ${dim ? 'dim' : ''}`}>
                   <td className="num">{s?.rank ?? '–'}</td>
                   <td className="left name-cell" title={c.name}>
-                    {c.name}{c.insufficient && <span className="badge warn" title="Coverage below threshold: not ranked">insufficient</span>}
+                    {c.name}{c.insufficient && <span className="badge warn" title="Fewer than 3 of the 4 pillars: not ranked">insufficient</span>}
                   </td>
                   <td className="num strong">{c.insufficient ? '–' : fmt(s?.overall)}</td>
                   <td className="num">{fmt(c.pillars.economic)}</td>
+                  <td className="num">{fmt(c.pillars.fiscal)}</td>
                   <td className="num">{fmt(c.pillars.governance)}</td>
-                  <td className="num">{fmt(c.pillars.conflict)}</td>
+                  <td className="num">{fmt(c.pillars.geopolitical)}</td>
                   <td className="num">{Math.round(c.coverage * 100)}%</td>
                 </tr>
               )

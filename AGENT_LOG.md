@@ -118,3 +118,25 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 - `overview.test.ts` now expects the source behind ⓘ (not inline), no "WTO disputes" in key facts, and no Wikipedia.
 - `test_output.py::test_context_carries_provenance` now asserts that no Wikipedia field remains.
 - `test_context_parsers.py` lost its Wikipedia parser tests along with the module.
+
+## Step 2: four-pillar score (2026-12-08)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-08 | Security components on an absolute 0–100 scale (log fatalities relative to the worst case; spillover capped at 50; severity points), not percentiles | The brief requires zero → 0, not a tie midpoint. The cap keeps a war next door from ever equalling a war at home |
+| 2026-12-08 | Sanction severity = UN 2 + EU/US/UK 1 each (max 5); embargo UN 2 + EU 1 (max 3) | Our sanctions data has no regime-level severity field; a UN regime binds all members, which is a defensible, documented proxy |
+| 2026-12-08 | A pillar needs ≥ half of its indicators; dependency needs ≥ 2 of 4 | Avoids a pillar resting on one number; still keeps small states in |
+| 2026-12-08 | Land neighbours from Natural Earth 1:50m shared vertices | The 110m layer misses small countries; 50m covers all 193 |
+| 2026-12-08 | Top-partner concentration from the Comtrade public preview API (no key), paced and cached | Bilateral data was accessible, so the component is included; 113 countries report partner data |
+| 2026-12-08 | Insufficient countries (< 3 pillars) get no overall score at all (was: score shown, rank withheld) | "Else insufficient data"; the browser and pipeline share the rule |
+| 2026-12-08 | Unemployment and GDP per capita moved from context into the Economic pillar; the Key facts grid looks them up in both lists | Each indicator in exactly one place |
+| 2026-12-08 | Ranking-table note "Rank 1 = highest risk"; the "Exposure" tab (id `conflict`, so deep links keep working) holds the security + dependency groups | The old "Conflict" label no longer described trade dependency |
+
+**Existing tests changed in Step 2:**
+- `test_score.py` was rewritten for the 4-pillar toy data. The "coverage and insufficient flag" test is now "coverage counts data-limited indicators", because insufficient is now the 3-of-4-pillars rule.
+- `test_output.py`: "pillar is mean of its indicator scores" became "pillar raw scores follow the method" plus "pillars are percentiles of raw scores"; the coverage test became the min-pillars rule; insufficient countries have no overall score.
+- `test_p1_output.py`: sanction *counts* became severity *points* (senders still listed in `detail`); bloc counts compare full members only (SCO lists observers and partners separately).
+- `test_overview.py`: unemployment and GDP per capita are no longer context indicators.
+- `score.test.ts`: weight tests for 4 pillars; a Solo test was added.
+- `stats.test.ts`: the rank/percentile identity is checked only for percentile-scored indicators.
+

@@ -4,29 +4,42 @@ The overall risk score answers one question: **compared with the other 192 UN me
 
 ## 1. Indicators and pillars
 
+Four pillars, and **every indicator belongs to exactly one pillar**, so nothing is counted twice (a test enforces this).
+
 | Pillar | Indicator | Source (code) | Direction |
 |---|---|---|---|
-| Economic | Inflation, CPI annual % | World Bank `FP.CPI.TOTL.ZG` (IMF WEO `PCPIPCH` fallback) | distance from 2.5% |
-| Economic | Real GDP growth, annual % | World Bank `NY.GDP.MKTP.KD.ZG` (IMF `NGDP_RPCH` fallback) | higher = better |
-| Economic | General government gross debt, % of GDP | IMF WEO `GGXWDG_NGDP` | higher = worse |
-| Economic | Current account balance, % of GDP | World Bank `BN.CAB.XOKA.GD.ZS` (IMF `BCA_NGDPD` fallback) | higher = better |
-| Economic | Total reserves, months of imports | World Bank `FI.RES.TOTL.MO` | higher = better |
-| Governance | Political Stability & Absence of Violence | WGI `GOV_WGI_PV.EST` | higher = better |
-| Governance | Rule of Law | WGI `GOV_WGI_RL.EST` | higher = better |
-| Governance | Control of Corruption | WGI `GOV_WGI_CC.EST` | higher = better |
-| Governance | Government Effectiveness | WGI `GOV_WGI_GE.EST` | higher = better |
-| Conflict & sanctions | Organized-violence fatalities, latest complete year | UCDP GED 26.1 (`best` estimate) | higher = worse |
-| Conflict & sanctions | Sanctions regimes concerning the country: number of senders (UN, EU, US, UK) | EU Sanctions Map, OFAC, UK Government | higher = worse |
-| Conflict & sanctions | Arms embargoes: number of senders (UN, EU) | EU Sanctions Map (arms measures) | higher = worse |
+| A. Economic | Real GDP growth, annual % | World Bank `NY.GDP.MKTP.KD.ZG` (IMF `NGDP_RPCH` fallback) | higher = better |
+| A. Economic | Inflation, CPI annual % | World Bank `FP.CPI.TOTL.ZG` (IMF `PCPIPCH` fallback) | distance from 2.5% |
+| A. Economic | Unemployment, % of labor force (ILO modeled) | World Bank `SL.UEM.TOTL.ZS` | higher = worse |
+| A. Economic | GDP per capita, current US$ | World Bank `NY.GDP.PCAP.CD` | higher = better (income is a buffer) |
+| B. Fiscal & external | General government gross debt, % of GDP | IMF WEO `GGXWDG_NGDP` | higher = worse |
+| B. Fiscal & external | Primary balance, % of GDP | IMF WEO `GGXONLB_NGDP` | higher = better |
+| B. Fiscal & external | Interest payments, % of revenue | World Bank `GC.XPN.INTP.RV.ZS` | higher = worse |
+| B. Fiscal & external | Current account balance, % of GDP | World Bank `BN.CAB.XOKA.GD.ZS` (IMF `BCA_NGDPD` fallback) | higher = better |
+| B. Fiscal & external | Total reserves, months of imports | World Bank `FI.RES.TOTL.MO` | higher = better |
+| C. Governance | The six WGI estimates: Voice & Accountability, Political Stability, Government Effectiveness, Regulatory Quality, Rule of Law, Control of Corruption | WGI `GOV_WGI_{VA,PV,GE,RQ,RL,CC}.EST` | higher = better |
+| D. Geopolitical: security | Organized-violence fatalities, latest UCDP year | UCDP GED 26.1 | absolute, log scale |
+| D. Geopolitical: security | Fatalities in land neighbours | UCDP GED × Natural Earth 1:50m borders | absolute, log scale, capped at 50 |
+| D. Geopolitical: security | Sanctions received, severity points (UN 2; EU, US, UK 1 each; max 5) | EU Sanctions Map, OFAC, UK | absolute |
+| D. Geopolitical: security | Arms embargoes, severity points (UN 2, EU 1; max 3) | EU Sanctions Map | absolute |
+| D. Geopolitical: dependency | Energy imports, net % of energy use | World Bank `EG.IMP.CONS.ZS` | higher = worse |
+| D. Geopolitical: dependency | Food imports, % of merchandise imports | World Bank `TM.VAL.FOOD.ZS.UN` | higher = worse |
+| D. Geopolitical: dependency | Export concentration (Herfindahl, 0–1) | UNCTADstat `US.ConcentDiversIndices` | higher = worse |
+| D. Geopolitical: dependency | Top export partner, % of goods exports | UN Comtrade public API | higher = worse |
 
 **What each pillar measures:**
-- **Economic:** whether the country can pay its bills and absorb shocks. That means price stability, growth, how much the state owes, whether it earns or borrows foreign currency, and how many months of imports its reserves could cover.
-- **Governance:** the World Bank's estimates of how stable, law-bound, clean and effective the state is.
-- **Conflict & sanctions:** exposure to organized violence and external economic pressure.
+- **Economic:** the cyclical and income position. That is growth, price stability, joblessness, and income per head, which is the buffer a country can draw on.
+- **Fiscal & external solvency:** whether the state and the country can pay their bills. That covers the stock of public debt, whether the budget adds to it before interest, how much revenue interest absorbs, foreign-currency earnings, and reserve cover. Debt and reserves moved here from the old Economic pillar.
+- **Governance:** the World Bank's six estimates of how accountable, stable, effective, well-regulated, law-bound and clean the state is.
+- **Geopolitical exposure:** violence at home or next door, external restrictive measures, and dependence on outside supplies and buyers.
 
-For each indicator, the **latest value** is the most recent non-missing year from 2015 to 2025, and that year is stored and displayed. IMF WEO years after 2025 are projections, so they are excluded. The 2025 IMF value may be an IMF staff estimate.
+**Not scored, shown as context in a collapsed "Solvency" section:** external debt (% of GNI), short-term external debt (% of reserves) and external debt service (% of exports), all from World Bank International Debt Statistics.
+- IDS covers only low- and middle-income countries. Scoring them would penalize those countries for being in the dataset, or reward high-income countries for not being in it.
+- In the app they are ranked only among reporting countries, and the basis is stated on screen.
 
-Unemployment, population, GDP in US$, **active WTO trade disputes**, regime type, leaders and bloc memberships are shown **for context only**. They are not scored.
+For each indicator, the **latest value** is the most recent non-missing year from 2015 to 2025, and that year is shown.
+
+Population, GDP, density, life expectancy, urban share, area, **WTO disputes**, regime type, leaders and bloc memberships are **context only**.
 
 ## 2. Normalization: percentile ranks (0–100)
 
@@ -58,49 +71,67 @@ Every indicator is turned so that a larger number means more risk *before* ranki
 
 2.5% sits in the middle of the 2–3% band that most inflation-targeting central banks aim for. It is a convention, not a law of nature.
 
-## 4. Weighting and aggregation
+## 4. From indicators to the overall score
 
-- **Pillar score** = the plain mean of the indicator scores the country *has* in that pillar. Missing indicators are skipped, never counted as 0. Treating them as 0 would mean "missing = safest."
-- **Overall score** = the weighted mean of the pillar scores. Default weights are **Economic 45%, Governance 35%, Conflict & sanctions 20%**.
-- If a pillar is completely missing for a country, its weight is spread over the pillars it does have:
+1. **Indicator scores.** For pillars A–C and the dependency components, each indicator becomes a percentile among countries, with higher = riskier (sections 2–3).
+2. **Pillar raw scores (A–C)** = the mean of the indicator scores the country has.
+   - A pillar needs **at least half of its indicators**: 2 of 4 for Economic, 3 of 5 for Fiscal, 3 of 6 for Governance. With fewer, the pillar is missing rather than resting on one number.
+   - Missing indicators are skipped, never counted as 0. A 0 would mean "missing = safest."
+3. **Geopolitical raw score** = ½ security + ½ dependency (section 7). If dependency is missing, the score is security alone. It is never security + 0.
+4. **Pillar percentiles (before weighting).** Each pillar's raw score becomes a percentile among the countries that have that pillar.
+   - *Why:* averaging several percentiles pulls a pillar toward the middle. A country that is 90th on one indicator and 10th on another averages to 50. The more indicators a pillar has, the stronger this compression.
+   - Weighting raw pillar means would therefore give a 6-indicator pillar less real spread, and so less real influence on the ranking, than a 4-indicator pillar at the same weight.
+   - After the percentile step every pillar spans 0–100 evenly, so **a 25% slider means 25%**.
+   - *Test:* with one pillar at 100% ("Solo"), every country's overall score equals that pillar's percentile.
+5. **Overall** = the weighted mean of the pillar percentiles the country has:
 
 ```
-overall = Σ_p  w_p · pillar_p  /  Σ_p w_p        (sum over pillars with a value)
+overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country has)
 ```
 
-**Why the weights are visible and adjustable.** The weights are a judgment call. Someone focused on sovereign-debt risk might put 70% on Economic, while someone focused on political risk might put 70% on Governance. The app has a slider for each weight. Moving one recomputes every overall score and the ranking live, in the browser, with the same formula. A test pins the formula so the browser and the pipeline can't drift apart.
+   - **A country needs at least 3 of the 4 pillars**; otherwise it is "insufficient data" and not ranked.
+   - Default weights are **equal, 25% each**. No pillar is privileged without a reason, and the sliders, each with a "Solo" button, let users apply their own view.
+   - A test pins the formula, so the browser and the pipeline can't drift apart.
+6. **Rank** 1 is the highest risk.
 
-**Rank** 1 is the highest overall risk. Countries with insufficient data aren't ranked.
+**Vulnerability, not wealth.** The score asks how exposed a country's finances, institutions and position are, not how rich it is. The United States, for example, scores in the risky half of the Fiscal pillar: its public debt and interest costs are high. Yet as issuer of the main reserve currency it borrows in its own currency, a buffer these indicators do not capture. GDP per capita enters only as one of four economic indicators.
 
 ## 5. Missing data and coverage
 
 - Nothing is interpolated, carried forward, or estimated by us. **Missing stays missing**, and the UI shows it as "no data."
-- **Coverage** = the share of the 9 data-limited scored indicators (5 economic + 4 governance) the country has. The conflict indicators are complete by construction and excluded from coverage (section 7).
-- A country with **coverage below 60%** is drawn with an "insufficient data" style. It keeps its pillar values, but it gets no rank.
-- **IMF fallback.** When the World Bank has *no* value in the window for inflation, growth or current account, the IMF WEO value for the same concept is used. It is labelled with the IMF as its source in the data and the UI, and counted in `meta.json → counts.fallback_values`. The fallback is *not* used to replace an old World Bank value with a newer IMF one. Old values are flagged as stale instead, so the choice of source stays simple and auditable.
-- **Staleness.** A value whose year is more than 2 years before the run year is flagged `stale` and marked in the UI.
+- **Coverage** = the share of the data-limited scored indicators the country has, which is 19 of the 23. The four security components are complete by construction and excluded. Coverage is a **badge, not an exclusion rule**; the exclusion rule is the 3-of-4-pillars minimum. A missing dependency sub-score lowers coverage, so the badge reflects it.
+- **IMF fallback.** When the World Bank has *no* value in the window for inflation, growth or current account, the IMF WEO value is used and labelled as IMF. The fallback never replaces an old World Bank value with a newer IMF one.
+- **Staleness.** A value more than 2 years older than the run year is flagged `stale` and marked in the UI.
 
 ## 6. What is deliberately NOT in the score
 
 **Government ideology (left/right), regime type and alliance membership never enter the risk score.** They are shown for context only. Putting them in the score would turn the tool into a political judgment instead of an analysis. "Democracies are safer" or "BRICS members are riskier" are claims to test, not assumptions to build in.
 
-## 7. Conflict & sanctions pillar
+## 7. Geopolitical exposure pillar
 
-**What it measures:** exposure to organized violence and to external restrictive measures.
+**What it measures:** violence at home or next door, external restrictive measures, and dependence on the outside world. It has two sub-scores, which are averaged 50/50.
 
-| Indicator | How it is computed | Why this form |
+### Security & sanctions sub-score = the HIGHEST of four components
+
+| Component | Scale (0–100, absolute) | Why this form |
 |---|---|---|
-| Fatalities | Sum of UCDP GED `best` estimates for events in the country in the latest complete year (2025), across all three UCDP violence types (state-based, non-state, one-sided) | Battle-related deaths are the standard intensity measure. CLAUDE.md asks for log scaling: a percentile rank is unchanged by any increasing transformation, so log scaling is implicit. The raw number is shown, and the ranking is the same either way |
-| Sanctions senders | Number of distinct senders (UN Security Council, EU, United States, United Kingdom) with at least one active sanctions regime concerning the country | Counting **senders**, not programs, avoids rewarding bureaucratic fragmentation. The US has two Russia programs, but that is still one sender |
-| Arms-embargo senders | Number of senders (UN, EU) whose regime includes arms measures | Arms embargoes are the most severe common measure and are recorded consistently by the EU Sanctions Map |
+| Own conflict fatalities | 100 · log10(1 + deaths) / log10(1 + worst case). The worst case is the country with the most deaths in the latest UCDP year. 0 deaths = 0 | The log keeps a 100-death conflict visible next to a 90,000-death war. An absolute scale maps "no conflict" to exactly 0, where a percentile would give a tie midpoint of about 40 |
+| Conflict in land neighbours | Same log scale on the sum of neighbours' deaths, **capped at 50**. 0 if no neighbour has recorded violence | Wars spill over (refugees, trade, cross-border attacks), but a war next door is not the same as a war at home. The cap keeps it from ever equalling one |
+| Sanctions received | Severity points: UN Security Council 2; EU, United States, United Kingdom 1 each. Maximum 5 → 100 | Counts senders, not programs, so bureaucratic fragmentation isn't rewarded. A UN regime counts double because it binds every UN member |
+| Arms embargoes | UN 2, EU 1. Maximum 3 → 100 | The same logic for arms measures |
 
-**Zeros are real zeros.** UCDP covers every country. Each sanctions source lists every regime of its own sender. So a country absent from these lists has an observed value of 0, not missing data. These indicators are marked `always_available`.
+**Why the highest, not the average.** A country at war, with no sanctions and peaceful neighbours, would average to about 25 and look moderately safe. The maximum makes the worst exposure count in full, so **a war can't be averaged away**. Ukraine's security sub-score is ≥ 90, a tested property. A peaceful island with no sanctions scores 0, which is also tested.
 
-**Coverage counts only data-limited indicators.** Coverage is measured over the 9 macro and governance indicators, which can actually be missing. Counting the always-available conflict indicators would lift every country above the 60% threshold. Before this rule, North Korea (no economic data at all) ranked 9th, and Monaco ranked as the least risky country on a single economic indicator.
+**Land neighbours** come from Natural Earth 1:50m polygons: countries that share boundary vertices. Sea borders don't count (France–UK are not neighbours; France–Brazil are, through French Guiana). Island states have no land neighbours.
 
-**Ties at zero.** Many countries share 0 on these indicators. Average ranks give them all the same middle-low percentile (about 35–45) instead of 0. This only shifts the pillar's level; it never reorders countries.
+### Trade & external dependency sub-score = the AVERAGE of four percentiles
 
-**Trade disputes are not scored, on purpose.** Active WTO disputes since 2018 are shown on the map, as arcs and in the panel. A first version scored them. That made Germany's conflict pillar roughly equal to Israel's, because the US, the EU, China and India dominate WTO litigation. Dispute counts measure how litigious large trading economies are, not sovereign risk. Disputes are counted for both parties, and EU-level disputes are counted for every EU member, because the EU is the WTO party for its members.
+These are energy imports (% of energy use), food imports (% of merchandise imports), export concentration (UNCTAD Herfindahl index) and the top export partner's share of goods exports (UN Comtrade). Each is a percentile among countries, with higher = more dependent.
+- **Why the average:** these are partial, substitutable vulnerabilities. Several moderate dependencies add up, and one extreme one is real but not decisive, unlike a war. So they are averaged.
+- The sub-score needs **at least 2 of the 4** components; otherwise it is missing.
+- If dependency is missing, the pillar uses security alone, and the coverage badge shows the gap. Missing is never treated as zero.
+
+**Trade disputes are not scored, on purpose.** Active WTO disputes since 2018 are shown in the relations view and the Geopolitics tab. A first version scored them. That made Germany's conflict pillar roughly equal to Israel's, because the US, the EU, China and India dominate WTO litigation. Dispute counts measure how litigious large trading economies are, not sovereign risk. Disputes are counted for both parties, and EU-level disputes are counted for every EU member, because the EU is the WTO party for its members.
 
 **Sanctions scope rule.** A relation means "sanctions regime of SENDER concerning COUNTRY", using the sender's own country assignment. A mechanical text rule excludes regimes whose own title shows the country is the injured party, or that are not measures on the country. Examples:
 - EU regimes on Ukraine's territorial integrity and on the illegal annexation of Crimea

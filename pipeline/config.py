@@ -23,12 +23,25 @@ LATEST_START = 2015
 # A series is "stale" when its latest value is more than this many years older than the run year.
 STALE_AFTER_YEARS = 2
 
-# Countries with less than this share of scored indicators get an "insufficient data" style.
+# Coverage badge: share of data-limited scored indicators present (shown, not used to exclude).
 COVERAGE_THRESHOLD = 0.60
+# A country needs at least this many of the 4 pillars for an overall score ("insufficient data" otherwise).
+MIN_PILLARS = 3
+# A pillar (A–C) needs at least this share of its indicators to get a score.
+PILLAR_MIN_SHARE = 0.5
 
-# Pillar weights (must sum to 1). The front end exposes them as sliders.
-PILLARS = ["economic", "governance", "conflict"]
-DEFAULT_WEIGHTS = {"economic": 0.45, "governance": 0.35, "conflict": 0.20}
+# Four pillars, equal default weights; the front end exposes them as sliders (+ "Solo").
+PILLARS = ["economic", "fiscal", "governance", "geopolitical"]
+PILLAR_LABELS = {"economic": "Economic", "fiscal": "Fiscal & external", "governance": "Governance",
+                 "geopolitical": "Geopolitical exposure"}
+DEFAULT_WEIGHTS = {"economic": 0.25, "fiscal": 0.25, "governance": 0.25, "geopolitical": 0.25}
+SUBSCORES = {"security": "Security & sanctions", "dependency": "Trade & external dependency"}
+# Security components are on an absolute 0–100 scale (so zero risk maps to 0, not a tie midpoint):
+#  log-scaled fatalities relative to the worst case; neighbour spillover capped at half of that;
+#  sanctions / embargo severity points.
+SPILLOVER_CAP = 50.0
+SANCTION_POINTS = {"UN": 2, "EU": 1, "USA": 1, "GBR": 1}   # max 5: the UN binds all member states
+EMBARGO_POINTS = {"UN": 2, "EU": 1}                       # max 3
 
 # Inflation is scored as distance from this "healthy" rate (deflation is also a risk).
 INFLATION_TARGET = 2.5
@@ -44,44 +57,79 @@ IMF_URL = "https://data.imf.org/en/datasets/IMF.RES:WEO"
 #            "distance_from_target" scores |value - INFLATION_TARGET|.
 # fallback: an IMF WEO series used only when the World Bank has no value for a country.
 SCORED_INDICATORS = [
-    {"id": "inflation", "label": "Inflation (CPI, annual %)", "unit": "%", "pillar": "economic",
-     "direction": "distance_from_target", "source": "worldbank", "code": "FP.CPI.TOTL.ZG",
-     "fallback": "PCPIPCH"},
+    # ---- A. Economic ----
     {"id": "gdp_growth", "label": "Real GDP growth (annual %)", "unit": "%", "pillar": "economic",
      "direction": "higher_better", "source": "worldbank", "code": "NY.GDP.MKTP.KD.ZG",
      "fallback": "NGDP_RPCH"},
-    {"id": "gov_debt", "label": "General government gross debt (% of GDP)", "unit": "% of GDP",
-     "pillar": "economic", "direction": "higher_worse", "source": "imf", "code": "GGXWDG_NGDP",
+    {"id": "inflation", "label": "Inflation (CPI, annual %)", "unit": "%", "pillar": "economic",
+     "direction": "distance_from_target", "source": "worldbank", "code": "FP.CPI.TOTL.ZG",
+     "fallback": "PCPIPCH"},
+    {"id": "unemployment", "label": "Unemployment (% of labor force, ILO modeled)", "unit": "%",
+     "pillar": "economic", "direction": "higher_worse", "source": "worldbank", "code": "SL.UEM.TOTL.ZS",
      "fallback": None},
+    {"id": "gdp_per_capita", "label": "GDP per capita (current US$)", "unit": "US$", "pillar": "economic",
+     "direction": "higher_better", "source": "worldbank", "code": "NY.GDP.PCAP.CD", "fallback": None},
+    # ---- B. Fiscal & external solvency ----
+    {"id": "gov_debt", "label": "General government gross debt (% of GDP)", "unit": "% of GDP",
+     "pillar": "fiscal", "direction": "higher_worse", "source": "imf", "code": "GGXWDG_NGDP",
+     "fallback": None},
+    {"id": "primary_balance", "label": "Primary balance (% of GDP)", "unit": "% of GDP", "pillar": "fiscal",
+     "direction": "higher_better", "source": "imf", "code": "GGXONLB_NGDP", "fallback": None},
+    {"id": "interest_revenue", "label": "Interest payments (% of revenue)", "unit": "%", "pillar": "fiscal",
+     "direction": "higher_worse", "source": "worldbank", "code": "GC.XPN.INTP.RV.ZS", "fallback": None},
     {"id": "current_account", "label": "Current account balance (% of GDP)", "unit": "% of GDP",
-     "pillar": "economic", "direction": "higher_better", "source": "worldbank",
+     "pillar": "fiscal", "direction": "higher_better", "source": "worldbank",
      "code": "BN.CAB.XOKA.GD.ZS", "fallback": "BCA_NGDPD"},
     {"id": "reserves_months", "label": "Total reserves (months of imports)", "unit": "months",
-     "pillar": "economic", "direction": "higher_better", "source": "worldbank",
+     "pillar": "fiscal", "direction": "higher_better", "source": "worldbank",
      "code": "FI.RES.TOTL.MO", "fallback": None},
+    # ---- C. Governance: all six WGI estimates ----
+    {"id": "wgi_voice_accountability", "label": "Voice & Accountability", "unit": "index (-2.5 to 2.5)",
+     "pillar": "governance", "direction": "higher_better", "source": "wgi", "code": "GOV_WGI_VA.EST", "fallback": None},
     {"id": "wgi_political_stability", "label": "Political Stability & Absence of Violence",
      "unit": "index (-2.5 to 2.5)", "pillar": "governance", "direction": "higher_better",
      "source": "wgi", "code": "GOV_WGI_PV.EST", "fallback": None},
+    {"id": "wgi_government_effectiveness", "label": "Government Effectiveness",
+     "unit": "index (-2.5 to 2.5)", "pillar": "governance", "direction": "higher_better",
+     "source": "wgi", "code": "GOV_WGI_GE.EST", "fallback": None},
+    {"id": "wgi_regulatory_quality", "label": "Regulatory Quality", "unit": "index (-2.5 to 2.5)",
+     "pillar": "governance", "direction": "higher_better", "source": "wgi", "code": "GOV_WGI_RQ.EST", "fallback": None},
     {"id": "wgi_rule_of_law", "label": "Rule of Law", "unit": "index (-2.5 to 2.5)",
      "pillar": "governance", "direction": "higher_better", "source": "wgi",
      "code": "GOV_WGI_RL.EST", "fallback": None},
     {"id": "wgi_control_of_corruption", "label": "Control of Corruption",
      "unit": "index (-2.5 to 2.5)", "pillar": "governance", "direction": "higher_better",
      "source": "wgi", "code": "GOV_WGI_CC.EST", "fallback": None},
-    {"id": "wgi_government_effectiveness", "label": "Government Effectiveness",
-     "unit": "index (-2.5 to 2.5)", "pillar": "governance", "direction": "higher_better",
-     "source": "wgi", "code": "GOV_WGI_GE.EST", "fallback": None},
-    # Conflict & sanctions pillar: computed in pipeline/transform/conflict.py ("derived").
-    # Every UN member gets a value: the sources are complete for what they cover, so absence = 0.
+    # ---- D. Geopolitical exposure: security & sanctions (absolute 0–100, HIGHEST counts) ----
     {"id": "conflict_fatalities", "label": "Organized-violence fatalities (UCDP, latest year)",
-     "unit": "fatalities", "pillar": "conflict", "direction": "higher_worse", "source": "derived",
-     "code": "UCDP GED best", "fallback": None, "always_available": True},
-    {"id": "sanctions_senders", "label": "Sanctions regimes concerning the country (no. of senders: UN, EU, US, UK)",
-     "unit": "count", "pillar": "conflict", "direction": "higher_worse", "source": "derived",
-     "code": "sanctions", "fallback": None, "always_available": True},
-    {"id": "arms_embargo_senders", "label": "Arms embargoes (no. of senders: UN, EU)", "unit": "count",
-     "pillar": "conflict", "direction": "higher_worse", "source": "derived", "code": "embargoes",
+     "unit": "fatalities", "pillar": "geopolitical", "subscore": "security", "method": "log_scaled",
+     "direction": "higher_worse", "source": "derived", "code": "UCDP GED best", "fallback": None,
+     "always_available": True},
+    {"id": "neighbor_fatalities", "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "unit": "fatalities", "pillar": "geopolitical", "subscore": "security", "method": "log_scaled_spillover",
+     "direction": "higher_worse", "source": "derived", "code": "UCDP GED best × Natural Earth borders",
      "fallback": None, "always_available": True},
+    {"id": "sanctions_senders", "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "unit": "points", "pillar": "geopolitical", "subscore": "security", "method": "points", "max_points": 5,
+     "direction": "higher_worse", "source": "derived", "code": "sanctions", "fallback": None,
+     "always_available": True},
+    {"id": "arms_embargo_senders", "label": "Arms embargoes (severity points: UN 2, EU 1)", "unit": "points",
+     "pillar": "geopolitical", "subscore": "security", "method": "points", "max_points": 3,
+     "direction": "higher_worse", "source": "derived", "code": "embargoes", "fallback": None,
+     "always_available": True},
+    # ---- D. Geopolitical exposure: trade & external dependency (percentiles, AVERAGE) ----
+    {"id": "energy_imports", "label": "Energy imports, net (% of energy use)", "unit": "%", "pillar": "geopolitical",
+     "subscore": "dependency", "direction": "higher_worse", "source": "worldbank", "code": "EG.IMP.CONS.ZS",
+     "fallback": None},
+    {"id": "food_imports", "label": "Food imports (% of merchandise imports)", "unit": "%", "pillar": "geopolitical",
+     "subscore": "dependency", "direction": "higher_worse", "source": "worldbank", "code": "TM.VAL.FOOD.ZS.UN",
+     "fallback": None},
+    {"id": "export_concentration", "label": "Export concentration (UNCTAD Herfindahl index, 0–1)", "unit": "index (0-1)",
+     "pillar": "geopolitical", "subscore": "dependency", "direction": "higher_worse", "source": "unctad",
+     "code": "US.ConcentDiversIndices", "fallback": None},
+    {"id": "partner_concentration", "label": "Top export partner (% of exports)", "unit": "%", "pillar": "geopolitical",
+     "subscore": "dependency", "direction": "higher_worse", "source": "comtrade", "code": "UN Comtrade X, TOTAL",
+     "fallback": None},
 ]
 
 # Shown for context only; never part of the score.
@@ -90,27 +138,33 @@ SCORED_INDICATORS = [
 CONTEXT_INDICATORS = [
     {"id": "trade_disputes", "label": "Active WTO disputes since 2018 (either side, incl. via EU)",
      "unit": "count", "source": "derived", "code": "wto"},
-    {"id": "unemployment", "label": "Unemployment (% of labor force, ILO modeled)", "unit": "%",
-     "source": "worldbank", "code": "SL.UEM.TOTL.ZS"},
     {"id": "population", "label": "Population", "unit": "people", "source": "worldbank",
      "code": "SP.POP.TOTL"},
     {"id": "gdp_usd", "label": "GDP (current US$)", "unit": "US$", "source": "worldbank",
      "code": "NY.GDP.MKTP.CD"},
     {"id": "pop_density", "label": "Population density (people per km² of land)", "unit": "per km²",
      "source": "worldbank", "code": "EN.POP.DNST"},
-    {"id": "gdp_per_capita", "label": "GDP per capita (current US$)", "unit": "US$", "source": "worldbank",
-     "code": "NY.GDP.PCAP.CD"},
     {"id": "life_expectancy", "label": "Life expectancy at birth (years)", "unit": "years", "source": "worldbank",
      "code": "SP.DYN.LE00.IN"},
     {"id": "urban_population", "label": "Urban population (% of total)", "unit": "%", "source": "worldbank",
      "code": "SP.URB.TOTL.IN.ZS"},
     {"id": "area_km2", "label": "Surface area (km²)", "unit": "km²", "source": "worldbank", "code": "AG.SRF.TOTL.K2"},
+    # Solvency context (World Bank International Debt Statistics): low- and middle-income countries only,
+    # so not scored; ranked only among reporting countries.
+    {"id": "external_debt_gni", "label": "External debt stocks (% of GNI)", "unit": "%", "source": "worldbank",
+     "code": "DT.DOD.DECT.GN.ZS", "group": "solvency", "direction": "higher_worse"},
+    {"id": "short_term_debt_reserves", "label": "Short-term external debt (% of reserves)", "unit": "%",
+     "source": "worldbank", "code": "DT.DOD.DSTC.IR.ZS", "group": "solvency", "direction": "higher_worse"},
+    {"id": "debt_service_exports", "label": "External debt service (% of exports)", "unit": "%", "source": "worldbank",
+     "code": "DT.TDS.DECT.EX.ZS", "group": "solvency", "direction": "higher_worse"},
 ]
 
 # Short labels for the compact Overview grid.
 SHORT_LABELS = {
     "trade_disputes": "WTO disputes", "unemployment": "Unemployment", "population": "Population",
     "gdp_usd": "GDP", "pop_density": "Density", "gdp_per_capita": "GDP per capita",
+    "external_debt_gni": "External debt", "short_term_debt_reserves": "ST debt / reserves",
+    "debt_service_exports": "Debt service",
     "life_expectancy": "Life expectancy", "urban_population": "Urban population", "area_km2": "Area",
 }
 
@@ -149,6 +203,66 @@ INDICATOR_HELP = {
         "measures": "Foreign-exchange reserves and gold, expressed as months of imports they could pay for.",
         "why": "Reserves are a buffer against capital outflows and currency crises.",
     },
+    "wgi_voice_accountability": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of citizens' ability to participate in selecting their government, and of freedom of expression, association and the media.",
+        "why": "Accountability constrains abrupt policy shifts and abuse of power.",
+    },
+    "wgi_regulatory_quality": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of the government's ability to make and enforce sound policies that permit and promote private-sector development.",
+        "why": "Poor regulation raises the cost and uncertainty of doing business and investing.",
+    },
+    "primary_balance": {
+        "scale": "% of GDP · surplus (+) = less risk, deficit (−) = more",
+        "measures": "Government revenue minus spending, excluding interest payments (IMF WEO, primary net lending/borrowing).",
+        "why": "A persistent primary deficit means debt keeps rising even before interest is paid.",
+    },
+    "interest_revenue": {
+        "scale": "% of government revenue · higher = more risk",
+        "measures": "Interest payments on government debt as a share of government revenue.",
+        "why": "When interest eats a large share of revenue, little room is left for other spending or for shocks.",
+    },
+    "neighbor_fatalities": {
+        "scale": "deaths in countries sharing a land border · higher = more risk",
+        "measures": "Total UCDP organized-violence fatalities in the latest year in all countries that share a land border (Natural Earth 1:50m borders).",
+        "why": "Wars spill over: refugees, trade disruption, cross-border attacks. Counted at most half as heavily as a war at home.",
+    },
+    "energy_imports": {
+        "scale": "% of energy use · higher = more dependent; negative = net exporter",
+        "measures": "Energy imports net of exports, as a share of energy use.",
+        "why": "Countries that import most of their energy are exposed to supply cut-offs and price shocks.",
+    },
+    "food_imports": {
+        "scale": "% of merchandise imports · higher = more dependent",
+        "measures": "Food (SITC 0, 1, 22, 4) as a share of merchandise imports.",
+        "why": "A high food-import share exposes a country to food-price spikes and trade disruptions.",
+    },
+    "export_concentration": {
+        "scale": "0 (fully diversified) to 1 (a single product) · higher = more risk",
+        "measures": "UNCTAD Herfindahl-Hirschmann index of export concentration across products.",
+        "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile.",
+    },
+    "partner_concentration": {
+        "scale": "% of exports going to the largest partner · higher = more risk",
+        "measures": "Share of the country's goods exports bought by its single largest partner (UN Comtrade, latest available year).",
+        "why": "Reliance on one buyer exposes a country to that partner's demand, policy or political leverage.",
+    },
+    "external_debt_gni": {
+        "scale": "% of GNI · low- and middle-income countries only · context, not scored",
+        "measures": "Total external debt owed to non-residents, as a share of gross national income.",
+        "why": "Ranked only among reporting (low/middle-income) countries; high-income countries are not in this dataset.",
+    },
+    "short_term_debt_reserves": {
+        "scale": "% of total reserves · low- and middle-income countries only · context, not scored",
+        "measures": "External debt due within a year, as a share of foreign-exchange reserves.",
+        "why": "Above 100% means reserves would not cover a year of maturing short-term debt (rollover risk).",
+    },
+    "debt_service_exports": {
+        "scale": "% of exports of goods, services and primary income · low/middle-income only · context, not scored",
+        "measures": "Principal and interest paid on external debt, as a share of export earnings.",
+        "why": "Shows how much foreign-currency income is absorbed by debt payments.",
+    },
     "wgi_political_stability": {
         "scale": WGI_SCALE,
         "measures": "Perceptions of the likelihood of political instability and politically motivated violence, including terrorism.",
@@ -170,17 +284,17 @@ INDICATOR_HELP = {
         "why": "Effective governments are better at managing crises and carrying out reforms.",
     },
     "conflict_fatalities": {
-        "scale": "deaths in the latest UCDP year · higher = more risk",
+        "scale": "deaths in the latest UCDP year · higher = more risk (log scale; 0 deaths = 0)",
         "measures": "Deaths from organized violence (state-based, non-state, one-sided) recorded by UCDP, best estimate.",
         "why": "Armed violence destroys capital, displaces people and disrupts the state. The score uses its rank, so scale differences do not dominate.",
     },
     "sanctions_senders": {
-        "scale": "count, 0–4 (UN, EU, US, UK) · higher = more risk",
-        "measures": "How many of the four tracked authorities run a sanctions regime concerning the country.",
-        "why": "Sanctions restrict trade and finance and signal geopolitical isolation. Counted by sender, not by severity.",
+        "scale": "severity points 0–5 (UN 2; EU, US, UK 1 each) · higher = more risk",
+        "measures": "Sanctions regimes concerning the country, by sender. A UN Security Council regime counts double because it binds every UN member.",
+        "why": "Sanctions restrict trade and finance and signal geopolitical isolation.",
     },
     "arms_embargo_senders": {
-        "scale": "count, 0–2 (UN, EU) · higher = more risk",
+        "scale": "severity points 0–3 (UN 2, EU 1) · higher = more risk",
         "measures": "How many of the UN and the EU have an arms embargo concerning the country.",
         "why": "Arms embargoes are usually imposed in response to conflict or serious human-rights concerns.",
     },
@@ -214,8 +328,9 @@ INDICATOR_HELP = {
     "gdp_usd": {"scale": "current US$ · context only", "measures": "Gross domestic product at market exchange rates.",
                 "why": "Context for the size of the economy; not part of the score."},
 }
-for _id in ("wgi_political_stability", "wgi_rule_of_law", "wgi_control_of_corruption",
-            "wgi_government_effectiveness"):
+WGI_IDS = ("wgi_voice_accountability", "wgi_political_stability", "wgi_government_effectiveness",
+           "wgi_regulatory_quality", "wgi_rule_of_law", "wgi_control_of_corruption")
+for _id in WGI_IDS:
     INDICATOR_HELP[_id]["note"] = WGI_NOTE
 
 # Reference lines for the trend charts (conventions, not targets of this tool).
@@ -237,8 +352,7 @@ BENCHMARKS = {
          "source": "European Commission, Macroeconomic Imbalance Procedure scoreboard (3-year average)",
          "source_url": "https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en"}],
 }
-for _id in ("wgi_political_stability", "wgi_rule_of_law", "wgi_control_of_corruption",
-            "wgi_government_effectiveness"):
+for _id in WGI_IDS:
     BENCHMARKS[_id] = [{"value": 0.0, "label": "world average (0)", "source": WGI_SOURCE, "source_url": WGI_URL}]
 
 for _ind in SCORED_INDICATORS + CONTEXT_INDICATORS:

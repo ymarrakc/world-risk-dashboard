@@ -35,11 +35,25 @@ from pipeline.fetch.trade import fetch_trade_disputes
 from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, download as ucdp_download, interstate_dyads, load_events, summarize
 from pipeline.fetch.un_members import norm_name
 from pipeline.fetch.wgi import fetch_wgi
+from pipeline.fetch.comtrade import LICENSE as COMTRADE_LICENSE, fetch_partner_concentration
+from pipeline.fetch.unctad import LICENSE as UNCTAD_LICENSE, fetch_export_concentration
+from pipeline.fetch.migration import M49_URL, parse_m49
+from pipeline.http import fetch_text as _fetch_text
+from pipeline.transform.neighbors import land_neighbours, neighbour_fatalities
 from pipeline.fetch.worldbank import fetch_indicator
 from pipeline.http import fetch_json as _fetch_json
 from pipeline.transform.conflict import conflict_records, yearly_fatalities
 from pipeline.transform.indicators import latest_records
 from pipeline.transform.score import compute
+
+_M49: Dict[int, str] = {}
+
+
+def m49_table() -> Dict[int, str]:
+    if not _M49:
+        _M49.update(parse_m49(_fetch_text(M49_URL).data))
+    return _M49
+
 
 LICENSES = {
     config.WB_SOURCE: "CC BY 4.0",
@@ -61,7 +75,11 @@ def clean(obj: Any) -> Any:
     return obj
 
 
-def fetch_series(ind: dict, refresh: bool) -> dict:
+def fetch_series(ind: dict, refresh: bool, universe: List[str] = ()) -> dict:
+    if ind["source"] == "unctad":
+        return fetch_export_concentration(m49_table(), refresh=refresh)
+    if ind["source"] == "comtrade":
+        return fetch_partner_concentration(universe, m49_table())
     if ind["source"] == "worldbank":
         return fetch_indicator(ind["code"], refresh=refresh)
     if ind["source"] == "wgi":
@@ -78,16 +96,21 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
     for ind in config.SCORED_INDICATORS + config.CONTEXT_INDICATORS:
         if ind["source"] == "derived":
             continue  # conflict pillar: computed by gather_conflict
-        primary = fetch_series(ind, refresh)
+        primary = fetch_series(ind, refresh, universe)
         fallback = fetch_weo(ind["fallback"], refresh=refresh) if ind.get("fallback") else None
         records[ind["id"]] = latest_records(primary, universe, run_year, fallback=fallback)
+        if ind["source"] == "comtrade":  # name the top partner (ISO3 or Comtrade partner code)
+            partner = {(r["iso3"], r["year"]): r["partner"] for r in primary["rows"]}
+            for iso, rec in records[ind["id"]].items():
+                rec["detail"] = [partner.get((iso, rec["year"]), "?")]
         if ind["source"] == "wgi":  # attach the published standard error of the same year
             se = fetch_wgi(ind["code"].replace(".EST", ".SE"), refresh=refresh)
             attach_wgi_se(records[ind["id"]], se)
         for s in filter(None, [primary, fallback]):
             sources.append({"indicator": ind["id"], "code": s["code"], "source": s["source"],
                             "source_url": s["source_url"], "api_url": s["api_url"],
-                            "as_of": s["as_of"], "license": LICENSES.get(s["source"]),
+                            "as_of": s["as_of"],
+                            "license": LICENSES.get(s["source"]) or (UNCTAD_LICENSE if ind["source"] == "unctad" else COMTRADE_LICENSE if ind["source"] == "comtrade" else None),
                             "role": "fallback" if s is fallback else "primary"})
     return records, sources
 
@@ -143,8 +166,14 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
     if wars_unmatched:
         raise ValueError(f"UCDP interstate sides with no ISO3: {wars_unmatched}")
 
+    from pipeline.countries import resolve_natural_earth_iso3
+    from pipeline.fetch.naturalearth import NE_50M
+    nb = land_neighbours(_fetch_json(NE_50M).data["features"], resolve_natural_earth_iso3)
+    fat = {iso: float(summary["per_country"][iso]["fatalities"]) for iso in universe}
+    spill = neighbour_fatalities(nb, fat, universe)
     records = conflict_records(universe, summary, history, ucdp_as_of, relations, bloc_members, run_year,
-                               sanctions_as_of=sanc["sources"][0]["as_of"], trade_as_of=trade["sources"][0]["as_of"])
+                               sanctions_as_of=sanc["sources"][0]["as_of"], trade_as_of=trade["sources"][0]["as_of"],
+                               neighbours=spill, borders_source="Natural Earth 1:50m land borders")
     conflict_ctx = {iso: {**v, "source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of}
                     for iso, v in summary["per_country"].items()}
     eu = next((b for b in alliances["blocs"] if b["id"] == "EU"), None)
@@ -172,6 +201,8 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
     extra_sources = [
         {"indicator": "conflict_fatalities", "source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of,
          "license": "CC BY 4.0", "role": "primary"},
+        {"indicator": "neighbor_fatalities", "source": f"{UCDP_SOURCE} × Natural Earth 1:50m land borders",
+         "source_url": UCDP_URL, "as_of": ucdp_as_of, "license": "CC BY 4.0; Natural Earth public domain", "role": "primary"},
         *[{"indicator": "sanctions / embargoes" if "WTO" not in s["name"] else "trade_disputes",
            "source": s["name"], "source_url": s["url"], "as_of": s["as_of"], "license": s["license"],
            "role": "primary"} for s in relations_file["sources"]],
@@ -179,7 +210,7 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
          "source_url": "https://www.wikidata.org/wiki/Property:P463", "as_of": alliances["generated_at"],
          "license": "Official sites' terms; Wikidata CC0", "role": "context"},
     ]
-    return {"records": records, "conflict_ctx": conflict_ctx, "relations_file": relations_file,
+    return {"records": records, "conflict_ctx": conflict_ctx, "neighbours": {i: sorted(v) for i, v in nb.items() if i in un}, "relations_file": relations_file,
             "conflict_file": conflict_file, "alliances": alliances, "sources": extra_sources}
 
 
@@ -207,6 +238,9 @@ def assemble(un: Dict[str, str], records: Dict[str, Dict[str, dict]], scored: pd
             "indicators": indicators,
             "history": history,
             "pillars": {p: row.get(f"pillar_{p}") for p in config.PILLARS},
+            "pillars_raw": {p: row.get(f"pillar_raw_{p}") for p in config.PILLARS},
+            "subscores": {k: row.get(f"sub_{k}") for k in config.SUBSCORES},
+            "n_pillars": int(row.get("n_pillars")),
             "overall": row.get("overall"),
             "coverage": row.get("coverage"),
             "insufficient": bool(row.get("insufficient")),
@@ -265,6 +299,7 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     migration = fetch_migration(universe)
     countries = assemble(un, records, scored, regimes,
                          extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
+                                        "neighbours": conflict["neighbours"],
                                         "region": regions, "facts": facts, "migration": migration})
 
     any_regime = next(iter(regimes.values()), {})
@@ -277,6 +312,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
         "coverage_threshold": config.COVERAGE_THRESHOLD,
         "inflation_target": config.INFLATION_TARGET,
         "pillars": config.PILLARS,
+        "pillar_labels": config.PILLAR_LABELS,
+        "subscores": config.SUBSCORES,
+        "min_pillars": config.MIN_PILLARS,
+        "spillover_cap": config.SPILLOVER_CAP,
         "default_weights": config.DEFAULT_WEIGHTS,
         "scored_indicators": config.SCORED_INDICATORS,
         "context_indicators": config.CONTEXT_INDICATORS,

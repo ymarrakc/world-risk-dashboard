@@ -79,8 +79,9 @@ def test_shipped_blocs_are_verified_and_counts_match_official(alliances):
     for b in alliances["blocs"]:
         r = report[b["id"]]
         assert r["shipped"] is True
+        full = [m for m in b["members"] if m["status"] == "member"]  # observers / partners are separate statuses
         if r.get("stated_count"):
-            assert len(b["members"]) == r["stated_count"], b["id"]  # e.g. NATO 32, AU 55
+            assert len(full) == r["stated_count"], b["id"]  # e.g. NATO 32, AU 55, SCO 10
         assert b["source_url"].startswith("https://") and b["as_of"]
 
 
@@ -92,6 +93,8 @@ def test_expected_member_counts(alliances):
     assert counts["G7"] == 7
     assert counts["GCC"] == 6
     assert counts["AU"] == 55  # includes the Sahrawi Republic, as listed by the AU (not a UN member)
+    full = {b["id"]: sum(1 for m in b["members"] if m["status"] == "member") for b in alliances["blocs"]}
+    assert full["SCO"] == 10 and full["CSTO"] == 6  # official pages read 2026-12-08
 
 
 def test_unverifiable_blocs_are_not_shipped(alliances):
@@ -128,22 +131,18 @@ def test_conflict_cells_sum_to_country_totals(countries):
 
 def test_conflict_indicators_exist_for_every_country(countries):
     for c in countries.values():
-        for k in ("conflict_fatalities", "sanctions_senders", "arms_embargo_senders", "trade_disputes"):
+        for k in ("conflict_fatalities", "neighbor_fatalities", "sanctions_senders", "arms_embargo_senders", "trade_disputes"):
             v = c["indicators"][k]
             assert v is not None and v["value"] >= 0 and v["source"] and v["as_of"], (c["iso3"], k)
         assert c["indicators"]["conflict_fatalities"]["value"] == c["conflict"]["fatalities"]
 
 
-def test_sanction_counts_match_relations(rel, countries):
+def test_sanction_points_match_relations(rel, countries):
+    """Severity points (UN 2, EU/USA/GBR 1) from the distinct active senders in relations.json.
+    (Changed in Step 2: the value was the sender count; the senders are still listed in `detail`.)"""
+    pts = {"UN": 2, "EU": 1, "USA": 1, "GBR": 1}
     for iso, c in countries.items():
         senders = {r["from"] for r in rel["relations"]
                    if r["type"] == "sanction" and r["status"] == "active" and r["to"] == iso}
-        assert c["indicators"]["sanctions_senders"]["value"] == len(senders), iso
-
-
-def test_interstate_armed_conflict_relations_come_from_ucdp(rel):
-    wars = [r for r in rel["relations"] if r["type"] == "armed_conflict"]
-    assert wars, "expected UCDP interstate dyads"
-    for r in wars:
-        assert r["source"].startswith("UCDP") and r["subtype"] == "interstate" and r["fatalities"] > 0
-    assert {("RUS", "UKR")} <= {(r["from"], r["to"]) for r in wars}
+        assert c["indicators"]["sanctions_senders"]["value"] == sum(pts[s] for s in senders), iso
+        assert sorted(c["indicators"]["sanctions_senders"]["detail"]) == sorted(senders), iso

@@ -1,0 +1,78 @@
+{
+ "_readme": "Bilateral/plurilateral defence treaties, added only when the treaty text could be read from an official or primary-source page. Each record: parties (ISO3), official title, signed/in force dates, clause type with article and a verbatim quote, status as stated in the text, source URL and the date read.",
+ "treaties": [
+  {
+   "id": "US-KOR-1953",
+   "parties": [
+    "USA",
+    "KOR"
+   ],
+   "title": "Mutual Defense Treaty Between the United States and the Republic of Korea",
+   "signed": "1953-10-01",
+   "in_force": "1954-11-17",
+   "clause_type": "mutual defence (act to meet the common danger)",
+   "article": "Article III",
+   "quote": "Each Party recognizes that an armed attack in the Pacific area on either of the Parties ... would be dangerous to its own peace and safety and declares that it would act to meet the common danger in accordance with its constitutional processes.",
+   "status": "Article VI: 'This Treaty shall remain in force indefinitely. Either Party may terminate it one year after notice has been given to the other Party.' No termination is recorded on the source page.",
+   "source": "Yale Law School Avalon Project (text reprinted from US State Department, American Foreign Policy 1950–1955)",
+   "source_url": "https://avalon.law.yale.edu/20th_century/kor001.asp",
+   "as_of": "2026-12-08"
+  },
+  {
+   "id": "US-PHL-1951",
+   "parties": [
+    "USA",
+    "PHL"
+   ],
+   "title": "Mutual Defense Treaty Between the United States and the Republic of the Philippines",
+   "signed": "1951-08-30",
+   "in_force": "1952-08-27",
+   "clause_type": "mutual defence (act to meet the common dangers)",
+   "article": "Article IV",
+   "quote": "Each Party recognizes that an armed attack in the Pacific Area on either of the Parties would be dangerous to its own peace and safety and declares that it would act to meet the common dangers in accordance with its constitutional processes.",
+   "status": "Article VIII: 'This Treaty shall remain in force indefinitely. Either Party may terminate it one year after notice has been given to the other Party.' No termination is recorded on the source page.",
+   "source": "Yale Law School Avalon Project (text reprinted from US State Department, American Foreign Policy 1950–1955)",
+   "source_url": "https://avalon.law.yale.edu/20th_century/phil001.asp",
+   "as_of": "2026-12-08"
+  },
+  {
+   "id": "ANZUS-1951",
+   "parties": [
+    "AUS",
+    "USA"
+   ],
+   "title": "Security Treaty Between the United States, Australia, and New Zealand (ANZUS)",
+   "signed": "1951-09-01",
+   "in_force": "1952-04-29",
+   "clause_type": "mutual defence (act to meet the common danger)",
+   "article": "Article IV",
+   "quote": "Each Party recognizes that an armed attack in the Pacific Area on any of the Parties would be dangerous to its own peace and safety and declares that it would act to meet the common danger in accordance with its constitutional processes.",
+   "status": "Article X: 'This Treaty shall remain in force indefinitely.' Shown for Australia and the United States only: New Zealand's current standing under ANZUS could not be verified from a primary source, so it is not shown.",
+   "source": "Yale Law School Avalon Project (text reprinted from US State Department, American Foreign Policy 1950–1955)",
+   "source_url": "https://avalon.law.yale.edu/20th_century/usmu002.asp",
+   "as_of": "2026-12-08"
+  }
+ ],
+ "not_added": [
+  {
+   "pair": "China–Russia",
+   "title": "Treaty of Good-Neighbourliness and Friendly Cooperation (2001)",
+   "reason": "kremlin.ru and fmprc.gov.cn pages timed out or redirected to an index on 2026-12-08; text not verified"
+  },
+  {
+   "pair": "Russia–DPRK",
+   "title": "Treaty on Comprehensive Strategic Partnership (2024)",
+   "reason": "kremlin.ru text and entry-into-force pages timed out / 404 on 2026-12-08"
+  },
+  {
+   "pair": "China–DPRK",
+   "title": "Treaty of Friendship, Co-operation and Mutual Assistance (1961)",
+   "reason": "no reachable primary text (Wilson Center archive DNS failure; Chinese MFA redirect)"
+  },
+  {
+   "pair": "US–Japan",
+   "title": "Treaty of Mutual Cooperation and Security (1960)",
+   "reason": "mofa.go.jp returned HTTP 403 to automated clients"
+  }
+ ]
+}

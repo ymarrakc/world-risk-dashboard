@@ -20,7 +20,7 @@ import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
 import { scoreAll } from './score'
-import type { Admin1File, Dataset, RegionFeature, Weights } from './types'
+import type { Admin1File, Dataset, PillarId, RegionFeature, Weights } from './types'
 
 const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
 const TWEEN_MS = 650
@@ -375,7 +375,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
-  const conflictAvailable = countries.some((c) => c.pillars.conflict !== null)
+  const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (
     <div className="app">
@@ -432,7 +432,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div className="sidebar">
         {legendCard}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
-          conflictAvailable={conflictAvailable} onAbout={() => setShowAbout(true)} />
+          labels={pillarLabels} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
       </div>
 
