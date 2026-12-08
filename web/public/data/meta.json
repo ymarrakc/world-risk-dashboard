@@ -1360,6 +1360,22 @@
    "role": "context"
   },
   {
+   "indicator": "energy mix",
+   "source": "Our World in Data, energy dataset (Energy Institute Statistical Review; Ember)",
+   "source_url": "https://github.com/owid/energy-data",
+   "as_of": "2026-12-08",
+   "license": "CC BY 4.0 (OWID); underlying Energy Institute / Ember data credited",
+   "role": "context"
+  },
+  {
+   "indicator": "energy sites",
+   "source": "WRI Global Power Plant Database v1.3",
+   "source_url": "https://datasets.wri.org/dataset/globalpowerplantdatabase",
+   "as_of": "2021-06-02",
+   "license": "CC BY 4.0",
+   "role": "map"
+  },
+  {
    "indicator": "disputed areas",
    "source": "Natural Earth 1:10m admin-0 disputed areas (public domain)",
    "source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-breakaway-disputed-areas/",
@@ -1685,7 +1701,7 @@
   "countries": 193,
   "scored": 191,
   "insufficient": 2,
-  "stale_values": 1201,
+  "stale_values": 1202,
   "fallback_values": 20
  }
 }

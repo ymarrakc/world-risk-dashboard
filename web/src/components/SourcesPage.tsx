@@ -49,6 +49,8 @@ export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'allianc
     row('treaties', 'Treaty partners (defence treaties)', 'treaties', 'Only treaties whose text was read from a primary source; see data/curated/treaties.json'),
     row('exports', 'Main exports (HS chapters)', 'main exports', 'Top 5 HS chapters, % of goods exports; UN Comtrade'),
     row('geometry', 'Country shapes', 'geometry', 'Natural Earth 110m; Morocco clipped at 27°40′N'),
+    row('energy', 'Energy mix', 'energy mix', 'Primary energy and electricity shares by source; context only'),
+    row('energy_sites', 'Energy sites (power plants)', 'energy sites', 'Top 300 plants per country by capacity; outliers outside the country not plotted'),
     row('disputed', 'Disputed areas overlay', 'disputed areas', 'Western Sahara, Somaliland, Palestinian territories, Kashmir region, Crimea, Northern Cyprus; UN-member borders unchanged'),
     row('regions', 'Sub-national regions and cities', 'admin1 regions + cities', 'Natural Earth admin-1 10m and populated places'),
     row('regional_density', 'Regional population density (US, Canada)', 'regional population density (USA)',

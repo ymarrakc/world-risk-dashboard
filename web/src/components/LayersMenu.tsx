@@ -13,6 +13,9 @@ interface Props {
   disputedAvailable?: boolean
   showDisputed?: boolean
   setShowDisputed?: (v: boolean) => void
+  countrySelected?: boolean
+  showEnergy?: boolean
+  setShowEnergy?: (v: boolean) => void
 }
 
 /** "Layers" dropdown: bloc highlight, conflict events, rotation (kept out of the default screen). */
@@ -25,7 +28,7 @@ export default function LayersMenu(p: Props) {
     document.addEventListener('mousedown', on)
     return () => document.removeEventListener('mousedown', on)
   }, [open])
-  const active = (p.blocId ? 1 : 0) + (p.showConflict ? 1 : 0) + (p.showDisputed ? 1 : 0)
+  const active = (p.blocId ? 1 : 0) + (p.showConflict ? 1 : 0) + (p.showDisputed ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0)
   return (
     <div className="layers" ref={ref}>
       <button className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
@@ -45,6 +48,10 @@ export default function LayersMenu(p: Props) {
           )}
           {p.disputedAvailable && (
             <label className="toggle"><input type="checkbox" checked={!!p.showDisputed} onChange={(e) => p.setShowDisputed?.(e.target.checked)} /> Disputed areas (hatched)</label>
+          )}
+          {p.setShowEnergy && (
+            <label className={`toggle ${p.countrySelected ? '' : 'muted'}`} title={p.countrySelected ? '' : 'Select a country first (country view only)'}>
+              <input type="checkbox" disabled={!p.countrySelected} checked={!!p.showEnergy && !!p.countrySelected} onChange={(e) => p.setShowEnergy?.(e.target.checked)} /> Energy sites (country view)</label>
           )}
           <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
         </div>

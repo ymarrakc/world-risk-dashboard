@@ -12,6 +12,7 @@ import type {
 } from '../types'
 import Info from './Info'
 import { CurrencyLine, ProfileBody } from './ProfileSections'
+import EnergySection from './EnergySection'
 import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
 
@@ -450,6 +451,7 @@ export default function CountryPanel(p: Props) {
                 <Section title="Economic profile" summary="exports, sectors, resources, military spending">
                   <ProfileBody c={c} defs={factDefs} />
                 </Section>
+                <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}

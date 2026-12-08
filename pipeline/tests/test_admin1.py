@@ -156,3 +156,36 @@ def test_disputed_overlay_has_the_listed_areas_with_attribution():
         assert p["note"].startswith("Natural Earth classifies")
     ws = [f for f in d["features"] if f["properties"]["group"] == "Western Sahara"][0]["properties"]
     assert "Non-Self-Governing" in ws["un_note"]
+
+
+# ---------- final iteration, phase 5: energy ----------
+
+def test_energy_sites_are_valid_capped_and_attributed():
+    import math
+    idx = json.loads((OUTPUT_DIR / "energy_sites" / "index.json").read_text(encoding="utf-8"))
+    assert idx["license"] == "CC BY 4.0" and idx["year"] == 2021
+    assert len(idx["countries"]) > 100
+    for iso in idx["countries"]:
+        d = json.loads((OUTPUT_DIR / "energy_sites" / f"{iso}.json").read_text(encoding="utf-8"))
+        assert d["source"] and d["year"] and d["license"] and d["shown"] <= 300 and d["shown"] <= d["total"]
+        caps = [s["capacity_mw"] for s in d["sites"]]
+        assert all(c >= 0 for c in caps) and caps == sorted(caps, reverse=True)
+        for s in d["sites"]:
+            assert -90 <= s["lat"] <= 90 and -180 <= s["lng"] <= 180 and math.isfinite(s["lat"])
+
+
+def test_sites_outside_their_country_are_not_plotted():
+    from pipeline.fetch.energy import valid_site
+    box = (-10.0, 35.0, 5.0, 44.0)  # roughly Spain
+    assert valid_site(40.4, -3.7, box) and not valid_site(48.8, 2.3, box) and not valid_site(None, 2, box)
+    assert not valid_site(float("nan"), 0, box) and not valid_site(95, 0, box)
+
+
+def test_energy_mix_shares_are_percentages_with_year(countries):
+    have = [c for c in countries if c.get("energy")]
+    assert len(have) > 60
+    for c in have:
+        for k in ("primary", "electricity"):
+            m = c["energy"][k]
+            if m:
+                assert 1965 <= m["year"] <= 2025 and all(0 < v <= 100.5 for v in m["shares"].values()), c["iso3"]

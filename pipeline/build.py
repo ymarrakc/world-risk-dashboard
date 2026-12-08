@@ -24,6 +24,7 @@ from pipeline.countries import load_un_members, un_members_meta
 from pipeline.fetch.admin1 import build_admin1
 from pipeline.fetch.alliances import fetch_alliances
 from pipeline.fetch.density import fetch_density
+from pipeline.fetch.energy import GPPD_PAGE, GPPD_SOURCE, OWID_PAGE, OWID_SOURCE, energy_mix, fetch_energy_sites
 from pipeline.fetch.disputed import SOURCE as DISPUTED_SOURCE, PAGE as DISPUTED_PAGE, fetch_disputed
 from pipeline.fetch.facts import fetch_facts
 from pipeline.fetch.migration import LICENSE as DESA_LICENSE, PAGE as DESA_PAGE, SOURCE as DESA_SOURCE, fetch_migration
@@ -302,12 +303,16 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching key facts (Wikidata) and migration (UN DESA) ...")
     facts = fetch_facts(universe)
     migration = fetch_migration(universe)
-    exports = load_exports()  # filled by `python -m pipeline.fetch.exports` (slow, rate-limited; run separately)
+    exports = load_exports()
+    print("Energy mix (OWID) and power plants (WRI GPPD) ...")
+    energy = energy_mix(universe)
+    from pipeline.fetch.naturalearth import NE_50M
+    fetch_energy_sites(un, _fetch_json(NE_50M).data, output_dir / "energy_sites", today.isoformat())  # filled by `python -m pipeline.fetch.exports` (slow, rate-limited; run separately)
     countries = assemble(un, records, scored, regimes,
                          extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
                                         "neighbours": conflict["neighbours"],
                                         "region": regions, "facts": facts, "migration": migration,
-                                        "exports": exports})
+                                        "exports": exports, "energy": energy})
 
     any_regime = next(iter(regimes.values()), {})
     meta = {
@@ -338,6 +343,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "source_url": "https://www.wikidata.org/", "as_of": today.isoformat(), "license": "CC0", "role": "context"},
             {"indicator": "migration (emigrants / immigrants)", "source": DESA_SOURCE, "source_url": DESA_PAGE,
              "as_of": next(iter(migration.values()))["as_of"], "license": DESA_LICENSE, "role": "context"},
+            {"indicator": "energy mix", "source": OWID_SOURCE, "source_url": OWID_PAGE, "as_of": today.isoformat(),
+             "license": "CC BY 4.0 (OWID); underlying Energy Institute / Ember data credited", "role": "context"},
+            {"indicator": "energy sites", "source": GPPD_SOURCE, "source_url": GPPD_PAGE, "as_of": "2021-06-02",
+             "license": "CC BY 4.0", "role": "map"},
             {"indicator": "disputed areas", "source": DISPUTED_SOURCE, "source_url": DISPUTED_PAGE,
              "as_of": today.isoformat(), "license": "Public domain", "role": "map"},
             {"indicator": "main exports", "source": EXPORTS_SOURCE, "source_url": EXPORTS_PAGE,

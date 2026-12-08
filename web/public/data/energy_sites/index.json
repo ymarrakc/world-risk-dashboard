@@ -1,0 +1,814 @@
+{
+ "source": "WRI Global Power Plant Database v1.3",
+ "source_url": "https://datasets.wri.org/dataset/globalpowerplantdatabase",
+ "license": "CC BY 4.0",
+ "year": 2021,
+ "as_of": "2026-12-08",
+ "countries": {
+  "AFG": {
+   "total": 9,
+   "shown": 9,
+   "outliers": 0
+  },
+  "AGO": {
+   "total": 14,
+   "shown": 14,
+   "outliers": 0
+  },
+  "ALB": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "ARE": {
+   "total": 30,
+   "shown": 30,
+   "outliers": 0
+  },
+  "ARG": {
+   "total": 236,
+   "shown": 236,
+   "outliers": 0
+  },
+  "ARM": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "AUS": {
+   "total": 0,
+   "shown": 0,
+   "outliers": 486
+  },
+  "AUT": {
+   "total": 102,
+   "shown": 102,
+   "outliers": 1
+  },
+  "AZE": {
+   "total": 14,
+   "shown": 14,
+   "outliers": 0
+  },
+  "BDI": {
+   "total": 4,
+   "shown": 4,
+   "outliers": 0
+  },
+  "BEL": {
+   "total": 69,
+   "shown": 69,
+   "outliers": 0
+  },
+  "BEN": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "BFA": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "BGD": {
+   "total": 56,
+   "shown": 56,
+   "outliers": 1
+  },
+  "BGR": {
+   "total": 43,
+   "shown": 43,
+   "outliers": 0
+  },
+  "BHR": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "BIH": {
+   "total": 20,
+   "shown": 20,
+   "outliers": 0
+  },
+  "BLR": {
+   "total": 24,
+   "shown": 24,
+   "outliers": 0
+  },
+  "BOL": {
+   "total": 26,
+   "shown": 26,
+   "outliers": 0
+  },
+  "BRA": {
+   "total": 2360,
+   "shown": 300,
+   "outliers": 0
+  },
+  "BRN": {
+   "total": 4,
+   "shown": 4,
+   "outliers": 0
+  },
+  "BTN": {
+   "total": 5,
+   "shown": 5,
+   "outliers": 0
+  },
+  "BWA": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "CAF": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "CAN": {
+   "total": 1159,
+   "shown": 300,
+   "outliers": 0
+  },
+  "CHE": {
+   "total": 168,
+   "shown": 168,
+   "outliers": 0
+  },
+  "CHL": {
+   "total": 315,
+   "shown": 300,
+   "outliers": 0
+  },
+  "CHN": {
+   "total": 4235,
+   "shown": 300,
+   "outliers": 0
+  },
+  "CIV": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "CMR": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "COD": {
+   "total": 15,
+   "shown": 15,
+   "outliers": 0
+  },
+  "COG": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "COL": {
+   "total": 25,
+   "shown": 25,
+   "outliers": 0
+  },
+  "CPV": {
+   "total": 4,
+   "shown": 4,
+   "outliers": 0
+  },
+  "CRI": {
+   "total": 27,
+   "shown": 27,
+   "outliers": 0
+  },
+  "CUB": {
+   "total": 14,
+   "shown": 14,
+   "outliers": 0
+  },
+  "CYP": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "CZE": {
+   "total": 462,
+   "shown": 300,
+   "outliers": 0
+  },
+  "DEU": {
+   "total": 1309,
+   "shown": 300,
+   "outliers": 0
+  },
+  "DJI": {
+   "total": 1,
+   "shown": 1,
+   "outliers": 0
+  },
+  "DNK": {
+   "total": 46,
+   "shown": 46,
+   "outliers": 1
+  },
+  "DOM": {
+   "total": 15,
+   "shown": 15,
+   "outliers": 0
+  },
+  "DZA": {
+   "total": 59,
+   "shown": 59,
+   "outliers": 0
+  },
+  "ECU": {
+   "total": 22,
+   "shown": 22,
+   "outliers": 0
+  },
+  "EGY": {
+   "total": 62,
+   "shown": 62,
+   "outliers": 0
+  },
+  "ERI": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "ESP": {
+   "total": 825,
+   "shown": 300,
+   "outliers": 4
+  },
+  "EST": {
+   "total": 17,
+   "shown": 17,
+   "outliers": 0
+  },
+  "ETH": {
+   "total": 13,
+   "shown": 13,
+   "outliers": 0
+  },
+  "FIN": {
+   "total": 185,
+   "shown": 185,
+   "outliers": 0
+  },
+  "FJI": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "FRA": {
+   "total": 2155,
+   "shown": 300,
+   "outliers": 0
+  },
+  "GAB": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "GBR": {
+   "total": 2750,
+   "shown": 300,
+   "outliers": 1
+  },
+  "GEO": {
+   "total": 19,
+   "shown": 19,
+   "outliers": 0
+  },
+  "GHA": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "GIN": {
+   "total": 9,
+   "shown": 9,
+   "outliers": 0
+  },
+  "GMB": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "GNB": {
+   "total": 1,
+   "shown": 1,
+   "outliers": 0
+  },
+  "GNQ": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "GRC": {
+   "total": 90,
+   "shown": 90,
+   "outliers": 0
+  },
+  "GTM": {
+   "total": 76,
+   "shown": 76,
+   "outliers": 0
+  },
+  "GUY": {
+   "total": 5,
+   "shown": 5,
+   "outliers": 0
+  },
+  "HND": {
+   "total": 40,
+   "shown": 40,
+   "outliers": 0
+  },
+  "HRV": {
+   "total": 24,
+   "shown": 24,
+   "outliers": 0
+  },
+  "HUN": {
+   "total": 18,
+   "shown": 18,
+   "outliers": 0
+  },
+  "IDN": {
+   "total": 178,
+   "shown": 178,
+   "outliers": 0
+  },
+  "IND": {
+   "total": 1589,
+   "shown": 300,
+   "outliers": 0
+  },
+  "IRL": {
+   "total": 59,
+   "shown": 59,
+   "outliers": 0
+  },
+  "IRN": {
+   "total": 107,
+   "shown": 107,
+   "outliers": 0
+  },
+  "IRQ": {
+   "total": 28,
+   "shown": 28,
+   "outliers": 0
+  },
+  "ISL": {
+   "total": 20,
+   "shown": 20,
+   "outliers": 0
+  },
+  "ISR": {
+   "total": 59,
+   "shown": 59,
+   "outliers": 0
+  },
+  "ITA": {
+   "total": 396,
+   "shown": 300,
+   "outliers": 0
+  },
+  "JAM": {
+   "total": 10,
+   "shown": 10,
+   "outliers": 0
+  },
+  "JOR": {
+   "total": 33,
+   "shown": 33,
+   "outliers": 0
+  },
+  "JPN": {
+   "total": 522,
+   "shown": 300,
+   "outliers": 0
+  },
+  "KAZ": {
+   "total": 33,
+   "shown": 33,
+   "outliers": 0
+  },
+  "KEN": {
+   "total": 23,
+   "shown": 23,
+   "outliers": 0
+  },
+  "KGZ": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "KHM": {
+   "total": 16,
+   "shown": 16,
+   "outliers": 0
+  },
+  "KOR": {
+   "total": 132,
+   "shown": 132,
+   "outliers": 0
+  },
+  "KWT": {
+   "total": 9,
+   "shown": 9,
+   "outliers": 0
+  },
+  "LAO": {
+   "total": 20,
+   "shown": 20,
+   "outliers": 0
+  },
+  "LBN": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "LBR": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "LBY": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "LCA": {
+   "total": 1,
+   "shown": 1,
+   "outliers": 0
+  },
+  "LKA": {
+   "total": 48,
+   "shown": 48,
+   "outliers": 0
+  },
+  "LSO": {
+   "total": 1,
+   "shown": 1,
+   "outliers": 0
+  },
+  "LTU": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "LUX": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  },
+  "LVA": {
+   "total": 5,
+   "shown": 5,
+   "outliers": 0
+  },
+  "MAR": {
+   "total": 45,
+   "shown": 45,
+   "outliers": 0
+  },
+  "MDA": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "MDG": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "MEX": {
+   "total": 277,
+   "shown": 277,
+   "outliers": 0
+  },
+  "MKD": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "MLI": {
+   "total": 4,
+   "shown": 4,
+   "outliers": 0
+  },
+  "MMR": {
+   "total": 33,
+   "shown": 33,
+   "outliers": 2
+  },
+  "MNE": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "MNG": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "MOZ": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "MRT": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "MUS": {
+   "total": 23,
+   "shown": 23,
+   "outliers": 0
+  },
+  "MWI": {
+   "total": 5,
+   "shown": 5,
+   "outliers": 0
+  },
+  "MYS": {
+   "total": 55,
+   "shown": 55,
+   "outliers": 0
+  },
+  "NAM": {
+   "total": 13,
+   "shown": 13,
+   "outliers": 0
+  },
+  "NER": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "NGA": {
+   "total": 13,
+   "shown": 13,
+   "outliers": 0
+  },
+  "NIC": {
+   "total": 16,
+   "shown": 16,
+   "outliers": 0
+  },
+  "NLD": {
+   "total": 70,
+   "shown": 70,
+   "outliers": 1
+  },
+  "NOR": {
+   "total": 306,
+   "shown": 300,
+   "outliers": 0
+  },
+  "NPL": {
+   "total": 14,
+   "shown": 14,
+   "outliers": 0
+  },
+  "NZL": {
+   "total": 43,
+   "shown": 43,
+   "outliers": 0
+  },
+  "OMN": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "PAK": {
+   "total": 62,
+   "shown": 62,
+   "outliers": 0
+  },
+  "PAN": {
+   "total": 17,
+   "shown": 17,
+   "outliers": 0
+  },
+  "PER": {
+   "total": 32,
+   "shown": 32,
+   "outliers": 0
+  },
+  "PHL": {
+   "total": 123,
+   "shown": 123,
+   "outliers": 0
+  },
+  "PNG": {
+   "total": 15,
+   "shown": 15,
+   "outliers": 0
+  },
+  "POL": {
+   "total": 189,
+   "shown": 189,
+   "outliers": 0
+  },
+  "PRK": {
+   "total": 31,
+   "shown": 31,
+   "outliers": 0
+  },
+  "PRT": {
+   "total": 469,
+   "shown": 300,
+   "outliers": 0
+  },
+  "PRY": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "QAT": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "ROU": {
+   "total": 68,
+   "shown": 68,
+   "outliers": 0
+  },
+  "RUS": {
+   "total": 545,
+   "shown": 300,
+   "outliers": 0
+  },
+  "RWA": {
+   "total": 11,
+   "shown": 11,
+   "outliers": 0
+  },
+  "SAU": {
+   "total": 90,
+   "shown": 90,
+   "outliers": 0
+  },
+  "SDN": {
+   "total": 18,
+   "shown": 18,
+   "outliers": 1
+  },
+  "SEN": {
+   "total": 9,
+   "shown": 9,
+   "outliers": 1
+  },
+  "SGP": {
+   "total": 14,
+   "shown": 14,
+   "outliers": 0
+  },
+  "SLE": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "SLV": {
+   "total": 16,
+   "shown": 16,
+   "outliers": 0
+  },
+  "SRB": {
+   "total": 12,
+   "shown": 12,
+   "outliers": 0
+  },
+  "SUR": {
+   "total": 1,
+   "shown": 1,
+   "outliers": 0
+  },
+  "SVK": {
+   "total": 30,
+   "shown": 30,
+   "outliers": 0
+  },
+  "SVN": {
+   "total": 8,
+   "shown": 8,
+   "outliers": 0
+  },
+  "SWE": {
+   "total": 168,
+   "shown": 168,
+   "outliers": 0
+  },
+  "SWZ": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "SYR": {
+   "total": 18,
+   "shown": 18,
+   "outliers": 0
+  },
+  "TGO": {
+   "total": 3,
+   "shown": 3,
+   "outliers": 0
+  },
+  "THA": {
+   "total": 196,
+   "shown": 196,
+   "outliers": 0
+  },
+  "TJK": {
+   "total": 10,
+   "shown": 10,
+   "outliers": 0
+  },
+  "TKM": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "TTO": {
+   "total": 6,
+   "shown": 6,
+   "outliers": 0
+  },
+  "TUN": {
+   "total": 27,
+   "shown": 27,
+   "outliers": 0
+  },
+  "TUR": {
+   "total": 163,
+   "shown": 163,
+   "outliers": 0
+  },
+  "TZA": {
+   "total": 11,
+   "shown": 11,
+   "outliers": 0
+  },
+  "UGA": {
+   "total": 11,
+   "shown": 11,
+   "outliers": 0
+  },
+  "UKR": {
+   "total": 64,
+   "shown": 64,
+   "outliers": 0
+  },
+  "URY": {
+   "total": 73,
+   "shown": 73,
+   "outliers": 0
+  },
+  "USA": {
+   "total": 9791,
+   "shown": 300,
+   "outliers": 42
+  },
+  "UZB": {
+   "total": 16,
+   "shown": 16,
+   "outliers": 0
+  },
+  "VEN": {
+   "total": 43,
+   "shown": 43,
+   "outliers": 0
+  },
+  "VNM": {
+   "total": 236,
+   "shown": 236,
+   "outliers": 0
+  },
+  "YEM": {
+   "total": 7,
+   "shown": 7,
+   "outliers": 0
+  },
+  "ZAF": {
+   "total": 104,
+   "shown": 104,
+   "outliers": 0
+  },
+  "ZMB": {
+   "total": 15,
+   "shown": 15,
+   "outliers": 0
+  },
+  "ZWE": {
+   "total": 2,
+   "shown": 2,
+   "outliers": 0
+  }
+ }
+}

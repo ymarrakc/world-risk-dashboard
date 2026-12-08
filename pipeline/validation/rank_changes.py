@@ -31,7 +31,7 @@ def compute(old: Dict[str, dict], new: List[dict], top: int = TOP) -> dict:
                      "change": int(o["rank"]) - risk_pos,  # + = moved toward the riskiest end
                      "pillars": {k: (round(v, 1) if v is not None else None) for k, v in c["pillars"].items()},
                      "subscores": {k: (round(v, 1) if v is not None else None) for k, v in c["subscores"].items()}})
-    rows.sort(key=lambda r: -abs(r["change"]))
+    rows.sort(key=lambda r: (-abs(r["change"]), r["iso3"]))  # stable order for ties
     newly_insufficient = sorted(c["iso3"] for c in new if c["insufficient"] and not old.get(c["iso3"], {}).get("insufficient"))
     no_longer = sorted(c["iso3"] for c in new if not c["insufficient"] and old.get(c["iso3"], {}).get("insufficient"))
     import statistics

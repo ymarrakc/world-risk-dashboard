@@ -79,6 +79,8 @@ export function buildMeasures(meta: Meta): Measure[] {
   const groupOf = (p: PillarId) => label(p)
   for (const def of meta.scored_indicators) out.push(indicatorMeasure(def, groupOf(def.pillar!), true, meta.inflation_target))
   for (const def of meta.context_indicators) out.push(indicatorMeasure(def, 'Context', false, meta.inflation_target))
+  const ei = meta.scored_indicators.find((d) => d.id === 'energy_imports')
+  if (ei) out.push({ ...indicatorMeasure(ei, 'Energy', true, meta.inflation_target), id: 'energy_import_dependence', label: 'Energy import dependence' })
   if (meta.context_indicators.some((d) => d.id === 'fx_rate')) {
     out.push({
       id: 'fx_change_5y', label: 'Currency change vs USD (5-year)', group: 'Context', unit: '%', kind: 'raw', ramp: 'risk_reversed',

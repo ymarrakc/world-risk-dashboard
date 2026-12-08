@@ -52,6 +52,7 @@ export interface Country {
   facts?: ({ capital: string[]; languages: string[]; currency: string[]; languages_scope?: string } & Provenance) | null
   migration?: Migration | null
   exports?: ({ year: number; total_usd: number; items: { hs: string; name: string; share: number }[] } & Provenance) | null
+  energy?: ({ primary: { year: number; shares: Record<string, number> } | null; electricity: { year: number; shares: Record<string, number> } | null; license: string } & Provenance) | null
 }
 
 export interface MigrationLink { name: string; iso3: string | null; value: number }

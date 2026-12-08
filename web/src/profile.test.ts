@@ -84,3 +84,25 @@ describe('currency-strength rank (12 months)', () => {
     for (const x of own) expect(x.rank).toBeLessThanOrEqual(x.n)
   })
 })
+
+describe('energy (final iteration, phase 5)', () => {
+  it('layer off = no markers; on = capped, colored by fuel, sized by capacity', async () => {
+    const { energyPoints, siteRadius, fuelColor } = await import('./energy')
+    const f = JSON.parse(readFileSync(join(DATA, 'energy_sites', 'USA.json'), 'utf8'))
+    expect(energyPoints(false, f)).toEqual([])
+    expect(energyPoints(true, null)).toEqual([])
+    const pts = energyPoints(true, f)
+    expect(pts.length).toBe(f.shown); expect(pts.length).toBeLessThanOrEqual(300)
+    expect(f.total).toBeGreaterThan(300)                   // "showing top 300 of N"
+    for (const p of pts) { expect(p.capacity_mw).toBeGreaterThanOrEqual(0); expect(p.radius).toBe(siteRadius(p.capacity_mw)) }
+    expect(fuelColor('Coal')).not.toBe(fuelColor('Gas'))
+    expect(siteRadius(4000)).toBeGreaterThan(siteRadius(10))
+  })
+
+  it('the energy section renders the mix with year and the import-dependence row', async () => {
+    const { default: EnergySection } = await import('./components/EnergySection')
+    const html = renderToStaticMarkup(createElement(EnergySection, { c: by('DEU'), countries, peer: null, importsDef: meta.scored_indicators.find((d) => d.id === 'energy_imports') }))
+    expect(html).toMatch(/Primary energy.*\(\d{4}, % share\)/)
+    expect(html).toContain('Energy imports')
+  })
+})

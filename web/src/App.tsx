@@ -19,6 +19,7 @@ import {
 import { dirLabel, KIND_LABEL, relationView } from './relations'
 import { overlayPaths } from './hatch'
 import { focusColor } from './focusMode'
+import { energyPoints, FUEL_COLORS, type EnergySitesFile } from './energy'
 import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
@@ -77,6 +78,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showDisputed, setShowDisputed] = useState(() => (params.get('layers') ?? '').includes('disputed'))
+  const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
+  const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
   const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
   const manualMode = useRef(false)
@@ -350,6 +353,21 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // ---------- disputed-areas overlay (off by default) ----------
   const disputedPaths = useMemo(() => (showDisputed && ds.disputed ? overlayPaths(ds.disputed.features) : []), [showDisputed, ds.disputed])
 
+  // ---------- energy sites (off by default; country view only) ----------
+  useEffect(() => {
+    setEnergyFile(null)
+    if (!showEnergy || !selected) return
+    const ac = new AbortController()
+    fetch(`${import.meta.env.BASE_URL}data/energy_sites/${selected}.json`, { signal: ac.signal })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (!ac.signal.aborted) setEnergyFile(d) }).catch(() => {})
+    return () => ac.abort()
+  }, [showEnergy, selected])
+  const energyPts = useMemo<PointDatum[]>(() => energyPoints(showEnergy && !!selected, energyFile).map((s) => ({
+    kind: 'conflict' as const, lat: s.lat, lng: s.lng, iso3: selected ?? '', color: s.color, radius: s.radius,
+    altitude: 0.02 + Math.min(0.05, s.capacity_mw / 60000),
+    label: `<div class="tip"><b>${escapeHtml(s.name)}</b><div>${escapeHtml(s.fuel)} · ${s.capacity_mw.toLocaleString('en-US')} MW</div><div class="tip-muted">Status: operating (per GPPD) · ${energyFile ? escapeHtml(energyFile.source) + ', ' + energyFile.year : ''}</div></div>`,
+  })), [showEnergy, selected, energyFile])
+
   // ---------- conflict events layer ----------
   const conflictPoints = useMemo<PointDatum[]>(() => {
     if (!showConflict || !ds.conflict) return []
@@ -362,6 +380,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [showConflict, ds.conflict, nameOf])
 
   const stopRotate = useCallback(() => setAutoRotate(false), [])
+  const allPoints = useMemo(() => (energyPts.length ? [...conflictPoints, ...energyPts] : conflictPoints), [conflictPoints, energyPts])
   const onSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const q = search.trim().toLowerCase()
@@ -406,16 +425,24 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <p key={g}><b>{g}:</b> {p.note}{p.un_note ? ` ${p.un_note}` : ''}</p>))}
         <p className="muted">Source: {ds.disputed.source}, as of {ds.disputed.as_of}.</p></Info></div>
   ) : null
+  const energyRow = showEnergy && selected && energyFile ? (
+    <div className="legend-sub energy-legend">
+      {Object.entries(FUEL_COLORS).map(([f, col]) => <span key={f}><i className="dot" style={{ background: col }} />{f}</span>)}
+      <span className="muted">showing top {energyFile.shown} of {energyFile.total} plants</span>
+      <Info label="energy sites" sourceId="energy_sites"><p>Power plants from the {energyFile.source} ({energyFile.year}, {energyFile.license}), sized by capacity, colored by primary fuel. At most 300 per country; plants with coordinates outside the country are not plotted ({energyFile.outliers} here).</p>
+        <p>Oil and gas fields and coal mines (Global Energy Monitor) are not shown: GEM downloads require registration.</p></Info>
+    </div>
+  ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
   const legendCard = relationsOn && relView && selectedCountry ? (
     <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf}>{modeRow}</RelationsLegend>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
-    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{modeRow}{conflictRow}</RegionCard>
+    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{modeRow}{conflictRow}{energyRow}</RegionCard>
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
-      {modeRow}{conflictRow}{disputedRow}
+      {modeRow}{conflictRow}{disputedRow}{energyRow}
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
@@ -438,7 +465,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         colorOf={colorOf}
         altitudeOf={altitudeOf}
         labelOf={labelOf}
-        extraPoints={conflictPoints}
+        extraPoints={allPoints}
         onAltitude={onAltitude}
         onHover={setHovered}
         onSelect={select}
@@ -472,7 +499,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <LayersMenu blocs={ds.alliances?.blocs ?? []} blocId={blocId} setBlocId={setBlocId}
             conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
-            disputedAvailable={!!ds.disputed} showDisputed={showDisputed} setShowDisputed={setShowDisputed} />
+            disputedAvailable={!!ds.disputed} showDisputed={showDisputed} setShowDisputed={setShowDisputed}
+            countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
         </div>
       </header>
 

@@ -23,13 +23,13 @@
    "iso3": "LBR",
    "name": "Liberia",
    "old_rank": 51,
-   "new_rank": 141,
-   "change": -90,
+   "new_rank": 140,
+   "change": -89,
    "pillars": {
     "economic": 30.0,
     "fiscal": 48.7,
     "governance": 72.9,
-    "geopolitical": 4.9
+    "geopolitical": 4.7
    },
    "subscores": {
     "security": 0.0,
@@ -40,8 +40,8 @@
    "iso3": "KGZ",
    "name": "Kyrgyzstan",
    "old_rank": 52,
-   "new_rank": 139,
-   "change": -87,
+   "new_rank": 137,
+   "change": -85,
    "pillars": {
     "economic": 26.3,
     "fiscal": 30.5,
@@ -50,24 +50,7 @@
    },
    "subscores": {
     "security": 0.0,
-    "dependency": 60.6
-   }
-  },
-  {
-   "iso3": "JOR",
-   "name": "Jordan",
-   "old_rank": 107,
-   "new_rank": 30,
-   "change": 77,
-   "pillars": {
-    "economic": 66.3,
-    "fiscal": 73.8,
-    "governance": 46.9,
-    "geopolitical": 85.9
-   },
-   "subscores": {
-    "security": 43.0,
-    "dependency": 67.3
+    "dependency": 60.4
    }
   },
   {
@@ -80,7 +63,7 @@
     "economic": 16.3,
     "fiscal": 25.1,
     "governance": 70.8,
-    "geopolitical": 30.7
+    "geopolitical": 31.2
    },
    "subscores": {
     "security": 30.4,
@@ -88,16 +71,33 @@
    }
   },
   {
+   "iso3": "JOR",
+   "name": "Jordan",
+   "old_rank": 107,
+   "new_rank": 31,
+   "change": 76,
+   "pillars": {
+    "economic": 66.3,
+    "fiscal": 73.8,
+    "governance": 46.9,
+    "geopolitical": 85.9
+   },
+   "subscores": {
+    "security": 43.0,
+    "dependency": 66.8
+   }
+  },
+  {
    "iso3": "SLE",
    "name": "Sierra Leone",
    "old_rank": 26,
-   "new_rank": 99,
-   "change": -73,
+   "new_rank": 98,
+   "change": -72,
    "pillars": {
     "economic": 33.7,
     "fiscal": 77.5,
     "governance": 77.9,
-    "geopolitical": 4.9
+    "geopolitical": 4.7
    },
    "subscores": {
     "security": 0.0,
@@ -114,19 +114,19 @@
     "economic": 94.2,
     "fiscal": 77.0,
     "governance": 2.1,
-    "geopolitical": 48.4
+    "geopolitical": 47.9
    },
    "subscores": {
     "security": 36.8,
-    "dependency": 37.5
+    "dependency": 37.4
    }
   },
   {
    "iso3": "COM",
    "name": "Comoros",
    "old_rank": 97,
-   "new_rank": 161,
-   "change": -64,
+   "new_rank": 160,
+   "change": -63,
    "pillars": {
     "economic": 19.5,
     "fiscal": 17.1,
@@ -135,7 +135,7 @@
    },
    "subscores": {
     "security": 0.0,
-    "dependency": 42.3
+    "dependency": 42.2
    }
   },
   {
@@ -148,7 +148,7 @@
     "economic": 56.3,
     "fiscal": 46.5,
     "governance": 80.2,
-    "geopolitical": 10.9
+    "geopolitical": 10.4
    },
    "subscores": {
     "security": 0.0,
