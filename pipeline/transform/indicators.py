@@ -6,13 +6,15 @@ Rules (CLAUDE.md sections 3, 6.1, 10):
 - IMF WEO fallback is used only when the primary source has no value at all for a
   country in the window; such values carry the IMF as their source and fallback=True.
 - A value is "stale" when run_year - year > STALE_AFTER_YEARS.
+- The scored (latest) value must fall in [LATEST_START, ...]; older years appear only in
+  the trend history. This keeps the scored values independent of how far back history goes.
 """
 
 from __future__ import annotations
 
 from typing import Dict, Iterable, List, Optional
 
-from pipeline.config import STALE_AFTER_YEARS
+from pipeline.config import LATEST_START, STALE_AFTER_YEARS
 
 
 def _by_country(series: dict, universe: Iterable[str]) -> Dict[str, List[dict]]:
@@ -31,15 +33,19 @@ def is_stale(year: int, run_year: int, max_age: int = STALE_AFTER_YEARS) -> bool
 
 
 def latest_records(series: dict, universe: Iterable[str], run_year: int,
-                   fallback: Optional[dict] = None) -> Dict[str, dict]:
+                   fallback: Optional[dict] = None, latest_start: int = LATEST_START) -> Dict[str, dict]:
     """ISO3 -> {value, year, source, source_url, as_of, stale, fallback, history}."""
     primary = _by_country(series, universe)
     secondary = _by_country(fallback, universe) if fallback else {}
+
+    def has_recent(rows: Optional[List[dict]]) -> bool:
+        return bool(rows) and rows[-1]["year"] >= latest_start
+
     out: Dict[str, dict] = {}
     for iso in set(universe):
-        if primary.get(iso):
+        if has_recent(primary.get(iso)):
             rows, src, used_fallback = primary[iso], series, False
-        elif secondary.get(iso):
+        elif has_recent(secondary.get(iso)):
             rows, src, used_fallback = secondary[iso], fallback, True
         else:
             continue  # missing stays missing

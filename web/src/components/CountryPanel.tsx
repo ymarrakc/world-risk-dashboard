@@ -2,15 +2,22 @@ import { useMemo } from 'react'
 import { RELATION_COLORS } from '../colors'
 import { fmtValue, pct } from '../format'
 import type { Scored } from '../score'
+import {
+  groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, scaleDomain,
+  type PeerGroup,
+} from '../stats'
 import type {
   AlliancesFile, Country, IndicatorDef, Meta, PillarId, Relation, RelationsFile,
 } from '../types'
+import Info from './Info'
+import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
 
 export type Tab = 'overview' | 'economy' | 'governance' | 'conflict' | 'geopolitics' | 'alliances'
 
 interface Props {
   country: Country
+  countries: Country[]
   meta: Meta
   scored: Scored | undefined
   relations: RelationsFile | null
@@ -51,26 +58,72 @@ function Bar({ value }: { value: number | null }) {
   )
 }
 
-function IndicatorRow({ def, country }: { def: IndicatorDef; country: Country }) {
+export function scaleLabel(def: IndicatorDef): string {
+  return def.help?.scale ?? def.unit
+}
+
+export function rankText(r: { rank: number; n: number; betterThan: number }): string {
+  return `Rank #${r.rank} of ${r.n} · better than ${r.betterThan}% of countries`
+}
+
+const DIRECTION_TEXT: Record<string, string> = {
+  higher_worse: 'Higher = more risk.',
+  higher_better: 'Higher = less risk.',
+  distance_from_target: 'Risk = distance from 2.5%, in either direction.',
+}
+
+function IndicatorRow({ def, country, countries, peer }: { def: IndicatorDef; country: Country; countries: Country[]; peer: PeerGroup | null }) {
   const v = country.indicators[def.id]
+  const values = useMemo(() => latestValues(countries, def.id), [countries, def.id])
+  const world = useMemo(() => median(values), [values])
+  const group = useMemo(() => (peer ? groupMedian(countries, def.id, peer.members) : null), [countries, def.id, peer])
+  const groupHist = useMemo(() => (peer ? medianHistory(countries, def.id, peer.members) : []), [countries, def.id, peer])
+  const rank = useMemo(() => (def.pillar ? indicatorRank(countries, def.id, country.iso3) : null), [countries, def, country.iso3])
+  const dom = scaleDomain(def, values)
+  const h = def.help
   return (
     <div className="ind-row">
       <div className="ind-head">
-        <span className="ind-label">{def.label}</span>
-        <span className="ind-value">{v ? fmtValue(v.value, def.unit) : <em className="muted">no data</em>}</span>
+        <span className="ind-label">
+          {def.label}{' '}
+          <Info label={def.label}>
+            {h && <><p><b>What it measures.</b> {h.measures}</p><p><b>Scale.</b> {h.scale}.{def.direction ? ` ${DIRECTION_TEXT[def.direction]}` : ''}</p>
+              <p><b>Why it matters.</b> {h.why}</p>{h.note && <p>{h.note}</p>}</>}
+            <p className="muted">Source: {v?.source ?? def.source}{def.pillar ? '' : ' · context only, not scored'}</p>
+          </Info>
+        </span>
+        <span className="ind-value">
+          {v ? fmtValue(v.value, def.unit) : <em className="muted">no data</em>}
+          {v?.se != null && <span className="muted se" title="WGI standard error: the estimate's margin of error"> ±{v.se.toFixed(2)}</span>}
+        </span>
       </div>
+      <div className="ind-scale">{scaleLabel(def)}</div>
       {v && (
         <>
+          <PositionBar value={v.value} lo={dom.lo} hi={dom.hi} fixed={dom.fixed} unit={def.unit}
+            worldMedian={world} groupMedian={group} groupLabel={peer?.label ?? null} countryName={country.name} />
           <div className="ind-meta">
             <span>{v.year}</span>
             {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
             {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
-            {typeof v.score === 'number' && <span className="muted">risk percentile {v.score.toFixed(0)}</span>}
+            {rank && typeof v.score === 'number' && (
+              <span className="rank-line">
+                {rankText(rank)}{' '}
+                <Info label="rank and risk percentile">
+                  <p>Rank 1 = highest risk on this indicator, the same convention as the ranking table. Ties share a rank.</p>
+                  <p>Risk percentile: <b>{v.score.toFixed(0)}</b> / 100. This is the inverted 0–100 form used in the score
+                    (100 = riskiest), computed from ranks so that outliers cannot distort it.</p>
+                </Info>
+              </span>
+            )}
           </div>
           {v.detail && v.detail.length > 0 && def.id !== 'trade_disputes' && (
             <div className="ind-detail">{v.detail.map((d) => SENDER_LABEL[d] ?? d).join(' · ')}</div>
           )}
-          {(country.history[def.id]?.length ?? 0) > 0 && <TrendChart points={country.history[def.id]} unit={def.unit} />}
+          {(country.history[def.id]?.length ?? 0) > 0 && (
+            <TrendChart points={country.history[def.id]} unit={def.unit} benchmarks={def.benchmarks}
+              medianPoints={groupHist} medianLabel={peer?.label} countryName={country.name} />
+          )}
           <SourceLink url={v.source_url} source={v.source} asOf={v.as_of} />
         </>
       )}
@@ -93,6 +146,12 @@ export default function CountryPanel(p: Props) {
   const conf = meta.scored_indicators.filter((d) => d.pillar === 'conflict')
   const context = meta.context_indicators
   const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
+  const euMembers = useMemo(() => {
+    const eu = p.alliances?.blocs.find((b) => b.id === 'EU')
+    return eu ? new Set(eu.members.map((m) => m.iso3)) : null
+  }, [p.alliances])
+  const peer = useMemo(() => peerGroup(c, p.countries, euMembers), [c, p.countries, euMembers])
+  const row = (d: IndicatorDef) => <IndicatorRow key={d.id} def={d} country={c} countries={p.countries} peer={peer} />
   const blocs = useMemo(
     () => (p.alliances?.blocs ?? []).flatMap((b) => {
       const m = b.members.find((x) => x.iso3 === c.iso3)
@@ -164,7 +223,9 @@ export default function CountryPanel(p: Props) {
                 <div className="hero-label">Overall risk score</div>
                 <div className="hero-value">{c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
                 <div className="muted">
-                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? `Rank ${scored.rank} of ${meta.counts.countries - meta.counts.insufficient} (1 = highest risk)` : ''}
+                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? <>{rankText(rankInfo(scored.rank, meta.counts.countries - meta.counts.insufficient))}{' '}
+                    <Info label="overall rank"><p>Rank 1 = highest overall risk. Ranks update live when you move the weight sliders.
+                      &quot;Better than&quot; = share of the other ranked countries with a higher risk score.</p></Info></> : ''}
                 </div>
               </div>
               <div className="coverage">
@@ -191,7 +252,7 @@ export default function CountryPanel(p: Props) {
                 const v = c.indicators[d.id]
                 return (
                   <div key={d.id} className="ctx">
-                    <div className="hero-label">{d.label}</div>
+                    <div className="hero-label">{d.label}{d.help && <> <Info label={d.label}><p>{d.help.measures}</p><p><b>Scale.</b> {d.help.scale}.</p><p className="muted">Source: {v?.source ?? d.source}</p></Info></>}</div>
                     <div>{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>} {v && <span className="muted">({v.year})</span>}</div>
                   </div>
                 )
@@ -206,7 +267,7 @@ export default function CountryPanel(p: Props) {
           </>
         )}
 
-        {p.tab === 'economy' && econ.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+        {p.tab === 'economy' && econ.map(row)}
 
         {p.tab === 'governance' && (
           <>
@@ -229,7 +290,7 @@ export default function CountryPanel(p: Props) {
                 <SourceLink url={c.leaders[0].source_url} source="per Wikidata (head of state P35 / head of government P6)" asOf={c.leaders[0].as_of} />
               </div>
             )}
-            {gov.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+            {gov.map(row)}
           </>
         )}
 
@@ -250,7 +311,7 @@ export default function CountryPanel(p: Props) {
                 <SourceLink url={c.conflict.source_url} source={c.conflict.source} asOf={c.conflict.as_of} />
               </div>
             ) : <p className="muted">Conflict data not loaded.</p>}
-            {conf.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
+            {conf.map(row)}
           </>
         )}
 

@@ -48,7 +48,8 @@ def test_imf_sdmx_parse_maps_unsorted_time_index_and_drops_projections():
     assert by[("BRA", 2025)]["value"] == pytest.approx(93.329176)
     assert by[("BRA", 2024)]["value"] == pytest.approx(87.027887)
     assert ("BRA", 2026) not in by   # projection year excluded
-    assert ("BRA", 2014) not in by   # before history window
+    assert ("BRA", 2014) in by       # inside the 2005–2025 history window
+    assert ("BRA", 2004) not in by   # before history window (changed in Phase 1: window was 2015–2025)
     assert ("XKX", 2025) in by       # IMF "KOS" normalized to the World Bank code
     assert "G110" in s["unmatched"]  # IMF aggregate group is not a country
     assert by[("BRA", 2025)]["as_of"] == "2026-09-24"

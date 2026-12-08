@@ -319,7 +319,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       </div>
 
       {selectedCountry && (
-        <CountryPanel country={selectedCountry} meta={meta} scored={scored.get(selectedCountry.iso3)}
+        <CountryPanel country={selectedCountry} countries={countries} meta={meta} scored={scored.get(selectedCountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} nameOf={nameOf}
           tab={tab} setTab={setTab} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}

@@ -78,12 +78,34 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
         primary = fetch_series(ind, refresh)
         fallback = fetch_weo(ind["fallback"], refresh=refresh) if ind.get("fallback") else None
         records[ind["id"]] = latest_records(primary, universe, run_year, fallback=fallback)
+        if ind["source"] == "wgi":  # attach the published standard error of the same year
+            se = fetch_wgi(ind["code"].replace(".EST", ".SE"), refresh=refresh)
+            attach_wgi_se(records[ind["id"]], se)
         for s in filter(None, [primary, fallback]):
             sources.append({"indicator": ind["id"], "code": s["code"], "source": s["source"],
                             "source_url": s["source_url"], "api_url": s["api_url"],
                             "as_of": s["as_of"], "license": LICENSES.get(s["source"]),
                             "role": "fallback" if s is fallback else "primary"})
     return records, sources
+
+
+def attach_wgi_se(records: Dict[str, dict], se_series: dict) -> None:
+    """Add 'se' (WGI standard error) to each record whose year has a published SE; else None."""
+    se = {(r["iso3"], r["year"]): r["value"] for r in se_series["rows"]}
+    for iso, rec in records.items():
+        rec["se"] = se.get((iso, rec["year"]))
+
+
+def fetch_regions(universe: List[str]) -> Dict[str, dict]:
+    """World Bank region of each UN member (used for regional medians in the panel)."""
+    res = _fetch_json(config.WB_COUNTRY_API, {"format": "json", "per_page": 400})
+    out = {}
+    for c in res.data[1]:
+        if c["id"] in universe and c["region"]["id"] not in ("", "NA"):
+            out[c["id"]] = {"id": c["region"]["id"], "name": c["region"]["value"].strip(),
+                            "source": config.WB_REGION_SOURCE, "source_url": config.WB_REGION_URL,
+                            "as_of": res.fetched_at[:10]}
+    return out
 
 
 def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
@@ -229,14 +251,17 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
 
     print("Fetching leaders (Wikidata) ...")
     leaders = fetch_leaders(universe)
+    regions = fetch_regions(universe)
     countries = assemble(un, records, scored, regimes, wiki,
-                         extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders})
+                         extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
+                                        "region": regions})
 
     any_regime = next(iter(regimes.values()), {})
     meta = {
         "generated_at": today.isoformat(),
         "run_year": run_year,
         "history_window": [config.HISTORY_START, config.HISTORY_END],
+        "latest_window_start": config.LATEST_START,
         "stale_after_years": config.STALE_AFTER_YEARS,
         "coverage_threshold": config.COVERAGE_THRESHOLD,
         "inflation_target": config.INFLATION_TARGET,

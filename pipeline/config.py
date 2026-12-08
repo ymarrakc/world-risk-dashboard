@@ -13,9 +13,12 @@ CURATED_DIR = REPO_ROOT / "data" / "curated"
 RAW_DIR = REPO_ROOT / "data" / "raw"
 OUTPUT_DIR = REPO_ROOT / "web" / "public" / "data"
 
-# History window for trend lines (inclusive). Latest value = most recent non-null year.
-HISTORY_START = 2015
+# History window for trend lines (inclusive): 20 years, no interpolation of gaps.
+HISTORY_START = 2005
 HISTORY_END = 2025  # last complete year; later IMF years are projections and are excluded
+# The latest value (the one that is scored) must fall in this window. It is kept at 2015 so
+# that extending the trend history to 2005 does not change which values enter the score.
+LATEST_START = 2015
 
 # A series is "stale" when its latest value is more than this many years older than the run year.
 STALE_AFTER_YEARS = 2
@@ -94,3 +97,123 @@ CONTEXT_INDICATORS = [
     {"id": "gdp_usd", "label": "GDP (current US$)", "unit": "US$", "source": "worldbank",
      "code": "NY.GDP.MKTP.CD"},
 ]
+
+# ---------------------------------------------------------------------------
+# Plain-language help shown in the country panel (scale label + ⓘ tooltip) and
+# reference lines for the trend charts. Benchmarks are conventions, cited, and never
+# used in the score (the score is percentile-based).
+# ---------------------------------------------------------------------------
+WGI_SCALE = "−2.5 (worst) to +2.5 (best) · world average 0"
+WGI_NOTE = ("WGI estimates come with margins of error (± shown), so small differences between "
+            "countries are not statistically meaningful.")
+
+INDICATOR_HELP = {
+    "inflation": {
+        "scale": "% per year · both high inflation and deflation add risk",
+        "measures": "Annual change in consumer prices (CPI).",
+        "why": "High or volatile inflation erodes incomes and savings and often signals weak monetary policy; deflation can signal a depressed economy. The score uses the distance from 2.5%.",
+    },
+    "gdp_growth": {
+        "scale": "% per year · higher = less risk",
+        "measures": "Annual change in real (inflation-adjusted) GDP.",
+        "why": "Weak or negative growth makes debts harder to service and raises unemployment and social stress.",
+    },
+    "gov_debt": {
+        "scale": "% of GDP · higher = more risk",
+        "measures": "Gross debt of all levels of government, as a share of the economy.",
+        "why": "High public debt limits room to respond to shocks and raises the risk of a debt crisis.",
+    },
+    "current_account": {
+        "scale": "% of GDP · surplus (+) = less risk, deficit (−) = more",
+        "measures": "Exports minus imports of goods and services, plus net income and transfers from abroad.",
+        "why": "Large deficits must be financed by foreign capital, which can stop suddenly and force a painful adjustment.",
+    },
+    "reserves_months": {
+        "scale": "months of imports · higher = less risk",
+        "measures": "Foreign-exchange reserves and gold, expressed as months of imports they could pay for.",
+        "why": "Reserves are a buffer against capital outflows and currency crises.",
+    },
+    "wgi_political_stability": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of the likelihood of political instability and politically motivated violence, including terrorism.",
+        "why": "Instability can disrupt policy, payments and the economy.",
+    },
+    "wgi_rule_of_law": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of confidence in and abiding by the rules of society: contract enforcement, property rights, police and courts.",
+        "why": "Weak rule of law raises the risk that contracts and creditor rights are not honored.",
+    },
+    "wgi_control_of_corruption": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of the extent to which public power is exercised for private gain.",
+        "why": "Corruption diverts public resources and weakens institutions.",
+    },
+    "wgi_government_effectiveness": {
+        "scale": WGI_SCALE,
+        "measures": "Perceptions of the quality of public services, the civil service and policy implementation.",
+        "why": "Effective governments are better at managing crises and carrying out reforms.",
+    },
+    "conflict_fatalities": {
+        "scale": "deaths in the latest UCDP year · higher = more risk",
+        "measures": "Deaths from organized violence (state-based, non-state, one-sided) recorded by UCDP, best estimate.",
+        "why": "Armed violence destroys capital, displaces people and disrupts the state. The score uses its rank, so scale differences do not dominate.",
+    },
+    "sanctions_senders": {
+        "scale": "count, 0–4 (UN, EU, US, UK) · higher = more risk",
+        "measures": "How many of the four tracked authorities run a sanctions regime concerning the country.",
+        "why": "Sanctions restrict trade and finance and signal geopolitical isolation. Counted by sender, not by severity.",
+    },
+    "arms_embargo_senders": {
+        "scale": "count, 0–2 (UN, EU) · higher = more risk",
+        "measures": "How many of the UN and the EU have an arms embargo concerning the country.",
+        "why": "Arms embargoes are usually imposed in response to conflict or serious human-rights concerns.",
+    },
+    "trade_disputes": {
+        "scale": "count of active WTO cases since 2018 · context only",
+        "measures": "Active WTO disputes where the country is complainant or respondent (including via the EU).",
+        "why": "Shown for context; not scored, because case counts mostly reflect how litigious large traders are.",
+    },
+    "unemployment": {
+        "scale": "% of labor force · context only",
+        "measures": "Share of the labor force without work but seeking it (ILO modeled estimate).",
+        "why": "Context for social and economic conditions; not part of the score.",
+    },
+    "population": {"scale": "people · context only", "measures": "Total resident population.",
+                   "why": "Context; not part of the score."},
+    "gdp_usd": {"scale": "current US$ · context only", "measures": "Gross domestic product at market exchange rates.",
+                "why": "Context for the size of the economy; not part of the score."},
+}
+for _id in ("wgi_political_stability", "wgi_rule_of_law", "wgi_control_of_corruption",
+            "wgi_government_effectiveness"):
+    INDICATOR_HELP[_id]["note"] = WGI_NOTE
+
+# Reference lines for the trend charts (conventions, not targets of this tool).
+BENCHMARKS = {
+    "inflation": [{"value": 2.0, "label": "2% target (ECB, Fed)",
+                   "source": "ECB monetary policy strategy; US Federal Reserve FAQ",
+                   "source_url": "https://www.ecb.europa.eu/mopo/strategy/html/index.en.html"}],
+    "gov_debt": [{"value": 60.0, "label": "60% Maastricht reference",
+                  "source": "EU Treaty, Protocol 12 (ECB convergence criteria)",
+                  "source_url": "https://www.ecb.europa.eu/ecb/orga/escb/html/convergence-criteria.en.html"}],
+    "reserves_months": [{"value": 3.0, "label": "3 months (rule of thumb)",
+                         "source": "IMF Survey, 'Assessing the Need for Foreign Currency Reserves' (2011)",
+                         "source_url": "https://www.imf.org/en/news/articles/2015/09/28/04/53/sopol040711b"}],
+    "current_account": [
+        {"value": -4.0, "label": "−4% EU MIP threshold",
+         "source": "European Commission, Macroeconomic Imbalance Procedure scoreboard (3-year average)",
+         "source_url": "https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en"},
+        {"value": 6.0, "label": "+6% EU MIP threshold",
+         "source": "European Commission, Macroeconomic Imbalance Procedure scoreboard (3-year average)",
+         "source_url": "https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en"}],
+}
+for _id in ("wgi_political_stability", "wgi_rule_of_law", "wgi_control_of_corruption",
+            "wgi_government_effectiveness"):
+    BENCHMARKS[_id] = [{"value": 0.0, "label": "world average (0)", "source": WGI_SOURCE, "source_url": WGI_URL}]
+
+for _ind in SCORED_INDICATORS + CONTEXT_INDICATORS:
+    _ind["help"] = INDICATOR_HELP[_ind["id"]]
+    _ind["benchmarks"] = BENCHMARKS.get(_ind["id"], [])
+
+WB_COUNTRY_API = "https://api.worldbank.org/v2/country"
+WB_REGION_SOURCE = "World Bank country classification (regions)"
+WB_REGION_URL = "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"

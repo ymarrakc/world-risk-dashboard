@@ -189,3 +189,40 @@ def test_stale_flag_matches_year(countries, meta):
 def test_stale_series_are_reported(countries, meta):
     stale = [(c["iso3"], k) for c in countries for k, v in c["indicators"].items() if v and v["stale"]]
     assert meta["counts"]["stale_values"] == len(stale)
+
+
+# ---------- Phase 1: 20-year history, regions, WGI margins of error ----------
+
+def test_scored_values_come_from_the_latest_window_and_history_is_20_years(countries, meta):
+    start, end = meta["history_window"]
+    assert (start, end) == (2005, 2025)
+    for c in countries:
+        for ind_id, v in c["indicators"].items():
+            if v is None:
+                continue
+            if ind_id in {i["id"] for i in meta["scored_indicators"]}:
+                assert v["year"] >= meta["latest_window_start"], (c["iso3"], ind_id)
+            for y, x in c["history"].get(ind_id, []):
+                assert start <= y <= end and math.isfinite(x)
+    # a long series really reaches back to 2005 (no interpolation: years are only those reported)
+    usa = next(c for c in countries if c["iso3"] == "USA")
+    assert usa["history"]["inflation"][0][0] == 2005
+
+
+def test_every_country_has_a_world_bank_region(countries):
+    for c in countries:
+        r = c["region"]
+        assert r and r["id"] and r["name"] and r["source_url"].startswith("https://") and r["as_of"], c["iso3"]
+
+
+def test_wgi_values_carry_their_standard_error(countries):
+    for c in countries:
+        for k, v in c["indicators"].items():
+            if k.startswith("wgi_") and v is not None:
+                assert v["se"] is None or 0 < v["se"] < 1, (c["iso3"], k)
+
+
+def test_meta_ships_help_and_benchmarks_for_every_indicator(meta):
+    for d in meta["scored_indicators"] + meta["context_indicators"]:
+        assert d["help"]["scale"] and d["help"]["measures"] and d["help"]["why"], d["id"]
+        assert isinstance(d["benchmarks"], list)

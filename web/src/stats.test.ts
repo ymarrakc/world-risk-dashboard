@@ -1,0 +1,162 @@
+// Phase 1: medians, ranks, scale labels and the panel text built from them.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import CountryPanel, { rankText, scaleLabel, type Tab } from './components/CountryPanel'
+import { mergeSeries } from './components/TrendChart'
+import { scoreAll } from './score'
+import {
+  groupMedian, indicatorRank, latestValues, median, medianHistory, MIN_GROUP, peerGroup, positionPct,
+  quantile, rankInfo, scaleDomain,
+} from './stats'
+import type { AlliancesFile, Country, Meta } from './types'
+
+const DATA = join(__dirname, '..', 'public', 'data')
+const load = <T,>(f: string) => JSON.parse(readFileSync(join(DATA, f), 'utf8')) as T
+const meta = load<Meta>('meta.json')
+const countries = load<{ countries: Country[] }>('countries.json').countries
+const alliances = load<AlliancesFile>('alliances.json')
+const eu = new Set(alliances.blocs.find((b) => b.id === 'EU')!.members.map((m) => m.iso3))
+const allDefs = [...meta.scored_indicators, ...meta.context_indicators]
+
+const toy = (iso3: string, v: number | null, hist: [number, number][] = [], region = 'R1'): Country => ({
+  iso3, name: iso3, indicators: { x: v === null ? null : { value: v, year: 2025, source: 's', source_url: 'https://s', as_of: '2026-01-01', stale: false, fallback: false } },
+  history: { x: hist }, pillars: { economic: null, governance: null, conflict: null }, overall: null, coverage: 1,
+  insufficient: false, rank: null, regime: null, wikipedia: null,
+  region: { id: region, name: region, source: 's', source_url: 'https://s', as_of: '2026-01-01' },
+})
+
+describe('medians', () => {
+  it('median and quantile on toy data (odd, even, NaN skipped)', () => {
+    expect(median([3, 1, 2])).toBe(2)
+    expect(median([4, 1, 3, 2])).toBe(2.5)
+    expect(median([NaN, 5])).toBe(5)
+    expect(median([])).toBeNull()
+    expect(quantile([0, 10], 0.5)).toBe(5)
+  })
+
+  it('missing values are skipped, not treated as 0', () => {
+    const cs = [toy('A', 1), toy('B', null), toy('C', 3), toy('D', 10, [], 'R2')]
+    expect(latestValues(cs, 'x')).toEqual([1, 3, 10])
+    expect(median(latestValues(cs, 'x'))).toBe(3)
+    expect(groupMedian(cs, 'x', new Set(['A', 'B', 'C']))).toBeNull() // only 2 values < MIN_GROUP
+    expect(MIN_GROUP).toBe(3)
+  })
+
+  it('median history uses only the years each country reported', () => {
+    const cs = [toy('A', 1, [[2005, 1], [2006, 2]]), toy('B', 1, [[2005, 3]]), toy('C', 1, [[2005, 5], [2006, 4]])]
+    expect(medianHistory(cs, 'x', new Set(['A', 'B', 'C']))).toEqual([[2005, 3]]) // 2006 has only 2 reporters
+  })
+
+  it('world median on the real data splits the countries in half', () => {
+    for (const d of allDefs) {
+      const v = latestValues(countries, d.id)
+      const m = median(v)!
+      expect(v.filter((x) => x < m).length, d.id).toBeLessThanOrEqual(v.length / 2)
+      expect(v.filter((x) => x > m).length, d.id).toBeLessThanOrEqual(v.length / 2)
+    }
+  })
+
+  it('EU members compare with the EU, others with their World Bank region', () => {
+    const deu = countries.find((c) => c.iso3 === 'DEU')!
+    const bra = countries.find((c) => c.iso3 === 'BRA')!
+    expect(peerGroup(deu, countries, eu)!.label).toBe('EU')
+    expect(peerGroup(deu, countries, eu)!.members.size).toBe(27)
+    const g = peerGroup(bra, countries, eu)!
+    expect(g.id).toBe('LCN')
+    expect([...g.members].every((i) => countries.find((c) => c.iso3 === i)!.region!.id === 'LCN')).toBe(true)
+    // the EU median of debt equals a direct computation over the 27 members
+    const direct = median(countries.filter((c) => eu.has(c.iso3)).map((c) => c.indicators.gov_debt?.value).filter((x): x is number => x != null))
+    expect(groupMedian(countries, 'gov_debt', eu)).toBe(direct)
+  })
+})
+
+describe('ranks', () => {
+  it('rank = 1 + number of countries with a strictly higher risk score, for every scored indicator', () => {
+    for (const d of meta.scored_indicators) {
+      const scored = countries.filter((c) => typeof c.indicators[d.id]?.score === 'number')
+      for (const c of scored) {
+        const r = indicatorRank(countries, d.id, c.iso3)!
+        const mine = c.indicators[d.id]!.score!
+        expect(r.rank).toBe(1 + scored.filter((x) => x.indicators[d.id]!.score! > mine).length)
+        expect(r.n).toBe(scored.length)
+        // without ties, "better than Y%" is exactly 100 − risk percentile
+        const ties = scored.filter((x) => x.indicators[d.id]!.score === mine).length
+        expect(Math.abs(r.betterThan - (100 - mine))).toBeLessThanOrEqual((100 * ties) / (r.n - 1) + 1)
+      }
+    }
+  })
+
+  it('rank follows the raw values in the risk direction (more debt = riskier = lower rank number)', () => {
+    const debt = (iso: string) => countries.find((c) => c.iso3 === iso)!.indicators.gov_debt!.value
+    const [a, b] = ['JPN', 'EST'].map((i) => indicatorRank(countries, 'gov_debt', i)!)
+    expect(debt('JPN')).toBeGreaterThan(debt('EST'))
+    expect(a.rank).toBeLessThan(b.rank)
+  })
+
+  it('the overall rank shown in the panel equals the live ranking', () => {
+    const scored = scoreAll(countries, meta.default_weights)
+    const n = meta.counts.countries - meta.counts.insufficient
+    expect([...scored.values()].filter((s) => s.rank !== null).length).toBe(n)
+    for (const c of countries.filter((x) => !x.insufficient)) {
+      const html = renderToStaticMarkup(createElement(CountryPanel, {
+        country: c, countries, meta, scored: scored.get(c.iso3), relations: null, alliances, nameOf: (x: string) => x,
+        tab: 'overview' as Tab, setTab: () => {}, onClose: () => {},
+      }))
+      expect(html).toContain(rankText(rankInfo(scored.get(c.iso3)!.rank!, n)).replace(/&/g, '&amp;'))
+      expect(c.rank).toBe(scored.get(c.iso3)!.rank) // pipeline rank == browser rank
+    }
+    expect(rankInfo(1, 190).betterThan).toBe(0)
+    expect(rankInfo(190, 190).betterThan).toBe(100)
+  })
+})
+
+describe('labels and scales', () => {
+  it('every indicator has a unit/scale label; WGI states its scale and world average', () => {
+    for (const d of allDefs) {
+      expect(scaleLabel(d).length, d.id).toBeGreaterThan(3)
+      expect(d.help?.measures && d.help.why, d.id).toBeTruthy()
+    }
+    for (const d of meta.scored_indicators.filter((x) => x.id.startsWith('wgi_'))) {
+      expect(scaleLabel(d)).toContain('−2.5 (worst) to +2.5 (best)')
+      expect(scaleLabel(d)).toContain('world average 0')
+      expect(d.help!.note).toMatch(/margin/)
+    }
+  })
+
+  it('every rendered indicator row shows its scale label and a rank line (real data, all tabs)', () => {
+    const scored = scoreAll(countries, meta.default_weights)
+    const tabs: [Tab, string][] = [['economy', 'economic'], ['governance', 'governance'], ['conflict', 'conflict']]
+    for (const iso of ['USA', 'BRA', 'DEU', 'NGA', 'IND']) {
+      const c = countries.find((x) => x.iso3 === iso)!
+      for (const [tab, pillar] of tabs) {
+        const html = renderToStaticMarkup(createElement(CountryPanel, {
+          country: c, countries, meta, scored: scored.get(iso), relations: null, alliances, nameOf: (x: string) => x,
+          tab, setTab: () => {}, onClose: () => {},
+        }))
+        for (const d of meta.scored_indicators.filter((x) => x.pillar === pillar)) {
+          const esc = scaleLabel(d).replace(/&/g, '&amp;')
+          expect(html, `${iso} ${d.id}`).toContain(esc)
+          const r = indicatorRank(countries, d.id, iso)
+          if (r) expect(html).toContain(`Rank #${r.rank} of ${r.n}`)
+        }
+        expect(html).not.toMatch(/risk percentile \d/) // only inside the ⓘ tooltip now
+      }
+    }
+  })
+
+  it('WGI bars use the fixed −2.5..+2.5 scale; others the middle 90%, with pinning beyond', () => {
+    const wgi = meta.scored_indicators.find((d) => d.id === 'wgi_rule_of_law')!
+    expect(scaleDomain(wgi, [])).toEqual({ lo: -2.5, hi: 2.5, fixed: true })
+    expect(scaleDomain({ id: 'sanctions_senders', unit: 'count' }, [0, 1])).toEqual({ lo: 0, hi: 4, fixed: true })
+    expect(positionPct(0, -2.5, 2.5)).toEqual({ pct: 50, out: 0 })
+    expect(positionPct(300, 0, 30)).toEqual({ pct: 100, out: 1 })
+  })
+
+  it('chart series keep gaps as gaps (no interpolation)', () => {
+    const d = mergeSeries([[2005, 1], [2007, 3]], [[2005, 2], [2006, 2], [2007, 2]])
+    expect(d).toEqual([{ year: 2005, value: 1, median: 2 }, { year: 2006, value: null, median: 2 }, { year: 2007, value: 3, median: 2 }])
+  })
+})

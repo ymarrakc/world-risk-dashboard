@@ -131,11 +131,36 @@ The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, sinc
 - Leaders come from Wikidata (head of state P35, head of government P6). They are labelled "per Wikidata, as of DATE" and never corrected from our own knowledge. Left/right ideology was cut (CLAUDE.md §11).
 - Map color scales are sequential (one hue family for "more risk") and carry no party or national colors.
 
-## 9. Limitations
+## 9. Reading a number in the country panel (context, not scoring)
+
+Nothing in this section changes the score. It only helps the reader interpret each value.
+
+- **Scale label.** Every value shows its unit and direction, e.g. "% of GDP · higher = more risk". WGI values read "−2.5 (worst) to +2.5 (best) · world average 0". The WGI estimates are standardized each year to a world mean of 0 and a standard deviation of about 1, so 0 really is the average. Each WGI value also shows **± its published standard error** (`GOV_WGI_*.SE`, same year). Differences smaller than about two standard errors are not statistically meaningful.
+- **Position bar.**
+  - It shows the country, the **world median** (over UN members with a value) and the **peer median**. Peers are the 27 EU members for an EU member, and otherwise the country's **World Bank region**. A peer median is shown only when at least 3 peers report a value; for example, North America has only two UN members.
+  - WGI bars span the full −2.5 to +2.5 scale. Sanction and embargo counts span 0–4 and 0–2. Other indicators span the middle 90% of countries (5th to 95th percentile), and a value beyond that is pinned to the edge with an arrow.
+- **Rank.** "Rank #X of N · better than Y% of countries" is computed from the indicator's risk score.
+  - Rank 1 = highest risk, the same convention as the ranking table. Ties share a rank.
+  - Y = (X − 1) / (N − 1), the share of the other countries that are riskier.
+  - Without ties, Y = 100 − the risk percentile. That percentile is the inverted 0–100 form used inside the score, and it is shown only in the ⓘ tooltip.
+- **Trend charts.**
+  - They cover **2005 to the latest year**. Missing years are drawn as gaps and never interpolated. The peer median line is the median for each year over the peers that reported that year.
+  - **The scored value must be from 2015 or later** (`LATEST_START`), exactly as before the history was extended. A 2008 value is never scored. A rebuild was checked to give identical scores, ranks and values for all 193 countries.
+- **Benchmarks** are dashed reference lines that give a sense of scale. They are conventions, not targets of this tool, and they play no part in the score:
+
+| Indicator | Line | Source |
+|---|---|---|
+| Inflation | 2% | Inflation targets of the [ECB](https://www.ecb.europa.eu/mopo/strategy/html/index.en.html) and the [US Federal Reserve](https://www.federalreserve.gov/faqs/economy_14400.htm). The score's own reference is 2.5% (§3), a midpoint that allows for emerging-market targets. |
+| Government debt | 60% of GDP | Maastricht reference value, Treaty Protocol 12 ([ECB convergence criteria](https://www.ecb.europa.eu/ecb/orga/escb/html/convergence-criteria.en.html)) |
+| Reserves | 3 months of imports | Traditional rule of thumb ([IMF Survey, 2011](https://www.imf.org/en/news/articles/2015/09/28/04/53/sopol040711b)). The IMF itself notes it is a starting point, not a standard. |
+| Current account | −4% and +6% of GDP | EU Macroeconomic Imbalance Procedure scoreboard thresholds ([European Commission](https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en)); they apply to a 3-year average |
+| WGI (all four) | 0 | World average, by construction of the WGI |
+
+## 10. Limitations
 
 - Percentiles are relative. If every country gets worse, the scores don't move. Percentiles also hide the size of the gaps between countries.
 - Indicators are equally weighted inside a pillar, so 5 economic indicators each count 1/5.
-- WGI scores are themselves estimates, with standard errors (not shown).
+- WGI scores are themselves estimates with standard errors. The panel shows each one as ± its published standard error, but the score uses the point estimate.
 - The latest year differs across countries and sources, and stale values are flagged but still used.
 - IMF values for the last year may be staff estimates.
 - Small states and conflict-affected states have the most gaps, which is exactly where risk is often highest.

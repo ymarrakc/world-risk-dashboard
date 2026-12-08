@@ -17,6 +17,8 @@ export interface IndicatorValue extends Provenance {
   fallback: boolean
   score?: number | null
   detail?: string[] | null
+  /** WGI only: published standard error of the estimate (same year) */
+  se?: number | null
 }
 
 export interface ConflictSummary extends Provenance {
@@ -40,6 +42,21 @@ export interface Country {
   wikipedia: { title: string; extract: string; url: string; as_of: string | null; source: string } | null
   conflict?: ConflictSummary | null
   leaders?: { role: string; name: string; since: string | null; source_url: string; as_of: string }[] | null
+  region?: ({ id: string; name: string } & Provenance) | null
+}
+
+export interface IndicatorHelp {
+  scale: string
+  measures: string
+  why: string
+  note?: string
+}
+
+export interface Benchmark {
+  value: number
+  label: string
+  source: string
+  source_url: string
 }
 
 export interface IndicatorDef {
@@ -52,6 +69,8 @@ export interface IndicatorDef {
   code: string
   fallback?: string | null
   always_available?: boolean
+  help?: IndicatorHelp
+  benchmarks?: Benchmark[]
 }
 
 export interface SourceEntry {
@@ -68,6 +87,7 @@ export interface Meta {
   generated_at: string
   run_year: number
   history_window: [number, number]
+  latest_window_start?: number
   stale_after_years: number
   coverage_threshold: number
   inflation_target: number

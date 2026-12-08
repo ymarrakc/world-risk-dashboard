@@ -2,9 +2,10 @@
  "generated_at": "2026-12-07",
  "run_year": 2026,
  "history_window": [
-  2015,
+  2005,
   2025
  ],
+ "latest_window_start": 2015,
  "stale_after_years": 2,
  "coverage_threshold": 0.6,
  "inflation_target": 2.5,
@@ -27,7 +28,20 @@
    "direction": "distance_from_target",
    "source": "worldbank",
    "code": "FP.CPI.TOTL.ZG",
-   "fallback": "PCPIPCH"
+   "fallback": "PCPIPCH",
+   "help": {
+    "scale": "% per year · both high inflation and deflation add risk",
+    "measures": "Annual change in consumer prices (CPI).",
+    "why": "High or volatile inflation erodes incomes and savings and often signals weak monetary policy; deflation can signal a depressed economy. The score uses the distance from 2.5%."
+   },
+   "benchmarks": [
+    {
+     "value": 2.0,
+     "label": "2% target (ECB, Fed)",
+     "source": "ECB monetary policy strategy; US Federal Reserve FAQ",
+     "source_url": "https://www.ecb.europa.eu/mopo/strategy/html/index.en.html"
+    }
+   ]
   },
   {
    "id": "gdp_growth",
@@ -37,7 +51,13 @@
    "direction": "higher_better",
    "source": "worldbank",
    "code": "NY.GDP.MKTP.KD.ZG",
-   "fallback": "NGDP_RPCH"
+   "fallback": "NGDP_RPCH",
+   "help": {
+    "scale": "% per year · higher = less risk",
+    "measures": "Annual change in real (inflation-adjusted) GDP.",
+    "why": "Weak or negative growth makes debts harder to service and raises unemployment and social stress."
+   },
+   "benchmarks": []
   },
   {
    "id": "gov_debt",
@@ -47,7 +67,20 @@
    "direction": "higher_worse",
    "source": "imf",
    "code": "GGXWDG_NGDP",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "% of GDP · higher = more risk",
+    "measures": "Gross debt of all levels of government, as a share of the economy.",
+    "why": "High public debt limits room to respond to shocks and raises the risk of a debt crisis."
+   },
+   "benchmarks": [
+    {
+     "value": 60.0,
+     "label": "60% Maastricht reference",
+     "source": "EU Treaty, Protocol 12 (ECB convergence criteria)",
+     "source_url": "https://www.ecb.europa.eu/ecb/orga/escb/html/convergence-criteria.en.html"
+    }
+   ]
   },
   {
    "id": "current_account",
@@ -57,7 +90,26 @@
    "direction": "higher_better",
    "source": "worldbank",
    "code": "BN.CAB.XOKA.GD.ZS",
-   "fallback": "BCA_NGDPD"
+   "fallback": "BCA_NGDPD",
+   "help": {
+    "scale": "% of GDP · surplus (+) = less risk, deficit (−) = more",
+    "measures": "Exports minus imports of goods and services, plus net income and transfers from abroad.",
+    "why": "Large deficits must be financed by foreign capital, which can stop suddenly and force a painful adjustment."
+   },
+   "benchmarks": [
+    {
+     "value": -4.0,
+     "label": "−4% EU MIP threshold",
+     "source": "European Commission, Macroeconomic Imbalance Procedure scoreboard (3-year average)",
+     "source_url": "https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en"
+    },
+    {
+     "value": 6.0,
+     "label": "+6% EU MIP threshold",
+     "source": "European Commission, Macroeconomic Imbalance Procedure scoreboard (3-year average)",
+     "source_url": "https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en"
+    }
+   ]
   },
   {
    "id": "reserves_months",
@@ -67,7 +119,20 @@
    "direction": "higher_better",
    "source": "worldbank",
    "code": "FI.RES.TOTL.MO",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "months of imports · higher = less risk",
+    "measures": "Foreign-exchange reserves and gold, expressed as months of imports they could pay for.",
+    "why": "Reserves are a buffer against capital outflows and currency crises."
+   },
+   "benchmarks": [
+    {
+     "value": 3.0,
+     "label": "3 months (rule of thumb)",
+     "source": "IMF Survey, 'Assessing the Need for Foreign Currency Reserves' (2011)",
+     "source_url": "https://www.imf.org/en/news/articles/2015/09/28/04/53/sopol040711b"
+    }
+   ]
   },
   {
    "id": "wgi_political_stability",
@@ -77,7 +142,21 @@
    "direction": "higher_better",
    "source": "wgi",
    "code": "GOV_WGI_PV.EST",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of the likelihood of political instability and politically motivated violence, including terrorism.",
+    "why": "Instability can disrupt policy, payments and the economy.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
   },
   {
    "id": "wgi_rule_of_law",
@@ -87,7 +166,21 @@
    "direction": "higher_better",
    "source": "wgi",
    "code": "GOV_WGI_RL.EST",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of confidence in and abiding by the rules of society: contract enforcement, property rights, police and courts.",
+    "why": "Weak rule of law raises the risk that contracts and creditor rights are not honored.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
   },
   {
    "id": "wgi_control_of_corruption",
@@ -97,7 +190,21 @@
    "direction": "higher_better",
    "source": "wgi",
    "code": "GOV_WGI_CC.EST",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of the extent to which public power is exercised for private gain.",
+    "why": "Corruption diverts public resources and weakens institutions.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
   },
   {
    "id": "wgi_government_effectiveness",
@@ -107,7 +214,21 @@
    "direction": "higher_better",
    "source": "wgi",
    "code": "GOV_WGI_GE.EST",
-   "fallback": null
+   "fallback": null,
+   "help": {
+    "scale": "−2.5 (worst) to +2.5 (best) · world average 0",
+    "measures": "Perceptions of the quality of public services, the civil service and policy implementation.",
+    "why": "Effective governments are better at managing crises and carrying out reforms.",
+    "note": "WGI estimates come with margins of error (± shown), so small differences between countries are not statistically meaningful."
+   },
+   "benchmarks": [
+    {
+     "value": 0.0,
+     "label": "world average (0)",
+     "source": "World Bank, Worldwide Governance Indicators",
+     "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators"
+    }
+   ]
   },
   {
    "id": "conflict_fatalities",
@@ -118,7 +239,13 @@
    "source": "derived",
    "code": "UCDP GED best",
    "fallback": null,
-   "always_available": true
+   "always_available": true,
+   "help": {
+    "scale": "deaths in the latest UCDP year · higher = more risk",
+    "measures": "Deaths from organized violence (state-based, non-state, one-sided) recorded by UCDP, best estimate.",
+    "why": "Armed violence destroys capital, displaces people and disrupts the state. The score uses its rank, so scale differences do not dominate."
+   },
+   "benchmarks": []
   },
   {
    "id": "sanctions_senders",
@@ -129,7 +256,13 @@
    "source": "derived",
    "code": "sanctions",
    "fallback": null,
-   "always_available": true
+   "always_available": true,
+   "help": {
+    "scale": "count, 0–4 (UN, EU, US, UK) · higher = more risk",
+    "measures": "How many of the four tracked authorities run a sanctions regime concerning the country.",
+    "why": "Sanctions restrict trade and finance and signal geopolitical isolation. Counted by sender, not by severity."
+   },
+   "benchmarks": []
   },
   {
    "id": "arms_embargo_senders",
@@ -140,7 +273,13 @@
    "source": "derived",
    "code": "embargoes",
    "fallback": null,
-   "always_available": true
+   "always_available": true,
+   "help": {
+    "scale": "count, 0–2 (UN, EU) · higher = more risk",
+    "measures": "How many of the UN and the EU have an arms embargo concerning the country.",
+    "why": "Arms embargoes are usually imposed in response to conflict or serious human-rights concerns."
+   },
+   "benchmarks": []
   }
  ],
  "context_indicators": [
@@ -149,28 +288,52 @@
    "label": "Active WTO disputes since 2018 (either side, incl. via EU)",
    "unit": "count",
    "source": "derived",
-   "code": "wto"
+   "code": "wto",
+   "help": {
+    "scale": "count of active WTO cases since 2018 · context only",
+    "measures": "Active WTO disputes where the country is complainant or respondent (including via the EU).",
+    "why": "Shown for context; not scored, because case counts mostly reflect how litigious large traders are."
+   },
+   "benchmarks": []
   },
   {
    "id": "unemployment",
    "label": "Unemployment (% of labor force, ILO modeled)",
    "unit": "%",
    "source": "worldbank",
-   "code": "SL.UEM.TOTL.ZS"
+   "code": "SL.UEM.TOTL.ZS",
+   "help": {
+    "scale": "% of labor force · context only",
+    "measures": "Share of the labor force without work but seeking it (ILO modeled estimate).",
+    "why": "Context for social and economic conditions; not part of the score."
+   },
+   "benchmarks": []
   },
   {
    "id": "population",
    "label": "Population",
    "unit": "people",
    "source": "worldbank",
-   "code": "SP.POP.TOTL"
+   "code": "SP.POP.TOTL",
+   "help": {
+    "scale": "people · context only",
+    "measures": "Total resident population.",
+    "why": "Context; not part of the score."
+   },
+   "benchmarks": []
   },
   {
    "id": "gdp_usd",
    "label": "GDP (current US$)",
    "unit": "US$",
    "source": "worldbank",
-   "code": "NY.GDP.MKTP.CD"
+   "code": "NY.GDP.MKTP.CD",
+   "help": {
+    "scale": "current US$ · context only",
+    "measures": "Gross domestic product at market exchange rates.",
+    "why": "Context for the size of the economy; not part of the score."
+   },
+   "benchmarks": []
   }
  ],
  "sources": [
@@ -179,7 +342,7 @@
    "code": "FP.CPI.TOTL.ZG",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -199,7 +362,7 @@
    "code": "NY.GDP.MKTP.KD.ZG",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -229,7 +392,7 @@
    "code": "BN.CAB.XOKA.GD.ZS",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/BN.CAB.XOKA.GD.ZS?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/BN.CAB.XOKA.GD.ZS?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -249,7 +412,7 @@
    "code": "FI.RES.TOTL.MO",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/FI.RES.TOTL.MO",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FI.RES.TOTL.MO?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/FI.RES.TOTL.MO?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -259,7 +422,7 @@
    "code": "GOV_WGI_PV.EST",
    "source": "World Bank, Worldwide Governance Indicators",
    "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
    "as_of": "2026-09-25",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -269,7 +432,7 @@
    "code": "GOV_WGI_RL.EST",
    "source": "World Bank, Worldwide Governance Indicators",
    "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_RL.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_RL.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
    "as_of": "2026-09-25",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -279,7 +442,7 @@
    "code": "GOV_WGI_CC.EST",
    "source": "World Bank, Worldwide Governance Indicators",
    "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_CC.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_CC.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
    "as_of": "2026-09-25",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -289,7 +452,7 @@
    "code": "GOV_WGI_GE.EST",
    "source": "World Bank, Worldwide Governance Indicators",
    "source_url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_GE.EST?format=json&date=2015%3A2025&per_page=20000&source=3",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_GE.EST?format=json&date=2005%3A2025&per_page=20000&source=3",
    "as_of": "2026-09-25",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -299,7 +462,7 @@
    "code": "SL.UEM.TOTL.ZS",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -309,7 +472,7 @@
    "code": "SP.POP.TOTL",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"
@@ -319,7 +482,7 @@
    "code": "NY.GDP.MKTP.CD",
    "source": "World Bank, World Development Indicators",
    "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&date=2015%3A2025&per_page=20000",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&date=2005%3A2025&per_page=20000",
    "as_of": "2026-11-11",
    "license": "CC BY 4.0",
    "role": "primary"

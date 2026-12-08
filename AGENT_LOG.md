@@ -14,7 +14,8 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Front end (P0) | React + react-globe.gl globe, panel, ranking, sliders, About modal, How-it-works page, Pages deploy workflow; vitest parity tests | Agent caught its own bugs with headless-Chrome screenshots (blank page from Vite preview base path; fly-to race on deep links) |
 | 2026-12-08 | CI | Pipeline + web jobs | CI failed on pandas 3 (`stack()` keeps NaN); agent pinned `pandas<3` and made the test NaN-safe |
 | 2026-12-08 | P1: conflict, sanctions, trade, alliances, leaders | UCDP bulk download; EU Sanctions Map, OFAC, UK lists; WTO data file; official bloc pages + Wikidata; Wikidata leaders; 29 new tests | Agent reviewed its own output and reversed two choices (coverage dilution, trade disputes in the score) |
-| 2026-12-08 | Docs | METHODOLOGY, DATA_SOURCES, VALIDATION, README | |
+| 2026-12-08 | Docs | METHODOLOGY, DATA_SOURCES, VALIDATION, README | || 2026-12-08 | UX phase 1: make every number understandable | Scale labels, position bars (world + regional/EU median), "Rank #X of N · better than Y%", charts with axes, benchmarks and regional median, 20-year history, ⓘ tooltips; WGI ± standard error | Kept the scored value window at 2015+ so 20-year history could not change scores; verified 0 differences on all 193 countries |
+
 ## Decisions made autonomously (logged instead of asked)
 
 | Date | Decision | Why |
@@ -36,3 +37,9 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Ship only blocs verified against an official list (EU, NATO, AU, G7, GCC) or an academic list (G20); withhold BRICS, ASEAN, OPEC, SCO | Their official sites were unreachable and Wikidata was demonstrably wrong for them; never invent data |
 | 2026-12-08 | Added a curl fallback for connection-level failures only | The local Python's old LibreSSL is reset by some TLS servers (Canada's G7 page); same honest User-Agent, refusals still fail |
 | 2026-12-08 | Leaders from Wikidata P35/P6 shown "per Wikidata, as of date"; ideology cut | CLAUDE.md §11 scope cut; don't fill gaps from model knowledge |
+| 2026-12-08 | History extended to 2005 for charts only; scored value still must be from 2015+ (`LATEST_START`) | "Never change the score" + "20-year history": a separate window satisfies both. **Existing test changed:** `test_imf_sdmx_parse_maps_unsorted_time_index_and_drops_projections` asserted 2014 was outside the window; it now asserts 2014 inside and 2004 outside |
+| 2026-12-08 | Peer group = EU for EU members, else World Bank region; peer median only with ≥3 reporting peers | North America has 2 UN members, so the US and Canada show the world median only |
+| 2026-12-08 | Position bar spans the middle 90% of countries (fixed −2.5..2.5 for WGI, 0–4 / 0–2 for sanction counts) | Full min–max is unreadable for heavy-tailed series (hyperinflation, fatalities); values beyond are pinned with an arrow |
+| 2026-12-08 | Ranks: 1 = highest risk (same as the ranking table); "better than Y%" = (rank−1)/(N−1) | One convention across the app; equals 100 − risk percentile without ties (tested) |
+| 2026-12-08 | Show WGI standard errors (`GOV_WGI_*.SE`, same year) as ± | The brief asks to note WGI margins of error; showing the published number is more useful than a generic warning |
+| 2026-12-08 | Reserves benchmark cited to the IMF Survey 2011 article | The IMF 2011 policy-paper PDF returns 403 to scripted clients, so it could not be verified from here |
