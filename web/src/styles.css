@@ -299,3 +299,57 @@ details.more[open] summary::before { content: '▾ '; }
   .tabs button { font-size: 11.5px; padding: 7px 2px; }
 }
 .rel-who { font-size: 10.5px; color: #cfcfcf; margin: -1px 0 4px 8px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marker.territory { font-size: 10.5px; font-style: italic; color: rgba(235, 240, 248, 0.75); }
+.panel.territory { bottom: auto; }
+.panel.territory .panel-body { font-size: 13px; line-height: 1.5; }
+
+/* ---------- Step 1: declutter ---------- */
+.legend.compact { padding: 8px 10px; }
+.legend-line { display: flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
+.legend-line .legend-title { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.legend-end { color: var(--text-2); font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.legend-strip { display: flex; gap: 1px; flex: 1 0 70px; min-width: 70px; height: 9px; }
+.legend-strip span { flex: 1; border-radius: 1px; }
+.legend-sub { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-top: 6px; flex-wrap: wrap; }
+.legend-sub .dot { margin-right: 4px; }
+.link-btn.small { padding: 2px 8px; font-size: 11.5px; }
+.coll-head { display: flex; align-items: center; gap: 6px; background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left; width: 100%; }
+.coll-head h2 { margin: 0; }
+.card.collapsible { padding: 8px 12px; }
+.card.collapsible .card-head { margin-bottom: 0; }
+.card.collapsible.open .card-head { margin-bottom: 8px; }
+.coll-body { margin-top: 8px; }
+.coll-foot { margin-top: 6px; align-items: center; flex-wrap: wrap; }
+.rank-note { font-size: 10.5px; margin-left: 4px; white-space: nowrap; }
+.warn-text { color: var(--warn); font-size: 12px; }
+.sidebar { pointer-events: none; }
+.sidebar > * { pointer-events: auto; }
+.rel-legend .rel-key { display: inline-flex; gap: 3px; margin-left: auto; }
+.layers { position: relative; }
+.layers-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; background: var(--card-solid); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.acc-head { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 70px; gap: 6px; align-items: baseline; width: 100%; background: none; border: none; color: inherit; font: inherit; text-align: left; padding: 2px 0; cursor: pointer; }
+.acc-head:hover .ind-label { color: var(--accent); }
+.acc-head .ind-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-caret { color: var(--text-2); font-size: 10px; }
+.acc-rank { color: var(--text-2); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ind-row.acc { padding: 6px 0; }
+.acc-body { padding: 4px 0 4px 18px; }
+.more-body { padding-top: 6px; }
+.pillars { margin-top: 10px; }
+.line-row { font-size: 13px; padding: 6px 0; }
+.info-pop.pinned { pointer-events: auto; }
+.info-src { font-size: 11px; margin-top: 6px !important; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 5px; }
+.skeleton { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.sk-line { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #1a212d, #232b39, #1a212d); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+.sk-line:nth-child(2n) { width: 70%; }
+@keyframes sk { to { background-position: -200% 0; } }
+.sources-page .src-table tr.target td { background: rgba(51,140,237,0.18); }
+.sources-page .src-table { table-layout: fixed; }
+.sources-page .src-table th:nth-child(1) { width: 20%; } .sources-page .src-table th:nth-child(2) { width: 26%; }
+.sources-page .src-table th:nth-child(3) { width: 16%; } .sources-page .src-table th:nth-child(4) { width: 11%; }
+.sources-page .src-table td { word-break: break-word; }
+.sources-page .src-table td:nth-child(3) { white-space: normal; font-size: 11.5px; }
+.sources-page .src-table td:nth-child(4) { white-space: normal; font-variant-numeric: tabular-nums; }
+.sources-page section { margin-bottom: 18px; }
+.collapsible .coll-head h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-2); font-weight: 600; }
+.coverage .hero-label { white-space: nowrap; }

@@ -1,10 +1,12 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** Small ⓘ button; the explanation opens on hover, focus or tap. The popover is
- *  position: fixed so the scrolling panel never clips it. */
-export default function Info({ label, children }: { label: string; children: ReactNode }) {
+/** Small ⓘ button. Hover/focus shows the explanation; a click pins it open so its link to the
+ *  Sources page can be clicked. The popover is position: fixed so a scrolling panel never clips it. */
+export default function Info({ label, children, sourceId }: { label: string; children: ReactNode; sourceId?: string }) {
   const ref = useRef<HTMLButtonElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null)
+  const [pinned, setPinned] = useState(false)
   const W = 270
   const open = () => {
     const r = ref.current?.getBoundingClientRect()
@@ -13,14 +15,29 @@ export default function Info({ label, children }: { label: string; children: Rea
     const up = r.bottom > window.innerHeight - 220
     setPos({ left, top: up ? r.top - 6 : r.bottom + 6, up })
   }
+  const close = () => { setPos(null); setPinned(false) }
+  useEffect(() => {
+    if (!pinned) return
+    const onDown = (e: MouseEvent) => {
+      if (!popRef.current?.contains(e.target as Node) && !ref.current?.contains(e.target as Node)) close()
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [pinned])
   return (
     <>
-      <button ref={ref} type="button" className="info-btn" aria-label={`About: ${label}`}
-        onMouseEnter={open} onMouseLeave={() => setPos(null)} onFocus={open} onBlur={() => setPos(null)}
-        onClick={(e) => { e.stopPropagation(); if (pos) setPos(null); else open() }}>ⓘ</button>
+      <button ref={ref} type="button" className="info-btn" aria-label={`About: ${label}`} aria-expanded={!!pos}
+        onMouseEnter={() => { if (!pinned) open() }} onMouseLeave={() => { if (!pinned) setPos(null) }}
+        onFocus={() => { if (!pinned) open() }} onBlur={() => { if (!pinned) setPos(null) }}
+        onClick={(e) => { e.stopPropagation(); if (pinned) close(); else { open(); setPinned(true) } }}>ⓘ</button>
       {pos && (
-        <div role="tooltip" className={`info-pop ${pos.up ? 'up' : ''}`} style={{ left: pos.left, top: pos.top, width: W }}>
+        <div ref={popRef} role="tooltip" className={`info-pop ${pos.up ? 'up' : ''} ${pinned ? 'pinned' : ''}`}
+          style={{ left: pos.left, top: pos.top, width: W }}>
           {children}
+          <p className="info-src"><a href={`#/sources${sourceId ? `/${sourceId}` : ''}`} onClick={close}>Sources page ↗</a>
+            {!pinned && <span className="muted"> (click ⓘ to keep open)</span>}</p>
         </div>
       )}
     </>

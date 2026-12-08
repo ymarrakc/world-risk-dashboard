@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
 import type { Scored } from '../score'
@@ -7,7 +7,7 @@ import {
   type PeerGroup,
 } from '../stats'
 import type {
-  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, PillarId, Relation, RelationsFile,
+  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile,
 } from '../types'
 import Info from './Info'
 import PositionBar from './PositionBar'
@@ -26,9 +26,11 @@ interface Props {
   tab: Tab
   setTab: (t: Tab) => void
   onClose: () => void
+  /** false while the globe is moving: heavy content waits (skeleton shown) */
+  ready?: boolean
 }
 
-const PILLAR_LABEL: Record<PillarId, string> = {
+const PILLAR_LABEL: Record<string, string> = {
   economic: 'Economic', governance: 'Governance', conflict: 'Conflict & sanctions',
 }
 const SENDER_LABEL: Record<string, string> = {
@@ -42,12 +44,18 @@ const BLOC_TYPE_LABEL: Record<string, string> = {
   political_forum: 'Political / diplomatic forum', commodity_cartel: 'Commodity cartel',
 }
 
-function SourceLink({ url, source, asOf }: { url: string; source: string; asOf?: string | null }) {
+/** Collapsible section: a single clear header line, collapsed by default. */
+export function Section({ title, summary, children, defaultOpen = false }: { title: string; summary?: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
   return (
-    <a className="source" href={url} target="_blank" rel="noreferrer">
-      {source}{asOf ? ` · as of ${asOf}` : ''}
-    </a>
+    <details className="more" open={defaultOpen || undefined}>
+      <summary>{title}{summary != null && <span className="muted"> · {summary}</span>}</summary>
+      <div className="more-body">{children}</div>
+    </details>
   )
+}
+
+function SrcNote({ source, asOf }: { source: string; asOf?: string | null }) {
+  return <p className="muted">Source: {source}{asOf ? `, as of ${asOf}` : ''}.</p>
 }
 
 function Bar({ value }: { value: number | null }) {
@@ -73,77 +81,117 @@ const DIRECTION_TEXT: Record<string, string> = {
   distance_from_target: 'Risk = distance from 2.5%, in either direction.',
 }
 
-function IndicatorRow({ def, country, countries, peer }: { def: IndicatorDef; country: Country; countries: Country[]; peer: PeerGroup | null }) {
+export function IndicatorRow({ def, country, countries, peer, open, onToggle }: {
+  def: IndicatorDef; country: Country; countries: Country[]; peer: PeerGroup | null; open: boolean; onToggle: () => void
+}) {
   const v = country.indicators[def.id]
   const values = useMemo(() => latestValues(countries, def.id), [countries, def.id])
-  const world = useMemo(() => median(values), [values])
-  const group = useMemo(() => (peer ? groupMedian(countries, def.id, peer.members) : null), [countries, def.id, peer])
-  const groupHist = useMemo(() => (peer ? medianHistory(countries, def.id, peer.members) : []), [countries, def.id, peer])
   const rank = useMemo(() => (def.pillar ? indicatorRank(countries, def.id, country.iso3) : null), [countries, def, country.iso3])
-  const dom = scaleDomain(def, values)
   const h = def.help
   return (
-    <div className="ind-row">
-      <div className="ind-head">
-        <span className="ind-label">
-          {def.label}{' '}
-          <Info label={def.label}>
-            {h && <><p><b>What it measures.</b> {h.measures}</p><p><b>Scale.</b> {h.scale}.{def.direction ? ` ${DIRECTION_TEXT[def.direction]}` : ''}</p>
-              <p><b>Why it matters.</b> {h.why}</p>{h.note && <p>{h.note}</p>}</>}
-            <p className="muted">Source: {v?.source ?? def.source}{def.pillar ? '' : ' · context only, not scored'}</p>
-          </Info>
-        </span>
+    <div className={`ind-row acc ${open ? 'open' : ''}`}>
+      <button type="button" className="acc-head" aria-expanded={open} onClick={onToggle} title={scaleLabel(def)}>
+        <span className="acc-caret">{open ? '▾' : '▸'}</span>
+        <span className="ind-label">{def.label}</span>
         <span className="ind-value">
           {v ? fmtValue(v.value, def.unit) : <em className="muted">no data</em>}
-          {v?.se != null && <span className="muted se" title="WGI standard error: the estimate's margin of error"> ±{v.se.toFixed(2)}</span>}
+          {v?.se != null && <span className="muted se"> ±{v.se.toFixed(2)}</span>}
         </span>
-      </div>
-      <div className="ind-scale">{scaleLabel(def)}</div>
-      {v && (
-        <>
-          <PositionBar value={v.value} lo={dom.lo} hi={dom.hi} fixed={dom.fixed} unit={def.unit}
-            worldMedian={world} groupMedian={group} groupLabel={peer?.label ?? null} countryName={country.name} />
-          <div className="ind-meta">
-            <span>{v.year}</span>
-            {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
-            {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
-            {rank && typeof v.score === 'number' && (
-              <span className="rank-line">
-                {rankText(rank)}{' '}
-                <Info label="rank and risk percentile">
-                  <p>Rank 1 = highest risk on this indicator, the same convention as the ranking table. Ties share a rank.</p>
-                  <p>Risk percentile: <b>{v.score.toFixed(0)}</b> / 100. This is the inverted 0–100 form used in the score
-                    (100 = riskiest), computed from ranks so that outliers cannot distort it.</p>
-                </Info>
-              </span>
-            )}
+        <span className="acc-rank">{rank && typeof v?.score === 'number' ? `#${rank.rank} of ${rank.n}` : ''}</span>
+      </button>
+      {open && (
+        <div className="acc-body">
+          <div className="ind-scale">{scaleLabel(def)}{' '}
+            <Info label={def.label} sourceId={def.id}>
+              {h && <><p><b>What it measures.</b> {h.measures}</p><p><b>Scale.</b> {h.scale}.{def.direction ? ` ${DIRECTION_TEXT[def.direction]}` : ''}</p>
+                <p><b>Why it matters.</b> {h.why}</p>{h.note && <p>{h.note}</p>}</>}
+              <SrcNote source={`${v?.source ?? def.source}${def.pillar ? '' : ' (context only, not scored)'}`} asOf={v?.as_of} />
+            </Info>
           </div>
-          {v.detail && v.detail.length > 0 && def.id !== 'trade_disputes' && (
-            <div className="ind-detail">{v.detail.map((d) => SENDER_LABEL[d] ?? d).join(' · ')}</div>
-          )}
-          {(country.history[def.id]?.length ?? 0) > 0 && (
-            <TrendChart points={country.history[def.id]} unit={def.unit} benchmarks={def.benchmarks}
-              medianPoints={groupHist} medianLabel={peer?.label} countryName={country.name} />
-          )}
-          <SourceLink url={v.source_url} source={v.source} asOf={v.as_of} />
-        </>
+          {v && <IndicatorDetail def={def} v={v} country={country} countries={countries} peer={peer} values={values} rank={rank} />}
+        </div>
       )}
     </div>
   )
 }
 
-const GRID_ORDER = ['population', 'area_km2', 'pop_density', 'gdp_usd', 'gdp_per_capita', 'life_expectancy',
-  'urban_population', 'unemployment', 'trade_disputes']
+function IndicatorDetail({ def, v, country, countries, peer, values, rank }: {
+  def: IndicatorDef; v: NonNullable<Country['indicators'][string]>; country: Country; countries: Country[]; peer: PeerGroup | null
+  values: number[]; rank: ReturnType<typeof indicatorRank>
+}) {
+  const world = useMemo(() => median(values), [values])
+  const group = useMemo(() => (peer ? groupMedian(countries, def.id, peer.members) : null), [countries, def.id, peer])
+  const groupHist = useMemo(() => (peer ? medianHistory(countries, def.id, peer.members) : []), [countries, def.id, peer])
+  const dom = scaleDomain(def, values)
+  return (
+    <>
+      <PositionBar value={v.value} lo={dom.lo} hi={dom.hi} fixed={dom.fixed} unit={def.unit}
+        worldMedian={world} groupMedian={group} groupLabel={peer?.label ?? null} countryName={country.name} />
+      <div className="ind-meta">
+        <span>{v.year}</span>
+        {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
+        {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
+        {rank && typeof v.score === 'number' && (
+          <span className="rank-line">
+            {rankText(rank)}{' '}
+            <Info label="rank and risk percentile" sourceId={def.id}>
+              <p>Rank 1 = highest risk on this indicator, the same convention as the ranking table. Ties share a rank.</p>
+              <p>Risk percentile: <b>{v.score.toFixed(0)}</b> / 100. This is the inverted 0–100 form used in the score
+                (100 = riskiest), computed from ranks so that outliers cannot distort it.</p>
+            </Info>
+          </span>
+        )}
+      </div>
+      {v.detail && v.detail.length > 0 && def.id !== 'trade_disputes' && (
+        <div className="ind-detail">{v.detail.map((d) => SENDER_LABEL[d] ?? d).join(' · ')}</div>
+      )}
+      {(country.history[def.id]?.length ?? 0) > 0 && (
+        <TrendChart points={country.history[def.id]} unit={def.unit} benchmarks={def.benchmarks}
+          medianPoints={groupHist} medianLabel={peer?.label} countryName={country.name} />
+      )}
+    </>
+  )
+}
+
+/** One indicator open at a time; all collapsed by default. */
+function Accordion({ defs, country, countries, peer }: { defs: IndicatorDef[]; country: Country; countries: Country[]; peer: PeerGroup | null }) {
+  const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => setOpenId(null), [country.iso3])
+  return <>{defs.map((d) => (
+    <IndicatorRow key={d.id} def={d} country={country} countries={countries} peer={peer}
+      open={openId === d.id} onToggle={() => setOpenId(openId === d.id ? null : d.id)} />
+  ))}</>
+}
+
+/** Shown by default (with the capital); everything else sits in "More facts". */
+export const HEADLINE_FACTS = ['population', 'gdp_per_capita', 'life_expectancy', 'unemployment']
+const GRID_ORDER = ['population', 'gdp_per_capita', 'life_expectancy', 'unemployment', 'gdp_usd', 'area_km2',
+  'pop_density', 'urban_population']
+const HIDDEN_FACTS = ['trade_disputes'] // shown in the Geopolitics tab; not a key fact
 
 function listText(xs: string[], max = 3): string {
   return xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} +${xs.length - max} more`
 }
 
-/** Compact grid: short label, value, year. Explanations sit behind ⓘ; the source is in the tooltip. */
+function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
+  const v = c.indicators[d.id]
+  return (
+    <div className="fact">
+      <div className="fact-label">{d.short ?? d.label}{d.help && <> <Info label={d.label} sourceId={d.id}><p><b>{d.label}.</b> {d.help.measures}</p>
+        <p><b>Scale.</b> {d.help.scale}.</p><SrcNote source={v?.source ?? d.source} asOf={v?.as_of} /></Info></>}</div>
+      <div className="fact-value">{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>}
+        {v && <span className={`fact-year ${v.stale ? 'stale' : ''}`} title={v.stale ? 'More than 2 years old' : undefined}> {v.year}</span>}</div>
+    </div>
+  )
+}
+
+/** Compact grid: capital + 4 headline stats by default; the rest in a collapsed "More facts". */
 export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }) {
   const byId = new Map(context.map((d) => [d.id, d]))
-  const defs = [...GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d),
-    ...context.filter((d) => !GRID_ORDER.includes(d.id))]
+  const ordered = [...GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d),
+    ...context.filter((d) => !GRID_ORDER.includes(d.id) && !HIDDEN_FACTS.includes(d.id))]
+  const head = ordered.filter((d) => HEADLINE_FACTS.includes(d.id))
+  const rest = ordered.filter((d) => !HEADLINE_FACTS.includes(d.id))
   const f = c.facts
   return (
     <>
@@ -152,25 +200,23 @@ export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }
           <div className="fact-label">Capital</div>
           <div className="fact-value">{f?.capital.length ? f.capital.join(' · ') : <em className="muted">no data</em>}</div>
         </div>
-        {defs.map((d) => {
-          const v = c.indicators[d.id]
-          return (
-            <div key={d.id} className="fact">
-              <div className="fact-label">{d.short ?? d.label}{d.help && <> <Info label={d.label}><p><b>{d.label}.</b> {d.help.measures}</p>
-                <p><b>Scale.</b> {d.help.scale}.</p><p className="muted">Source: {v?.source ?? d.source}{v ? `, ${v.year}` : ''}</p></Info></>}</div>
-              <div className="fact-value">{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>}
-                {v && <span className={`fact-year ${v.stale ? 'stale' : ''}`} title={v.stale ? 'More than 2 years old' : undefined}> {v.year}</span>}</div>
-            </div>
-          )
-        })}
+        {head.map((d) => <Fact key={d.id} d={d} c={c} />)}
       </div>
-      {f && (
-        <div className="facts-line">
-          <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages) : <em className="muted">not listed</em>}</span>
-          <span><span className="muted">Currency:</span> {f.currency.length ? listText(f.currency, 2) : <em className="muted">not listed</em>}</span>
-          <a className="source" href={f.source_url} target="_blank" rel="noreferrer">per Wikidata · as of {f.as_of}</a>
-        </div>
-      )}
+      <Section title="More facts">
+        <div className="facts-grid">{rest.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
+        {f && (
+          <div className="facts-line">
+            <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages)
+              : <em className="muted">not listed at national level</em>}</span>
+            <span><span className="muted">Currency:</span> {f.currency.length ? listText(f.currency, 2) : <em className="muted">not listed</em>}</span>
+            <Info label="languages and currency" sourceId="facts">
+              <p>Per Wikidata, as of {f.as_of}. Official languages are national-level statements only: languages official
+                only in a region or territory (e.g. Hawaiian in the US) are left out. When none is recorded at national level,
+                none is shown.</p>
+            </Info>
+          </div>
+        )}
+      </Section>
     </>
   )
 }
@@ -191,25 +237,21 @@ function MigrationList({ title, items, total }: { title: string; items: Migratio
   )
 }
 
-/** Expandable: emigrant destinations and immigrant origins (UN DESA, mid-2024). */
+/** Collapsed: emigrant destinations and immigrant origins (UN DESA, mid-2024). */
 export function MigrationSection({ m, name }: { m: Migration; name: string }) {
   return (
-    <details className="more">
-      <summary>
-        Migration &amp; diaspora <span className="muted">· {m.emigrants_total != null ? `${compact(m.emigrants_total)} born here live abroad` : ''}
-          {m.immigrants_total != null ? ` · ${compact(m.immigrants_total)} residents born abroad` : ''} ({m.year})</span>
-      </summary>
+    <Section title="Migration & diaspora" summary={`${m.emigrants_total != null ? `${compact(m.emigrants_total)} abroad` : ''}${m.immigrants_total != null ? ` · ${compact(m.immigrants_total)} foreign-born residents` : ''} (${m.year})`}>
       <div className="mig">
         <MigrationList title={`Where people born in ${name} live`} items={m.top_destinations} total={m.emigrants_total} />
-        <MigrationList title={`Where residents born abroad come from`} items={m.top_origins} total={m.immigrants_total} />
+        <MigrationList title="Where residents born abroad come from" items={m.top_origins} total={m.immigrants_total} />
       </div>
       <div className="hint">
-        <a className="source" href={m.source_url} target="_blank" rel="noreferrer">{m.source} ({m.license})</a>{' '}
-        <Info label="migration data"><p>International migrant stock at mid-{m.year}: people living in a country other than the one they were born in
+        <Info label="migration data" sourceId="migration"><p>International migrant stock at mid-{m.year}: people living in a country other than the one they were born in
           (or, for some countries, other than their citizenship). Top 5 countries only; regional totals are not listed.</p>
-          <p>Ethnic composition is not shown: no open source with cited population shares covers all countries.</p></Info>
+          <p>Ethnic composition is not shown: no open source with cited population shares covers all countries.</p>
+          <SrcNote source={`${m.source} (${m.license})`} asOf={m.as_of} /></Info>
       </div>
-    </details>
+    </Section>
   )
 }
 
@@ -221,11 +263,15 @@ export function relationsFor(iso3: string, rel: RelationsFile | null) {
   return { received, imposed }
 }
 
+/** Placeholder blocks with fixed heights, so the layout doesn't jump while the globe is moving. */
+function Skeleton({ rows = 4 }: { rows?: number }) {
+  return <div className="skeleton" aria-hidden>{Array.from({ length: rows }, (_, i) => <div key={i} className="sk-line" />)}</div>
+}
+
 export default function CountryPanel(p: Props) {
   const { country: c, meta, scored } = p
-  const econ = meta.scored_indicators.filter((d) => d.pillar === 'economic')
-  const gov = meta.scored_indicators.filter((d) => d.pillar === 'governance')
-  const conf = meta.scored_indicators.filter((d) => d.pillar === 'conflict')
+  const ready = p.ready ?? true
+  const byPillar = (pl: string) => meta.scored_indicators.filter((d) => d.pillar === pl)
   const context = meta.context_indicators
   const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
   const wars = useMemo(() => (p.relations?.relations ?? []).filter((r) => r.type === 'armed_conflict' && r.status === 'active'
@@ -235,7 +281,7 @@ export default function CountryPanel(p: Props) {
     return eu ? new Set(eu.members.map((m) => m.iso3)) : null
   }, [p.alliances])
   const peer = useMemo(() => peerGroup(c, p.countries, euMembers), [c, p.countries, euMembers])
-  const row = (d: IndicatorDef) => <IndicatorRow key={d.id} def={d} country={c} countries={p.countries} peer={peer} />
+  const acc = (defs: IndicatorDef[]) => <Accordion defs={defs} country={c} countries={p.countries} peer={peer} />
   const blocs = useMemo(
     () => (p.alliances?.blocs ?? []).flatMap((b) => {
       const m = b.members.find((x) => x.iso3 === c.iso3)
@@ -243,6 +289,9 @@ export default function CountryPanel(p: Props) {
     }),
     [c.iso3, p.alliances],
   )
+  // a new country always starts at the top of the panel
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0 }, [c.iso3, p.tab])
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
@@ -265,6 +314,7 @@ export default function CountryPanel(p: Props) {
             <li key={r.id + dir}>
               <div className="rel-title">
                 {dir === 'received' ? <>by <strong>{p.nameOf(r.from)}</strong></> : <>on <strong>{p.nameOf(r.to)}</strong>{r.from !== c.iso3 && <span className="muted"> (as {p.nameOf(r.from)} member)</span>}</>}
+                {' '}<Info label={r.title} sourceId="relations"><p>{r.title}</p><SrcNote source={r.source} asOf={r.as_of} /></Info>
               </div>
               <div className="rel-sub">{r.title}</div>
               <div className="rel-meta">
@@ -272,13 +322,15 @@ export default function CountryPanel(p: Props) {
                 <span className={`badge ${r.status === 'active' ? '' : 'muted'}`}>{r.status}</span>
                 {r.start && <span className="muted">since {r.start}</span>}
               </div>
-              <SourceLink url={r.source_url} source={r.source} asOf={r.as_of} />
             </li>
           ))}
         </ul>
       </div>
     ))
   }
+
+  const received = rels.received.filter((r) => r.type !== 'armed_conflict')
+  const imposed = rels.imposed.filter((r) => r.type !== 'armed_conflict')
 
   return (
     <aside className="panel" aria-label={`${c.name} details`}>
@@ -299,83 +351,71 @@ export default function CountryPanel(p: Props) {
         ))}
       </nav>
 
-      <div className="panel-body">
+      <div className="panel-body" ref={bodyRef}>
         {p.tab === 'overview' && (
           <>
             <div className="hero">
               <div>
-                <div className="hero-label">Overall risk score</div>
+                <div className="hero-label">Overall risk score <Info label="the score" sourceId="score"><p>0 = least risky, 100 = most risky among UN member states (percentile-based). Rank 1 = highest risk; ranks update live with the weight sliders.</p>
+                  <p>&quot;Better than&quot; = share of the other ranked countries with a higher risk score.</p></Info></div>
                 <div className="hero-value">{c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
                 <div className="muted">
-                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? <>{rankText(rankInfo(scored.rank, meta.counts.countries - meta.counts.insufficient))}{' '}
-                    <Info label="overall rank"><p>Rank 1 = highest overall risk. Ranks update live when you move the weight sliders.
-                      &quot;Better than&quot; = share of the other ranked countries with a higher risk score.</p></Info></> : ''}
+                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? rankText(rankInfo(scored.rank, meta.counts.countries - meta.counts.insufficient)) : ''}
                 </div>
               </div>
               <div className="coverage">
-                <div className="hero-label">Data coverage</div>
+                <div className="hero-label">Coverage <Info label="data coverage" sourceId="score"><p>Share of the data-limited scored indicators available for this country. Below {pct(meta.coverage_threshold)} no overall score is shown; pillar values use only what exists.</p></Info></div>
                 <div className="cov-value">{pct(c.coverage)}</div>
-                <div className="muted">of scored indicators</div>
               </div>
             </div>
-            {c.insufficient && (
-              <p className="callout">Fewer than {pct(meta.coverage_threshold)} of the scored indicators are available, so no overall score is shown. Pillar values below use only what exists.</p>
-            )}
-            <h3>Pillars</h3>
-            {meta.pillars.map((pl) => (
-              <div key={pl} className="pillar-row">
-                <span className="pillar-label">{PILLAR_LABEL[pl]}</span>
-                <Bar value={c.pillars[pl]} />
-                <span className="pillar-value">{c.pillars[pl] === null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
-              </div>
-            ))}
-            <p className="hint">0 = least risky, 100 = most risky among UN members (percentile-based). See "About the score".</p>
-            <h3>Key facts</h3>
-            <KeyFacts c={c} context={context} />
-            {c.migration && <MigrationSection m={c.migration} name={c.name} />}
-            {c.wikipedia ? (
-              <div className="wiki">
-                <p>{c.wikipedia.extract}</p>
-                <SourceLink url={c.wikipedia.url} source="Wikipedia (CC BY-SA 4.0)" asOf={c.wikipedia.as_of} />
-              </div>
-            ) : <p className="muted">No Wikipedia summary available.</p>}
+            <div className="pillars">
+              {meta.pillars.map((pl) => (
+                <div key={pl} className="pillar-row">
+                  <span className="pillar-label">{PILLAR_LABEL[pl] ?? pl}</span>
+                  <Bar value={c.pillars[pl]} />
+                  <span className="pillar-value">{c.pillars[pl] === null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
+                </div>
+              ))}
+            </div>
+            {ready ? (
+              <>
+                <KeyFacts c={c} context={context} />
+                {c.migration && <MigrationSection m={c.migration} name={c.name} />}
+              </>
+            ) : <Skeleton rows={4} />}
           </>
         )}
 
-        {p.tab === 'economy' && econ.map(row)}
+        {p.tab !== 'overview' && !ready && <Skeleton rows={6} />}
 
-        {p.tab === 'governance' && (
+        {ready && p.tab === 'economy' && acc(byPillar('economic'))}
+
+        {ready && p.tab === 'governance' && (
           <>
-            <div className="ind-row">
-              <div className="ind-head"><span className="ind-label">Regime type</span>
-                <span className="ind-value">{c.regime ? c.regime.regime : <em className="muted">no data</em>}</span></div>
-              {c.regime && <>
-                <div className="ind-meta"><span>{c.regime.year}</span><span className="muted">context only, not scored</span></div>
-                <SourceLink url={c.regime.source_url} source={c.regime.source} asOf={c.regime.as_of} />
-              </>}
+            <div className="line-row">
+              <span className="muted">Regime type</span> <b>{c.regime ? c.regime.regime : 'no data'}</b>
+              {c.regime && <> <span className="muted">({c.regime.year})</span> <Info label="regime type" sourceId="regime"><p>Context only, not scored.</p><SrcNote source={c.regime.source} asOf={c.regime.as_of} /></Info></>}
             </div>
             {c.leaders && c.leaders.length > 0 && (
-              <div className="ind-row">
-                <div className="ind-label">Leaders</div>
+              <Section title="Leaders" summary={c.leaders[0].name}>
                 <ul className="plain">
                   {c.leaders.map((l) => (
                     <li key={l.role + l.name}><span className="muted">{l.role}:</span> {l.name}{l.since ? <span className="muted"> (since {l.since})</span> : null}</li>
                   ))}
                 </ul>
-                <SourceLink url={c.leaders[0].source_url} source="per Wikidata (head of state P35 / head of government P6)" asOf={c.leaders[0].as_of} />
-              </div>
+                <Info label="leaders" sourceId="leaders"><p>Per Wikidata (head of state P35, head of government P6); may lag recent events.</p><SrcNote source="Wikidata" asOf={c.leaders[0].as_of} /></Info>
+              </Section>
             )}
-            {gov.map(row)}
+            {acc(byPillar('governance'))}
           </>
         )}
 
-        {p.tab === 'conflict' && (
+        {ready && p.tab === 'conflict' && (
           <>
-            {c.conflict ? (
-              <div className="ind-row">
-                <div className="ind-head"><span className="ind-label">Organized-violence fatalities ({c.conflict.year})</span>
-                  <span className="ind-value">{fmtValue(c.conflict.fatalities, 'fatalities')}</span></div>
-                <div className="ind-meta"><span>{c.conflict.events.toLocaleString('en-US')} events</span><span className="muted">UCDP best estimate</span></div>
+            {c.conflict && (
+              <Section title={`UCDP organized violence, ${c.conflict.year}`} summary={`${fmtValue(c.conflict.fatalities, 'fatalities')} deaths`}>
+                <div className="ind-meta"><span>{c.conflict.events.toLocaleString('en-US')} events</span><span className="muted">UCDP best estimate</span>
+                  <Info label="UCDP" sourceId="conflict_fatalities"><p>Conflicts named exactly as UCDP names them.</p><SrcNote source={c.conflict.source} asOf={c.conflict.as_of} /></Info></div>
                 {c.conflict.conflicts.length > 0 ? (
                   <ul className="plain conflicts">
                     {c.conflict.conflicts.map((k) => (
@@ -383,46 +423,44 @@ export default function CountryPanel(p: Props) {
                     ))}
                   </ul>
                 ) : <p className="muted">No UCDP-recorded organized violence in {c.conflict.year}.</p>}
-                <SourceLink url={c.conflict.source_url} source={c.conflict.source} asOf={c.conflict.as_of} />
-              </div>
-            ) : <p className="muted">Conflict data not loaded.</p>}
-            {conf.map(row)}
+              </Section>
+            )}
+            {acc(byPillar('conflict'))}
           </>
         )}
 
-        {p.tab === 'geopolitics' && (
+        {ready && p.tab === 'geopolitics' && (
           p.relations ? (
             <>
-              <p className="hint">Facts as published by the cited source: who imposed what, and when. On the globe, zoom out (or press &quot;World view&quot;) to color every country by its relation to {c.name}.</p>
+              <div className="line-row muted">Facts as published by each source <Info label="relations" sourceId="relations"><p>Who imposed what, and when, as published by the cited source; never a judgment.
+                On the globe, zoom out (or press &quot;World view&quot;) to color every country by its relation to {c.name}.</p></Info></div>
               {wars.length > 0 && (
-                <>
-                  <h3>Interstate armed conflict</h3>
+                <Section title="Interstate armed conflict" summary={wars.map((r) => p.nameOf(r.from === c.iso3 ? r.to : r.from)).join(', ')}>
                   <ul className="rel-list">
                     {wars.map((r) => (
                       <li key={r.id}>
-                        <div className="rel-title"><i className="dot" style={{ background: RELATION_COLORS.armed_conflict }} />with <strong>{p.nameOf(r.from === c.iso3 ? r.to : r.from)}</strong></div>
+                        <div className="rel-title"><i className="dot" style={{ background: RELATION_COLORS.armed_conflict }} />with <strong>{p.nameOf(r.from === c.iso3 ? r.to : r.from)}</strong>
+                          {' '}<Info label="UCDP dyad" sourceId="relations"><SrcNote source={r.source} asOf={r.as_of} /></Info></div>
                         <div className="rel-sub">{r.title}</div>
-                        <SourceLink url={r.source_url} source={r.source} asOf={r.as_of} />
                       </li>
                     ))}
                   </ul>
-                </>
+                </Section>
               )}
-              <h3>Concerning {c.name}</h3>
-              <p className="hint">Sanctions regimes and embargoes concerning this country, and WTO disputes where it is the respondent.</p>
-              {relList(rels.received.filter((r) => r.type !== 'armed_conflict'), 'received')}
-              <h3>By {c.name}</h3>
-              <p className="hint">Measures it imposes (directly or as a member of a sender bloc) and WTO disputes it brought as complainant.</p>
-              {relList(rels.imposed.filter((r) => r.type !== 'armed_conflict'), 'imposed')}
+              <Section title={`Concerning ${c.name}`} summary={`${received.length} record${received.length === 1 ? '' : 's'}`}>
+                {relList(received, 'received')}
+              </Section>
+              <Section title={`By ${c.name}`} summary={`${imposed.length} record${imposed.length === 1 ? '' : 's'}`}>
+                {relList(imposed, 'imposed')}
+              </Section>
             </>
           ) : <p className="muted">Relations data not loaded.</p>
         )}
 
-        {p.tab === 'alliances' && (
+        {ready && p.tab === 'alliances' && (
           p.alliances ? (
             blocs.length ? (
               <>
-                <p className="hint">Membership is shown for context only and never enters the risk score.</p>
                 <div className="chips">
                   {blocs.map(({ bloc, status }) => (
                     <a key={bloc.id} className={`chip ${status !== 'member' ? 'chip-partner' : ''}`} href={bloc.official_source_url ?? bloc.source_url} target="_blank" rel="noreferrer"
@@ -430,13 +468,15 @@ export default function CountryPanel(p: Props) {
                       {bloc.name}{status !== 'member' && <span className="chip-status"> {status}</span>}
                     </a>
                   ))}
+                  <Info label="alliances" sourceId="alliances"><p>Membership is context only and never enters the risk score. Each bloc is checked against the organization&apos;s own member list.</p></Info>
                 </div>
-                <ul className="plain bloc-list">
-                  {blocs.map(({ bloc, status }) => (
-                    <li key={bloc.id}><strong>{bloc.name}</strong> <span className="muted">· {BLOC_TYPE_LABEL[bloc.type]} · {status}</span><br />
-                      <SourceLink url={bloc.source_url} source={bloc.source} asOf={bloc.as_of} /></li>
-                  ))}
-                </ul>
+                <Section title="Bloc details">
+                  <ul className="plain bloc-list">
+                    {blocs.map(({ bloc, status }) => (
+                      <li key={bloc.id}><strong>{bloc.name}</strong> <span className="muted">· {BLOC_TYPE_LABEL[bloc.type]} · {status} · {bloc.source}, as of {bloc.as_of}</span></li>
+                    ))}
+                  </ul>
+                </Section>
               </>
             ) : <p className="muted">Not a member of any of the tracked blocs.</p>
           ) : <p className="muted">Alliance data not loaded.</p>

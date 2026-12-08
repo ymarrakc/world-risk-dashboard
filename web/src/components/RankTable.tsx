@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Scored } from '../score'
+import { useSessionOpen } from '../ui'
 import type { Country, PillarId } from '../types'
 
 type SortKey = 'rank' | 'name' | 'overall' | PillarId | 'coverage'
@@ -52,15 +53,19 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'rank' && key !== 'name' }))
 
   const fmt = (v: number | null | undefined) => (v === null || v === undefined ? '–' : v.toFixed(0))
+  const [open, setOpen] = useSessionOpen('ranking')
 
   return (
-    <section className="card table-card" aria-label="Country ranking">
+    <section className={`card collapsible ${open ? 'open table-card' : ''}`} aria-label="Country ranking">
       <div className="card-head">
-        <h2>Ranking</h2>
-        <input className="table-search" placeholder="Filter countries…" value={q}
-          onChange={(e) => setQ(e.target.value)} aria-label="Filter ranking" />
+        <button type="button" className="coll-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="acc-caret">{open ? '▾' : '▸'}</span><h2>Ranking</h2>
+          <span className="muted rank-note">Rank 1 = highest risk</span>
+        </button>
+        {open && <input className="table-search" placeholder="Filter countries…" value={q}
+          onChange={(e) => setQ(e.target.value)} aria-label="Filter ranking" />}
       </div>
-      <div className="table-scroll">
+      {open && <div className="table-scroll">
         <table className="rank-table">
           <thead>
             <tr>
@@ -94,7 +99,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
             })}
           </tbody>
         </table>
-      </div>
+      </div>}
     </section>
   )
 }

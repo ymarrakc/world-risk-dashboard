@@ -71,3 +71,50 @@ Checked against every earlier request, in the repo and on the live site (the liv
 | Legend names the countries behind each tie, with source + date | **missing → fixed now** | `relationParties()`: bloc members grouped as "European Union (27)"; tested |
 | Toggle back to risk coloring | done | |
 | Phase 5 docs (README, VALIDATION, METHODOLOGY) | **partial** | METHODOLOGY section added now; README/VALIDATION are rewritten after the score change (Step 2) |
+
+## Step 1: declutter, performance, transition fix (2026-12-08)
+
+**Transition bug, diagnosis.** Reproduced headless (USA → Canada → Brazil → Morocco) by capturing frames 0/0.3/0.6/1.0 s after a click (`docs/validation/transitions/`). In the first frame after the click, the US and Canada were broken into shards and their areas went dark.
+- **Cause:** the click changed the polygon data set (the US regions out, the Canada regions in) while `polygonsTransitionDuration` was 350 ms. three-globe animates every *new* polygon's altitude up from 0, so for the first frames the new caps sat inside the globe's sphere and only fragments poked through.
+- **Second, smaller problem:** the region files loaded and swapped in mid-flight, and the old country's labels stayed on screen.
+
+**Fix:**
+- The transition is 0 for any render in which the polygon set changed (`transition.ts`, tested); the hover-lift animation is kept otherwise.
+- The click flies the camera first with the current shapes untouched. When the flight ends, the focus layers are swapped in at once and faded in by opacity, with the country's own shape kept underneath until the fade ends.
+- Region files load in a Web Worker, are cached per country, are prefetched on hover, and stale loads are cancelled (`AbortController`).
+- Labels and tooltips are hidden during transitions and above altitude 1.4.
+- The panel resets its scroll on a country change, renders the header and score first, and shows a fixed-height skeleton until the flight ends.
+
+**Measured (headless Chrome on this Mac, GPU/Metal; CPU SwiftShader in brackets):**
+
+| | Before | After |
+|---|---|---|
+| Load → globe drawn | 300 ms (868) | 293 ms (876) |
+| FPS rotating / focused idle | 60 / 60 (11 / 7) | 60 / 60 (12 / 7) |
+| Long tasks > 50 ms during clicks | 0 | 0 |
+| Click → panel header | n/a | ≤ 1 frame |
+| Click → city labels | 22–834 ms, mid-flight, with torn polygons | 1.46–1.49 s by design (1.1 s flight + 0.3 s fade), no artifacts |
+| Console errors/warnings | 0 (GPU); SwiftShader-only "GPU stall due to ReadPixels" | same |
+
+The ReadPixels warning only appears under software rendering. It comes from three.js hover picking reading back pixels, and it doesn't appear with a GPU.
+
+**Checks:**
+- 10 countries in a row at 1024×768 and 1440×900: no console errors, no panel layout shift, scroll always reset to the top.
+- Layout at both sizes: no overlaps, no clipped tabs, the close button works.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-08 | Bloc picker, conflict layer and rotation moved into a "Layers" menu; "How it works" and "Sources" moved to the footer | The brief asks for a default screen with only the globe, measure picker, search and a one-line legend |
+| 2026-12-08 | Exactly one legend card: relations, density (US/Canada focus) or the measure legend; the Risk/Relations toggle and "World view" sit inside it | "Only one overlay card on the left at a time" |
+| 2026-12-08 | Weights, Ranking and the relations detail collapsed by default, remembered in sessionStorage | As asked; sessionStorage = "for the session" |
+| 2026-12-08 | Wikipedia summary, fetcher and tests removed (`pipeline/fetch/wikipedia.py`) | No longer shown anywhere |
+| 2026-12-08 | Official languages from Wikidata P37 statements without "applies to part/jurisdiction/valid in place" qualifiers; preferred rank wins | Gives Spanish only for Spain, Russian only for Russia, none for the US. Belgium's three languages are all tagged regional on Wikidata, so they show "not listed at national level" (accurate about the source) |
+| 2026-12-08 | Sources page (`#/sources`) built from meta.json; every ⓘ links to its row (a click pins the tooltip so the link is clickable) | Inline source lines removed from panels and charts; provenance kept in the data and tests |
+| 2026-12-08 | Western Sahara: map label in the focus view and a click opens an info card citing the UN NSGT list | un.org returns a bot challenge (HTTP 202, empty body) to scripts; the listing was confirmed by web search and the page is cited |
+| 2026-12-08 | Slider re-scoring debounced by 120 ms; GlobeView memoized with stable callbacks | Avoids re-rendering the globe on unrelated state |
+
+**Existing tests changed:**
+- `stats.test.ts` "every rendered indicator row…" now checks the collapsed accordion line (value + "#X of N") and renders the expanded row for the scale label and full rank text.
+- `overview.test.ts` now expects the source behind ⓘ (not inline), no "WTO disputes" in key facts, and no Wikipedia.
+- `test_output.py::test_context_carries_provenance` now asserts that no Wikipedia field remains.
+- `test_context_parsers.py` lost its Wikipedia parser tests along with the module.

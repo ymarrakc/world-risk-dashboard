@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import CountryPanel, { rankText, scaleLabel, type Tab } from './components/CountryPanel'
+import CountryPanel, { IndicatorRow, rankText, scaleLabel, type Tab } from './components/CountryPanel'
 import { mergeSeries } from './components/TrendChart'
 import { scoreAll } from './score'
 import {
@@ -24,7 +24,7 @@ const allDefs = [...meta.scored_indicators, ...meta.context_indicators]
 const toy = (iso3: string, v: number | null, hist: [number, number][] = [], region = 'R1'): Country => ({
   iso3, name: iso3, indicators: { x: v === null ? null : { value: v, year: 2025, source: 's', source_url: 'https://s', as_of: '2026-01-01', stale: false, fallback: false } },
   history: { x: hist }, pillars: { economic: null, governance: null, conflict: null }, overall: null, coverage: 1,
-  insufficient: false, rank: null, regime: null, wikipedia: null,
+  insufficient: false, rank: null, regime: null,
   region: { id: region, name: region, source: 's', source_url: 'https://s', as_of: '2026-01-01' },
 })
 
@@ -134,7 +134,7 @@ describe('labels and scales', () => {
     }
   })
 
-  it('every rendered indicator row shows its scale label and a rank line (real data, all tabs)', () => {
+  it('every indicator row (accordion) shows value + rank when collapsed, and scale label + full rank text when open', () => {
     const scored = scoreAll(countries, meta.default_weights)
     const tabs: [Tab, string][] = [['economy', 'economic'], ['governance', 'governance'], ['conflict', 'conflict']]
     for (const iso of ['USA', 'BRA', 'DEU', 'NGA', 'IND']) {
@@ -144,13 +144,15 @@ describe('labels and scales', () => {
           country: c, countries, meta, scored: scored.get(iso), relations: null, alliances, nameOf: (x: string) => x,
           tab, setTab: () => {}, onClose: () => {},
         }))
+        expect(html).not.toMatch(/acc-body/) // all collapsed by default
         for (const d of meta.scored_indicators.filter((x) => x.pillar === pillar)) {
-          const esc = scaleLabel(d).replace(/&/g, '&amp;')
-          expect(html, `${iso} ${d.id}`).toContain(esc)
           const r = indicatorRank(countries, d.id, iso)
-          if (r) expect(html).toContain(rankText(r).replace(/&/g, '&amp;'))
+          if (r) expect(html, `${iso} ${d.id}`).toContain(`#${r.rank} of ${r.n}`)
+          const open = renderToStaticMarkup(createElement(IndicatorRow, { def: d, country: c, countries, peer: null, open: true, onToggle: () => {} }))
+          expect(open, `${iso} ${d.id}`).toContain(scaleLabel(d).replace(/&/g, '&amp;'))
+          if (r && typeof c.indicators[d.id]?.score === 'number') expect(open).toContain(rankText(r).replace(/&/g, '&amp;'))
+          expect(open).not.toMatch(/risk percentile \d/) // only inside the ⓘ tooltip
         }
-        expect(html).not.toMatch(/risk percentile \d/) // only inside the ⓘ tooltip now
       }
     }
   })

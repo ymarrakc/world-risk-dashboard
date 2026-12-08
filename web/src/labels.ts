@@ -1,7 +1,7 @@
 // Map labels (cities, regions) for the focus view: data shape + screen-space decluttering.
 
 export interface MarkerDatum {
-  kind: 'city' | 'region'
+  kind: 'city' | 'region' | 'territory'
   name: string
   lat: number
   lng: number

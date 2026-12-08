@@ -117,8 +117,7 @@ def test_context_carries_provenance(countries):
     for c in countries:
         if c["regime"]:
             assert c["regime"]["source"] and c["regime"]["as_of"] and c["regime"]["year"]
-        if c["wikipedia"]:
-            assert c["wikipedia"]["url"].startswith("https://en.wikipedia.org/")
+        assert "wikipedia" not in c  # the Wikipedia summary was removed (declutter pass)
 
 
 def test_sources_list_has_license_and_date(meta):

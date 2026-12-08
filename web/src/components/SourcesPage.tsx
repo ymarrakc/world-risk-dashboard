@@ -1,0 +1,98 @@
+import { useEffect } from 'react'
+import type { Dataset, IndicatorDef, Meta, SourceEntry } from '../types'
+import { NSGT_AS_OF, NSGT_URL } from './TerritoryCard'
+
+export interface SourceRow {
+  id: string
+  name: string
+  group: string
+  source: string
+  url: string
+  license: string
+  asOf: string
+  notes: string
+}
+
+const DERIVED: Record<string, string> = {
+  sanctions_senders: 'sanctions / embargoes',
+  arms_embargo_senders: 'sanctions / embargoes',
+}
+
+/** Every indicator and dataset the UI shows, with source, link, license, as-of date and notes.
+ *  Built from meta.json (the same provenance the pipeline writes), plus the few cited pages. */
+export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'alliances'>): SourceRow[] {
+  const bySrc = (key: string) => meta.sources.filter((s) => s.indicator === key)
+  const fmt = (list: SourceEntry[], f: (s: SourceEntry) => string) => [...new Set(list.map(f).filter(Boolean))].join('; ')
+  const ind = (d: IndicatorDef, group: string): SourceRow => {
+    const list = bySrc(d.id).length ? bySrc(d.id) : bySrc(DERIVED[d.id] ?? '')
+    return {
+      id: d.id, name: d.label, group, source: fmt(list, (s) => `${s.source}${s.role === 'fallback' ? ' (fallback)' : ''}`) || d.source,
+      url: list[0]?.source_url ?? '', license: fmt(list, (s) => s.license ?? ''), asOf: fmt(list, (s) => s.as_of ?? ''),
+      notes: [d.code && `code ${d.code}`, d.help?.scale, d.pillar ? `scored (${d.pillar} pillar)` : 'context only, not scored'].filter(Boolean).join(' · '),
+    }
+  }
+  const row = (id: string, name: string, key: string, notes: string): SourceRow => {
+    const list = bySrc(key)
+    return { id, name, group: 'Datasets', source: fmt(list, (s) => s.source), url: list[0]?.source_url ?? '',
+      license: fmt(list, (s) => s.license ?? ''), asOf: fmt(list, (s) => s.as_of ?? ''), notes }
+  }
+  const rows: SourceRow[] = [
+    ...meta.scored_indicators.map((d) => ind(d, 'Scored indicators')),
+    ...meta.context_indicators.map((d) => ind(d, 'Context indicators')),
+    row('score', 'Risk score (method)', 'universe', 'Percentile-based pillars and weighted mean; see METHODOLOGY.md. Universe: UN member states.'),
+    row('regime', 'Regime type', 'regime', 'V-Dem Regimes of the World; context only'),
+    row('leaders', 'Leaders (head of state / government)', 'leaders', 'Wikidata P35/P6; may lag events'),
+    row('facts', 'Capital, official languages, currency', 'capital, official languages, currency', 'Wikidata; national-level languages only'),
+    row('migration', 'Migration and diaspora', 'migration (emigrants / immigrants)', 'UN DESA mid-2024 migrant stock, top 5 corridors'),
+    row('relations', 'Sanctions, embargoes, interstate conflict, WTO disputes', 'sanctions / embargoes', 'Relations view and Geopolitics tab; UCDP interstate dyads, WTO since 2018'),
+    row('alliances', 'Bloc memberships', 'alliances', 'Official member lists; context only'),
+    row('geometry', 'Country shapes', 'geometry', 'Natural Earth 110m; Morocco clipped at 27°40′N'),
+    row('regions', 'Sub-national regions and cities', 'admin1 regions + cities', 'Natural Earth admin-1 10m and populated places'),
+    row('regional_density', 'Regional population density (US, Canada)', 'regional population density (USA)',
+      'US Census Bureau 2020; Statistics Canada Census 2021 (see the next row)'),
+    row('regional_density_can', 'Regional population density (Canada)', 'regional population density (CAN)', 'Statistics Canada Table 98-10-0001-01'),
+    { id: 'nsgt', name: 'Western Sahara status', group: 'Datasets', source: 'United Nations, Non-Self-Governing Territories', url: NSGT_URL,
+      license: 'UN website terms', asOf: NSGT_AS_OF, notes: 'Drawn separately from Morocco; not scored' },
+    ...meta.scored_indicators.concat(meta.context_indicators).flatMap((d) => (d.benchmarks ?? []).map((b, i) => ({
+      id: `bench-${d.id}-${i}`, name: `Benchmark: ${b.label}`, group: 'Chart reference lines', source: b.source, url: b.source_url,
+      license: 'cited page', asOf: meta.generated_at, notes: `${d.label}; reference only, never scored`,
+    }))),
+  ]
+  void ds
+  return rows
+}
+
+export default function SourcesPage({ ds, onBack }: { ds: Dataset; onBack: () => void }) {
+  const rows = sourceRows(ds.meta, ds)
+  const groups = [...new Set(rows.map((r) => r.group))]
+  const target = window.location.hash.split('/')[2] ?? ''
+  useEffect(() => {
+    if (target) document.getElementById(`src-${target}`)?.scrollIntoView({ block: 'center' })
+  }, [target])
+  return (
+    <div className="how sources-page">
+      <button className="link-btn back" onClick={onBack}>← Back to the map</button>
+      <h1>Sources</h1>
+      <p className="lede">Every number in the app comes from one of these sources; each value also carries its own source and as-of date in the data files. Generated {ds.meta.generated_at}.</p>
+      {groups.map((g) => (
+        <section key={g}>
+          <h2>{g}</h2>
+          <table className="src-table">
+            <thead><tr><th>Name</th><th>Source</th><th>License</th><th>As of</th><th>Notes</th></tr></thead>
+            <tbody>
+              {rows.filter((r) => r.group === g).map((r) => (
+                <tr key={r.id} id={`src-${r.id}`} className={r.id === target ? 'target' : ''}>
+                  <td>{r.name}</td>
+                  <td>{r.url ? <a href={r.url} target="_blank" rel="noreferrer">{r.source || r.url}</a> : r.source}</td>
+                  <td>{r.license || '—'}</td>
+                  <td>{r.asOf || '—'}</td>
+                  <td className="muted">{r.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  )
+}

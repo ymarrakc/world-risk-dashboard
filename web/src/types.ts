@@ -39,11 +39,10 @@ export interface Country {
   insufficient: boolean
   rank: number | null
   regime: ({ regime: string; year: number } & Provenance) | null
-  wikipedia: { title: string; extract: string; url: string; as_of: string | null; source: string } | null
   conflict?: ConflictSummary | null
   leaders?: { role: string; name: string; since: string | null; source_url: string; as_of: string }[] | null
   region?: ({ id: string; name: string } & Provenance) | null
-  facts?: ({ capital: string[]; languages: string[]; currency: string[] } & Provenance) | null
+  facts?: ({ capital: string[]; languages: string[]; currency: string[]; languages_scope?: string } & Provenance) | null
   migration?: Migration | null
 }
 

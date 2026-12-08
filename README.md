@@ -14,7 +14,7 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro 
 
 - **Globe:** colors all 193 UN member states by any measure. Options are the overall risk score, the three pillars, any of the 12 scored indicators (inflation, debt, WGI political stability, UCDP fatalities, sanctions…) or context series. The globe supports drag, zoom and auto-rotate. Hovering lifts a country and shows a tooltip with the value, year and source. Clicking a country flies the camera to it, and colors tween smoothly when the measure or weights change.
 - **Country panel:**
-  - **Overview:** score, rank, coverage, pillar bars, context and a Wikipedia summary.
+  - **Overview:** score, rank, coverage, pillar bars, 5 key facts; more facts and migration in collapsed sections.
   - **Economy** and **Governance:** 10-year trend lines, stale and IMF-fallback badges, V-Dem regime type, and leaders per Wikidata.
   - **Conflict:** UCDP fatalities and conflicts, named as UCDP names them.
   - **Geopolitics:** sanctions, arms embargoes and WTO disputes, each with a source link.
@@ -67,7 +67,7 @@ The 12 real bugs these checks caught are listed in [VALIDATION.md](VALIDATION.md
 
 All sources are free and fetched by the pipeline. Nothing is hand-typed.
 - **Macro and governance:** World Bank WDI and WGI, IMF WEO (via SDMX).
-- **Context:** V-Dem regime types (via OWID), Wikipedia, Wikidata.
+- **Context:** V-Dem regime types (via OWID), Wikidata (leaders, capital, languages, currency), UN DESA migrant stock.
 - **Conflict:** UCDP GED 26.1.
 - **Sanctions and embargoes:** EU Sanctions Map (EU and UN regimes), US OFAC, UK government.
 - **Trade disputes:** WTO dispute settlement data.
@@ -96,7 +96,7 @@ npm run build && npm run preview  # production build at http://localhost:4173/wo
 ## Repository layout
 
 ```
-pipeline/fetch/       one module per source (worldbank, wgi, imf, regime, wikipedia, naturalearth,
+pipeline/fetch/       one module per source (worldbank, wgi, imf, regime, facts, migration, naturalearth,
                       un_members, ucdp, sanctions, trade, alliances, government)
 pipeline/transform/   indicators (latest value, fallback, staleness), score, conflict
 pipeline/build.py     runs everything and writes the JSON

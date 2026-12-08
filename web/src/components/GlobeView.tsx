@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Globe, { type GlobeMethods } from 'react-globe.gl'
 import { MeshPhongMaterial } from 'three'
 import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
+import { polygonTransitionMs } from '../transition'
 import type { GeoFeature, RegionFeature, SmallState } from '../types'
 
 export type { MarkerDatum }
@@ -19,15 +20,23 @@ export interface PointDatum {
 
 /** Default fly-to altitude was 1.7; the focus view comes ~40% closer. */
 export const FOCUS_ALTITUDE = 1.02
-
+export const FLY_MS = 1100
+/** Above this camera altitude labels are hidden (world view). */
+export const LABEL_MAX_ALTITUDE = 1.4
 interface RegionDatum { __region: true; iso3: string; idx: number; f: RegionFeature }
 type PolyDatum = GeoFeature | RegionDatum
 const isRegion = (d: object): d is RegionDatum => '__region' in d
+const NO_MARKERS: MarkerDatum[] = []
 
 interface Props {
   features: GeoFeature[]
   /** sub-national regions of the selected country: drawn instead of its country shape */
   focusRegions: { iso3: string; features: RegionFeature[] } | null
+  /** keep this country's own shape under its fading-in regions (no dark flash) */
+  underlay: string | null
+  /** true while the camera flies / layers swap: labels and tooltips are hidden */
+  transitioning: boolean
+  onFlyEnd?: (key: number) => void
   regionColorOf: (f: RegionFeature, idx: number) => string
   regionLabelOf: (f: RegionFeature, iso3: string) => string
   markers: MarkerDatum[]
@@ -46,12 +55,13 @@ interface Props {
   offsetX: number
 }
 
-export default function GlobeView(props: Props) {
+function GlobeView(props: Props) {
   const globeRef = useRef<GlobeMethods | undefined>(undefined)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
   const [ready, setReady] = useState(false)
   const [hoverRegion, setHoverRegion] = useState<number | null>(null)
+  const [zoomedOut, setZoomedOut] = useState(false)
   const { onUserInteract } = props
 
   useEffect(() => {
@@ -93,8 +103,12 @@ export default function GlobeView(props: Props) {
   // click-to-fly
   useEffect(() => {
     if (ready && props.focus && globeRef.current) {
-      globeRef.current.pointOfView({ lat: props.focus.lat, lng: props.focus.lng, altitude: props.focus.altitude ?? FOCUS_ALTITUDE }, 1100)
+      globeRef.current.pointOfView({ lat: props.focus.lat, lng: props.focus.lng, altitude: props.focus.altitude ?? FOCUS_ALTITUDE }, FLY_MS)
+      const key = props.focus.key
+      const t = window.setTimeout(() => props.onFlyEnd?.(key), FLY_MS + 30)
+      return () => clearTimeout(t)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.focus, ready])
 
   const globeMaterial = useMemo(
@@ -119,10 +133,17 @@ export default function GlobeView(props: Props) {
     const fr = props.focusRegions
     if (!fr || fr.features.length === 0) return props.features
     return [
-      ...props.features.filter((f) => f.properties.iso3 !== fr.iso3),
+      ...props.features.filter((f) => f.properties.iso3 !== fr.iso3 || props.underlay === fr.iso3),
       ...fr.features.map((f, idx) => ({ __region: true as const, iso3: fr.iso3, idx, f })),
     ]
-  }, [props.features, props.focusRegions])
+  }, [props.features, props.focusRegions, props.underlay])
+  // remember when the polygon SET changed, to switch transitions off for that swap
+  const polysRef = useRef(polygons)
+  const changedAt = useRef(0)
+  if (polysRef.current !== polygons) { polysRef.current = polygons; changedAt.current = performance.now() }
+  const transitionMs = polygonTransitionMs(changedAt.current, performance.now())
+  const showLabels = !props.transitioning && !zoomedOut
+  const markers = showLabels ? props.markers : NO_MARKERS
 
   // ---- labels: one DOM element per marker; screen-space decluttering on every camera move ----
   const markerEls = useRef(new Map<MarkerDatum, HTMLElement>())
@@ -141,10 +162,10 @@ export default function GlobeView(props: Props) {
     declutterRaf.current = requestAnimationFrame(() => {
       const g = globeRef.current
       if (!g) return
-      const boxes = declutterBoxes(props.markers, (m) => g.getScreenCoords(m.lat, m.lng, 0.03))
-      props.markers.forEach((m, i) => markerEls.current.get(m)?.classList.toggle('crowded', !boxes[i]))
+      const boxes = declutterBoxes(markers, (m) => g.getScreenCoords(m.lat, m.lng, 0.03))
+      markers.forEach((m, i) => markerEls.current.get(m)?.classList.toggle('crowded', !boxes[i]))
     })
-  }, [props.markers])
+  }, [markers])
   useEffect(() => {
     const t = window.setTimeout(declutter, 50)
     return () => clearTimeout(t)
@@ -176,10 +197,12 @@ export default function GlobeView(props: Props) {
         polygonAltitude={(d: object) => {
           if (isRegion(d)) return d.idx === hoverRegion ? 0.032 : 0.02
           const p = (d as GeoFeature).properties
+          if (p.iso3 === props.underlay) return 0.008 // under its own regions while they fade in
           return props.altitudeOf(p.iso3, p.un_member)
         }}
-        polygonsTransitionDuration={350}
+        polygonsTransitionDuration={transitionMs}
         polygonLabel={(d: object) => {
+          if (props.transitioning) return ''
           if (isRegion(d)) return props.regionLabelOf(d.f, d.iso3)
           const p = (d as GeoFeature).properties
           return props.labelOf(p.iso3, p.name, p.un_member)
@@ -191,15 +214,19 @@ export default function GlobeView(props: Props) {
         onPolygonClick={(d: object) => {
           if (isRegion(d)) return
           const p = (d as GeoFeature).properties
-          if (p.un_member) props.onSelect(p.iso3)
+          if (p.un_member || p.iso3 === 'ESH') props.onSelect(p.iso3)
         }}
-        htmlElementsData={props.markers}
+        htmlElementsData={markers}
         htmlLat="lat"
         htmlLng="lng"
         htmlAltitude={(d: object) => ((d as MarkerDatum).kind === 'city' ? 0.034 : 0.03)}
         htmlElement={markerEl}
         htmlTransitionDuration={0}
-        onZoom={(pov: { altitude: number }) => { declutter(); props.onAltitude?.(pov.altitude) }}
+        onZoom={(pov: { altitude: number }) => {
+          const out = pov.altitude > LABEL_MAX_ALTITUDE
+          if (out !== zoomedOut) setZoomedOut(out)
+          declutter(); props.onAltitude?.(pov.altitude)
+        }}
         pointsData={points}
         pointLat="lat"
         pointLng="lng"
@@ -208,7 +235,7 @@ export default function GlobeView(props: Props) {
         pointAltitude="altitude"
         pointResolution={10}
         pointsMerge={false}
-        pointLabel="label"
+        pointLabel={(d: object) => (props.transitioning ? '' : (d as PointDatum).label)}
         pointsTransitionDuration={0}
         onPointHover={(d: object | null) => props.onHover(d ? (d as PointDatum).iso3 : null)}
         onPointClick={(d: object) => props.onSelect((d as PointDatum).iso3)}
@@ -216,3 +243,5 @@ export default function GlobeView(props: Props) {
     </div>
   )
 }
+
+export default memo(GlobeView)

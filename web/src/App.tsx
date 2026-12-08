@@ -3,17 +3,20 @@ import AboutScore from './components/AboutScore'
 import CountryPanel, { type Tab } from './components/CountryPanel'
 import GlobeView, { type MarkerDatum, type PointDatum } from './components/GlobeView'
 import RelationsLegend from './components/RelationsLegend'
-import RegionCard, { type RegionMode } from './components/RegionCard'
+import RegionCard, { RegionToggle, type RegionMode } from './components/RegionCard'
 import HowItWorks from './components/HowItWorks'
+import SourcesPage from './components/SourcesPage'
+import LayersMenu from './components/LayersMenu'
+import TerritoryCard from './components/TerritoryCard'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
 import {
   colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
-  RELATION_SELF, relationShade, SURFACE,
+  RELATION_SELF, relationShade, SURFACE, withAlpha,
 } from './colors'
 import { dirLabel, KIND_LABEL, relationView } from './relations'
-import { buildAnchors, focusAltitude, loadAdmin1, loadDataset } from './data'
+import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
 import { scoreAll } from './score'
@@ -22,15 +25,19 @@ import type { Admin1File, Dataset, RegionFeature, Weights } from './types'
 const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
 const TWEEN_MS = 650
 
-function useHashView(): ['map' | 'how', (v: 'map' | 'how') => void] {
-  const read = () => (window.location.hash.startsWith('#/how') ? 'how' : 'map')
-  const [view, setView] = useState<'map' | 'how'>(read)
+type View = 'map' | 'how' | 'sources'
+function readView(): View {
+  const h = window.location.hash
+  return h.startsWith('#/how') ? 'how' : h.startsWith('#/sources') ? 'sources' : 'map'
+}
+function useHashView(): [View, (v: View) => void] {
+  const [view, setView] = useState<View>(readView)
   useEffect(() => {
-    const on = () => setView(read())
+    const on = () => setView(readView())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return [view, (v) => { window.location.hash = v === 'how' ? '#/how' : '#/' }]
+  return [view, (v) => { window.location.hash = v === 'how' ? '#/how' : v === 'sources' ? '#/sources' : '#/' }]
 }
 
 export default function App() {
@@ -71,13 +78,25 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const manualMode = useRef(false)
   const [search, setSearch] = useState('')
   const [admin1, setAdmin1] = useState<Admin1File | null>(null)
+  // Step 1 transition sequencing: fly first with the current shapes; when the flight ends, swap
+  // the focus layers in all at once and fade them in (opacity only).
+  const [transitioning, setTransitioning] = useState<boolean>(() => /^#\/c\/[A-Z]{3}/.test(window.location.hash))
+  const [focusData, setFocusData] = useState<Admin1File | null>(null) // layers currently drawn
+  const focusIso = focusData?.iso3 ?? null
+  const [fade, setFade] = useState(1)
+  const [underlay, setUnderlay] = useState<string | null>(null)
+  const flyKey = useRef(0)
+  const [territory, setTerritory] = useState<string | null>(null)
   const [regionMode, setRegionMode] = useState<RegionMode>('density')
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
+  // sliders move instantly; the (map-wide) re-score waits until the slider pauses for 120 ms
+  const [scoreWeights, setScoreWeights] = useState<Weights>(weights)
+  useEffect(() => { const t = window.setTimeout(() => setScoreWeights(weights), 120); return () => clearTimeout(t) }, [weights])
   const scored = useMemo(() => {
-    try { return scoreAll(countries, weights) } catch { return scoreAll(countries, meta.default_weights) }
-  }, [countries, weights, meta.default_weights])
+    try { return scoreAll(countries, scoreWeights) } catch { return scoreAll(countries, meta.default_weights) }
+  }, [countries, scoreWeights, meta.default_weights])
   const bins = useMemo(() => binsFor(measure, countries, scored), [measure, countries, scored])
 
   const blocMembers = useMemo(() => {
@@ -105,9 +124,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [selected])
   const pickMode = (m: 'risk' | 'relations') => { manualMode.current = true; setColorMode(m) }
   const worldView = () => {
-    const a = selected ? anchors.get(selected) : null
     manualMode.current = false
-    if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: 2.35, key: Date.now() })
+    if (selected) flyTo(selected, 2.35)
   }
 
   // ---------- target colors + smooth recolor tween ----------
@@ -195,44 +213,87 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [byIso, measure, scored, relationsOn, relView, selected, nameOf])
 
   // ---------- selection ----------
+  const flyTo = useCallback((iso3: string, altitude?: number) => {
+    const a = anchors.get(iso3)
+    if (!a) return
+    const key = Date.now()
+    flyKey.current = key
+    setTransitioning(true)
+    setFocus({ lat: a.lat, lng: a.lng, altitude: altitude ?? focusAltitude(a.span), key })
+  }, [anchors])
+
   const select = useCallback((iso3: string) => {
+    if (iso3 === 'ESH') { setTerritory('ESH'); return } // UN non-self-governing territory: info card only
     if (!byIso.has(iso3)) return
+    setTerritory(null)
     setSelected(iso3)
     window.history.replaceState(null, '', `#/c/${iso3}`)
     setAutoRotate(false)
-    const a = anchors.get(iso3)
-    if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: focusAltitude(a.span), key: Date.now() })
-  }, [byIso, anchors])
+    flyTo(iso3)
+  }, [byIso, flyTo])
+
+  const onFlyEnd = useCallback((key: number) => {
+    if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
+  }, [])
+
+  // test/benchmark hook (used by the headless transition and performance checks)
+  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select } }, [select])
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
-    if (selected) {
-      const a = anchors.get(selected)
-      if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: focusAltitude(a.span), key: Date.now() })
-      setAutoRotate(false)
-    }
+    if (selected) { flyTo(selected); setAutoRotate(false) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ---------- focus view: regions of the selected country, loaded on demand ----------
+  // ---------- focus view: regions of the selected country, loaded in a worker ----------
   useEffect(() => {
-    let live = true
-    setAdmin1(null)
-    if (selected) loadAdmin1(selected).then((d) => { if (live) setAdmin1(d) })
-    return () => { live = false }
+    if (!selected) { setAdmin1(null); setFocusData(null); return }
+    const ac = new AbortController() // cancelled if the user clicks another country first
+    admin1Loader().load(selected, ac.signal).then((d) => { if (!ac.signal.aborted) setAdmin1(d) })
+    return () => ac.abort()
   }, [selected])
+
+  // prefetch the hovered country's regions, so a click is instant
+  useEffect(() => {
+    if (!hovered || hovered === selected) return
+    const t = window.setTimeout(() => { admin1Loader().load(hovered) }, 180)
+    return () => clearTimeout(t)
+  }, [hovered, selected])
+
+  // swap in the new focus layers once the flight has ended AND the data is ready ...
+  useEffect(() => {
+    if (transitioning || !selected || admin1?.iso3 !== selected || focusIso === selected) return
+    setFocusData(admin1)
+  }, [transitioning, selected, admin1, focusIso])
+  // ... then fade them in (opacity only), keeping the country's own shape underneath until done
+  useEffect(() => {
+    if (!focusIso) return
+    setUnderlay(focusIso)
+    setFade(0)
+    const t0 = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 300)
+      setFade(t)
+      if (t < 1) raf = requestAnimationFrame(step)
+      else setUnderlay(null)
+    }
+    raf = requestAnimationFrame(step)
+    return () => { cancelAnimationFrame(raf); setFade(1); setUnderlay(null) }
+  }, [focusIso])
 
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
-    () => (admin1 && admin1.iso3 === selected && admin1.regions.features.length > 1 && colorMode === 'risk'
-      ? { iso3: admin1.iso3, features: admin1.regions.features } : null),
-    [admin1, selected, colorMode],
+    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk'
+      ? { iso3: focusData.iso3, features: focusData.regions.features } : null),
+    [focusData, colorMode],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
-    if (effectiveMode === 'density') return densityColor(f.properties.density?.value)
-    return plainRegionColor(shown.get(selected ?? '') ?? NOT_SCORED, idx)
-  }, [effectiveMode, shown, selected])
+    const c = effectiveMode === 'density' ? densityColor(f.properties.density?.value)
+      : plainRegionColor(shown.get(focusIso ?? '') ?? NOT_SCORED, idx)
+    return fade >= 1 ? c : withAlpha(c, fade)
+  }, [effectiveMode, shown, focusIso, fade])
   const regionLabelOf = useCallback((f: RegionFeature, iso3: string) => {
     const d = f.properties.density
     const src = admin1?.sources.density
@@ -241,15 +302,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
       ${d && src ? `<div>Density: <b>${fmtValue(d.value, 'per km²')}</b> <span class="tip-muted">(${d.year}; published ${escapeHtml(d.published)})</span></div><div class="tip-muted">Population ${d.population.toLocaleString('en-US')} · ${escapeHtml(src.source)}</div>` : ''}
       <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
   }, [admin1, nameOf])
+  const eshAnchor = anchors.get('ESH')
   const markers = useMemo<MarkerDatum[]>(() => {
-    if (!admin1 || admin1.iso3 !== selected || colorMode !== 'risk') return []
-    const cityNames = new Set(admin1.cities.map((c) => c.name))
+    if (!focusData || focusData.iso3 !== selected || colorMode !== 'risk' || fade < 1) return []
+    const cityNames = new Set(focusData.cities.map((c) => c.name))
     // priority order for decluttering: cities first, then regions (largest first)
     return [
-      ...admin1.cities.map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
-      ...admin1.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
+      ...focusData.cities.slice(0, 3).map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
+      ...(eshAnchor ? [{ kind: 'territory' as const, name: 'Western Sahara (non-self-governing territory)', ...eshAnchor }] : []),
+      ...focusData.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
     ]
-  }, [admin1, selected, colorMode])
+  }, [focusData, selected, colorMode, fade, eshAnchor])
 
   // ---------- conflict events layer ----------
   const conflictPoints = useMemo<PointDatum[]>(() => {
@@ -262,6 +325,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }))
   }, [showConflict, ds.conflict, nameOf])
 
+  const stopRotate = useCallback(() => setAutoRotate(false), [])
   const onSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const q = search.trim().toLowerCase()
@@ -280,9 +344,37 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [])
 
   if (view === 'how') return <HowItWorks ds={ds} onBack={() => setView('map')} />
+  if (view === 'sources') return <SourcesPage ds={ds} onBack={() => setView('map')} />
 
   const groups = [...new Set(measures.map((m) => m.group))]
   const selectedCountry = selected ? byIso.get(selected) ?? null : null
+  // extra one-line rows inside the single legend card
+  const modeRow = selectedCountry && ds.relations ? (
+    <div className="legend-sub">
+      <span className="muted">Color by</span>
+      <div className="seg" role="group" aria-label="Map coloring">
+        <button className={!relationsOn ? 'on' : ''} onClick={() => pickMode('risk')}>{measure.kind === 'score' ? 'Risk score' : 'Measure'}</button>
+        <button className={relationsOn ? 'on' : ''} onClick={() => pickMode('relations')}>Relations</button>
+      </div>
+      <button className="link-btn small" onClick={worldView} title="Zoom out to the full globe; relations color the map">World view</button>
+    </div>
+  ) : null
+  const conflictRow = showConflict && ds.conflict ? (
+    <div className="legend-sub"><span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict.year}), UCDP</span></div>
+  ) : null
+  const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
+  // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
+  const legendCard = relationsOn && relView && selectedCountry ? (
+    <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf}>{modeRow}</RelationsLegend>
+  ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
+    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{modeRow}{conflictRow}</RegionCard>
+  ) : (
+    <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
+      {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
+      {modeRow}{conflictRow}
+    </Legend>
+  )
+  const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
   const conflictAvailable = countries.some((c) => c.pillars.conflict !== null)
 
   return (
@@ -293,6 +385,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
         regionColorOf={regionColorOf}
         regionLabelOf={regionLabelOf}
         markers={markers}
+        underlay={underlay}
+        transitioning={transitioning}
+        onFlyEnd={onFlyEnd}
         smallStates={ds.smallStates}
         colorOf={colorOf}
         altitudeOf={altitudeOf}
@@ -303,8 +398,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onSelect={select}
         focus={focus}
         autoRotate={autoRotate}
-        onUserInteract={() => setAutoRotate(false)}
-        offsetX={wide ? (selectedCountry ? -30 : 190) : 0}
+        onUserInteract={stopRotate}
+        offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
       />
 
       <header className="topbar">
@@ -328,64 +423,30 @@ function Dashboard({ ds }: { ds: Dataset }) {
               placeholder="Search a country…" aria-label="Search a country" />
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
           </form>
-          {ds.alliances && (
-            <label className="ctl">
-              <span>Bloc</span>
-              <select value={blocId} onChange={(e) => setBlocId(e.target.value)} aria-label="Highlight a bloc">
-                <option value="">None</option>
-                {ds.alliances.blocs.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.members.length})</option>)}
-              </select>
-            </label>
-          )}
-          <div className="toggles">
-            {ds.conflict && (
-              <label className="toggle"><input type="checkbox" checked={showConflict} onChange={(e) => setShowConflict(e.target.checked)} /> Conflict events</label>
-            )}
-            <label className="toggle"><input type="checkbox" checked={autoRotate} onChange={(e) => setAutoRotate(e.target.checked)} /> Rotate</label>
-          </div>
-          <button className="link-btn" onClick={() => setView('how')}>How it works</button>
+          <LayersMenu blocs={ds.alliances?.blocs ?? []} blocId={blocId} setBlocId={setBlocId}
+            conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
+            autoRotate={autoRotate} setAutoRotate={setAutoRotate} />
         </div>
       </header>
 
       <div className="sidebar">
-        {relationsOn && relView && selectedCountry ? (
-          <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf} />
-        ) : (
-          <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold} />
-        )}
-        {selectedCountry && ds.relations && (
-          <div className="card mode-card">
-            <span className="muted">Color the map by</span>
-            <div className="seg" role="group" aria-label="Map coloring">
-              <button className={!relationsOn ? 'on' : ''} onClick={() => pickMode('risk')}>{measure.kind === 'score' ? 'Risk score' : 'Measure'}</button>
-              <button className={relationsOn ? 'on' : ''} onClick={() => pickMode('relations')}>Relations</button>
-            </div>
-            <button className="link-btn" onClick={worldView} title="Zoom out to a world view (relations color the map automatically)">World view</button>
-          </div>
-        )}
-        {showConflict ? (
-          <div className="card layer-legend">
-            <span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict?.year})</span>
-          </div>
-        ) : null}
-        {selectedCountry && admin1 && admin1.iso3 === selectedCountry.iso3 && !relationsOn && (
-          <RegionCard country={selectedCountry} data={admin1} mode={effectiveMode} hasDensity={hasDensity}
-            onMode={setRegionMode} />
-        )}
+        {legendCard}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
           conflictAvailable={conflictAvailable} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
       </div>
 
-      {selectedCountry && (
-        <CountryPanel country={selectedCountry} countries={countries} meta={meta} scored={scored.get(selectedCountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} nameOf={nameOf}
+      {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
+      {selectedCountryountry && !territory && (
+        <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
+          relations={ds.relations} alliances={ds.alliances} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 
       <footer className="footer">
         Data as of {meta.generated_at} ·{' '}
-        <a href={`${REPO}/blob/main/DATA_SOURCES.md`} target="_blank" rel="noreferrer">Data sources</a> ·{' '}
+        <a href="#/sources">Sources</a> ·{' '}
+        <a href="#/how">How it works</a> ·{' '}
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
         <a href={`${REPO}/blob/main/VALIDATION.md`} target="_blank" rel="noreferrer">Validation</a> ·{' '}
         <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>

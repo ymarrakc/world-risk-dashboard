@@ -110,3 +110,9 @@ export function densityColor(value: number | null | undefined): string {
 export function plainRegionColor(base: string, i: number): string {
   return i % 2 ? mix(base, '#000000', 0.12) : base
 }
+
+/** '#rrggbb' + alpha -> 'rgba(r,g,b,a)' (fade-in of the focus layers). */
+export function withAlpha(hex: string, a: number): string {
+  const [r, g, b] = hexToRgb(hex)
+  return `rgba(${r},${g},${b},${a.toFixed(3)})`
+}

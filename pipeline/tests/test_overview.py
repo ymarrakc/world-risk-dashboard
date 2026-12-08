@@ -107,3 +107,18 @@ def test_new_context_indicators_have_short_labels_and_values(countries):
         assert d["short"] and len(d["short"]) <= 18, d["id"]
     have = sum(1 for c in countries.values() if c["indicators"]["life_expectancy"])
     assert have >= 180
+
+
+def test_national_languages_drop_regional_statements_and_prefer_preferred_rank():
+    from pipeline.fetch.facts import national_languages
+    def b(iso, l, rank="NormalRank"):
+        return {"iso": {"value": iso}, "vLabel": {"value": l}, "rank": {"value": "http://wikiba.se/ontology#" + rank}}
+    doc = {"results": {"bindings": [b("CAN", "English"), b("CAN", "French"), b("XXX", "A", "PreferredRank"), b("XXX", "B")]}}
+    assert national_languages(doc) == {"CAN": ["English", "French"], "XXX": ["A"]}
+
+
+def test_shipped_languages_are_national_level(countries):
+    usa = countries["USA"]["facts"]["languages"]
+    assert not {"Hawaiian", "Chamorro", "Carolinian", "Samoan"} & set(usa)
+    assert "Catalan" not in countries["ESP"]["facts"]["languages"]
+    assert countries["RUS"]["facts"]["languages"] == ["Russian"]

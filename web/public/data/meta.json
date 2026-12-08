@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07",
+ "generated_at": "2026-12-08",
  "run_year": 2026,
  "history_window": [
   2005,
@@ -655,7 +655,7 @@
    "indicator": "alliances",
    "source": "Official member lists (+ Wikidata cross-check)",
    "source_url": "https://www.wikidata.org/wiki/Property:P463",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-08",
    "license": "Official sites' terms; Wikidata CC0",
    "role": "context"
   },
@@ -668,14 +668,6 @@
    "role": "context"
   },
   {
-   "indicator": "wikipedia",
-   "source": "Wikipedia REST page summary (titles via Wikidata)",
-   "source_url": "https://en.wikipedia.org/api/rest_v1/",
-   "as_of": "2026-12-07",
-   "license": "CC BY-SA 4.0 (Wikipedia); CC0 (Wikidata)",
-   "role": "context"
-  },
-  {
    "indicator": "geometry",
    "source": "Natural Earth admin-0 countries (public domain)",
    "source_url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/",
@@ -684,10 +676,18 @@
    "role": "map"
   },
   {
+   "indicator": "leaders",
+   "source": "Wikidata (head of state P35, head of government P6)",
+   "source_url": "https://www.wikidata.org/wiki/Property:P35",
+   "as_of": "2026-12-08",
+   "license": "CC0",
+   "role": "context"
+  },
+  {
    "indicator": "capital, official languages, currency",
    "source": "Wikidata (P36, P37, P38)",
    "source_url": "https://www.wikidata.org/",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-08",
    "license": "CC0",
    "role": "context"
   },
@@ -703,7 +703,7 @@
    "indicator": "admin1 regions + cities",
    "source": "Natural Earth admin-1 states & provinces, 10m (public domain)",
    "source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-08",
    "license": "Public domain",
    "role": "map"
   },
@@ -711,7 +711,7 @@
    "indicator": "regional population density (USA)",
    "source": "US Census Bureau, 2020 Census",
    "source_url": "https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-08",
    "license": "US government work (public domain)",
    "role": "map"
   },
@@ -719,7 +719,7 @@
    "indicator": "regional population density (CAN)",
    "source": "Statistics Canada, Table 98-10-0001-01",
    "source_url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000101",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-08",
    "license": "Statistics Canada Open Licence",
    "role": "map"
   },

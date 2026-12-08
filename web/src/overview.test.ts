@@ -21,16 +21,23 @@ describe('Overview (Phase 4)', () => {
       const html = renderToStaticMarkup(createElement(KeyFacts, { c, context: meta.context_indicators }))
       expect(html).toContain('Capital')
       for (const cap of c.facts?.capital ?? []) expect(html, c.iso3).toContain(esc(cap))
-      for (const d of meta.context_indicators) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
-      expect(html).toContain('per Wikidata')
+      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes')) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
+      expect(html).not.toContain('WTO disputes')                       // not a key fact
+      expect(html).toContain('About: languages and currency')           // source sits behind ⓘ
+      expect(html).toMatch(/<summary>More facts<\/summary>/)            // everything past the headline is collapsed
     }
+  })
+
+  it('the US shows no territory languages (national level only)', () => {
+    const html = renderToStaticMarkup(createElement(KeyFacts, { c: by('USA'), context: meta.context_indicators }))
+    for (const l of ['Carolinian', 'Chamorro', 'Hawaiian', 'Samoan']) expect(html).not.toContain(l)
   })
 
   it('missing facts show as missing, never filled in', () => {
     const ury = by('URY')
     expect(ury.facts!.languages).toEqual([])
     const html = renderToStaticMarkup(createElement(KeyFacts, { c: ury, context: meta.context_indicators }))
-    expect(html).toMatch(/Official languages:.*not listed/)
+    expect(html).toMatch(/Official languages:.*not listed at national level/)
   })
 
   it('migration section lists the top destinations and origins with their source', () => {
@@ -39,7 +46,7 @@ describe('Overview (Phase 4)', () => {
     expect(html).toContain('<details')               // collapsed by default: no clutter
     expect(html).toContain(esc(mex.migration!.top_destinations[0].name))
     expect(html).toContain(compact(mex.migration!.emigrants_total!))
-    expect(html).toContain('UN DESA')
+    expect(html).toContain('About: migration data')
   })
 
   it('the Overview tab still shows score, rank and pillars (unchanged) plus the new sections', () => {
@@ -49,6 +56,11 @@ describe('Overview (Phase 4)', () => {
       country: c, countries, meta, scored: scored.get('BRA'), relations: null, alliances: null, nameOf: (x: string) => x,
       tab: 'overview', setTab: () => {}, onClose: () => {},
     }))
-    for (const s of ['Overall risk score', 'Pillars', 'Key facts', 'Migration &amp; diaspora', 'Brasília', 'Wikipedia']) expect(html).toContain(s)
+    for (const s of ['Overall risk score', 'pillar-row', 'Capital', 'Migration &amp; diaspora', 'Brasília', 'More facts']) expect(html).toContain(s)
+    expect(html).not.toMatch(/Wikipedia/)        // the summary paragraph was removed
+    expect(html).not.toMatch(/class="source"/)   // no inline source lines on the main screens
+    // default view: only 5 key facts visible outside collapsed sections
+    const visible = html.split('<details')[0]
+    expect((visible.match(/class="fact"/g) ?? []).length).toBe(5)
   })
 })

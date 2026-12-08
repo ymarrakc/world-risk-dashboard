@@ -1,0 +1,78 @@
+// Step 1: declutter, Sources page, transition rules, loader.
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { withAlpha } from './colors'
+import { sourceRows } from './components/SourcesPage'
+import { Admin1Loader } from './data'
+import type { Meta } from './types'
+
+const SRC = __dirname
+const read = (f: string) => readFileSync(join(SRC, f), 'utf8')
+const meta = JSON.parse(readFileSync(join(SRC, '..', 'public', 'data', 'meta.json'), 'utf8')) as Meta
+const tsx = [...readdirSync(SRC).filter((f) => f.endsWith('.tsx')).map((f) => f),
+  ...readdirSync(join(SRC, 'components')).map((f) => `components/${f}`)].filter((f) => !f.includes('.test.'))
+
+describe('no arcs anywhere', () => {
+  it('no arc, ring or path layer and no arc toggle exist in the front end', () => {
+    for (const f of tsx) {
+      const s = read(f)
+      for (const banned of ['arcsData', 'ringsData', 'pathsData', 'arcColor', 'Relation arcs']) expect(s, `${f}: ${banned}`).not.toContain(banned)
+    }
+  })
+})
+
+describe('Sources page', () => {
+  const rows = sourceRows(meta)
+  const ids = new Set(rows.map((r) => r.id))
+
+  it('every indicator shown in the UI has an entry with source, link and as-of date', () => {
+    for (const d of [...meta.scored_indicators, ...meta.context_indicators]) {
+      expect(ids.has(d.id), d.id).toBe(true)
+      const r = rows.find((x) => x.id === d.id)!
+      expect(r.source, d.id).toBeTruthy(); expect(r.url, d.id).toMatch(/^https:\/\//); expect(r.asOf, d.id).toMatch(/\d{4}-\d{2}-\d{2}/)
+    }
+  })
+
+  it('every ⓘ link target used in the code exists on the page, with a source', () => {
+    const used = new Set<string>()
+    for (const f of tsx) for (const m of read(f).matchAll(/sourceId="([a-z_]+)"/g)) used.add(m[1])
+    expect(used.size).toBeGreaterThan(5)
+    for (const id of used) {
+      expect(ids.has(id), id).toBe(true)
+      const r = rows.find((x) => x.id === id)!
+      expect(r.source && r.url && r.asOf, id).toBeTruthy()
+    }
+  })
+})
+
+describe('transition rules (torn-polygon fix)', () => {
+  it('polygon transitions are off whenever the polygon set just changed', async () => {
+    const { polygonTransitionMs, LIFT_MS } = await import('./transition')
+    expect(polygonTransitionMs(1000, 1100)).toBe(0)
+    expect(polygonTransitionMs(1000, 2000)).toBe(LIFT_MS)
+  })
+
+  it('focus layers fade in with opacity only', () => {
+    expect(withAlpha('#ff8000', 0.5)).toBe('rgba(255,128,0,0.500)')
+  })
+})
+
+describe('admin-1 loader', () => {
+  it('caches per country and cancels stale loads', async () => {
+    const fetchMock = vi.fn(async (url: string, init?: { signal?: AbortSignal }) => {
+      await new Promise((r) => setTimeout(r, 10))
+      if (init?.signal?.aborted) throw new Error('aborted')
+      return { ok: true, json: async () => ({ iso3: url.slice(-8, -5) }) }
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const l = new Admin1Loader((iso) => `x/${iso}.json`, false)
+    const a = await l.load('USA'); await l.load('USA')
+    expect(a).toEqual({ iso3: 'USA' }); expect(fetchMock).toHaveBeenCalledTimes(1)
+    const ac = new AbortController()
+    const p = l.load('CAN', ac.signal); ac.abort()
+    expect(await p).toBeNull()
+    expect(l.has('CAN')).toBe(false)          // a cancelled load is not cached
+    vi.unstubAllGlobals()
+  })
+})

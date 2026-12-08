@@ -35,7 +35,6 @@ from pipeline.fetch.trade import fetch_trade_disputes
 from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, download as ucdp_download, interstate_dyads, load_events, summarize
 from pipeline.fetch.un_members import norm_name
 from pipeline.fetch.wgi import fetch_wgi
-from pipeline.fetch.wikipedia import fetch_summaries
 from pipeline.fetch.worldbank import fetch_indicator
 from pipeline.http import fetch_json as _fetch_json
 from pipeline.transform.conflict import conflict_records, yearly_fatalities
@@ -185,7 +184,7 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
 
 
 def assemble(un: Dict[str, str], records: Dict[str, Dict[str, dict]], scored: pd.DataFrame,
-             regimes: Dict[str, dict], wiki: Dict[str, dict],
+             regimes: Dict[str, dict],
              extra_context: Optional[Dict[str, Dict[str, Any]]] = None) -> List[dict]:
     scored_ids = [i["id"] for i in config.SCORED_INDICATORS]
     context_ids = [i["id"] for i in config.CONTEXT_INDICATORS]
@@ -213,7 +212,6 @@ def assemble(un: Dict[str, str], records: Dict[str, Dict[str, dict]], scored: pd
             "insufficient": bool(row.get("insufficient")),
             "rank": row.get("rank"),
             "regime": regimes.get(iso),
-            "wikipedia": wiki.get(iso),
         }
         for key, per_country in (extra_context or {}).items():
             country[key] = per_country.get(iso)
@@ -250,9 +248,8 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Scoring ...")
     scored = compute(values, config.SCORED_INDICATORS, config.PILLARS, config.DEFAULT_WEIGHTS)
 
-    print("Fetching context (regime type, Wikipedia) ...")
+    print("Fetching context (regime type) ...")
     regimes = fetch_regimes()
-    wiki = fetch_summaries(universe)
 
     print("Fetching geometry ...")
     geo, points, join_report, geo_prov = fetch_geometry(un)
@@ -266,7 +263,7 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching key facts (Wikidata) and migration (UN DESA) ...")
     facts = fetch_facts(universe)
     migration = fetch_migration(universe)
-    countries = assemble(un, records, scored, regimes, wiki,
+    countries = assemble(un, records, scored, regimes,
                          extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
                                         "region": regions, "facts": facts, "migration": migration})
 
@@ -287,10 +284,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
             {"indicator": "regime", "source": any_regime.get("source"),
              "source_url": any_regime.get("source_url"), "as_of": any_regime.get("as_of"),
              "license": "V-Dem CC BY-SA 4.0; OWID processing CC BY 4.0", "role": "context"},
-            {"indicator": "wikipedia", "source": "Wikipedia REST page summary (titles via Wikidata)",
-             "source_url": "https://en.wikipedia.org/api/rest_v1/", "as_of": today.isoformat(),
-             "license": "CC BY-SA 4.0 (Wikipedia); CC0 (Wikidata)", "role": "context"},
             {"indicator": "geometry", **geo_prov, "license": "Public domain", "role": "map"},
+            {"indicator": "leaders", "source": "Wikidata (head of state P35, head of government P6)",
+             "source_url": "https://www.wikidata.org/wiki/Property:P35", "as_of": today.isoformat(), "license": "CC0",
+             "role": "context"},
             {"indicator": "capital, official languages, currency", "source": "Wikidata (P36, P37, P38)",
              "source_url": "https://www.wikidata.org/", "as_of": today.isoformat(), "license": "CC0", "role": "context"},
             {"indicator": "migration (emigrants / immigrants)", "source": DESA_SOURCE, "source_url": DESA_PAGE,

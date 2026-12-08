@@ -26,7 +26,7 @@ The overall risk score answers one question: **compared with the other 192 UN me
 
 For each indicator, the **latest value** is the most recent non-missing year from 2015 to 2025, and that year is stored and displayed. IMF WEO years after 2025 are projections, so they are excluded. The 2025 IMF value may be an IMF staff estimate.
 
-Unemployment, population, GDP in US$, **active WTO trade disputes**, regime type, leaders, bloc memberships and the Wikipedia summary are shown **for context only**. They are not scored.
+Unemployment, population, GDP in US$, **active WTO trade disputes**, regime type, leaders and bloc memberships are shown **for context only**. They are not scored.
 
 ## 2. Normalization: percentile ranks (0–100)
 

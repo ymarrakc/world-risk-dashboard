@@ -82,11 +82,58 @@ export function buildAnchors(ds: Pick<Dataset, 'geo' | 'smallStates'>): Map<stri
   return m
 }
 
-// ---------- Phase 3: lazy per-country regions ----------
-const admin1Cache = new Map<string, Promise<Admin1File | null>>()
+// ---------- focus view: per-country regions, loaded off the main thread ----------
+/** Cache of per-country loads. Each entry resolves to the parsed file, or null if it is missing. */
+export class Admin1Loader {
+  private cache = new Map<string, Promise<Admin1File | null>>()
+  private worker: Worker | null = null
+  private seq = 0
+  private waiting = new Map<number, (d: Admin1File | null) => void>()
 
-/** Load data/admin1/{ISO3}.json once per country; null if missing (the view falls back to the country shape). */
-export function loadAdmin1(iso3: string): Promise<Admin1File | null> {
-  if (!admin1Cache.has(iso3)) admin1Cache.set(iso3, getOptional<Admin1File>(`admin1/${iso3}.json`))
-  return admin1Cache.get(iso3)!
+  constructor(private url: (iso3: string) => string, useWorker = typeof Worker !== 'undefined') {
+    if (useWorker) {
+      try {
+        this.worker = new Worker(new URL('./admin1.worker.ts', import.meta.url), { type: 'module' })
+        this.worker.onmessage = (e: MessageEvent) => {
+          const { id, data } = e.data as { id: number; data?: Admin1File }
+          this.waiting.get(id)?.(data ?? null)
+          this.waiting.delete(id)
+        }
+      } catch { this.worker = null }
+    }
+  }
+
+  /** Load once per country (cached). Pass an AbortSignal to cancel a stale load. */
+  load(iso3: string, signal?: AbortSignal): Promise<Admin1File | null> {
+    const hit = this.cache.get(iso3)
+    if (hit) return hit
+    let p: Promise<Admin1File | null>
+    if (this.worker) {
+      const id = ++this.seq
+      p = new Promise((resolve) => {
+        this.waiting.set(id, resolve)
+        signal?.addEventListener('abort', () => {
+          this.worker!.postMessage({ cancel: id }); this.waiting.delete(id); this.cache.delete(iso3); resolve(null)
+        })
+        this.worker!.postMessage({ id, url: this.url(iso3) })
+      })
+    } else {
+      p = fetch(this.url(iso3), { signal }).then((r) => (r.ok ? r.json() : null)).catch(() => { this.cache.delete(iso3); return null })
+    }
+    this.cache.set(iso3, p)
+    return p
+  }
+
+  has(iso3: string): boolean { return this.cache.has(iso3) }
+}
+
+let loader: Admin1Loader | null = null
+export function admin1Loader(): Admin1Loader {
+  if (!loader) loader = new Admin1Loader((iso) => `${base()}admin1/${iso}.json`)
+  return loader
+}
+
+/** Kept for callers that just want the file (tests, prefetch). */
+export function loadAdmin1(iso3: string, signal?: AbortSignal): Promise<Admin1File | null> {
+  return admin1Loader().load(iso3, signal)
 }

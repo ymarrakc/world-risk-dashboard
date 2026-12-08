@@ -1,6 +1,8 @@
 import { RELATION_COLORS, RELATION_NONE, RELATION_SELF, relationShade } from '../colors'
 import { dirLabel, KIND_LABEL, RELATION_PRIORITY, type RelationView } from '../relations'
+import type { ReactNode } from 'react'
 import type { Country, RelationsFile } from '../types'
+import { useSessionOpen } from '../ui'
 import Info from './Info'
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
   view: RelationView
   relations: RelationsFile
   nameOf: (code: string) => string
+  children?: ReactNode
 }
 
 /** Countries per (type, direction), counting every relation a country has (not only the one
@@ -41,7 +44,8 @@ export function relationParties(view: RelationView, kind: string, dir: string, n
 }
 
 /** Compact legend for the relations view: one row per type, full color = by, darker = on. */
-export default function RelationsLegend({ country, view, relations, nameOf }: Props) {
+export default function RelationsLegend({ country, view, relations, nameOf, children }: Props) {
+  const [open, setOpen] = useSessionOpen('relations')
   const blocSize = (b: string) => relations.blocs[b]?.members.length ?? 0
   const who = (k: string, d: string) => {
     const p = relationParties(view, k, d, nameOf, blocSize)
@@ -60,8 +64,14 @@ export default function RelationsLegend({ country, view, relations, nameOf }: Pr
   const short = name.length > 14 ? country.iso3 : name
   const asOf = [...new Set(relations.relations.map((r) => r.as_of))].sort().pop()
   return (
-    <div className="legend rel-legend" aria-label="Relations legend">
-      <div className="legend-title">Relations with {name}</div>
+    <div className="legend compact rel-legend" aria-label="Relations legend">
+      <button type="button" className="coll-head legend-line" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="acc-caret">{open ? '▾' : '▸'}</span>
+        <span className="legend-title">Relations with {name}</span>
+        <span className="rel-key">{RELATION_PRIORITY.map((k) => <i key={k} className="swatch" title={KIND_LABEL[k]} style={{ background: RELATION_COLORS[k] }} />)}</span>
+      </button>
+      {children}
+      {open && <>
       <div className="legend-note">Countries colored by their tie to {name} in the cited datasets. Counts include every tie; the color shows the most severe.</div>
       <div className="rel-row rel-head"><span /><span title={`imposed or brought by ${name}`}>by {short}</span><span title={`imposed on or brought against ${name}`}>on {short}</span></div>
       {RELATION_PRIORITY.map((k) => {
@@ -92,10 +102,11 @@ export default function RelationsLegend({ country, view, relations, nameOf }: Pr
         <div className="hint">UN Security Council sanctions concerning {name}: {view.unRegimes.length} regime{view.unRegimes.length > 1 ? 's' : ''} (not tied to one country).</div>
       )}
       <div className="hint">
-        Sources: UCDP GED (interstate conflict), EU Sanctions Map, US OFAC, UK government (sanctions, UN/EU arms embargoes), WTO (disputes since 2018){asOf ? `; as of ${asOf}` : ''}.{' '}
-        <Info label="relations view"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
-          <p>EU measures count for every EU member; a WTO case brought by the EU counts for every member. Details and links: Geopolitics tab.</p></Info>
+        Sources: UCDP GED, EU Sanctions Map, US OFAC, UK government, WTO{asOf ? `; as of ${asOf}` : ''}.{' '}
+        <Info label="relations view" sourceId="relations"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
+          <p>EU measures count for every EU member; a WTO case brought by the EU counts for every member. Details: Geopolitics tab.</p></Info>
       </div>
+      </>}
     </div>
   )
 }

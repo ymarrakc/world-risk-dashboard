@@ -24,6 +24,35 @@ QUERY = """SELECT ?iso ?c (COALESCE(?en, ?mul) AS ?vLabel) WHERE {{
   FILTER(BOUND(?en) || BOUND(?mul)) }}"""
 PROPS = {"capital": "P36", "languages": "P37", "currency": "P38"}
 
+# Official languages: national level only. Statements qualified with "applies to part" (P518),
+# "applies to jurisdiction" (P1001) or "valid in place" (P3005) are regional (e.g. Hawaiian in
+# the US, Catalan in Spain, Tatar in Russia) and are dropped. If a country has preferred-rank
+# statements, only those are kept. A country with none shows "no official language at national level".
+LANG_QUERY = """SELECT ?iso ?c ?rank (COALESCE(?en, ?mul) AS ?vLabel) WHERE {
+  ?c wdt:P298 ?iso ; p:P37 ?st .
+  FILTER NOT EXISTS { ?c wdt:P576 ?dissolved }
+  ?st ps:P37 ?v ; wikibase:rank ?rank .
+  FILTER(?rank != wikibase:DeprecatedRank)
+  FILTER NOT EXISTS { ?st pq:P518 ?part }
+  FILTER NOT EXISTS { ?st pq:P1001 ?jur }
+  FILTER NOT EXISTS { ?st pq:P3005 ?place }
+  FILTER NOT EXISTS { ?st pq:P582 ?ended }
+  OPTIONAL { ?v rdfs:label ?en . FILTER(LANG(?en) = "en") }
+  OPTIONAL { ?v rdfs:label ?mul . FILTER(LANG(?mul) = "mul") }
+  FILTER(BOUND(?en) || BOUND(?mul)) }"""
+
+
+def national_languages(doc: dict) -> Dict[str, List[str]]:
+    """ISO3 -> national-level official languages (preferred rank wins where present)."""
+    by: Dict[str, List[tuple]] = {}
+    for b in doc["results"]["bindings"]:
+        by.setdefault(b["iso"]["value"], []).append((b["vLabel"]["value"], b["rank"]["value"].endswith("PreferredRank")))
+    out = {}
+    for iso, rows in by.items():
+        pref = [l for l, p in rows if p]
+        out[iso] = sorted(set(pref or [l for l, _ in rows]))
+    return out
+
 
 def parse_facts(docs: Dict[str, dict], universe: Iterable[str], as_of: str) -> Dict[str, dict]:
     universe = set(universe)
@@ -45,6 +74,12 @@ def parse_facts(docs: Dict[str, dict], universe: Iterable[str], as_of: str) -> D
 
 
 def fetch_facts(universe: Iterable[str]) -> Dict[str, dict]:
+    universe = list(universe)
     docs = {k: fetch_json(SPARQL, {"query": QUERY.format(p=p), "format": "json"}, timeout=120).data
-            for k, p in PROPS.items()}
-    return parse_facts(docs, universe, date.today().isoformat())
+            for k, p in PROPS.items() if k != "languages"}
+    facts = parse_facts({**docs, "languages": {"results": {"bindings": []}}}, universe, date.today().isoformat())
+    langs = national_languages(fetch_json(SPARQL, {"query": LANG_QUERY, "format": "json"}, timeout=120).data)
+    for iso, rec in facts.items():
+        rec["languages"] = langs.get(iso, [])
+        rec["languages_scope"] = "national level (Wikidata P37 without regional qualifiers)"
+    return facts

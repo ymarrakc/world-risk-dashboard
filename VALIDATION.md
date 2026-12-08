@@ -47,7 +47,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 7. **Renamed WGI codes.** `PV.EST` and the other old codes now return "Invalid value"; the current codes are `GOV_WGI_*.EST`. Found by the day-1 source check.
 8. **Unsorted IMF time index.** The SDMX `TIME_PERIOD` list is not in year order, so mapping observations by position would have mislabelled years. The parser maps by index, and a fixture test pins it.
 9. **Taiwan's blank ISO3 in WGI**, and **France and Norway's `-99` in Natural Earth.** Both are caught by unit tests and the join report.
-10. **Wikipedia rate limiting.** The first run silently lost 18 of 193 summaries. Coverage reporting caught it; the fix was a polite delay plus backoff, giving 193/193.
+10. **Wikipedia rate limiting.** The first run silently lost 18 of 193 summaries. Coverage reporting caught it; the fix was a polite delay plus backoff, giving 193/193. (The Wikipedia summary was later removed in the declutter pass.)
 11. **Blank page in production preview.** Vite's preview mode used base `/`, so assets 404'd under `/world-risk-dashboard/`. Caught by the headless-browser screenshot check.
 12. **Fly-to race.** Deep links selected the country before the globe was ready, so the camera never moved. Caught by a screenshot; fixed by gating on globe readiness.
 
