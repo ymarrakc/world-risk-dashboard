@@ -15,5 +15,5 @@ Rules: see the pasted brief in the session; keep-as-is except listed items. Tick
 - [ ] 3. Main exports (Comtrade cache/retry; WITS fallback; hide if none)
 - [x] 4. Coverage ≥ 80% to rank/color
 - [x] 5. Currency label (metropolitan only)
-- [ ] 6. Docs (reserve currency limitation; OECD CRC scope)
+- [x] 6. Docs (reserve currency limitation; OECD CRC scope)
 

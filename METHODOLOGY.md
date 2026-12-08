@@ -220,6 +220,7 @@ Nothing in this section changes the score. It only helps the reader interpret ea
 
 ## 12. Limitations
 
+- **Reserve-currency status is not captured.** The Fiscal & external pillar reads debt, deficits, interest costs, the current account and reserves at face value. It does not credit a country for issuing a reserve currency, which lets it borrow in its own currency at low cost and makes reserves far less relevant. The United States therefore scores **99** on that pillar (2026-12-08 build), even though its debt-servicing risk is not comparable to that of an emerging market with the same ratios.
 - Percentiles are relative. If every country gets worse, the scores don't move. Percentiles also hide the size of the gaps between countries.
 - Indicators are equally weighted inside a pillar, so 5 economic indicators each count 1/5.
 - WGI scores are themselves estimates with standard errors. The panel shows each one as ± its published standard error, but the score uses the point estimate.

@@ -96,7 +96,8 @@ Earlier common causes:
 ## External benchmark and stability (final iteration, phase 6)
 
 **Benchmark: OECD Country Risk Classification** (valid as of 16 October 2026, [PDF](https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf)).
-- The OECD CRC (0 = lowest risk, 7 = highest) is an openly published, official sovereign-risk classification.
+- The OECD CRC (0 = lowest risk, 7 = highest) is openly published by the OECD. **What it measures:** country credit risk for officially supported **export credits**, i.e. transfer and convertibility risk (the risk that a borrower cannot convert and transfer payments) and cases of force majeure. **It does not measure sovereign default risk**; it is not a sovereign credit rating, so moderate agreement is expected.
+- **Coverage:** the current list (valid as of 16 October 2026) has 201 countries, of which 137 carry a 0–7 category. High-income OECD and euro-area countries are not classified. 130 of those also have an overall score here and are compared.
 - The rating agencies' sovereign ratings are not openly published as a dataset, so they were not used, and no paid site was scraped. The CRC is a country-risk classification, not a credit rating.
 - High-income OECD countries are not classified ("-") and are left out rather than guessed.
 - 201 rows parsed, 130 countries compared.
