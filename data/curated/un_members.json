@@ -1,0 +1,973 @@
+{
+  "source": "https://www.un.org/en/about-us/member-states",
+  "as_of": "2026-12-07",
+  "note": "UN member states as listed on the UN website. ISO3 matched via the World Bank country list, with explicit mappings in pipeline/fetch/un_members.py.",
+  "count": 193,
+  "members": [
+    {
+      "name": "Afghanistan",
+      "admitted": "1946-11-19",
+      "iso3": "AFG"
+    },
+    {
+      "name": "Angola",
+      "admitted": "1976-12-01",
+      "iso3": "AGO"
+    },
+    {
+      "name": "Albania",
+      "admitted": "1955-12-14",
+      "iso3": "ALB"
+    },
+    {
+      "name": "Andorra",
+      "admitted": "1993-07-28",
+      "iso3": "AND"
+    },
+    {
+      "name": "United Arab Emirates",
+      "admitted": "1971-12-09",
+      "iso3": "ARE"
+    },
+    {
+      "name": "Argentina",
+      "admitted": "1945-10-24",
+      "iso3": "ARG"
+    },
+    {
+      "name": "Armenia",
+      "admitted": "1992-03-02",
+      "iso3": "ARM"
+    },
+    {
+      "name": "Antigua and Barbuda",
+      "admitted": "1981-11-11",
+      "iso3": "ATG"
+    },
+    {
+      "name": "Australia",
+      "admitted": "1945-11-01",
+      "iso3": "AUS"
+    },
+    {
+      "name": "Austria",
+      "admitted": "1955-12-14",
+      "iso3": "AUT"
+    },
+    {
+      "name": "Azerbaijan",
+      "admitted": "1992-03-02",
+      "iso3": "AZE"
+    },
+    {
+      "name": "Burundi",
+      "admitted": "1962-09-18",
+      "iso3": "BDI"
+    },
+    {
+      "name": "Belgium",
+      "admitted": "1945-12-27",
+      "iso3": "BEL"
+    },
+    {
+      "name": "Benin",
+      "admitted": "1960-09-20",
+      "iso3": "BEN"
+    },
+    {
+      "name": "Burkina Faso",
+      "admitted": "1960-09-20",
+      "iso3": "BFA"
+    },
+    {
+      "name": "Bangladesh",
+      "admitted": "1974-09-17",
+      "iso3": "BGD"
+    },
+    {
+      "name": "Bulgaria",
+      "admitted": "1955-12-14",
+      "iso3": "BGR"
+    },
+    {
+      "name": "Bahrain",
+      "admitted": "1971-09-21",
+      "iso3": "BHR"
+    },
+    {
+      "name": "Bahamas (The)",
+      "admitted": "1973-09-18",
+      "iso3": "BHS"
+    },
+    {
+      "name": "Bosnia and Herzegovina",
+      "admitted": "1992-05-22",
+      "iso3": "BIH"
+    },
+    {
+      "name": "Belarus",
+      "admitted": "1945-10-24",
+      "iso3": "BLR"
+    },
+    {
+      "name": "Belize",
+      "admitted": "1981-09-25",
+      "iso3": "BLZ"
+    },
+    {
+      "name": "Bolivia (Plurinational State of)",
+      "admitted": "1945-11-14",
+      "iso3": "BOL"
+    },
+    {
+      "name": "Brazil",
+      "admitted": "1945-10-24",
+      "iso3": "BRA"
+    },
+    {
+      "name": "Barbados",
+      "admitted": "1966-12-09",
+      "iso3": "BRB"
+    },
+    {
+      "name": "Brunei Darussalam",
+      "admitted": "1984-09-21",
+      "iso3": "BRN"
+    },
+    {
+      "name": "Bhutan",
+      "admitted": "1971-09-21",
+      "iso3": "BTN"
+    },
+    {
+      "name": "Botswana",
+      "admitted": "1966-10-17",
+      "iso3": "BWA"
+    },
+    {
+      "name": "Central African Republic",
+      "admitted": "1960-09-20",
+      "iso3": "CAF"
+    },
+    {
+      "name": "Canada",
+      "admitted": "1945-11-09",
+      "iso3": "CAN"
+    },
+    {
+      "name": "Switzerland",
+      "admitted": "2002-09-10",
+      "iso3": "CHE"
+    },
+    {
+      "name": "Chile",
+      "admitted": "1945-10-24",
+      "iso3": "CHL"
+    },
+    {
+      "name": "China (the People's Republic of)",
+      "admitted": "1945-10-24",
+      "iso3": "CHN"
+    },
+    {
+      "name": "Côte D'Ivoire",
+      "admitted": "1960-09-20",
+      "iso3": "CIV"
+    },
+    {
+      "name": "Cameroon",
+      "admitted": "1960-09-20",
+      "iso3": "CMR"
+    },
+    {
+      "name": "Democratic Republic of the Congo",
+      "admitted": "1960-09-20",
+      "iso3": "COD"
+    },
+    {
+      "name": "Congo",
+      "admitted": "1960-09-20",
+      "iso3": "COG"
+    },
+    {
+      "name": "Colombia",
+      "admitted": "1945-11-05",
+      "iso3": "COL"
+    },
+    {
+      "name": "Comoros",
+      "admitted": "1975-11-12",
+      "iso3": "COM"
+    },
+    {
+      "name": "Cabo Verde",
+      "admitted": "1975-09-16",
+      "iso3": "CPV"
+    },
+    {
+      "name": "Costa Rica",
+      "admitted": "1945-11-02",
+      "iso3": "CRI"
+    },
+    {
+      "name": "Cuba",
+      "admitted": "1945-10-24",
+      "iso3": "CUB"
+    },
+    {
+      "name": "Cyprus",
+      "admitted": "1960-09-20",
+      "iso3": "CYP"
+    },
+    {
+      "name": "Czechia",
+      "admitted": "1993-01-19",
+      "iso3": "CZE"
+    },
+    {
+      "name": "Germany",
+      "admitted": "1973-09-18",
+      "iso3": "DEU"
+    },
+    {
+      "name": "Djibouti",
+      "admitted": "1977-09-20",
+      "iso3": "DJI"
+    },
+    {
+      "name": "Dominica",
+      "admitted": "1978-12-18",
+      "iso3": "DMA"
+    },
+    {
+      "name": "Denmark",
+      "admitted": "1945-10-24",
+      "iso3": "DNK"
+    },
+    {
+      "name": "Dominican Republic",
+      "admitted": "1945-10-24",
+      "iso3": "DOM"
+    },
+    {
+      "name": "Algeria",
+      "admitted": "1962-10-08",
+      "iso3": "DZA"
+    },
+    {
+      "name": "Ecuador",
+      "admitted": "1945-12-21",
+      "iso3": "ECU"
+    },
+    {
+      "name": "Egypt",
+      "admitted": "1945-10-24",
+      "iso3": "EGY"
+    },
+    {
+      "name": "Eritrea",
+      "admitted": "1993-05-28",
+      "iso3": "ERI"
+    },
+    {
+      "name": "Spain",
+      "admitted": "1955-12-14",
+      "iso3": "ESP"
+    },
+    {
+      "name": "Estonia",
+      "admitted": "1991-09-17",
+      "iso3": "EST"
+    },
+    {
+      "name": "Ethiopia",
+      "admitted": "1945-11-13",
+      "iso3": "ETH"
+    },
+    {
+      "name": "Finland",
+      "admitted": "1955-12-14",
+      "iso3": "FIN"
+    },
+    {
+      "name": "Fiji",
+      "admitted": "1970-10-13",
+      "iso3": "FJI"
+    },
+    {
+      "name": "France",
+      "admitted": "1945-10-24",
+      "iso3": "FRA"
+    },
+    {
+      "name": "Micronesia (Federated States of)",
+      "admitted": "1991-09-17",
+      "iso3": "FSM"
+    },
+    {
+      "name": "Gabon",
+      "admitted": "1960-09-20",
+      "iso3": "GAB"
+    },
+    {
+      "name": "United Kingdom of Great Britain and Northern Ireland",
+      "admitted": "1945-10-24",
+      "iso3": "GBR"
+    },
+    {
+      "name": "Georgia",
+      "admitted": "1992-07-31",
+      "iso3": "GEO"
+    },
+    {
+      "name": "Ghana",
+      "admitted": "1957-03-08",
+      "iso3": "GHA"
+    },
+    {
+      "name": "Guinea",
+      "admitted": "1958-12-12",
+      "iso3": "GIN"
+    },
+    {
+      "name": "Gambia (Republic of The)",
+      "admitted": "1965-09-21",
+      "iso3": "GMB"
+    },
+    {
+      "name": "Guinea Bissau",
+      "admitted": "1974-09-17",
+      "iso3": "GNB"
+    },
+    {
+      "name": "Equatorial Guinea",
+      "admitted": "1968-11-12",
+      "iso3": "GNQ"
+    },
+    {
+      "name": "Greece",
+      "admitted": "1945-10-25",
+      "iso3": "GRC"
+    },
+    {
+      "name": "Grenada",
+      "admitted": "1974-09-17",
+      "iso3": "GRD"
+    },
+    {
+      "name": "Guatemala",
+      "admitted": "1945-11-21",
+      "iso3": "GTM"
+    },
+    {
+      "name": "Guyana",
+      "admitted": "1966-09-20",
+      "iso3": "GUY"
+    },
+    {
+      "name": "Honduras",
+      "admitted": "1945-12-17",
+      "iso3": "HND"
+    },
+    {
+      "name": "Croatia",
+      "admitted": "1992-05-22",
+      "iso3": "HRV"
+    },
+    {
+      "name": "Haiti",
+      "admitted": "1945-10-24",
+      "iso3": "HTI"
+    },
+    {
+      "name": "Hungary",
+      "admitted": "1955-12-14",
+      "iso3": "HUN"
+    },
+    {
+      "name": "Indonesia",
+      "admitted": "1950-09-28",
+      "iso3": "IDN"
+    },
+    {
+      "name": "India",
+      "admitted": "1945-10-30",
+      "iso3": "IND"
+    },
+    {
+      "name": "Ireland",
+      "admitted": "1955-12-14",
+      "iso3": "IRL"
+    },
+    {
+      "name": "Iran (Islamic Republic of)",
+      "admitted": "1945-10-24",
+      "iso3": "IRN"
+    },
+    {
+      "name": "Iraq",
+      "admitted": "1945-12-21",
+      "iso3": "IRQ"
+    },
+    {
+      "name": "Iceland",
+      "admitted": "1946-11-19",
+      "iso3": "ISL"
+    },
+    {
+      "name": "Israel",
+      "admitted": "1949-05-11",
+      "iso3": "ISR"
+    },
+    {
+      "name": "Italy",
+      "admitted": "1955-12-14",
+      "iso3": "ITA"
+    },
+    {
+      "name": "Jamaica",
+      "admitted": "1962-09-18",
+      "iso3": "JAM"
+    },
+    {
+      "name": "Jordan",
+      "admitted": "1955-12-14",
+      "iso3": "JOR"
+    },
+    {
+      "name": "Japan",
+      "admitted": "1956-12-18",
+      "iso3": "JPN"
+    },
+    {
+      "name": "Kazakhstan",
+      "admitted": "1992-03-02",
+      "iso3": "KAZ"
+    },
+    {
+      "name": "Kenya",
+      "admitted": "1963-12-16",
+      "iso3": "KEN"
+    },
+    {
+      "name": "Kyrgyzstan",
+      "admitted": "1992-03-02",
+      "iso3": "KGZ"
+    },
+    {
+      "name": "Cambodia",
+      "admitted": "1955-12-14",
+      "iso3": "KHM"
+    },
+    {
+      "name": "Kiribati",
+      "admitted": "1999-09-14",
+      "iso3": "KIR"
+    },
+    {
+      "name": "Saint Kitts and Nevis",
+      "admitted": "1983-09-23",
+      "iso3": "KNA"
+    },
+    {
+      "name": "Republic of Korea",
+      "admitted": "1991-09-17",
+      "iso3": "KOR"
+    },
+    {
+      "name": "Kuwait",
+      "admitted": "1963-05-14",
+      "iso3": "KWT"
+    },
+    {
+      "name": "Lao People’s Democratic Republic",
+      "admitted": "1955-12-14",
+      "iso3": "LAO"
+    },
+    {
+      "name": "Lebanon",
+      "admitted": "1945-10-24",
+      "iso3": "LBN"
+    },
+    {
+      "name": "Liberia",
+      "admitted": "1945-11-02",
+      "iso3": "LBR"
+    },
+    {
+      "name": "Libya",
+      "admitted": "1955-12-14",
+      "iso3": "LBY"
+    },
+    {
+      "name": "Saint Lucia",
+      "admitted": "1979-09-18",
+      "iso3": "LCA"
+    },
+    {
+      "name": "Liechtenstein",
+      "admitted": "1990-09-18",
+      "iso3": "LIE"
+    },
+    {
+      "name": "Sri Lanka",
+      "admitted": "1955-12-14",
+      "iso3": "LKA"
+    },
+    {
+      "name": "Lesotho",
+      "admitted": "1966-10-17",
+      "iso3": "LSO"
+    },
+    {
+      "name": "Lithuania",
+      "admitted": "1991-09-17",
+      "iso3": "LTU"
+    },
+    {
+      "name": "Luxembourg",
+      "admitted": "1945-10-24",
+      "iso3": "LUX"
+    },
+    {
+      "name": "Latvia",
+      "admitted": "1991-09-17",
+      "iso3": "LVA"
+    },
+    {
+      "name": "Morocco",
+      "admitted": "1956-11-12",
+      "iso3": "MAR"
+    },
+    {
+      "name": "Monaco",
+      "admitted": "1993-05-28",
+      "iso3": "MCO"
+    },
+    {
+      "name": "Republic of Moldova",
+      "admitted": "1992-03-02",
+      "iso3": "MDA"
+    },
+    {
+      "name": "Madagascar",
+      "admitted": "1960-09-20",
+      "iso3": "MDG"
+    },
+    {
+      "name": "Maldives",
+      "admitted": "1965-09-21",
+      "iso3": "MDV"
+    },
+    {
+      "name": "Mexico",
+      "admitted": "1945-11-07",
+      "iso3": "MEX"
+    },
+    {
+      "name": "Marshall Islands",
+      "admitted": "1991-09-17",
+      "iso3": "MHL"
+    },
+    {
+      "name": "North Macedonia",
+      "admitted": "1993-04-08",
+      "iso3": "MKD"
+    },
+    {
+      "name": "Mali",
+      "admitted": "1960-09-28",
+      "iso3": "MLI"
+    },
+    {
+      "name": "Malta",
+      "admitted": "1964-12-01",
+      "iso3": "MLT"
+    },
+    {
+      "name": "Myanmar",
+      "admitted": "1948-04-19",
+      "iso3": "MMR"
+    },
+    {
+      "name": "Montenegro",
+      "admitted": "2006-06-28",
+      "iso3": "MNE"
+    },
+    {
+      "name": "Mongolia",
+      "admitted": "1961-10-27",
+      "iso3": "MNG"
+    },
+    {
+      "name": "Mozambique",
+      "admitted": "1975-09-16",
+      "iso3": "MOZ"
+    },
+    {
+      "name": "Mauritania",
+      "admitted": "1961-10-27",
+      "iso3": "MRT"
+    },
+    {
+      "name": "Mauritius",
+      "admitted": "1968-04-24",
+      "iso3": "MUS"
+    },
+    {
+      "name": "Malawi",
+      "admitted": "1964-12-01",
+      "iso3": "MWI"
+    },
+    {
+      "name": "Malaysia",
+      "admitted": "1957-09-17",
+      "iso3": "MYS"
+    },
+    {
+      "name": "Namibia",
+      "admitted": "1990-04-23",
+      "iso3": "NAM"
+    },
+    {
+      "name": "Niger",
+      "admitted": "1960-09-20",
+      "iso3": "NER"
+    },
+    {
+      "name": "Nigeria",
+      "admitted": "1960-10-07",
+      "iso3": "NGA"
+    },
+    {
+      "name": "Nicaragua",
+      "admitted": "1945-10-24",
+      "iso3": "NIC"
+    },
+    {
+      "name": "Netherlands (Kingdom of the)",
+      "admitted": "1945-12-10",
+      "iso3": "NLD"
+    },
+    {
+      "name": "Norway",
+      "admitted": "1945-11-27",
+      "iso3": "NOR"
+    },
+    {
+      "name": "Nepal",
+      "admitted": "1955-12-14",
+      "iso3": "NPL"
+    },
+    {
+      "name": "Naoero",
+      "admitted": "1999-09-14",
+      "iso3": "NRU"
+    },
+    {
+      "name": "New Zealand",
+      "admitted": "1945-10-24",
+      "iso3": "NZL"
+    },
+    {
+      "name": "Oman",
+      "admitted": "1971-10-07",
+      "iso3": "OMN"
+    },
+    {
+      "name": "Pakistan",
+      "admitted": "1947-09-30",
+      "iso3": "PAK"
+    },
+    {
+      "name": "Panama",
+      "admitted": "1945-11-13",
+      "iso3": "PAN"
+    },
+    {
+      "name": "Peru",
+      "admitted": "1945-10-31",
+      "iso3": "PER"
+    },
+    {
+      "name": "Philippines",
+      "admitted": "1945-10-24",
+      "iso3": "PHL"
+    },
+    {
+      "name": "Palau",
+      "admitted": "1994-12-15",
+      "iso3": "PLW"
+    },
+    {
+      "name": "Papua New Guinea",
+      "admitted": "1975-10-10",
+      "iso3": "PNG"
+    },
+    {
+      "name": "Poland",
+      "admitted": "1945-10-24",
+      "iso3": "POL"
+    },
+    {
+      "name": "Democratic People's Republic of Korea",
+      "admitted": "1991-09-17",
+      "iso3": "PRK"
+    },
+    {
+      "name": "Portugal",
+      "admitted": "1955-12-14",
+      "iso3": "PRT"
+    },
+    {
+      "name": "Paraguay",
+      "admitted": "1945-10-24",
+      "iso3": "PRY"
+    },
+    {
+      "name": "Qatar",
+      "admitted": "1971-09-21",
+      "iso3": "QAT"
+    },
+    {
+      "name": "Romania",
+      "admitted": "1955-12-14",
+      "iso3": "ROU"
+    },
+    {
+      "name": "Russian Federation",
+      "admitted": "1945-10-24",
+      "iso3": "RUS"
+    },
+    {
+      "name": "Rwanda",
+      "admitted": "1962-09-18",
+      "iso3": "RWA"
+    },
+    {
+      "name": "Saudi Arabia",
+      "admitted": "1945-10-24",
+      "iso3": "SAU"
+    },
+    {
+      "name": "Sudan",
+      "admitted": "1956-11-12",
+      "iso3": "SDN"
+    },
+    {
+      "name": "Senegal",
+      "admitted": "1960-09-28",
+      "iso3": "SEN"
+    },
+    {
+      "name": "Singapore",
+      "admitted": "1965-09-21",
+      "iso3": "SGP"
+    },
+    {
+      "name": "Solomon Islands",
+      "admitted": "1978-09-19",
+      "iso3": "SLB"
+    },
+    {
+      "name": "Sierra Leone",
+      "admitted": "1961-09-27",
+      "iso3": "SLE"
+    },
+    {
+      "name": "El Salvador",
+      "admitted": "1945-10-24",
+      "iso3": "SLV"
+    },
+    {
+      "name": "San Marino",
+      "admitted": "1992-03-02",
+      "iso3": "SMR"
+    },
+    {
+      "name": "Somalia",
+      "admitted": "1960-09-20",
+      "iso3": "SOM"
+    },
+    {
+      "name": "Serbia",
+      "admitted": "2000-11-01",
+      "iso3": "SRB"
+    },
+    {
+      "name": "South Sudan",
+      "admitted": "2011-07-14",
+      "iso3": "SSD"
+    },
+    {
+      "name": "Sao Tome and Principe",
+      "admitted": "1975-09-16",
+      "iso3": "STP"
+    },
+    {
+      "name": "Suriname",
+      "admitted": "1975-12-04",
+      "iso3": "SUR"
+    },
+    {
+      "name": "Slovakia",
+      "admitted": "1993-01-19",
+      "iso3": "SVK"
+    },
+    {
+      "name": "Slovenia",
+      "admitted": "1992-05-22",
+      "iso3": "SVN"
+    },
+    {
+      "name": "Sweden",
+      "admitted": "1946-11-19",
+      "iso3": "SWE"
+    },
+    {
+      "name": "Eswatini",
+      "admitted": "1968-09-24",
+      "iso3": "SWZ"
+    },
+    {
+      "name": "Seychelles",
+      "admitted": "1976-09-21",
+      "iso3": "SYC"
+    },
+    {
+      "name": "Syrian Arab Republic",
+      "admitted": "1945-10-24",
+      "iso3": "SYR"
+    },
+    {
+      "name": "Chad",
+      "admitted": "1960-09-20",
+      "iso3": "TCD"
+    },
+    {
+      "name": "Togo",
+      "admitted": "1960-09-20",
+      "iso3": "TGO"
+    },
+    {
+      "name": "Thailand",
+      "admitted": "1946-12-15",
+      "iso3": "THA"
+    },
+    {
+      "name": "Tajikistan",
+      "admitted": "1992-03-02",
+      "iso3": "TJK"
+    },
+    {
+      "name": "Turkmenistan",
+      "admitted": "1992-03-02",
+      "iso3": "TKM"
+    },
+    {
+      "name": "Timor-Leste",
+      "admitted": "2002-09-27",
+      "iso3": "TLS"
+    },
+    {
+      "name": "Tonga",
+      "admitted": "1999-09-14",
+      "iso3": "TON"
+    },
+    {
+      "name": "Trinidad and Tobago",
+      "admitted": "1962-09-18",
+      "iso3": "TTO"
+    },
+    {
+      "name": "Tunisia",
+      "admitted": "1956-11-12",
+      "iso3": "TUN"
+    },
+    {
+      "name": "Türkiye",
+      "admitted": "1945-10-24",
+      "iso3": "TUR"
+    },
+    {
+      "name": "Tuvalu",
+      "admitted": "2000-09-05",
+      "iso3": "TUV"
+    },
+    {
+      "name": "United Republic of Tanzania",
+      "admitted": "1961-12-14",
+      "iso3": "TZA"
+    },
+    {
+      "name": "Uganda",
+      "admitted": "1962-10-25",
+      "iso3": "UGA"
+    },
+    {
+      "name": "Ukraine",
+      "admitted": "1945-10-24",
+      "iso3": "UKR"
+    },
+    {
+      "name": "Uruguay",
+      "admitted": "1945-12-18",
+      "iso3": "URY"
+    },
+    {
+      "name": "United States of America",
+      "admitted": "1945-10-24",
+      "iso3": "USA"
+    },
+    {
+      "name": "Uzbekistan",
+      "admitted": "1992-03-02",
+      "iso3": "UZB"
+    },
+    {
+      "name": "Saint Vincent and the Grenadines",
+      "admitted": "1980-09-16",
+      "iso3": "VCT"
+    },
+    {
+      "name": "Venezuela, Bolivarian Republic of",
+      "admitted": "1945-11-15",
+      "iso3": "VEN"
+    },
+    {
+      "name": "Viet Nam",
+      "admitted": "1977-09-20",
+      "iso3": "VNM"
+    },
+    {
+      "name": "Vanuatu",
+      "admitted": "1981-09-15",
+      "iso3": "VUT"
+    },
+    {
+      "name": "Samoa",
+      "admitted": "1976-12-15",
+      "iso3": "WSM"
+    },
+    {
+      "name": "Yemen",
+      "admitted": "1947-09-30",
+      "iso3": "YEM"
+    },
+    {
+      "name": "South Africa",
+      "admitted": "1945-11-07",
+      "iso3": "ZAF"
+    },
+    {
+      "name": "Zambia",
+      "admitted": "1964-12-01",
+      "iso3": "ZMB"
+    },
+    {
+      "name": "Zimbabwe",
+      "admitted": "1980-08-25",
+      "iso3": "ZWE"
+    }
+  ]
+}

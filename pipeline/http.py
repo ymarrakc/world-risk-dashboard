@@ -24,7 +24,7 @@ from typing import Any, Callable, Mapping, Optional
 
 import requests
 
-USER_AGENT = "world-risk-dashboard/0.1 (student data pipeline; python-requests)"
+USER_AGENT = "world-risk-dashboard/0.1 (student data pipeline)"
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "raw" / "http_cache"
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
