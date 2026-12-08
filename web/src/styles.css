@@ -298,3 +298,4 @@ details.more[open] summary::before { content: '▾ '; }
   .sidebar, .panel { top: 92px; }
   .tabs button { font-size: 11.5px; padding: 7px 2px; }
 }
+.rel-who { font-size: 10.5px; color: #cfcfcf; margin: -1px 0 4px 8px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

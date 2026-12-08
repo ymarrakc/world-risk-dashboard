@@ -21,8 +21,39 @@ export function relationCounts(view: RelationView): Map<string, number> {
   return out
 }
 
+export interface Parties { names: string[]; sources: string[]; asOf: string | null }
+
+/** Who is behind each (type, direction): countries by name, bloc members grouped under the bloc
+ *  ("European Union (27)"), plus the datasets and latest as-of date. */
+export function relationParties(view: RelationView, kind: string, dir: string, nameOf: (c: string) => string,
+  blocSize: (b: string) => number): Parties {
+  const names = new Set<string>(), sources = new Set<string>()
+  let asOf: string | null = null
+  view.byCountry.forEach((c, iso) => {
+    for (const i of c.items) {
+      if (i.r.type !== kind || i.dir !== dir) continue
+      names.add(i.via ? `${nameOf(i.via)} (${blocSize(i.via)})` : nameOf(iso))
+      sources.add(i.r.source)
+      if (!asOf || i.r.as_of > asOf) asOf = i.r.as_of
+    }
+  })
+  return { names: [...names].sort(), sources: [...sources].sort(), asOf }
+}
+
 /** Compact legend for the relations view: one row per type, full color = by, darker = on. */
-export default function RelationsLegend({ country, view, relations }: Props) {
+export default function RelationsLegend({ country, view, relations, nameOf }: Props) {
+  const blocSize = (b: string) => relations.blocs[b]?.members.length ?? 0
+  const who = (k: string, d: string) => {
+    const p = relationParties(view, k, d, nameOf, blocSize)
+    if (!p.names.length) return null
+    const shown = p.names.slice(0, 5).join(', ') + (p.names.length > 5 ? ` +${p.names.length - 5} more` : '')
+    const lead = d === 'mutual' ? 'with:' : d === 'by' ? 'to:' : 'from:'
+    return (
+      <div key={k + d} className="rel-who" title={`${p.names.join(', ')}\nSource: ${p.sources.join('; ')}${p.asOf ? `, as of ${p.asOf}` : ''}`}>
+        <span className="muted">{lead}</span> {shown} <span className="muted">· {p.sources.map((x) => x.replace(/ \(.*\)$/, '')).join('; ')}{p.asOf ? `, ${p.asOf}` : ''}</span>
+      </div>
+    )
+  }
   const counts = relationCounts(view)
   const n = (k: string, d: string) => counts.get(`${k}:${d}`) ?? 0
   const name = country.name
@@ -43,9 +74,12 @@ export default function RelationsLegend({ country, view, relations }: Props) {
           )
         }
         return (
-          <div key={k} className={`rel-row ${k === 'armed_conflict' ? 'wide' : ''}`}>
-            <span className="rel-kind">{KIND_LABEL[k]}</span>
-            {k === 'armed_conflict' ? cell('mutual') : <>{cell('by')}{cell('on')}</>}
+          <div key={k}>
+            <div className={`rel-row ${k === 'armed_conflict' ? 'wide' : ''}`}>
+              <span className="rel-kind">{KIND_LABEL[k]}</span>
+              {k === 'armed_conflict' ? cell('mutual') : <>{cell('by')}{cell('on')}</>}
+            </div>
+            {k === 'armed_conflict' ? who(k, 'mutual') : <>{who(k, 'by')}{who(k, 'on')}</>}
           </div>
         )
       })}

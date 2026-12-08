@@ -97,3 +97,22 @@ describe('relations legend counts', () => {
     expect(c.get('armed_conflict:mutual')).toBe(1)
   })
 })
+
+describe('relations legend names the parties (Step 0)', () => {
+  it('names countries, groups bloc members under the bloc, and carries source + date', async () => {
+    const { relationParties } = await import('./components/RelationsLegend')
+    const v = relationView('RUS', toy)
+    const on = relationParties(v, 'sanction', 'on', (c) => ({ EU: 'European Union', USA: 'United States' } as Record<string, string>)[c] ?? c, () => 2)
+    expect(on.names).toEqual(['European Union (2)', 'United States'])
+    expect(on.sources).toEqual(['s']); expect(on.asOf).toBe('2026-12-08')
+    expect(relationParties(v, 'armed_conflict', 'mutual', (c) => c, () => 0).names).toEqual(['UKR'])
+  })
+
+  it('real data: Ukraine’s legend names Russia behind the armed-conflict tie, from UCDP', async () => {
+    const { relationParties } = await import('./components/RelationsLegend')
+    const p = relationParties(relationView('UKR', rel), 'armed_conflict', 'mutual', (c) => c, () => 0)
+    expect(p.names).toContain('RUS')
+    expect(p.sources[0]).toMatch(/^UCDP/)
+    expect(p.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})

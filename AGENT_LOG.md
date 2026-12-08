@@ -54,3 +54,20 @@ How coding agents were used to build this project: what I asked, what worked, wh
 | 2026-12-08 | Density colors use fixed breaks 1/5/10/25/50/100 per km² on the context ramp | US and Canada read on the same scale; density is context, not risk |
 | 2026-12-08 | Footer given a small dark backing | In the focus view the footer text sat on the colored map and was unreadable |
 | 2026-12-08 | Canvas re-measured on resize and after mount | Found while debugging the headless cut-off; it also protects real users who resize the window |
+
+## Audit, 2026-12-08 (start of the declutter + Tier 2 pass)
+
+Checked against every earlier request, in the repo and on the live site (the live bundle hash matched the local Phase 5 build).
+
+| Item | Status | Note |
+|---|---|---|
+| Scale labels, position bars, "Rank #X of N · better than Y%", ⓘ tooltips | done | Ties are stated ("tied with N others") |
+| 20-year charts with axes, reference lines, regional/EU medians | done | Scored value still from 2015+; scores verified unchanged |
+| New color scales, legends, colorblind check | done | Automated OKLab/CVD test in `colors.test.ts` |
+| Focus view: closer zoom, admin-1, cities, US/Canada density, density/plain toggle | done | Adaptive zoom (≤ 1.02, 40% closer than 1.7) |
+| Western Sahara separate | done; labelling **partial** | Separate polygon + tooltip note; no map/panel label yet (Step 1.9) |
+| Relations as country coloring, no arcs | done | Arc code and toggle deleted in Phase 5 (a test is added in Step 1) |
+| "World view" zooms out to a full globe | done | Altitude 2.35, the full disc is visible at 1440×900 and 1024×768 |
+| Legend names the countries behind each tie, with source + date | **missing → fixed now** | `relationParties()`: bloc members grouped as "European Union (27)"; tested |
+| Toggle back to risk coloring | done | |
+| Phase 5 docs (README, VALIDATION, METHODOLOGY) | **partial** | METHODOLOGY section added now; README/VALIDATION are rewritten after the score change (Step 2) |

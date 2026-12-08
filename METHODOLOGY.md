@@ -172,7 +172,18 @@ Nothing in this section changes the score. It only helps the reader interpret ea
 | Current account | −4% and +6% of GDP | EU Macroeconomic Imbalance Procedure scoreboard thresholds ([European Commission](https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/macroeconomic-imbalance-procedure/scoreboard_en)); they apply to a 3-year average |
 | WGI (all four) | 0 | World average, by construction of the WGI |
 
-## 10. Limitations
+## 10. Relations view (context, not scoring)
+
+- Selecting a country and zooming out (or pressing "World view") colors every other country by its tie to the selected one. The ties are:
+  - interstate armed conflict: UCDP state-based conflicts in its latest year with governments on both sides, named as UCDP names them
+  - sanctions: EU Sanctions Map (EU + UN), OFAC and UK lists
+  - UN and EU arms embargoes
+  - WTO disputes since 2018
+- When a country has several ties, the most severe one sets its color, in this order: armed conflict > sanctions > embargo > trade dispute. The legend counts every tie and names the countries behind it, with the source and as-of date.
+- Direction: full color = imposed or brought **by** the selected country; darker shade = **on** it. EU measures apply to every EU member, and the legend groups them as "European Union (27)". UN Security Council regimes are listed in a note, since no single country can be colored for them.
+- The view only describes the cited records. It makes no judgment.
+
+## 11. Limitations
 
 - Percentiles are relative. If every country gets worse, the scores don't move. Percentiles also hide the size of the gaps between countries.
 - Indicators are equally weighted inside a pillar, so 5 economic indicators each count 1/5.
