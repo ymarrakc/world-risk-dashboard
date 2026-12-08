@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
 import { RELATION_COLORS } from '../colors'
-import { fmtValue, pct } from '../format'
+import { compact, fmtValue, pct } from '../format'
 import type { Scored } from '../score'
 import {
   groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, scaleDomain,
   type PeerGroup,
 } from '../stats'
 import type {
-  AlliancesFile, Country, IndicatorDef, Meta, PillarId, Relation, RelationsFile,
+  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, PillarId, Relation, RelationsFile,
 } from '../types'
 import Info from './Info'
 import PositionBar from './PositionBar'
@@ -131,6 +131,87 @@ function IndicatorRow({ def, country, countries, peer }: { def: IndicatorDef; co
   )
 }
 
+const GRID_ORDER = ['population', 'area_km2', 'pop_density', 'gdp_usd', 'gdp_per_capita', 'life_expectancy',
+  'urban_population', 'unemployment', 'trade_disputes']
+
+function listText(xs: string[], max = 3): string {
+  return xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} +${xs.length - max} more`
+}
+
+/** Compact grid: short label, value, year. Explanations sit behind ⓘ; the source is in the tooltip. */
+export function KeyFacts({ c, context }: { c: Country; context: IndicatorDef[] }) {
+  const byId = new Map(context.map((d) => [d.id, d]))
+  const defs = [...GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d),
+    ...context.filter((d) => !GRID_ORDER.includes(d.id))]
+  const f = c.facts
+  return (
+    <>
+      <div className="facts-grid">
+        <div className="fact">
+          <div className="fact-label">Capital</div>
+          <div className="fact-value">{f?.capital.length ? f.capital.join(' · ') : <em className="muted">no data</em>}</div>
+        </div>
+        {defs.map((d) => {
+          const v = c.indicators[d.id]
+          return (
+            <div key={d.id} className="fact">
+              <div className="fact-label">{d.short ?? d.label}{d.help && <> <Info label={d.label}><p><b>{d.label}.</b> {d.help.measures}</p>
+                <p><b>Scale.</b> {d.help.scale}.</p><p className="muted">Source: {v?.source ?? d.source}{v ? `, ${v.year}` : ''}</p></Info></>}</div>
+              <div className="fact-value">{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>}
+                {v && <span className={`fact-year ${v.stale ? 'stale' : ''}`} title={v.stale ? 'More than 2 years old' : undefined}> {v.year}</span>}</div>
+            </div>
+          )
+        })}
+      </div>
+      {f && (
+        <div className="facts-line">
+          <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages) : <em className="muted">not listed</em>}</span>
+          <span><span className="muted">Currency:</span> {f.currency.length ? listText(f.currency, 2) : <em className="muted">not listed</em>}</span>
+          <a className="source" href={f.source_url} target="_blank" rel="noreferrer">per Wikidata · as of {f.as_of}</a>
+        </div>
+      )}
+    </>
+  )
+}
+
+function MigrationList({ title, items, total }: { title: string; items: MigrationLink[]; total: number | null }) {
+  const max = Math.max(1, ...items.map((x) => x.value))
+  return (
+    <div className="mig-col">
+      <div className="mig-title">{title}{total != null && <span className="muted"> · {compact(total)} total</span>}</div>
+      {items.length ? items.map((x) => (
+        <div key={x.name} className="mig-row" title={`${x.name}: ${x.value.toLocaleString('en-US')} people`}>
+          <span className="mig-name">{x.name}</span>
+          <span className="mig-bar"><i style={{ width: `${(100 * x.value) / max}%` }} /></span>
+          <span className="mig-val">{compact(x.value)}</span>
+        </div>
+      )) : <div className="muted">none recorded</div>}
+    </div>
+  )
+}
+
+/** Expandable: emigrant destinations and immigrant origins (UN DESA, mid-2024). */
+export function MigrationSection({ m, name }: { m: Migration; name: string }) {
+  return (
+    <details className="more">
+      <summary>
+        Migration &amp; diaspora <span className="muted">· {m.emigrants_total != null ? `${compact(m.emigrants_total)} born here live abroad` : ''}
+          {m.immigrants_total != null ? ` · ${compact(m.immigrants_total)} residents born abroad` : ''} ({m.year})</span>
+      </summary>
+      <div className="mig">
+        <MigrationList title={`Where people born in ${name} live`} items={m.top_destinations} total={m.emigrants_total} />
+        <MigrationList title={`Where residents born abroad come from`} items={m.top_origins} total={m.immigrants_total} />
+      </div>
+      <div className="hint">
+        <a className="source" href={m.source_url} target="_blank" rel="noreferrer">{m.source} ({m.license})</a>{' '}
+        <Info label="migration data"><p>International migrant stock at mid-{m.year}: people living in a country other than the one they were born in
+          (or, for some countries, other than their citizenship). Top 5 countries only; regional totals are not listed.</p>
+          <p>Ethnic composition is not shown: no open source with cited population shares covers all countries.</p></Info>
+      </div>
+    </details>
+  )
+}
+
 export function relationsFor(iso3: string, rel: RelationsFile | null) {
   if (!rel) return { received: [] as Relation[], imposed: [] as Relation[] }
   const inBloc = (bloc: string) => rel.blocs[bloc]?.members.includes(iso3) ?? false
@@ -246,18 +327,9 @@ export default function CountryPanel(p: Props) {
               </div>
             ))}
             <p className="hint">0 = least risky, 100 = most risky among UN members (percentile-based). See "About the score".</p>
-            <h3>Context</h3>
-            <div className="context-grid">
-              {context.map((d) => {
-                const v = c.indicators[d.id]
-                return (
-                  <div key={d.id} className="ctx">
-                    <div className="hero-label">{d.label}{d.help && <> <Info label={d.label}><p>{d.help.measures}</p><p><b>Scale.</b> {d.help.scale}.</p><p className="muted">Source: {v?.source ?? d.source}</p></Info></>}</div>
-                    <div>{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>} {v && <span className="muted">({v.year})</span>}</div>
-                  </div>
-                )
-              })}
-            </div>
+            <h3>Key facts</h3>
+            <KeyFacts c={c} context={context} />
+            {c.migration && <MigrationSection m={c.migration} name={c.name} />}
             {c.wikipedia ? (
               <div className="wiki">
                 <p>{c.wikipedia.extract}</p>

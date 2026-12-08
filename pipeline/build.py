@@ -24,6 +24,8 @@ from pipeline.countries import load_un_members, un_members_meta
 from pipeline.fetch.admin1 import build_admin1
 from pipeline.fetch.alliances import fetch_alliances
 from pipeline.fetch.density import fetch_density
+from pipeline.fetch.facts import fetch_facts
+from pipeline.fetch.migration import LICENSE as DESA_LICENSE, PAGE as DESA_PAGE, SOURCE as DESA_SOURCE, fetch_migration
 from pipeline.fetch.government import fetch_leaders
 from pipeline.fetch.imf import fetch_weo
 from pipeline.fetch.naturalearth import fetch_geometry
@@ -257,9 +259,12 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching leaders (Wikidata) ...")
     leaders = fetch_leaders(universe)
     regions = fetch_regions(universe)
+    print("Fetching key facts (Wikidata) and migration (UN DESA) ...")
+    facts = fetch_facts(universe)
+    migration = fetch_migration(universe)
     countries = assemble(un, records, scored, regimes, wiki,
                          extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders,
-                                        "region": regions})
+                                        "region": regions, "facts": facts, "migration": migration})
 
     any_regime = next(iter(regimes.values()), {})
     meta = {
@@ -282,6 +287,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "source_url": "https://en.wikipedia.org/api/rest_v1/", "as_of": today.isoformat(),
              "license": "CC BY-SA 4.0 (Wikipedia); CC0 (Wikidata)", "role": "context"},
             {"indicator": "geometry", **geo_prov, "license": "Public domain", "role": "map"},
+            {"indicator": "capital, official languages, currency", "source": "Wikidata (P36, P37, P38)",
+             "source_url": "https://www.wikidata.org/", "as_of": today.isoformat(), "license": "CC0", "role": "context"},
+            {"indicator": "migration (emigrants / immigrants)", "source": DESA_SOURCE, "source_url": DESA_PAGE,
+             "as_of": next(iter(migration.values()))["as_of"], "license": DESA_LICENSE, "role": "context"},
             {"indicator": "admin1 regions + cities", "source": admin1["source"], "source_url": admin1["source_url"],
              "as_of": admin1["as_of"], "license": "Public domain", "role": "map"},
             {"indicator": "regional population density (USA)", "source": "US Census Bureau, 2020 Census",

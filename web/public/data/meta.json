@@ -294,6 +294,7 @@
     "measures": "Active WTO disputes where the country is complainant or respondent (including via the EU).",
     "why": "Shown for context; not scored, because case counts mostly reflect how litigious large traders are."
    },
+   "short": "WTO disputes",
    "benchmarks": []
   },
   {
@@ -307,6 +308,7 @@
     "measures": "Share of the labor force without work but seeking it (ILO modeled estimate).",
     "why": "Context for social and economic conditions; not part of the score."
    },
+   "short": "Unemployment",
    "benchmarks": []
   },
   {
@@ -320,6 +322,7 @@
     "measures": "Total resident population.",
     "why": "Context; not part of the score."
    },
+   "short": "Population",
    "benchmarks": []
   },
   {
@@ -333,6 +336,7 @@
     "measures": "Gross domestic product at market exchange rates.",
     "why": "Context for the size of the economy; not part of the score."
    },
+   "short": "GDP",
    "benchmarks": []
   },
   {
@@ -346,6 +350,63 @@
     "measures": "Population divided by land area (excludes inland water).",
     "why": "Context; not part of the score. Regional densities appear in the focus view only where an official statistics office publishes them (US, Canada)."
    },
+   "short": "Density",
+   "benchmarks": []
+  },
+  {
+   "id": "gdp_per_capita",
+   "label": "GDP per capita (current US$)",
+   "unit": "US$",
+   "source": "worldbank",
+   "code": "NY.GDP.PCAP.CD",
+   "help": {
+    "scale": "current US$ per person · context only",
+    "measures": "GDP divided by mid-year population, at market exchange rates.",
+    "why": "Context for living standards; not part of the score."
+   },
+   "short": "GDP per capita",
+   "benchmarks": []
+  },
+  {
+   "id": "life_expectancy",
+   "label": "Life expectancy at birth (years)",
+   "unit": "years",
+   "source": "worldbank",
+   "code": "SP.DYN.LE00.IN",
+   "help": {
+    "scale": "years · context only",
+    "measures": "Years a newborn would live if current mortality patterns stayed the same.",
+    "why": "Context for health and development; not part of the score."
+   },
+   "short": "Life expectancy",
+   "benchmarks": []
+  },
+  {
+   "id": "urban_population",
+   "label": "Urban population (% of total)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "SP.URB.TOTL.IN.ZS",
+   "help": {
+    "scale": "% of total population · context only",
+    "measures": "Share of people living in urban areas, as defined by national statistical offices.",
+    "why": "Context; not part of the score. National definitions of 'urban' differ."
+   },
+   "short": "Urban population",
+   "benchmarks": []
+  },
+  {
+   "id": "area_km2",
+   "label": "Surface area (km²)",
+   "unit": "km²",
+   "source": "worldbank",
+   "code": "AG.SRF.TOTL.K2",
+   "help": {
+    "scale": "km², land and inland water · context only",
+    "measures": "Total surface area of the country, including inland water bodies.",
+    "why": "Context; not part of the score."
+   },
+   "short": "Area",
    "benchmarks": []
   }
  ],
@@ -511,6 +572,46 @@
    "role": "primary"
   },
   {
+   "indicator": "gdp_per_capita",
+   "code": "NY.GDP.PCAP.CD",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "life_expectancy",
+   "code": "SP.DYN.LE00.IN",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "urban_population",
+   "code": "SP.URB.TOTL.IN.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "area_km2",
+   "code": "AG.SRF.TOTL.K2",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/AG.SRF.TOTL.K2",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/AG.SRF.TOTL.K2?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "conflict_fatalities",
    "source": "UCDP Georeferenced Event Dataset (GED 26.1)",
    "source_url": "https://ucdp.uu.se/downloads/",
@@ -581,6 +682,22 @@
    "as_of": "2026-12-08",
    "license": "Public domain",
    "role": "map"
+  },
+  {
+   "indicator": "capital, official languages, currency",
+   "source": "Wikidata (P36, P37, P38)",
+   "source_url": "https://www.wikidata.org/",
+   "as_of": "2026-12-07",
+   "license": "CC0",
+   "role": "context"
+  },
+  {
+   "indicator": "migration (emigrants / immigrants)",
+   "source": "UN DESA Population Division, International Migrant Stock 2024",
+   "source_url": "https://www.un.org/development/desa/pd/content/international-migrant-stock",
+   "as_of": "2026-12-07",
+   "license": "CC BY 3.0 IGO",
+   "role": "context"
   },
   {
    "indicator": "admin1 regions + cities",
@@ -848,7 +965,7 @@
   "countries": 193,
   "scored": 193,
   "insufficient": 3,
-  "stale_values": 64,
+  "stale_values": 71,
   "fallback_values": 20
  }
 }

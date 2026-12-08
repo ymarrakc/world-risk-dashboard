@@ -98,7 +98,21 @@ CONTEXT_INDICATORS = [
      "code": "NY.GDP.MKTP.CD"},
     {"id": "pop_density", "label": "Population density (people per km² of land)", "unit": "per km²",
      "source": "worldbank", "code": "EN.POP.DNST"},
+    {"id": "gdp_per_capita", "label": "GDP per capita (current US$)", "unit": "US$", "source": "worldbank",
+     "code": "NY.GDP.PCAP.CD"},
+    {"id": "life_expectancy", "label": "Life expectancy at birth (years)", "unit": "years", "source": "worldbank",
+     "code": "SP.DYN.LE00.IN"},
+    {"id": "urban_population", "label": "Urban population (% of total)", "unit": "%", "source": "worldbank",
+     "code": "SP.URB.TOTL.IN.ZS"},
+    {"id": "area_km2", "label": "Surface area (km²)", "unit": "km²", "source": "worldbank", "code": "AG.SRF.TOTL.K2"},
 ]
+
+# Short labels for the compact Overview grid.
+SHORT_LABELS = {
+    "trade_disputes": "WTO disputes", "unemployment": "Unemployment", "population": "Population",
+    "gdp_usd": "GDP", "pop_density": "Density", "gdp_per_capita": "GDP per capita",
+    "life_expectancy": "Life expectancy", "urban_population": "Urban population", "area_km2": "Area",
+}
 
 # ---------------------------------------------------------------------------
 # Plain-language help shown in the country panel (scale label + ⓘ tooltip) and
@@ -185,6 +199,18 @@ INDICATOR_HELP = {
     "pop_density": {"scale": "people per km² of land area · context only",
                     "measures": "Population divided by land area (excludes inland water).",
                     "why": "Context; not part of the score. Regional densities appear in the focus view only where an official statistics office publishes them (US, Canada)."},
+    "gdp_per_capita": {"scale": "current US$ per person · context only",
+                       "measures": "GDP divided by mid-year population, at market exchange rates.",
+                       "why": "Context for living standards; not part of the score."},
+    "life_expectancy": {"scale": "years · context only",
+                        "measures": "Years a newborn would live if current mortality patterns stayed the same.",
+                        "why": "Context for health and development; not part of the score."},
+    "urban_population": {"scale": "% of total population · context only",
+                         "measures": "Share of people living in urban areas, as defined by national statistical offices.",
+                         "why": "Context; not part of the score. National definitions of 'urban' differ."},
+    "area_km2": {"scale": "km², land and inland water · context only",
+                 "measures": "Total surface area of the country, including inland water bodies.",
+                 "why": "Context; not part of the score."},
     "gdp_usd": {"scale": "current US$ · context only", "measures": "Gross domestic product at market exchange rates.",
                 "why": "Context for the size of the economy; not part of the score."},
 }
@@ -217,6 +243,8 @@ for _id in ("wgi_political_stability", "wgi_rule_of_law", "wgi_control_of_corrup
 
 for _ind in SCORED_INDICATORS + CONTEXT_INDICATORS:
     _ind["help"] = INDICATOR_HELP[_ind["id"]]
+    if _ind["id"] in SHORT_LABELS:
+        _ind["short"] = SHORT_LABELS[_ind["id"]]
     _ind["benchmarks"] = BENCHMARKS.get(_ind["id"], [])
 
 WB_COUNTRY_API = "https://api.worldbank.org/v2/country"

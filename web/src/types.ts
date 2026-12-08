@@ -43,6 +43,19 @@ export interface Country {
   conflict?: ConflictSummary | null
   leaders?: { role: string; name: string; since: string | null; source_url: string; as_of: string }[] | null
   region?: ({ id: string; name: string } & Provenance) | null
+  facts?: ({ capital: string[]; languages: string[]; currency: string[] } & Provenance) | null
+  migration?: Migration | null
+}
+
+export interface MigrationLink { name: string; iso3: string | null; value: number }
+
+export interface Migration extends Provenance {
+  year: number
+  emigrants_total: number | null
+  immigrants_total: number | null
+  top_destinations: MigrationLink[]
+  top_origins: MigrationLink[]
+  license: string
 }
 
 export interface IndicatorHelp {
@@ -71,6 +84,8 @@ export interface IndicatorDef {
   always_available?: boolean
   help?: IndicatorHelp
   benchmarks?: Benchmark[]
+  /** short label for the compact Overview grid */
+  short?: string
 }
 
 export interface SourceEntry {
