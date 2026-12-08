@@ -16,7 +16,7 @@ import io
 import re
 import zipfile
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 import pandas as pd
 import requests
@@ -66,7 +66,8 @@ def download(url: str = GED_URL, dest_dir: Path = RAW_DIR / "ucdp") -> Path:
 
 
 def load_events(zip_path: Path) -> pd.DataFrame:
-    cols = ["year", "type_of_violence", "conflict_name", "country", "latitude", "longitude", "best"]
+    cols = ["year", "type_of_violence", "conflict_name", "country", "latitude", "longitude", "best",
+            "conflict_new_id", "side_a", "side_b"]
     with zipfile.ZipFile(zip_path) as z:
         name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
         with z.open(name) as fh:
@@ -106,3 +107,39 @@ def summarize(events: pd.DataFrame, un_names: Dict[str, str], universe: Iterable
         for r in cells_df.itertuples() if r.fatalities > 0
     ]
     return {"year": year, "per_country": per_country, "cells": cells, "unmatched_countries": unmatched}
+
+
+def split_governments(side: str) -> List[str]:
+    """'Government of United Kingdom, Government of United States of America' -> both names.
+    Returns [] if any party on that side is not a government (i.e. not interstate)."""
+    parts = [p.strip() for p in str(side).split(",")]
+    if not parts or not all(p.startswith("Government of ") for p in parts):
+        return []
+    return [p[len("Government of "):] for p in parts]
+
+
+def interstate_dyads(events: pd.DataFrame, un_names: Dict[str, str], year: int,
+                     as_of: str) -> Tuple[List[dict], List[str]]:
+    """State-based conflicts in `year` where both sides are governments, as relation records
+    (type armed_conflict, subtype interstate). Names and pairs exactly as coded by UCDP."""
+    d = events[(events["year"] == year) & (events["type_of_violence"] == 1)]
+    d = d[d["side_b"].astype(str).str.startswith("Government of")]
+    out, unmatched = [], []
+    g = d.groupby(["conflict_new_id", "conflict_name", "side_a", "side_b"])["best"].agg(["sum", "count"]).reset_index()
+    for r in g.itertuples(index=False):
+        a_names, b_names = split_governments(r.side_a), split_governments(r.side_b)
+        for a in a_names:
+            for b in b_names:
+                ia, ib = ucdp_name_to_iso3(a, un_names), ucdp_name_to_iso3(b, un_names)
+                if not ia or not ib:
+                    unmatched += [n for n, i in ((a, ia), (b, ib)) if not i]
+                    continue
+                out.append({
+                    "id": f"ucdp-{int(r.conflict_new_id)}-{ia}-{ib}", "from": ia, "to": ib,
+                    "type": "armed_conflict", "subtype": "interstate", "status": "active",
+                    "start": None, "end": None,
+                    "title": f"{r.conflict_name} (UCDP: {r.side_a} vs {r.side_b}; {int(r.sum):,} fatalities in {year})",
+                    "fatalities": int(r.sum), "year": year,
+                    "source": SOURCE, "source_url": SOURCE_URL, "as_of": as_of,
+                })
+    return out, sorted(set(unmatched))

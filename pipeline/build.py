@@ -32,7 +32,7 @@ from pipeline.fetch.naturalearth import fetch_geometry
 from pipeline.fetch.regime import fetch_regimes
 from pipeline.fetch.sanctions import fetch_sanctions
 from pipeline.fetch.trade import fetch_trade_disputes
-from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, download as ucdp_download, load_events, summarize
+from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, download as ucdp_download, interstate_dyads, load_events, summarize
 from pipeline.fetch.un_members import norm_name
 from pipeline.fetch.wgi import fetch_wgi
 from pipeline.fetch.wikipedia import fetch_summaries
@@ -140,6 +140,9 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
     if summary["unmatched_countries"]:
         raise ValueError(f"UCDP countries with no ISO3: {summary['unmatched_countries']}")
     history = yearly_fatalities(events, names, universe, config.HISTORY_START, summary["year"])
+    wars, wars_unmatched = interstate_dyads(events, names, summary["year"], ucdp_as_of)
+    if wars_unmatched:
+        raise ValueError(f"UCDP interstate sides with no ISO3: {wars_unmatched}")
 
     records = conflict_records(universe, summary, history, ucdp_as_of, relations, bloc_members, run_year,
                                sanctions_as_of=sanc["sources"][0]["as_of"], trade_as_of=trade["sources"][0]["as_of"])
@@ -154,7 +157,7 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
             "UN": {"name": "UN Security Council", "members": [], "source_url": "https://www.un.org/securitycouncil/sanctions/information",
                    "as_of": sanc["sources"][0]["as_of"]},
         },
-        "relations": relations,
+        "relations": relations + wars,
         "excluded": sanc["excluded"],
         "unclassified": sanc["unclassified"],
         "sources": sanc["sources"] + trade["sources"],
@@ -162,6 +165,7 @@ def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
             "A sanctions relation means 'regime of SENDER concerning COUNTRY' as assigned by the sender's own list.",
             "Regimes whose own title shows the country is the injured party are excluded (see 'excluded').",
             "Trade disputes: WTO cases with consultations requested since 2018; 'from' = complainant, 'to' = respondent.",
+            "Armed conflict: UCDP state-based conflicts in the latest year where both sides are governments (interstate), as coded by UCDP; 'from' = side A, 'to' = side B, no direction implied.",
         ],
     }
     conflict_file = {"source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of,

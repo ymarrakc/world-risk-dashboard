@@ -1,0 +1,67 @@
+import { RELATION_COLORS, RELATION_NONE, RELATION_SELF, relationShade } from '../colors'
+import { dirLabel, KIND_LABEL, RELATION_PRIORITY, type RelationView } from '../relations'
+import type { Country, RelationsFile } from '../types'
+import Info from './Info'
+
+interface Props {
+  country: Country
+  view: RelationView
+  relations: RelationsFile
+  nameOf: (code: string) => string
+}
+
+/** Countries per (type, direction), counting every relation a country has (not only the one
+ *  that sets its color), so e.g. an arms embargo is counted even where a sanction outranks it. */
+export function relationCounts(view: RelationView): Map<string, number> {
+  const out = new Map<string, number>()
+  view.byCountry.forEach((c) => {
+    const keys = new Set(c.items.map((i) => `${i.r.type}:${i.dir}`))
+    keys.forEach((k) => out.set(k, (out.get(k) ?? 0) + 1))
+  })
+  return out
+}
+
+/** Compact legend for the relations view: one row per type, full color = by, darker = on. */
+export default function RelationsLegend({ country, view, relations }: Props) {
+  const counts = relationCounts(view)
+  const n = (k: string, d: string) => counts.get(`${k}:${d}`) ?? 0
+  const name = country.name
+  const short = name.length > 14 ? country.iso3 : name
+  const asOf = [...new Set(relations.relations.map((r) => r.as_of))].sort().pop()
+  return (
+    <div className="legend rel-legend" aria-label="Relations legend">
+      <div className="legend-title">Relations with {name}</div>
+      <div className="legend-note">Countries colored by their tie to {name} in the cited datasets. Counts include every tie; the color shows the most severe.</div>
+      <div className="rel-row rel-head"><span /><span title={`imposed or brought by ${name}`}>by {short}</span><span title={`imposed on or brought against ${name}`}>on {short}</span></div>
+      {RELATION_PRIORITY.map((k) => {
+        const cell = (d: 'by' | 'on' | 'mutual') => {
+          const count = n(k, d)
+          return (
+            <span key={d} className={`rel-dir ${count ? '' : 'empty'}`} title={dirLabel(k, d, name)}>
+              <i className="swatch" style={{ background: relationShade(k, d) }} />{count}{d === 'mutual' ? ` countr${count === 1 ? 'y' : 'ies'} (mutual)` : ''}
+            </span>
+          )
+        }
+        return (
+          <div key={k} className={`rel-row ${k === 'armed_conflict' ? 'wide' : ''}`}>
+            <span className="rel-kind">{KIND_LABEL[k]}</span>
+            {k === 'armed_conflict' ? cell('mutual') : <>{cell('by')}{cell('on')}</>}
+          </div>
+        )
+      })}
+      <div className="legend-specials">
+        <span><i className="swatch" style={{ background: RELATION_SELF }} /> {name}</span>
+        <span><i className="swatch" style={{ background: RELATION_NONE }} /> none recorded</span>
+        <span><i className="swatch" style={{ background: RELATION_COLORS.sanction }} /><i className="swatch" style={{ background: relationShade('sanction', 'on') }} /> full = by, darker = on</span>
+      </div>
+      {view.unRegimes.length > 0 && (
+        <div className="hint">UN Security Council sanctions concerning {name}: {view.unRegimes.length} regime{view.unRegimes.length > 1 ? 's' : ''} (not tied to one country).</div>
+      )}
+      <div className="hint">
+        Sources: UCDP GED (interstate conflict), EU Sanctions Map, US OFAC, UK government (sanctions, UN/EU arms embargoes), WTO (disputes since 2018){asOf ? `; as of ${asOf}` : ''}.{' '}
+        <Info label="relations view"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
+          <p>EU measures count for every EU member; a WTO case brought by the EU counts for every member. Details and links: Geopolitics tab.</p></Info>
+      </div>
+    </div>
+  )
+}

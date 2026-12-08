@@ -201,3 +201,35 @@ def test_leaders_parse():
     out = parse_leaders(docs, ["FRA"], "2026-12-08")
     assert out == {"FRA": [{"role": "Head of state", "name": "A", "since": "2017-05-14",
                             "source_url": "https://www.wikidata.org/entity/Q142", "as_of": "2026-12-08"}]}
+
+
+# ---------- Phase 5: interstate armed conflict from UCDP GED ----------
+
+def test_split_governments_only_for_state_sides():
+    from pipeline.fetch.ucdp import split_governments
+    assert split_governments("Government of United Kingdom, Government of United States of America") == [
+        "United Kingdom", "United States of America"]
+    assert split_governments("Government of Russia (Soviet Union)") == ["Russia (Soviet Union)"]
+    assert split_governments("IS") == []
+    assert split_governments("Government of Mali, Wagner") == []
+
+
+def test_interstate_dyads_from_events():
+    import pandas as pd
+    from pipeline.fetch.ucdp import interstate_dyads
+    ev = pd.DataFrame([
+        dict(year=2025, type_of_violence=1, conflict_new_id=1, conflict_name="Russia - Ukraine",
+             side_a="Government of Russia (Soviet Union)", side_b="Government of Ukraine", best=100),
+        dict(year=2025, type_of_violence=1, conflict_new_id=1, conflict_name="Russia - Ukraine",
+             side_a="Government of Russia (Soviet Union)", side_b="Government of Ukraine", best=50),
+        dict(year=2025, type_of_violence=1, conflict_new_id=2, conflict_name="Mali: Government",
+             side_a="Government of Mali", side_b="JNIM", best=10),            # intrastate: excluded
+        dict(year=2024, type_of_violence=1, conflict_new_id=3, conflict_name="Old",
+             side_a="Government of India", side_b="Government of Pakistan", best=5),  # other year
+    ])
+    names = {"russia": "RUS", "ukraine": "UKR", "mali": "MLI", "india": "IND", "pakistan": "PAK"}
+    out, unmatched = interstate_dyads(ev, names, 2025, "2026-03-30")
+    assert unmatched == [] and len(out) == 1
+    r = out[0]
+    assert (r["from"], r["to"], r["type"], r["subtype"], r["fatalities"]) == ("RUS", "UKR", "armed_conflict", "interstate", 150)
+    assert r["source_url"].startswith("https://") and "Russia - Ukraine" in r["title"]

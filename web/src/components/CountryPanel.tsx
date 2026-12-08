@@ -62,8 +62,9 @@ export function scaleLabel(def: IndicatorDef): string {
   return def.help?.scale ?? def.unit
 }
 
-export function rankText(r: { rank: number; n: number; betterThan: number }): string {
-  return `Rank #${r.rank} of ${r.n} · better than ${r.betterThan}% of countries`
+export function rankText(r: { rank: number; n: number; betterThan: number; tied?: number }): string {
+  const tie = r.tied ? ` · tied with ${r.tied} other${r.tied > 1 ? 's' : ''}` : ''
+  return `Rank #${r.rank} of ${r.n}${tie} · better than ${r.betterThan}% of countries`
 }
 
 const DIRECTION_TEXT: Record<string, string> = {
@@ -227,6 +228,8 @@ export default function CountryPanel(p: Props) {
   const conf = meta.scored_indicators.filter((d) => d.pillar === 'conflict')
   const context = meta.context_indicators
   const rels = useMemo(() => relationsFor(c.iso3, p.relations), [c.iso3, p.relations])
+  const wars = useMemo(() => (p.relations?.relations ?? []).filter((r) => r.type === 'armed_conflict' && r.status === 'active'
+    && (r.from === c.iso3 || r.to === c.iso3)), [c.iso3, p.relations])
   const euMembers = useMemo(() => {
     const eu = p.alliances?.blocs.find((b) => b.id === 'EU')
     return eu ? new Set(eu.members.map((m) => m.iso3)) : null
@@ -390,13 +393,27 @@ export default function CountryPanel(p: Props) {
         {p.tab === 'geopolitics' && (
           p.relations ? (
             <>
-              <p className="hint">Facts as published by the cited source: who imposed what, and when. Arcs on the globe: solid direction = imposed by → on.</p>
+              <p className="hint">Facts as published by the cited source: who imposed what, and when. On the globe, zoom out (or press &quot;World view&quot;) to color every country by its relation to {c.name}.</p>
+              {wars.length > 0 && (
+                <>
+                  <h3>Interstate armed conflict</h3>
+                  <ul className="rel-list">
+                    {wars.map((r) => (
+                      <li key={r.id}>
+                        <div className="rel-title"><i className="dot" style={{ background: RELATION_COLORS.armed_conflict }} />with <strong>{p.nameOf(r.from === c.iso3 ? r.to : r.from)}</strong></div>
+                        <div className="rel-sub">{r.title}</div>
+                        <SourceLink url={r.source_url} source={r.source} asOf={r.as_of} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <h3>Concerning {c.name}</h3>
               <p className="hint">Sanctions regimes and embargoes concerning this country, and WTO disputes where it is the respondent.</p>
-              {relList(rels.received, 'received')}
+              {relList(rels.received.filter((r) => r.type !== 'armed_conflict'), 'received')}
               <h3>By {c.name}</h3>
               <p className="hint">Measures it imposes (directly or as a member of a sender bloc) and WTO disputes it brought as complainant.</p>
-              {relList(rels.imposed, 'imposed')}
+              {relList(rels.imposed.filter((r) => r.type !== 'armed_conflict'), 'imposed')}
             </>
           ) : <p className="muted">Relations data not loaded.</p>
         )}

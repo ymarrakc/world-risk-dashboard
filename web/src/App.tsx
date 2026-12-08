@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AboutScore from './components/AboutScore'
 import CountryPanel, { type Tab } from './components/CountryPanel'
-import GlobeView, { type ArcDatum, type MarkerDatum, type PointDatum, type RingDatum } from './components/GlobeView'
+import GlobeView, { type MarkerDatum, type PointDatum } from './components/GlobeView'
+import RelationsLegend from './components/RelationsLegend'
 import RegionCard, { type RegionMode } from './components/RegionCard'
 import HowItWorks from './components/HowItWorks'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
-import { colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_COLORS, SURFACE } from './colors'
+import {
+  colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
+  RELATION_SELF, relationShade, SURFACE,
+} from './colors'
+import { dirLabel, KIND_LABEL, relationView } from './relations'
 import { buildAnchors, focusAltitude, loadAdmin1, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
@@ -61,7 +66,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
-  const [showArcs, setShowArcs] = useState(true)
+  // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
+  const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
+  const manualMode = useRef(false)
   const [search, setSearch] = useState('')
   const [admin1, setAdmin1] = useState<Admin1File | null>(null)
   const [regionMode, setRegionMode] = useState<RegionMode>('density')
@@ -87,16 +94,39 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return f ? f.properties.name : code
   }, [byIso, ds.relations, ds.geo])
 
+  // ---------- relations view (replaces arcs) ----------
+  const relView = useMemo(() => (selected ? relationView(selected, ds.relations) : null), [selected, ds.relations])
+  const relationsOn = !!selected && !!ds.relations && colorMode === 'relations'
+  useEffect(() => { manualMode.current = false; setColorMode('risk') }, [selected])
+  const onAltitude = useCallback((alt: number) => {
+    if (!selected || manualMode.current) return
+    if (alt > 1.6) setColorMode('relations')       // zoomed out to a world view
+    else if (alt < 1.2) setColorMode('risk')        // back in the focus view
+  }, [selected])
+  const pickMode = (m: 'risk' | 'relations') => { manualMode.current = true; setColorMode(m) }
+  const worldView = () => {
+    const a = selected ? anchors.get(selected) : null
+    manualMode.current = false
+    if (a) setFocus({ lat: a.lat, lng: a.lng, altitude: 2.35, key: Date.now() })
+  }
+
   // ---------- target colors + smooth recolor tween ----------
   const target = useMemo(() => {
     const m = new Map<string, string>()
+    if (relationsOn && relView) {
+      for (const c of countries) {
+        const r = relView.byCountry.get(c.iso3)
+        m.set(c.iso3, c.iso3 === selected ? RELATION_SELF : r ? relationShade(r.kind, r.dir) : RELATION_NONE)
+      }
+      return m
+    }
     const ramp = rampOf(measure.ramp)
     for (const c of countries) {
       if (measure.id === 'overall' && c.insufficient) m.set(c.iso3, INSUFFICIENT)
       else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m
-  }, [countries, measure, scored, bins])
+  }, [countries, measure, scored, bins, relationsOn, relView, selected])
 
   const [shown, setShown] = useState<Map<string, string>>(target)
   const shownRef = useRef(shown)
@@ -141,6 +171,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     const c = byIso.get(iso3)
     if (!c) return escapeHtml(name)
+    if (relationsOn && relView && selected) {
+      const sel = nameOf(selected)
+      if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(c.name)}</b><div class="tip-muted">Selected country</div></div>`
+      const r = relView.byCountry.get(iso3)
+      if (!r) return `<div class="tip"><b>${escapeHtml(c.name)}</b><div class="tip-muted">No relation with ${escapeHtml(sel)} in the tracked datasets</div></div>`
+      const lines = r.items.slice(0, 4).map(({ r: x, dir, via }) =>
+        `<div><b>${escapeHtml(KIND_LABEL[x.type])}</b> · ${escapeHtml(dirLabel(x.type, dir, sel))}${via ? ` (via ${escapeHtml(nameOf(via))})` : ''}<div class="tip-muted">${escapeHtml(x.title)} · ${escapeHtml(x.source)}, as of ${escapeHtml(x.as_of)}</div></div>`).join('')
+      const more = r.items.length > 4 ? `<div class="tip-muted">+${r.items.length - 4} more in the Geopolitics tab</div>` : ''
+      return `<div class="tip"><b>${escapeHtml(c.name)}</b>${lines}${more}</div>`
+    }
     const v = measure.value(c, scored)
     const year = measure.year?.(c)
     const src = measure.source?.(c)
@@ -152,7 +192,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Risk rank ${s.rank} · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored])
+  }, [byIso, measure, scored, relationsOn, relView, selected, nameOf])
 
   // ---------- selection ----------
   const select = useCallback((iso3: string) => {
@@ -185,9 +225,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
-    () => (admin1 && admin1.iso3 === selected && admin1.regions.features.length > 1
+    () => (admin1 && admin1.iso3 === selected && admin1.regions.features.length > 1 && colorMode === 'risk'
       ? { iso3: admin1.iso3, features: admin1.regions.features } : null),
-    [admin1, selected],
+    [admin1, selected, colorMode],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
     if (effectiveMode === 'density') return densityColor(f.properties.density?.value)
@@ -202,53 +242,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
   }, [admin1, nameOf])
   const markers = useMemo<MarkerDatum[]>(() => {
-    if (!admin1 || admin1.iso3 !== selected) return []
+    if (!admin1 || admin1.iso3 !== selected || colorMode !== 'risk') return []
     const cityNames = new Set(admin1.cities.map((c) => c.name))
     // priority order for decluttering: cities first, then regions (largest first)
     return [
       ...admin1.cities.map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
       ...admin1.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
     ]
-  }, [admin1, selected])
-
-  // ---------- relation arcs (selected country) ----------
-  const { arcs, rings } = useMemo(() => {
-    const arcs: ArcDatum[] = []
-    const rings: RingDatum[] = []
-    const rel = ds.relations
-    if (!rel || !selected || !showArcs) return { arcs, rings }
-    const expand = (code: string) => (rel.blocs[code] && code !== 'UN' ? rel.blocs[code].members : [code])
-    const seen = new Set<string>()
-    for (const r of rel.relations) {
-      if (r.status !== 'active') continue
-      let srcs = expand(r.from)
-      let dsts = expand(r.to)
-      const selIsSrc = srcs.includes(selected)
-      const selIsDst = dsts.includes(selected)
-      if (!selIsSrc && !selIsDst) continue
-      if (selIsSrc) srcs = [selected] // e.g. Germany selected: draw only Germany's share of EU measures
-      if (selIsDst) dsts = [selected]
-      const color = RELATION_COLORS[r.type] ?? '#aaaaaa'
-      const label = `<div class="tip"><b>${escapeHtml(nameOf(r.from))} → ${escapeHtml(nameOf(r.to))}</b><div>${escapeHtml(r.title)}</div><div class="tip-muted">${r.type.replace('_', ' ')} · ${escapeHtml(r.source)}</div></div>`
-      if (r.from === 'UN') {
-        for (const d of dsts) {
-          const a = anchors.get(d)
-          if (a && !seen.has(`ring-${d}`)) { seen.add(`ring-${d}`); rings.push({ lat: a.lat, lng: a.lng, color }) }
-        }
-        continue
-      }
-      for (const src of srcs) {
-        for (const dst of dsts) {
-          const key = `${src}-${dst}-${r.type}`
-          const a = anchors.get(src), b = anchors.get(dst)
-          if (!a || !b || src === dst || seen.has(key)) continue
-          seen.add(key)
-          arcs.push({ startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, color, label, imposed: selIsSrc })
-        }
-      }
-    }
-    return { arcs, rings }
-  }, [ds.relations, selected, showArcs, anchors, nameOf])
+  }, [admin1, selected, colorMode])
 
   // ---------- conflict events layer ----------
   const conflictPoints = useMemo<PointDatum[]>(() => {
@@ -297,8 +298,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         altitudeOf={altitudeOf}
         labelOf={labelOf}
         extraPoints={conflictPoints}
-        arcs={arcs}
-        rings={rings}
+        onAltitude={onAltitude}
         onHover={setHovered}
         onSelect={select}
         focus={focus}
@@ -341,9 +341,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
             {ds.conflict && (
               <label className="toggle"><input type="checkbox" checked={showConflict} onChange={(e) => setShowConflict(e.target.checked)} /> Conflict events</label>
             )}
-            {ds.relations && (
-              <label className="toggle"><input type="checkbox" checked={showArcs} onChange={(e) => setShowArcs(e.target.checked)} /> Relation arcs</label>
-            )}
             <label className="toggle"><input type="checkbox" checked={autoRotate} onChange={(e) => setAutoRotate(e.target.checked)} /> Rotate</label>
           </div>
           <button className="link-btn" onClick={() => setView('how')}>How it works</button>
@@ -351,17 +348,27 @@ function Dashboard({ ds }: { ds: Dataset }) {
       </header>
 
       <div className="sidebar">
-        <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold} />
-        {(showArcs && selected && ds.relations) || showConflict ? (
+        {relationsOn && relView && selectedCountry ? (
+          <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf} />
+        ) : (
+          <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold} />
+        )}
+        {selectedCountry && ds.relations && (
+          <div className="card mode-card">
+            <span className="muted">Color the map by</span>
+            <div className="seg" role="group" aria-label="Map coloring">
+              <button className={!relationsOn ? 'on' : ''} onClick={() => pickMode('risk')}>{measure.kind === 'score' ? 'Risk score' : 'Measure'}</button>
+              <button className={relationsOn ? 'on' : ''} onClick={() => pickMode('relations')}>Relations</button>
+            </div>
+            <button className="link-btn" onClick={worldView} title="Zoom out to a world view (relations color the map automatically)">World view</button>
+          </div>
+        )}
+        {showConflict ? (
           <div className="card layer-legend">
-            {showArcs && selected && ds.relations && Object.entries(RELATION_COLORS).map(([k, c]) => (
-              <span key={k}><i className="dot" style={{ background: c }} />{k.replace('_', ' ')}</span>
-            ))}
-            {showArcs && selected && ds.relations && <span><i className="dot ring" />UN sanctions (ring)</span>}
-            {showConflict && <span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict?.year})</span>}
+            <span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict?.year})</span>
           </div>
         ) : null}
-        {selectedCountry && admin1 && admin1.iso3 === selectedCountry.iso3 && (
+        {selectedCountry && admin1 && admin1.iso3 === selectedCountry.iso3 && !relationsOn && (
           <RegionCard country={selectedCountry} data={admin1} mode={effectiveMode} hasDensity={hasDensity}
             onMode={setRegionMode} />
         )}

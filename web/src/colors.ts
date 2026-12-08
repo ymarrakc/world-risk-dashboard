@@ -27,11 +27,20 @@ export const NO_DATA = '#2a3140'
 export const INSUFFICIENT = '#5b6270'
 export const NOT_SCORED = '#161b24'
 
-// Relation arcs: categorical, validated all-pairs on the dark surface (CVD + normal-vision).
+// Relations view (Phase 5): one categorical hue per relation type, checked all-pairs (with the
+// "none" grey and the selected-country white) under normal and simulated color-blind vision.
+// Direction: full color = imposed / brought BY the selected country; darker shade = ON it.
 export const RELATION_COLORS: Record<string, string> = {
-  sanction: '#e76624',
-  embargo: '#9887ef',
-  trade_dispute: '#00a888',
+  armed_conflict: '#e8384f',
+  sanction: '#fdb022',
+  embargo: '#8b7cf6',
+  trade_dispute: '#14b8c4',
+}
+export const RELATION_NONE = '#3a4252'
+export const RELATION_SELF = '#f2f2f2'
+export function relationShade(kind: string, dir: 'by' | 'on' | 'both' | 'mutual'): string {
+  const c = RELATION_COLORS[kind] ?? RELATION_NONE
+  return dir === 'on' ? mix(c, SURFACE, 0.5) : c
 }
 // Magenta: distinct from every step of both ramps for all tested color visions (colors.test.ts).
 export const CONFLICT_COLOR = '#e040fb'

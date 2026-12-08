@@ -7,15 +7,6 @@ import type { GeoFeature, RegionFeature, SmallState } from '../types'
 
 export type { MarkerDatum }
 
-export interface ArcDatum {
-  startLat: number; startLng: number; endLat: number; endLng: number
-  color: string; label: string; imposed: boolean
-}
-
-export interface RingDatum {
-  lat: number; lng: number; color: string
-}
-
 export interface PointDatum {
   kind: 'state' | 'conflict'
   lat: number; lng: number
@@ -45,8 +36,8 @@ interface Props {
   altitudeOf: (iso3: string, unMember: boolean) => number
   labelOf: (iso3: string, name: string, unMember: boolean) => string
   extraPoints: PointDatum[]
-  arcs: ArcDatum[]
-  rings: RingDatum[]
+  /** camera altitude after each zoom/rotate (the app switches to the relations view when zoomed out) */
+  onAltitude?: (altitude: number) => void
   onHover: (iso3: string | null) => void
   onSelect: (iso3: string) => void
   focus: { lat: number; lng: number; key: number; altitude?: number } | null
@@ -208,7 +199,7 @@ export default function GlobeView(props: Props) {
         htmlAltitude={(d: object) => ((d as MarkerDatum).kind === 'city' ? 0.034 : 0.03)}
         htmlElement={markerEl}
         htmlTransitionDuration={0}
-        onZoom={declutter}
+        onZoom={(pov: { altitude: number }) => { declutter(); props.onAltitude?.(pov.altitude) }}
         pointsData={points}
         pointLat="lat"
         pointLng="lng"
@@ -221,24 +212,6 @@ export default function GlobeView(props: Props) {
         pointsTransitionDuration={0}
         onPointHover={(d: object | null) => props.onHover(d ? (d as PointDatum).iso3 : null)}
         onPointClick={(d: object) => props.onSelect((d as PointDatum).iso3)}
-        arcsData={props.arcs}
-        arcColor="color"
-        arcStroke={0.55}
-        arcDashLength={0.45}
-        arcDashGap={0.15}
-        arcDashAnimateTime={(d: object) => ((d as ArcDatum).imposed ? 1800 : 2600)}
-        arcAltitudeAutoScale={0.45}
-        arcLabel="label"
-        arcsTransitionDuration={500}
-        ringsData={props.rings}
-        ringColor={(d: object) => (t: number) => {
-          const hex = (d as RingDatum).color
-          const a = Math.round((1 - t) * 255).toString(16).padStart(2, '0')
-          return `${hex}${a}`
-        }}
-        ringMaxRadius={4}
-        ringPropagationSpeed={2}
-        ringRepeatPeriod={900}
       />
     </div>
   )

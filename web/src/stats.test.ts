@@ -89,6 +89,14 @@ describe('ranks', () => {
     }
   })
 
+  it('ties are stated, so "better than 16%" with 162 ties is not misread', () => {
+    const r = indicatorRank(countries, 'sanctions_senders', 'UKR')!
+    const zero = countries.filter((c) => c.indicators.sanctions_senders?.value === 0).length
+    expect(r.tied).toBe(zero - 1)
+    expect(rankText(r)).toContain(`tied with ${zero - 1} others`)
+    expect(rankText({ rank: 3, n: 10, betterThan: 22 })).toBe('Rank #3 of 10 · better than 22% of countries')
+  })
+
   it('rank follows the raw values in the risk direction (more debt = riskier = lower rank number)', () => {
     const debt = (iso: string) => countries.find((c) => c.iso3 === iso)!.indicators.gov_debt!.value
     const [a, b] = ['JPN', 'EST'].map((i) => indicatorRank(countries, 'gov_debt', i)!)
@@ -140,7 +148,7 @@ describe('labels and scales', () => {
           const esc = scaleLabel(d).replace(/&/g, '&amp;')
           expect(html, `${iso} ${d.id}`).toContain(esc)
           const r = indicatorRank(countries, d.id, iso)
-          if (r) expect(html).toContain(`Rank #${r.rank} of ${r.n}`)
+          if (r) expect(html).toContain(rankText(r).replace(/&/g, '&amp;'))
         }
         expect(html).not.toMatch(/risk percentile \d/) // only inside the ⓘ tooltip now
       }

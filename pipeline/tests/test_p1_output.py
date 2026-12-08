@@ -139,3 +139,11 @@ def test_sanction_counts_match_relations(rel, countries):
         senders = {r["from"] for r in rel["relations"]
                    if r["type"] == "sanction" and r["status"] == "active" and r["to"] == iso}
         assert c["indicators"]["sanctions_senders"]["value"] == len(senders), iso
+
+
+def test_interstate_armed_conflict_relations_come_from_ucdp(rel):
+    wars = [r for r in rel["relations"] if r["type"] == "armed_conflict"]
+    assert wars, "expected UCDP interstate dyads"
+    for r in wars:
+        assert r["source"].startswith("UCDP") and r["subtype"] == "interstate" and r["fatalities"] > 0
+    assert {("RUS", "UKR")} <= {(r["from"], r["to"]) for r in wars}

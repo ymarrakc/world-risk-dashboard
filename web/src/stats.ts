@@ -79,6 +79,7 @@ export interface RankInfo {
   rank: number // 1 = highest risk, same convention as the ranking table
   n: number
   betterThan: number // % of the other countries with a strictly higher risk score
+  tied?: number // other countries with exactly the same risk score
 }
 
 /** Rank on one scored indicator, from the pipeline's risk score (higher = riskier). Ties share a rank. */
@@ -91,7 +92,8 @@ export function indicatorRank(countries: Country[], id: string, iso3: string): R
   const me = scores.find((x) => x.iso3 === iso3)
   if (!me) return null
   const riskier = scores.filter((x) => x.s > me.s).length
-  return rankInfo(riskier + 1, scores.length)
+  const tied = scores.filter((x) => x.s === me.s).length - 1
+  return { ...rankInfo(riskier + 1, scores.length), tied }
 }
 
 /** "Better than Y%": share of the other ranked countries that rank as riskier. */
