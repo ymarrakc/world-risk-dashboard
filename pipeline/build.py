@@ -21,12 +21,20 @@ import pandas as pd
 
 from pipeline import config
 from pipeline.countries import load_un_members, un_members_meta
+from pipeline.fetch.alliances import fetch_alliances
+from pipeline.fetch.government import fetch_leaders
 from pipeline.fetch.imf import fetch_weo
 from pipeline.fetch.naturalearth import fetch_geometry
 from pipeline.fetch.regime import fetch_regimes
+from pipeline.fetch.sanctions import fetch_sanctions
+from pipeline.fetch.trade import fetch_trade_disputes
+from pipeline.fetch.ucdp import SOURCE as UCDP_SOURCE, SOURCE_URL as UCDP_URL, download as ucdp_download, load_events, summarize
+from pipeline.fetch.un_members import norm_name
 from pipeline.fetch.wgi import fetch_wgi
 from pipeline.fetch.wikipedia import fetch_summaries
 from pipeline.fetch.worldbank import fetch_indicator
+from pipeline.http import fetch_json as _fetch_json
+from pipeline.transform.conflict import conflict_records, yearly_fatalities
 from pipeline.transform.indicators import latest_records
 from pipeline.transform.score import compute
 
@@ -65,6 +73,8 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
     records: Dict[str, Dict[str, dict]] = {}
     sources: List[dict] = []
     for ind in config.SCORED_INDICATORS + config.CONTEXT_INDICATORS:
+        if ind["source"] == "derived":
+            continue  # conflict pillar: computed by gather_conflict
         primary = fetch_series(ind, refresh)
         fallback = fetch_weo(ind["fallback"], refresh=refresh) if ind.get("fallback") else None
         records[ind["id"]] = latest_records(primary, universe, run_year, fallback=fallback)
@@ -74,6 +84,74 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
                             "as_of": s["as_of"], "license": LICENSES.get(s["source"]),
                             "role": "fallback" if s is fallback else "primary"})
     return records, sources
+
+
+def gather_conflict(un: Dict[str, str], run_year: int) -> dict:
+    """Alliances, sanctions, trade disputes, UCDP -> conflict records + files for the web app."""
+    import zipfile
+    universe = sorted(un)
+    wb = _fetch_json("https://api.worldbank.org/v2/country", {"format": "json", "per_page": 400}).data[1]
+    a2map = {c["iso2Code"]: c["id"] for c in wb if c.get("iso2Code")}
+    names = {norm_name(n): i for i, n in un.items()}
+    names.update({norm_name(c["name"]): c["id"] for c in wb if c["id"] in un})
+
+    print("  alliances ...")
+    alliances = fetch_alliances(un)
+    bloc_members = {b["id"]: [m["iso3"] for m in b["members"]] for b in alliances["blocs"]}
+
+    print("  sanctions + trade disputes ...")
+    sanc = fetch_sanctions(a2map)
+    trade = fetch_trade_disputes()
+    relations = sanc["relations"] + trade["relations"]
+
+    print("  UCDP GED ...")
+    zpath = ucdp_download()
+    with zipfile.ZipFile(zpath) as z:
+        y, m, d = z.infolist()[0].date_time[:3]
+    ucdp_as_of = f"{y:04d}-{m:02d}-{d:02d}"
+    events = load_events(zpath)
+    summary = summarize(events, names, universe)
+    if summary["unmatched_countries"]:
+        raise ValueError(f"UCDP countries with no ISO3: {summary['unmatched_countries']}")
+    history = yearly_fatalities(events, names, universe, config.HISTORY_START, summary["year"])
+
+    records = conflict_records(universe, summary, history, ucdp_as_of, relations, bloc_members, run_year,
+                               sanctions_as_of=sanc["sources"][0]["as_of"], trade_as_of=trade["sources"][0]["as_of"])
+    conflict_ctx = {iso: {**v, "source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of}
+                    for iso, v in summary["per_country"].items()}
+    eu = next((b for b in alliances["blocs"] if b["id"] == "EU"), None)
+    relations_file = {
+        "generated_at": date.today().isoformat(),
+        "blocs": {
+            **({"EU": {"name": "European Union", "members": bloc_members["EU"], "source_url": eu["source_url"],
+                       "as_of": eu["as_of"]}} if eu else {}),
+            "UN": {"name": "UN Security Council", "members": [], "source_url": "https://www.un.org/securitycouncil/sanctions/information",
+                   "as_of": sanc["sources"][0]["as_of"]},
+        },
+        "relations": relations,
+        "excluded": sanc["excluded"],
+        "unclassified": sanc["unclassified"],
+        "sources": sanc["sources"] + trade["sources"],
+        "notes": [
+            "A sanctions relation means 'regime of SENDER concerning COUNTRY' as assigned by the sender's own list.",
+            "Regimes whose own title shows the country is the injured party are excluded (see 'excluded').",
+            "Trade disputes: WTO cases with consultations requested since 2018; 'from' = complainant, 'to' = respondent.",
+        ],
+    }
+    conflict_file = {"source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of,
+                     "year": summary["year"], "cells": summary["cells"]}
+    extra_sources = [
+        {"indicator": "conflict_fatalities", "source": UCDP_SOURCE, "source_url": UCDP_URL, "as_of": ucdp_as_of,
+         "license": "CC BY 4.0", "role": "primary"},
+        *[{"indicator": "sanctions / embargoes" if "WTO" not in s["name"] else "trade_disputes",
+           "source": s["name"], "source_url": s["url"], "as_of": s["as_of"], "license": s["license"],
+           "role": "primary"} for s in relations_file["sources"]],
+        {"indicator": "alliances", "source": "Official member lists (+ Wikidata cross-check)",
+         "source_url": "https://www.wikidata.org/wiki/Property:P463", "as_of": alliances["generated_at"],
+         "license": "Official sites' terms; Wikidata CC0", "role": "context"},
+    ]
+    return {"records": records, "conflict_ctx": conflict_ctx, "relations_file": relations_file,
+            "conflict_file": conflict_file, "alliances": alliances, "sources": extra_sources}
 
 
 def assemble(un: Dict[str, str], records: Dict[str, Dict[str, dict]], scored: pd.DataFrame,
@@ -129,6 +207,11 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching macro + governance indicators ...")
     records, sources = gather_indicators(universe, run_year, refresh)
 
+    print("Fetching conflict, sanctions, trade disputes, alliances ...")
+    conflict = gather_conflict(un, run_year)
+    records.update(conflict["records"])
+    sources += conflict["sources"]
+
     scored_ids = [i["id"] for i in config.SCORED_INDICATORS]
     values = pd.DataFrame(
         {ind: {iso: r["value"] for iso, r in records[ind].items()} for ind in scored_ids},
@@ -144,7 +227,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     print("Fetching geometry ...")
     geo, points, join_report, geo_prov = fetch_geometry(un)
 
-    countries = assemble(un, records, scored, regimes, wiki)
+    print("Fetching leaders (Wikidata) ...")
+    leaders = fetch_leaders(universe)
+    countries = assemble(un, records, scored, regimes, wiki,
+                         extra_context={"conflict": conflict["conflict_ctx"], "leaders": leaders})
 
     any_regime = next(iter(regimes.values()), {})
     meta = {
@@ -172,6 +258,11 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
         ],
         "universe": un_members_meta(),
         "join_report": join_report,
+        "alliances_report": conflict["alliances"]["report"],
+        "relations_counts": {
+            "relations": len(conflict["relations_file"]["relations"]),
+            "excluded_regimes": len(conflict["relations_file"]["excluded"]),
+        },
         "counts": {
             "countries": len(countries),
             "scored": int(scored["overall"].notna().sum()),
@@ -188,6 +279,11 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     write_json(output_dir / "meta.json", meta, indent=1)
     write_json(output_dir / "countries.geojson", geo)
     write_json(output_dir / "small_states.json", {"source": geo_prov, "points": points})
+    write_json(output_dir / "relations.json", conflict["relations_file"])
+    write_json(output_dir / "conflict_events.json", conflict["conflict_file"])
+    write_json(output_dir / "alliances.json", {"generated_at": conflict["alliances"]["generated_at"],
+                                               "blocs": conflict["alliances"]["blocs"],
+                                               "report": conflict["alliances"]["report"]})
     print(f"Wrote {len(countries)} countries to {output_dir} :: {meta['counts']}")
     return meta
 

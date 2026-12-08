@@ -1,0 +1,9 @@
+{
+  "_readme": "Verified member lists for blocs whose official page the pipeline could not fetch (BRICS, ASEAN, OPEC, SCO). Fill in only from the organization's official page, with that page's URL and the date you checked it. Entries without source_url, as_of and members are ignored. Statuses: member | partner | observer.",
+  "blocs": [
+    {"id": "BRICS", "name": "BRICS", "type": "political_forum", "source": "", "source_url": "", "as_of": "", "members": []},
+    {"id": "ASEAN", "name": "ASEAN", "type": "economic_bloc", "source": "", "source_url": "", "as_of": "", "members": []},
+    {"id": "OPEC", "name": "OPEC", "type": "commodity_cartel", "source": "", "source_url": "", "as_of": "", "members": []},
+    {"id": "SCO", "name": "Shanghai Cooperation Organisation", "type": "political_forum", "source": "", "source_url": "", "as_of": "", "members": []}
+  ]
+}

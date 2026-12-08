@@ -170,3 +170,25 @@ def test_result_url_is_the_resolved_request_url(tmp_path, no_sleep):
     res = fetch_json("https://example.test/api", {"a": 1, "format": "json"}, cache_dir=tmp_path,
                      session=session, sleep=sleep)
     assert res.url == full
+
+
+def test_curl_fallback_only_after_network_failures(tmp_path, no_sleep):
+    _, sleep = no_sleep
+    calls = []
+
+    def runner(url, params, headers, timeout):
+        calls.append((url, headers["User-Agent"]))
+        return "<html>ok</html>"
+
+    session = FakeSession(requests.ConnectionError("reset"), requests.ConnectionError("reset"))
+    res = fetch_text("https://example.test/p", cache_dir=tmp_path, session=session, sleep=sleep,
+                     retries=1, curl_fallback=True, runner=runner)
+    assert res.data == "<html>ok</html>"
+    assert calls == [("https://example.test/p", USER_AGENT)]  # same honest User-Agent
+
+    # an HTTP error (e.g. 403) is a refusal, not a network failure: no fallback, fail loudly
+    session = FakeSession(FakeResponse(403, text="denied"))
+    with pytest.raises(FetchError):
+        fetch_text("https://example.test/q", cache_dir=tmp_path, session=session, sleep=sleep,
+                   curl_fallback=True, runner=runner)
+    assert len(calls) == 1

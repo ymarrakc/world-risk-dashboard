@@ -162,7 +162,7 @@ def test_pillar_is_mean_of_its_indicator_scores(countries, meta):
 
 
 def test_coverage_and_insufficient_flag_consistent(countries, meta):
-    ids = [i["id"] for i in meta["scored_indicators"]]
+    ids = [i["id"] for i in meta["scored_indicators"] if not i.get("always_available")]
     for c in countries:
         present = sum(1 for i in ids if c["indicators"][i] is not None)
         assert c["coverage"] == pytest.approx(present / len(ids))

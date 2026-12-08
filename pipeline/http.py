@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -75,6 +77,8 @@ def _fetch(
     backoff: float,
     timeout: float,
     sleep: Callable[[float], None],
+    curl_fallback: bool = False,
+    runner: Optional[Callable[..., str]] = None,
 ) -> FetchResult:
     cache_dir = Path(cache_dir) if cache_dir is not None else DEFAULT_CACHE_DIR
     cache_path = cache_dir / f"{cache_key(url, params, kind, headers)}.json"
@@ -126,7 +130,32 @@ def _fetch(
             tmp.replace(cache_path)  # atomic: never leave a half-written cache file
         return FetchResult(data, full_url, fetched_at, from_cache=False)
 
+    if curl_fallback and kind == "text" and last_problem.startswith("network error"):
+        # Some servers reset TLS connections from old local OpenSSL/LibreSSL builds; curl
+        # (system TLS stack) is a legitimate alternate client with the same User-Agent.
+        data = (runner or _curl_get)(url, params, req_headers, timeout)
+        fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if use_cache:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(json.dumps({"url": url, "fetched_at": fetched_at, "data": data}),
+                                  encoding="utf-8")
+        return FetchResult(data, url, fetched_at, from_cache=False)
+
     raise FetchError(url, f"gave up after {retries + 1} attempts; last problem: {last_problem}")
+
+
+def _curl_get(url: str, params: Optional[Mapping[str, Any]], headers: Mapping[str, str],
+              timeout: float) -> str:
+    if not shutil.which("curl"):
+        raise FetchError(url, "requests failed and curl is not available")
+    full = requests.Request("GET", url, params=params).prepare().url or url
+    cmd = ["curl", "-sS", "-L", "--fail", "--max-time", str(int(timeout))]
+    for k, v in headers.items():
+        cmd += ["-H", f"{k}: {v}"]
+    proc = subprocess.run(cmd + [full], capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise FetchError(url, f"curl fallback failed: {proc.stderr.strip()[:200]}")
+    return proc.stdout
 
 
 def fetch_json(url: str, params: Optional[Mapping[str, Any]] = None, *,
@@ -144,8 +173,10 @@ def fetch_text(url: str, params: Optional[Mapping[str, Any]] = None, *,
                headers: Optional[Mapping[str, str]] = None, use_cache: bool = True,
                refresh: bool = False, cache_dir: Optional[Path] = None,
                session: Optional[Any] = None, retries: int = 3, backoff: float = 1.0,
-               timeout: float = 60.0, sleep: Callable[[float], None] = time.sleep) -> FetchResult:
-    """GET a URL and return the body as text (e.g. CSV)."""
+               timeout: float = 60.0, sleep: Callable[[float], None] = time.sleep,
+               curl_fallback: bool = False, runner: Optional[Callable[..., str]] = None) -> FetchResult:
+    """GET a URL and return the body as text (e.g. CSV). With curl_fallback=True, a page that
+    fails only at the connection level is retried once with the system curl."""
     return _fetch(url, params, "text", headers=headers, use_cache=use_cache, refresh=refresh,
                   cache_dir=cache_dir, session=session, retries=retries, backoff=backoff,
-                  timeout=timeout, sleep=sleep)
+                  timeout=timeout, sleep=sleep, curl_fallback=curl_fallback, runner=runner)

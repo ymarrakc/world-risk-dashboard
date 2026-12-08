@@ -41,7 +41,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const { meta, countries } = ds
   const [view, setView] = useHashView()
   const measures = useMemo(() => buildMeasures(meta), [meta])
-  const [measureId, setMeasureId] = useState('overall')
+  const params = useMemo(() => new URLSearchParams(window.location.search), [])
+  const [measureId, setMeasureId] = useState(() => params.get('measure') ?? 'overall')
   const measure = measures.find((m) => m.id === measureId) ?? measures[0]
   const [weights, setWeights] = useState<Weights>({ ...meta.default_weights })
   const [selected, setSelected] = useState<string | null>(() => {
@@ -57,8 +58,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [autoRotate, setAutoRotate] = useState(true)
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
-  const [blocId, setBlocId] = useState<string>('')
-  const [showConflict, setShowConflict] = useState(false)
+  const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
+  const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showArcs, setShowArcs] = useState(true)
   const [search, setSearch] = useState('')
 
@@ -173,23 +174,33 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const rel = ds.relations
     if (!rel || !selected || !showArcs) return { arcs, rings }
     const expand = (code: string) => (rel.blocs[code] && code !== 'UN' ? rel.blocs[code].members : [code])
+    const seen = new Set<string>()
     for (const r of rel.relations) {
       if (r.status !== 'active') continue
+      let srcs = expand(r.from)
+      let dsts = expand(r.to)
+      const selIsSrc = srcs.includes(selected)
+      const selIsDst = dsts.includes(selected)
+      if (!selIsSrc && !selIsDst) continue
+      if (selIsSrc) srcs = [selected] // e.g. Germany selected: draw only Germany's share of EU measures
+      if (selIsDst) dsts = [selected]
       const color = RELATION_COLORS[r.type] ?? '#aaaaaa'
-      const label = `<div class="tip"><b>${escapeHtml(nameOf(r.from))} → ${escapeHtml(nameOf(r.to))}</b><div>${escapeHtml(r.title)}</div><div class="tip-muted">${r.type.replace('_', ' ')} · ${r.subtype.replace(/_/g, ' ')} · ${escapeHtml(r.source)}</div></div>`
-      const involvesSel = r.to === selected || r.from === selected
-      if (!involvesSel) continue
+      const label = `<div class="tip"><b>${escapeHtml(nameOf(r.from))} → ${escapeHtml(nameOf(r.to))}</b><div>${escapeHtml(r.title)}</div><div class="tip-muted">${r.type.replace('_', ' ')} · ${escapeHtml(r.source)}</div></div>`
       if (r.from === 'UN') {
-        const a = anchors.get(r.to)
-        if (a) rings.push({ lat: a.lat, lng: a.lng, color })
+        for (const d of dsts) {
+          const a = anchors.get(d)
+          if (a && !seen.has(`ring-${d}`)) { seen.add(`ring-${d}`); rings.push({ lat: a.lat, lng: a.lng, color }) }
+        }
         continue
       }
-      const target = anchors.get(r.to)
-      if (!target) continue
-      for (const src of expand(r.from)) {
-        const a = anchors.get(src)
-        if (!a || src === r.to) continue
-        arcs.push({ startLat: a.lat, startLng: a.lng, endLat: target.lat, endLng: target.lng, color, label, imposed: r.from === selected })
+      for (const src of srcs) {
+        for (const dst of dsts) {
+          const key = `${src}-${dst}-${r.type}`
+          const a = anchors.get(src), b = anchors.get(dst)
+          if (!a || !b || src === dst || seen.has(key)) continue
+          seen.add(key)
+          arcs.push({ startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng, color, label, imposed: selIsSrc })
+        }
       }
     }
     return { arcs, rings }
@@ -200,8 +211,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!showConflict || !ds.conflict) return []
     return ds.conflict.cells.map((e) => ({
       kind: 'conflict' as const, lat: e.lat, lng: e.lng, iso3: e.iso3, color: CONFLICT_COLOR,
-      radius: Math.min(2.2, 0.18 + Math.sqrt(e.fatalities) * 0.035),
-      altitude: 0.02 + Math.min(0.25, Math.log10(1 + e.fatalities) * 0.05),
+      radius: Math.min(1.1, 0.14 + Math.sqrt(e.fatalities) * 0.012),
+      altitude: 0.006 + Math.min(0.09, Math.log10(1 + e.fatalities) * 0.018),
       label: `<div class="tip"><b>${e.fatalities.toLocaleString('en-US')} fatalities</b> <span class="tip-muted">(${e.year})</span><div class="tip-muted">${e.events} UCDP events in this 1° cell · ${escapeHtml(nameOf(e.iso3))}</div></div>`,
     }))
   }, [showConflict, ds.conflict, nameOf])

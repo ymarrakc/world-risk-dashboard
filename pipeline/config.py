@@ -68,10 +68,25 @@ SCORED_INDICATORS = [
     {"id": "wgi_government_effectiveness", "label": "Government Effectiveness",
      "unit": "index (-2.5 to 2.5)", "pillar": "governance", "direction": "higher_better",
      "source": "wgi", "code": "GOV_WGI_GE.EST", "fallback": None},
+    # Conflict & sanctions pillar: computed in pipeline/transform/conflict.py ("derived").
+    # Every UN member gets a value: the sources are complete for what they cover, so absence = 0.
+    {"id": "conflict_fatalities", "label": "Organized-violence fatalities (UCDP, latest year)",
+     "unit": "fatalities", "pillar": "conflict", "direction": "higher_worse", "source": "derived",
+     "code": "UCDP GED best", "fallback": None, "always_available": True},
+    {"id": "sanctions_senders", "label": "Sanctions regimes concerning the country (no. of senders: UN, EU, US, UK)",
+     "unit": "count", "pillar": "conflict", "direction": "higher_worse", "source": "derived",
+     "code": "sanctions", "fallback": None, "always_available": True},
+    {"id": "arms_embargo_senders", "label": "Arms embargoes (no. of senders: UN, EU)", "unit": "count",
+     "pillar": "conflict", "direction": "higher_worse", "source": "derived", "code": "embargoes",
+     "fallback": None, "always_available": True},
 ]
 
 # Shown for context only; never part of the score.
+# Trade disputes are context, not scored: WTO case counts mostly measure how litigious large
+# trading economies are (US, EU, China, India), not sovereign risk (see METHODOLOGY.md).
 CONTEXT_INDICATORS = [
+    {"id": "trade_disputes", "label": "Active WTO disputes since 2018 (either side, incl. via EU)",
+     "unit": "count", "source": "derived", "code": "wto"},
     {"id": "unemployment", "label": "Unemployment (% of labor force, ILO modeled)", "unit": "%",
      "source": "worldbank", "code": "SL.UEM.TOTL.ZS"},
     {"id": "population", "label": "Population", "unit": "people", "source": "worldbank",

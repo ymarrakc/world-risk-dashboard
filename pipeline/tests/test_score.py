@@ -163,3 +163,10 @@ def test_rank_one_is_highest_overall():
     out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
     ranked = out.dropna(subset=["rank"])
     assert ranked.loc[ranked["rank"] == 1, "overall"].iloc[0] == ranked["overall"].max()
+
+
+def test_coverage_ignores_always_available_indicators():
+    ind = IND + [{"id": "fatalities", "pillar": "conflict", "direction": "higher_worse", "always_available": True}]
+    v = frame().assign(fatalities=[0.0, 10.0, 0.0, 5.0, 0.0])
+    # EEE has 1 of the 4 data-limited indicators; the always-present count must not lift it to 2/5
+    assert coverage(v, ind)["EEE"] == 0.25

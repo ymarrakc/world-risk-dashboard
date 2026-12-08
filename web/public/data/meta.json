@@ -108,9 +108,49 @@
    "source": "wgi",
    "code": "GOV_WGI_GE.EST",
    "fallback": null
+  },
+  {
+   "id": "conflict_fatalities",
+   "label": "Organized-violence fatalities (UCDP, latest year)",
+   "unit": "fatalities",
+   "pillar": "conflict",
+   "direction": "higher_worse",
+   "source": "derived",
+   "code": "UCDP GED best",
+   "fallback": null,
+   "always_available": true
+  },
+  {
+   "id": "sanctions_senders",
+   "label": "Sanctions regimes concerning the country (no. of senders: UN, EU, US, UK)",
+   "unit": "count",
+   "pillar": "conflict",
+   "direction": "higher_worse",
+   "source": "derived",
+   "code": "sanctions",
+   "fallback": null,
+   "always_available": true
+  },
+  {
+   "id": "arms_embargo_senders",
+   "label": "Arms embargoes (no. of senders: UN, EU)",
+   "unit": "count",
+   "pillar": "conflict",
+   "direction": "higher_worse",
+   "source": "derived",
+   "code": "embargoes",
+   "fallback": null,
+   "always_available": true
   }
  ],
  "context_indicators": [
+  {
+   "id": "trade_disputes",
+   "label": "Active WTO disputes since 2018 (either side, incl. via EU)",
+   "unit": "count",
+   "source": "derived",
+   "code": "wto"
+  },
   {
    "id": "unemployment",
    "label": "Unemployment (% of labor force, ILO modeled)",
@@ -285,6 +325,54 @@
    "role": "primary"
   },
   {
+   "indicator": "conflict_fatalities",
+   "source": "UCDP Georeferenced Event Dataset (GED 26.1)",
+   "source_url": "https://ucdp.uu.se/downloads/",
+   "as_of": "2026-03-30",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "sanctions / embargoes",
+   "source": "EU Sanctions Map (Council of the EU)",
+   "source_url": "https://www.sanctionsmap.eu/api/v1/regime",
+   "as_of": "2026-12-08",
+   "license": "© European Union; reuse authorised with acknowledgement",
+   "role": "primary"
+  },
+  {
+   "indicator": "sanctions / embargoes",
+   "source": "US Treasury, OFAC",
+   "source_url": "https://ofac.treasury.gov/sanctions-programs-and-country-information",
+   "as_of": "2026-12-08",
+   "license": "US government work (public domain)",
+   "role": "primary"
+  },
+  {
+   "indicator": "sanctions / embargoes",
+   "source": "UK Government (FCDO / OFSI)",
+   "source_url": "https://www.gov.uk/government/collections/uk-sanctions-regimes-under-the-sanctions-act",
+   "as_of": "2026-12-08",
+   "license": "Open Government Licence v3.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "trade_disputes",
+   "source": "WTO dispute settlement",
+   "source_url": "https://www.wto.org/english/tratop_e/dispu_e/dispu_status_e.htm",
+   "as_of": "2026-12-08",
+   "license": "WTO website terms (reuse with attribution)",
+   "role": "primary"
+  },
+  {
+   "indicator": "alliances",
+   "source": "Official member lists (+ Wikidata cross-check)",
+   "source_url": "https://www.wikidata.org/wiki/Property:P463",
+   "as_of": "2026-12-07",
+   "license": "Official sites' terms; Wikidata CC0",
+   "role": "context"
+  },
+  {
    "indicator": "regime",
    "source": "V-Dem Regimes of the World (v16), via Our World in Data",
    "source_url": "https://ourworldindata.org/grapher/political-regime",
@@ -428,6 +516,120 @@
    "WSM"
   ],
   "un_members_without_geometry": []
+ },
+ "alliances_report": [
+  {
+   "id": "EU",
+   "shipped": true,
+   "method": "parsed from the official member page",
+   "official_url": "https://european-union.europa.eu/principles-countries-history/eu-countries_en",
+   "stated_count": null,
+   "parsed_count": 27,
+   "wikidata_count": 26,
+   "final_count": 27,
+   "wikidata_only": [],
+   "official_only": [
+    "NLD"
+   ]
+  },
+  {
+   "id": "NATO",
+   "shipped": true,
+   "method": "union of official member links and Wikidata equals the official stated count (32)",
+   "official_url": "https://www.nato.int/en/about-us/organization/nato-member-countries",
+   "stated_count": 32,
+   "parsed_count": 22,
+   "wikidata_count": 30,
+   "final_count": 32,
+   "wikidata_only": [],
+   "official_only": [
+    "DNK",
+    "NLD"
+   ]
+  },
+  {
+   "id": "AU",
+   "shipped": true,
+   "method": "parsed from the official member page (stated count 55)",
+   "official_url": "https://au.int/en/member_states/countryprofiles2",
+   "stated_count": 55,
+   "parsed_count": 55,
+   "wikidata_count": 54,
+   "final_count": 55,
+   "wikidata_only": [],
+   "official_only": [
+    "ESH"
+   ],
+   "official_unmatched": []
+  },
+  {
+   "id": "G7",
+   "shipped": true,
+   "method": "parsed from the official member page",
+   "official_url": "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g7/index.aspx?lang=eng",
+   "stated_count": null,
+   "parsed_count": 7,
+   "wikidata_count": 7,
+   "final_count": 7,
+   "wikidata_only": [],
+   "official_only": []
+  },
+  {
+   "id": "G20",
+   "shipped": true,
+   "method": "Wikidata cross-checked against the G20 Research Group (University of Toronto) member list",
+   "official_url": "https://www.g20.utoronto.ca/members.html",
+   "stated_count": null,
+   "parsed_count": 19,
+   "wikidata_count": 19,
+   "final_count": 19,
+   "wikidata_only": [],
+   "official_only": []
+  },
+  {
+   "id": "GCC",
+   "shipped": true,
+   "method": "parsed from the official member page",
+   "official_url": "https://www.gcc-sg.org/en/AboutUs/Pages/default.aspx",
+   "stated_count": null,
+   "parsed_count": 6,
+   "wikidata_count": 3,
+   "final_count": 6,
+   "wikidata_only": [],
+   "official_only": [
+    "ARE",
+    "KWT",
+    "QAT"
+   ]
+  },
+  {
+   "id": "BRICS",
+   "shipped": false,
+   "official_url": "https://brics2026.gov.in/",
+   "reason": "official site returned HTTP 403; 2025 site brics.br unreachable"
+  },
+  {
+   "id": "ASEAN",
+   "shipped": false,
+   "official_url": "https://asean.org/member-states/",
+   "reason": "official site answers with a JavaScript/cookie redirect (HTTP 307 loop)"
+  },
+  {
+   "id": "OPEC",
+   "shipped": false,
+   "official_url": "https://www.opec.org/",
+   "reason": "official site returned HTTP 403; Wikidata still lists Angola without an end date"
+  },
+  {
+   "id": "SCO",
+   "shipped": false,
+   "official_url": "https://eng.sectsco.org/",
+   "reason": "member list rendered by JavaScript; Wikidata lacks Iran and Belarus"
+  }
+ ],
+ "relations_counts": {
+  "relations": 237,
+  "excluded_regimes": 38
  },
  "counts": {
   "countries": 193,

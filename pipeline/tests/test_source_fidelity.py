@@ -47,7 +47,7 @@ def output():
 
 
 @pytest.mark.parametrize("iso", SPOT_CHECK)
-@pytest.mark.parametrize("ind", SCORED_INDICATORS, ids=lambda i: i["id"])
+@pytest.mark.parametrize("ind", [i for i in SCORED_INDICATORS if i["source"] != "derived"], ids=lambda i: i["id"])
 def test_value_matches_source_exactly(output, iso, ind):
     rec = output[iso]["indicators"][ind["id"]]
     if rec is None:

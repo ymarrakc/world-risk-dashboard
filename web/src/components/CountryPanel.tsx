@@ -24,6 +24,9 @@ interface Props {
 const PILLAR_LABEL: Record<PillarId, string> = {
   economic: 'Economic', governance: 'Governance', conflict: 'Conflict & sanctions',
 }
+const SENDER_LABEL: Record<string, string> = {
+  UN: 'UN Security Council', EU: 'European Union', USA: 'United States', GBR: 'United Kingdom',
+}
 const TYPE_LABEL: Record<string, string> = {
   sanction: 'Sanctions', embargo: 'Embargoes', trade_dispute: 'Trade disputes', armed_conflict: 'Armed conflict',
 }
@@ -64,7 +67,10 @@ function IndicatorRow({ def, country }: { def: IndicatorDef; country: Country })
             {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
             {typeof v.score === 'number' && <span className="muted">risk percentile {v.score.toFixed(0)}</span>}
           </div>
-          <TrendChart points={country.history[def.id]} unit={def.unit} />
+          {v.detail && v.detail.length > 0 && def.id !== 'trade_disputes' && (
+            <div className="ind-detail">{v.detail.map((d) => SENDER_LABEL[d] ?? d).join(' · ')}</div>
+          )}
+          {(country.history[def.id]?.length ?? 0) > 0 && <TrendChart points={country.history[def.id]} unit={def.unit} />}
           <SourceLink url={v.source_url} source={v.source} asOf={v.as_of} />
         </>
       )}
@@ -220,7 +226,7 @@ export default function CountryPanel(p: Props) {
                     <li key={l.role + l.name}><span className="muted">{l.role}:</span> {l.name}{l.since ? <span className="muted"> (since {l.since})</span> : null}</li>
                   ))}
                 </ul>
-                <SourceLink url={c.leaders[0].source_url} source="Wikidata (P35 / P6)" asOf={c.leaders[0].as_of} />
+                <SourceLink url={c.leaders[0].source_url} source="per Wikidata (head of state P35 / head of government P6)" asOf={c.leaders[0].as_of} />
               </div>
             )}
             {gov.map((d) => <IndicatorRow key={d.id} def={d} country={c} />)}
@@ -252,9 +258,11 @@ export default function CountryPanel(p: Props) {
           p.relations ? (
             <>
               <p className="hint">Facts as published by the cited source: who imposed what, and when. Arcs on the globe: solid direction = imposed by → on.</p>
-              <h3>Received</h3>
+              <h3>Concerning {c.name}</h3>
+              <p className="hint">Sanctions regimes and embargoes concerning this country, and WTO disputes where it is the respondent.</p>
               {relList(rels.received, 'received')}
-              <h3>Imposed</h3>
+              <h3>By {c.name}</h3>
+              <p className="hint">Measures it imposes (directly or as a member of a sender bloc) and WTO disputes it brought as complainant.</p>
               {relList(rels.imposed, 'imposed')}
             </>
           ) : <p className="muted">Relations data not loaded.</p>

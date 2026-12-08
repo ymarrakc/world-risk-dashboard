@@ -16,6 +16,7 @@ export interface IndicatorValue extends Provenance {
   stale: boolean
   fallback: boolean
   score?: number | null
+  detail?: string[] | null
 }
 
 export interface ConflictSummary extends Provenance {
@@ -50,6 +51,7 @@ export interface IndicatorDef {
   source: string
   code: string
   fallback?: string | null
+  always_available?: boolean
 }
 
 export interface SourceEntry {

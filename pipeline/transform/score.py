@@ -85,7 +85,10 @@ def overall_score(pillars: pd.DataFrame, weights: Mapping[str, float]) -> pd.Ser
 
 
 def coverage(values: pd.DataFrame, indicators: List[Mapping]) -> pd.Series:
-    ids = [i["id"] for i in indicators]
+    """Share of the data-limited indicators that are present. Indicators flagged
+    always_available (complete-by-construction counts such as UCDP fatalities) are left out:
+    counting them would make every country look well covered."""
+    ids = [i["id"] for i in indicators if not i.get("always_available")] or [i["id"] for i in indicators]
     present = values.reindex(columns=ids).notna().sum(axis=1)
     return present / len(ids)
 
