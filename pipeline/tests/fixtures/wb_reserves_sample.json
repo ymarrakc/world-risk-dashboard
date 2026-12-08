@@ -1,0 +1,220 @@
+[
+ {
+  "page": 1,
+  "pages": 1,
+  "per_page": 20000,
+  "total": 13,
+  "sourceid": "2",
+  "lastupdated": "2026-11-11"
+ },
+ [
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "XD",
+    "value": "High income"
+   },
+   "countryiso3code": "",
+   "date": "2024",
+   "value": 8.65429815576497,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "XM",
+    "value": "Low income"
+   },
+   "countryiso3code": "",
+   "date": "2024",
+   "value": 3.27974823302585,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "XN",
+    "value": "Lower middle income"
+   },
+   "countryiso3code": "",
+   "date": "2024",
+   "value": 7.01065526508152,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "XY",
+    "value": "Not classified"
+   },
+   "countryiso3code": "",
+   "date": "2024",
+   "value": null,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "XT",
+    "value": "Upper middle income"
+   },
+   "countryiso3code": "",
+   "date": "2024",
+   "value": 9.3452523613751,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "1W",
+    "value": "World"
+   },
+   "countryiso3code": "WLD",
+   "date": "2024",
+   "value": 8.79481663741475,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "BR",
+    "value": "Brazil"
+   },
+   "countryiso3code": "BRA",
+   "date": "2025",
+   "value": 8.4209144130353,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "BR",
+    "value": "Brazil"
+   },
+   "countryiso3code": "BRA",
+   "date": "2024",
+   "value": 7.9522560289755,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "BR",
+    "value": "Brazil"
+   },
+   "countryiso3code": "BRA",
+   "date": "2023",
+   "value": 9.42965093795292,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "DE",
+    "value": "Germany"
+   },
+   "countryiso3code": "DEU",
+   "date": "2025",
+   "value": 3.1063708317348,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "DE",
+    "value": "Germany"
+   },
+   "countryiso3code": "DEU",
+   "date": "2024",
+   "value": 2.17619726140454,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "DE",
+    "value": "Germany"
+   },
+   "countryiso3code": "DEU",
+   "date": "2023",
+   "value": 1.84235967804866,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  },
+  {
+   "indicator": {
+    "id": "FI.RES.TOTL.MO",
+    "value": "Total reserves in months of imports"
+   },
+   "country": {
+    "id": "F2",
+    "value": "Fragility, Conflict, and Violence (FCV) situations"
+   },
+   "countryiso3code": "FCV",
+   "date": "2025",
+   "value": null,
+   "unit": "",
+   "obs_status": "",
+   "decimal": 0
+  }
+ ]
+]
