@@ -170,4 +170,6 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-08 | Click gate: single clicks wait 260 ms; two clicks inside that window = a double-click (cancelled) | The first version relied on the dblclick event, which the globe's click callbacks follow; the headless check caught a double-click selecting Brazil |
 | 2026-12-08 | Phase 5: Energy section (OWID mix + net energy imports in the accordion style with the new rank line), "Energy import dependence" in Color by, "Energy sites" layer from WRI GPPD v1.3 (off by default, country view only, top 300, outliers dropped) | GEM requires registration, so oil/gas fields and coal mines were skipped; USGS minerals skipped (no verifiable table) |
 | 2026-12-08 | DATA_SOURCES: added the missing "skipped" rows (ethnic composition, USGS, GEM, Comtrade exports) | An earlier edit had silently failed to insert them; found during phase 5 |
+| 2026-12-08 | Phase 6: benchmark = OECD Country Risk Classification (open, official), not agency credit ratings | Agency sovereign ratings aren't openly published as a dataset; the brief forbids scraping paid sites. ρ = 0.49 (n = 130) |
+| 2026-12-08 | Stability: drop-one (22 runs) and 1,000 ±20% weight perturbations | Median ρ 0.996; top/bottom-20 overlap 95%/95% |
 

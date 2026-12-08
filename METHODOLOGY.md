@@ -212,7 +212,13 @@ Nothing in this section changes the score. It only helps the reader interpret ea
 - Direction: full color = imposed or brought **by** the selected country; darker shade = **on** it. EU measures apply to every EU member, and the legend groups them as "European Union (27)". UN Security Council regimes are listed in a note, since no single country can be colored for them.
 - The view only describes the cited records. It makes no judgment.
 
-## 11. Limitations
+## 11. Does the score hold up? (summary; details in VALIDATION.md)
+
+- **External benchmark:** Spearman ρ = 0.49 with the OECD Country Risk Classification (130 countries; Governance alone 0.71).
+- **Weights:** 1,000 random ±20% weight changes keep the ranking almost unchanged (median ρ 0.996; 95% of the top 20 and 95% of the bottom 20 stay).
+- **Single indicators:** dropping any one indicator keeps ρ ≥ 0.93. Conflict deaths matter most.
+
+## 12. Limitations
 
 - Percentiles are relative. If every country gets worse, the scores don't move. Percentiles also hide the size of the gaps between countries.
 - Indicators are equally weighted inside a pillar, so 5 economic indicators each count 1/5.
