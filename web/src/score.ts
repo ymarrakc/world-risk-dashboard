@@ -1,7 +1,7 @@
 // Live re-scoring when the weight sliders move. Must match pipeline/transform/score.py:
 //   overall = Σ w_p · P_p / Σ w_p   over the pillars the country has (missing pillars skipped),
 //   where P_p is the pillar's percentile among countries (computed in the pipeline).
-// Ranks: 1 = highest overall; countries with fewer than 3 of 4 pillars ("insufficient") are not ranked.
+// Ranks: 1 = LEAST risky (lowest overall), N = riskiest; countries with fewer than 3 of 4 pillars are not ranked.
 import type { Country, PillarId, Weights } from './types'
 
 export const PILLARS: PillarId[] = ['economic', 'fiscal', 'governance', 'geopolitical']
@@ -30,7 +30,7 @@ export interface Scored {
   rank: number | null
 }
 
-/** Overall score + rank for every country under the given weights. Ties share the lower rank ("min"). */
+/** Overall score + rank (1 = least risky) for every country under the given weights. Ties share a rank ("min"). */
 export function scoreAll(countries: Country[], weights: Weights): Map<string, Scored> {
   const out = new Map<string, Scored>()
   const rankable: { iso3: string; overall: number }[] = []
@@ -40,7 +40,7 @@ export function scoreAll(countries: Country[], weights: Weights): Map<string, Sc
     out.set(c.iso3, { overall, rank: null })
     if (!c.insufficient && overall !== null) rankable.push({ iso3: c.iso3, overall })
   }
-  rankable.sort((a, b) => b.overall - a.overall)
+  rankable.sort((a, b) => a.overall - b.overall)
   let prev: number | null = null
   let prevRank = 0
   rankable.forEach((r, i) => {

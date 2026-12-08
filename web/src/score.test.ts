@@ -53,8 +53,8 @@ describe('weights', () => {
         expect(solo.get(c.iso3)!.overall).toBeCloseTo(c.pillars[p]!, 9)
       }
       const ranked = countries.filter((c) => !c.insufficient && c.pillars[p] !== null)
-      const top = ranked.reduce((a, b) => (b.pillars[p]! > a.pillars[p]! ? b : a))
-      expect(solo.get(top.iso3)!.rank).toBe(1)
+      const least = ranked.reduce((a, b) => (b.pillars[p]! < a.pillars[p]! ? b : a))
+      expect(solo.get(least.iso3)!.rank).toBe(1) // rank 1 = least risky
     }
   })
 

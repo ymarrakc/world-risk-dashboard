@@ -244,10 +244,11 @@ def test_coverage_counts_data_limited_indicators():
     assert out["rank"].dropna().min() == 1
 
 
-def test_rank_one_is_highest_overall():
+def test_rank_one_is_the_least_risky():
     out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
     ranked = out.dropna(subset=["rank"])
-    assert ranked.loc[ranked["rank"] == 1, "overall"].iloc[0] == ranked["overall"].max()
+    assert ranked.loc[ranked["rank"] == 1, "overall"].iloc[0] == ranked["overall"].min()
+    assert ranked.loc[ranked["rank"] == ranked["rank"].max(), "overall"].iloc[0] == ranked["overall"].max()
 
 
 def test_coverage_ignores_always_available_indicators():

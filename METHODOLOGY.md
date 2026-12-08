@@ -90,7 +90,7 @@ overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country 
    - **A country needs at least 3 of the 4 pillars**; otherwise it is "insufficient data" and not ranked.
    - Default weights are **equal, 25% each**. No pillar is privileged without a reason, and the sliders, each with a "Solo" button, let users apply their own view.
    - A test pins the formula, so the browser and the pipeline can't drift apart.
-6. **Rank** 1 is the highest risk.
+6. **Rank** 1 is the **lowest** risk and N the riskiest, everywhere: overall, pillars, every indicator (the best end of each indicator is #1).
 
 **Vulnerability, not wealth.** The score asks how exposed a country's finances, institutions and position are, not how rich it is. The United States, for example, scores in the risky half of the Fiscal pillar: its public debt and interest costs are high. Yet as issuer of the main reserve currency it borrows in its own currency, a buffer these indicators do not capture. GDP per capita is not scored at all.
 
@@ -184,10 +184,10 @@ Nothing in this section changes the score. It only helps the reader interpret ea
 - **Position bar.**
   - It shows the country, the **world median** (over UN members with a value) and the **peer median**. Peers are the 27 EU members for an EU member, and otherwise the country's **World Bank region**. A peer median is shown only when at least 3 peers report a value; for example, North America has only two UN members.
   - WGI bars span the full −2.5 to +2.5 scale. Sanction and embargo counts span 0–4 and 0–2. Other indicators span the middle 90% of countries (5th to 95th percentile), and a value beyond that is pinned to the edge with an arrow.
-- **Rank.** "Rank #X of N · better than Y% of countries" is computed from the indicator's risk score.
-  - Rank 1 = highest risk, the same convention as the ranking table. Ties share a rank.
-  - Y = (X − 1) / (N − 1), the share of the other countries that are riskier.
-  - Without ties, Y = 100 − the risk percentile. That percentile is the inverted 0–100 form used inside the score, and it is shown only in the ⓘ tooltip.
+- **Rank.** "2025 · Rank #r of N · X% of countries do worse" (or "… do better") is computed from the indicator's risk score.
+  - Rank 1 = lowest risk, the same convention as the ranking table. Ties share a rank and are stated ("tied with N others").
+  - pct_better = round(100·(r−1)/(N−1)) and pct_worse = round(100·(N−r)/(N−1)). The sentence says how many do worse while fewer than half do better, and how many do better otherwise.
+  - Without ties, pct_better equals the risk percentile used inside the score (shown only in the ⓘ tooltip).
 - **Trend charts.**
   - They cover **2005 to the latest year**. Missing years are drawn as gaps and never interpolated. The peer median line is the median for each year over the peers that reported that year.
   - **The scored value must be from 2015 or later** (`LATEST_START`), exactly as before the history was extended. A 2008 value is never scored. A rebuild was checked to give identical scores, ranks and values for all 193 countries.

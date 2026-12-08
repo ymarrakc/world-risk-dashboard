@@ -76,13 +76,12 @@ export function medianHistory(countries: Country[], id: string, members: Set<str
 }
 
 export interface RankInfo {
-  rank: number // 1 = highest risk, same convention as the ranking table
+  rank: number // 1 = LEAST risky (best end of the indicator), n = riskiest
   n: number
-  betterThan: number // % of the other countries with a strictly higher risk score
-  tied?: number // other countries with exactly the same risk score
+  tied?: number // other countries with exactly the same score
 }
 
-/** Rank on one scored indicator, from the pipeline's risk score (higher = riskier). Ties share a rank. */
+/** Rank on one scored indicator from the pipeline's risk score (higher = riskier): 1 = least risky. */
 export function indicatorRank(countries: Country[], id: string, iso3: string): RankInfo | null {
   const scores: { iso3: string; s: number }[] = []
   for (const c of countries) {
@@ -91,14 +90,31 @@ export function indicatorRank(countries: Country[], id: string, iso3: string): R
   }
   const me = scores.find((x) => x.iso3 === iso3)
   if (!me) return null
-  const riskier = scores.filter((x) => x.s > me.s).length
+  const better = scores.filter((x) => x.s < me.s).length
   const tied = scores.filter((x) => x.s === me.s).length - 1
-  return { ...rankInfo(riskier + 1, scores.length), tied }
+  return { rank: better + 1, n: scores.length, tied }
 }
 
-/** "Better than Y%": share of the other ranked countries that rank as riskier. */
 export function rankInfo(rank: number, n: number): RankInfo {
-  return { rank, n, betterThan: n > 1 ? Math.round((100 * (rank - 1)) / (n - 1)) : 0 }
+  return { rank, n }
+}
+
+/** % of the other ranked countries that do better (rank above) and that do worse (rank below). */
+export function rankPcts(r: RankInfo): { better: number; worse: number } {
+  if (r.n <= 1) return { better: 0, worse: 0 }
+  return { better: Math.round((100 * (r.rank - 1)) / (r.n - 1)), worse: Math.round((100 * (r.n - r.rank)) / (r.n - 1)) }
+}
+
+/** "2025 · Rank #r of N · tied with T others · X% of countries do worse|better".
+ *  Phrased from the country's side: under 50% doing better -> say how many do worse. */
+export function rankSentence(r: RankInfo, year?: number | null): string {
+  const p = rankPcts(r)
+  const parts = [] as string[]
+  if (year != null) parts.push(String(year))
+  parts.push(`Rank #${r.rank} of ${r.n}`)
+  if (r.tied) parts.push(`tied with ${r.tied} other${r.tied > 1 ? 's' : ''}`)
+  parts.push(p.better < 50 ? `${p.worse}% of countries do worse` : `${p.better}% of countries do better`)
+  return parts.join(' · ')
 }
 
 /** Fixed scales where the indicator has one; otherwise the middle 90% of countries. */

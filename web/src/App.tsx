@@ -208,7 +208,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     else valueLine = `${escapeHtml(measure.label)}: <b>${fmtValue(v, measure.unit)}</b>${year ? ` <span class="tip-muted">(${year})</span>` : ''}`
     return `<div class="tip"><b>${escapeHtml(c.name)}</b>
       <div>${valueLine}</div>
-      ${s?.rank ? `<div class="tip-muted">Risk rank ${s.rank} · score ${s.overall?.toFixed(1)}</div>` : ''}
+      ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
   }, [byIso, measure, scored, relationsOn, relView, selected, nameOf])
 

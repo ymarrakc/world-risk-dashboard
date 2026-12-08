@@ -9,7 +9,7 @@ import { mergeSeries } from './components/TrendChart'
 import { scoreAll } from './score'
 import {
   groupMedian, indicatorRank, latestValues, median, medianHistory, MIN_GROUP, peerGroup, positionPct,
-  quantile, rankInfo, scaleDomain,
+  quantile, rankInfo, rankPcts, rankSentence, scaleDomain,
 } from './stats'
 import type { AlliancesFile, Country, Meta } from './types'
 
@@ -80,29 +80,54 @@ describe('ranks', () => {
       for (const c of scored) {
         const r = indicatorRank(countries, d.id, c.iso3)!
         const mine = c.indicators[d.id]!.score!
-        expect(r.rank).toBe(1 + scored.filter((x) => x.indicators[d.id]!.score! > mine).length)
+        expect(r.rank).toBe(1 + scored.filter((x) => x.indicators[d.id]!.score! < mine).length) // 1 = least risky
         expect(r.n).toBe(scored.length)
         if (d.subscore === 'security') continue // absolute 0–100 components, not percentiles
-        // without ties, "better than Y%" is exactly 100 − risk percentile
+        // without ties, "% that do better" equals the risk percentile
         const ties = scored.filter((x) => x.indicators[d.id]!.score === mine).length
-        expect(Math.abs(r.betterThan - (100 - mine))).toBeLessThanOrEqual((100 * ties) / (r.n - 1) + 1)
+        expect(Math.abs(rankPcts(r).better - mine)).toBeLessThanOrEqual((100 * ties) / (r.n - 1) + 1)
       }
     }
   })
 
-  it('ties are stated, so "better than 16%" with 162 ties is not misread', () => {
+  it('ties are stated', () => {
     const r = indicatorRank(countries, 'sanctions_senders', 'UKR')!
     const zero = countries.filter((c) => c.indicators.sanctions_senders?.value === 0).length
+    expect(r.rank).toBe(1)              // no sanctions = the best end
     expect(r.tied).toBe(zero - 1)
     expect(rankText(r)).toContain(`tied with ${zero - 1} others`)
-    expect(rankText({ rank: 3, n: 10, betterThan: 22 })).toBe('Rank #3 of 10 · better than 22% of countries')
   })
 
-  it('rank follows the raw values in the risk direction (more debt = riskier = lower rank number)', () => {
+  it('direction: rank 1 = least risky (more debt = riskier = HIGHER rank number)', () => {
     const debt = (iso: string) => countries.find((c) => c.iso3 === iso)!.indicators.gov_debt!.value
     const [a, b] = ['JPN', 'EST'].map((i) => indicatorRank(countries, 'gov_debt', i)!)
     expect(debt('JPN')).toBeGreaterThan(debt('EST'))
-    expect(a.rank).toBeLessThan(b.rank)
+    expect(a.rank).toBeGreaterThan(b.rank)
+    const scored = scoreAll(countries, meta.default_weights)
+    const ranked = countries.filter((c) => scored.get(c.iso3)!.rank)
+    const first = ranked.find((c) => scored.get(c.iso3)!.rank === 1)!
+    expect(scored.get(first.iso3)!.overall).toBe(Math.min(...ranked.map((c) => scored.get(c.iso3)!.overall!)))
+    expect(scored.get('SDN')!.rank).toBeGreaterThan(ranked.length - 5)
+  })
+
+  it('sentence: "% do worse" while fewer than half do better, else "% do better"; exact wording and spacing', () => {
+    expect(rankSentence({ rank: 1, n: 192 }, 2025)).toBe('2025 · Rank #1 of 192 · 100% of countries do worse')
+    expect(rankSentence({ rank: 192, n: 192 }, 2025)).toBe('2025 · Rank #192 of 192 · 100% of countries do better')
+    expect(rankSentence({ rank: 50, n: 101 })).toBe('Rank #50 of 101 · 51% of countries do worse')   // better = 49
+    expect(rankSentence({ rank: 51, n: 101 })).toBe('Rank #51 of 101 · 50% of countries do better')  // better = 50
+    expect(rankSentence({ rank: 3, n: 10, tied: 1 }, 2024)).toBe('2024 · Rank #3 of 10 · tied with 1 other · 78% of countries do worse')
+    // the year never touches the word "Rank"
+    expect(rankSentence({ rank: 7, n: 9 }, 2023)).toMatch(/^2023 · Rank #/)
+    expect(rankSentence({ rank: 7, n: 9 }, 2023)).not.toMatch(/\dRank/)
+  })
+
+  it('bounds: percentages stay in 0..100 and better + worse = 100', () => {
+    for (let n = 2; n < 40; n++) for (let r = 1; r <= n; r++) {
+      const p = rankPcts({ rank: r, n })
+      expect(p.better).toBeGreaterThanOrEqual(0); expect(p.worse).toBeLessThanOrEqual(100)
+      expect(Math.abs(p.better + p.worse - 100)).toBeLessThanOrEqual(1)
+    }
+    expect(rankPcts({ rank: 1, n: 1 })).toEqual({ better: 0, worse: 0 })
   })
 
   it('the overall rank shown in the panel equals the live ranking', () => {
@@ -117,8 +142,6 @@ describe('ranks', () => {
       expect(html).toContain(rankText(rankInfo(scored.get(c.iso3)!.rank!, n)).replace(/&/g, '&amp;'))
       expect(c.rank).toBe(scored.get(c.iso3)!.rank) // pipeline rank == browser rank
     }
-    expect(rankInfo(1, 190).betterThan).toBe(0)
-    expect(rankInfo(190, 190).betterThan).toBe(100)
   })
 })
 
@@ -151,7 +174,7 @@ describe('labels and scales', () => {
           if (r) expect(html, `${iso} ${d.id}`).toContain(`#${r.rank} of ${r.n}`)
           const open = renderToStaticMarkup(createElement(IndicatorRow, { def: d, country: c, countries, peer: null, open: true, onToggle: () => {} }))
           expect(open, `${iso} ${d.id}`).toContain(scaleLabel(d).replace(/&/g, '&amp;'))
-          if (r && typeof c.indicators[d.id]?.score === 'number') expect(open).toContain(rankText(r).replace(/&/g, '&amp;'))
+          if (r && typeof c.indicators[d.id]?.score === 'number') expect(open).toContain(rankSentence(r, c.indicators[d.id]!.year).replace(/&/g, '&amp;'))
           expect(open).not.toMatch(/risk percentile \d/) // only inside the ⓘ tooltip
         }
       }

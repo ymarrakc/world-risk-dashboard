@@ -14,7 +14,7 @@ interface Props {
 }
 
 const COLS: { key: SortKey; label: string; title: string }[] = [
-  { key: 'rank', label: '#', title: 'Rank (1 = highest risk)' },
+  { key: 'rank', label: '#', title: 'Rank (1 = lowest risk)' },
   { key: 'name', label: 'Country', title: 'Country' },
   { key: 'overall', label: 'Score', title: 'Overall risk score (0–100)' },
   { key: 'economic', label: 'Econ', title: 'Economic pillar (percentile 0–100)' },
@@ -61,8 +61,11 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
       <div className="card-head">
         <button type="button" className="coll-head" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="acc-caret">{open ? '▾' : '▸'}</span><h2>Ranking</h2>
-          <span className="muted rank-note">Rank 1 = highest risk</span>
+          <span className="muted rank-note">Rank 1 = lowest risk</span>
         </button>
+        {open && <button type="button" className="link-btn small" aria-label="Flip rank order"
+          title={sort.key === 'rank' && sort.desc ? 'Show rank 1 (lowest risk) first' : 'Show the riskiest first'}
+          onClick={() => setSort((s) => ({ key: 'rank', desc: !(s.key === 'rank' && s.desc) }))}>⇅ flip</button>}
         {open && <input className="table-search" placeholder="Filter countries…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Filter ranking" />}
       </div>

@@ -159,4 +159,5 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 |---|---|---|
 | 2026-12-08 | Phase 1: Economic = inflation, growth, unemployment (GDP per capita back to context); dependency = trade openness (`NE.TRD.GNFS.ZS`, new), partner concentration, energy imports; food imports and export concentration kept as context | As specified; the conflict fix (log scale, 0 → 0) was already in place and is now tested on Spain (≈ 0) and Ukraine (≈ 100) |
 | 2026-12-08 | Effect reported, not adjusted: dropping GDP per capita moves Chad, Liberia and Sierra Leone ~100 places toward "safer" | The specification decides what is scored; VALIDATION.md states the consequence |
+| 2026-12-08 | Phase 2: rank 1 = least risky everywhere (pipeline, browser, indicators, solvency); one sentence builder `rankSentence()`; ranking table defaults to rank 1 first with a "⇅" flip | As specified. The regression comparison converts back to a riskiest-first position internally, so the saved 3-pillar history stays comparable. **Existing tests changed:** rank direction in test_score/test_output/test_regression/score.test/stats.test |
 

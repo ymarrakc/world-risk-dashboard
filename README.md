@@ -31,7 +31,7 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
   - Explanations live in ⓘ tooltips, which link to the Sources page.
 - **Analysis tools:**
   - Four weight sliders with "Solo" buttons, which re-score and re-rank live.
-  - A sortable, searchable ranking table (Rank 1 = highest risk).
+  - A sortable, searchable ranking table (Rank 1 = lowest risk, with a flip toggle).
 
 | Focus view (US, regional density) | Relations view (Russia) |
 |---|---|

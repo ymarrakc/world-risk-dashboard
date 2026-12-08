@@ -590,14 +590,14 @@
    "unit": "%",
    "source": "worldbank",
    "code": "TM.VAL.FOOD.ZS.UN",
+   "group": "trade",
    "help": {
     "scale": "% of merchandise imports · higher = more dependent",
     "measures": "Food (SITC 0, 1, 22, 4) as a share of merchandise imports.",
     "why": "A high food-import share exposes a country to food-price spikes and trade disruptions."
    },
    "short": "Food imports",
-   "benchmarks": [],
-   "group": "trade"
+   "benchmarks": []
   },
   {
    "id": "export_concentration",
@@ -605,14 +605,14 @@
    "unit": "index (0-1)",
    "source": "unctad",
    "code": "US.ConcentDiversIndices",
+   "group": "trade",
    "help": {
     "scale": "0 (fully diversified) to 1 (a single product) · higher = more risk",
     "measures": "UNCTAD Herfindahl-Hirschmann index of export concentration across products.",
     "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile."
    },
    "short": "Export conc.",
-   "benchmarks": [],
-   "group": "trade"
+   "benchmarks": []
   },
   {
    "id": "external_debt_gni",

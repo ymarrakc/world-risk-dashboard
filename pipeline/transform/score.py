@@ -176,5 +176,5 @@ def compute(values: pd.DataFrame, indicators: List[Mapping], pillars: Iterable[s
     out["overall"] = overall_score(pct, weights).where(~out["insufficient"])
     out["coverage"] = coverage(values, indicators)
     ranked = out.loc[~out["insufficient"] & out["overall"].notna(), "overall"]
-    out["rank"] = ranked.rank(ascending=False, method="min")  # 1 = highest risk
+    out["rank"] = ranked.rank(ascending=True, method="min")  # 1 = LEAST risky (lowest overall), N = riskiest
     return out

@@ -30,6 +30,7 @@ def test_ranking_is_broadly_stable_and_the_extremes_hold():
     saved = json.loads(OUT.read_text(encoding="utf-8"))
     assert saved["median_abs_change"] <= 20  # most countries move moderately; big movers are explained
     new = {c["iso3"]: c for c in json.loads((OUTPUT_DIR / "countries.json").read_text(encoding="utf-8"))["countries"]}
-    top10 = {i for i, c in new.items() if c["rank"] and c["rank"] <= 10}
-    assert {"SDN", "YEM", "SYR"} <= top10          # the worst cases stay at the top
-    assert new["UKR"]["rank"] <= 10                 # a war is not diluted
+    n = sum(1 for c in new.values() if c["rank"])
+    worst10 = {i for i, c in new.items() if c["rank"] and c["rank"] > n - 10}   # rank 1 = least risky
+    assert {"SDN", "YEM", "SYR"} <= worst10         # the worst cases stay at the riskiest end
+    assert new["UKR"]["rank"] > n - 10              # a war is not diluted

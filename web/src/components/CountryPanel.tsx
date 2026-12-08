@@ -3,7 +3,8 @@ import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
 import type { Scored } from '../score'
 import {
-  groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, scaleDomain,
+  groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, rankSentence, scaleDomain,
+  type RankInfo,
   type PeerGroup,
 } from '../stats'
 import type {
@@ -72,9 +73,9 @@ export function scaleLabel(def: IndicatorDef): string {
   return def.help?.scale ?? def.unit
 }
 
-export function rankText(r: { rank: number; n: number; betterThan: number; tied?: number }): string {
-  const tie = r.tied ? ` · tied with ${r.tied} other${r.tied > 1 ? 's' : ''}` : ''
-  return `Rank #${r.rank} of ${r.n}${tie} · better than ${r.betterThan}% of countries`
+/** Kept for callers/tests: the rank sentence without a year. */
+export function rankText(r: RankInfo): string {
+  return rankSentence(r)
 }
 
 const DIRECTION_TEXT: Record<string, string> = {
@@ -130,14 +131,12 @@ function IndicatorDetail({ def, v, country, countries, peer, values, rank }: {
       <PositionBar value={v.value} lo={dom.lo} hi={dom.hi} fixed={dom.fixed} unit={def.unit}
         worldMedian={world} groupMedian={group} groupLabel={peer?.label ?? null} countryName={country.name} />
       <div className="ind-meta">
-        <span>{v.year}</span>
-        {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
-        {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
+        {!(rank && typeof v.score === 'number') && <span>{v.year}</span>}
         {rank && typeof v.score === 'number' && (
           <span className="rank-line">
-            {rankText(rank)}{' '}
+            {rankSentence(rank, v.year)}{' '}
             <Info label="rank and risk percentile" sourceId={def.id}>
-              <p>Rank 1 = highest risk on this indicator, the same convention as the ranking table. Ties share a rank.</p>
+              <p>Rank 1 = lowest risk (the best end of this indicator), the same convention as the ranking table. Ties share a rank.</p>
               {def.subscore === 'security'
                 ? <p>Security component score: <b>{v.score.toFixed(0)}</b> / 100 on an absolute scale (0 = none; deaths on a log
                     scale relative to the worst case; neighbour spillover capped at 50; sanctions/embargo severity points).
@@ -147,6 +146,8 @@ function IndicatorDetail({ def, v, country, countries, peer, values, rank }: {
             </Info>
           </span>
         )}
+        {v.stale && <span className="badge warn" title="Latest value is more than 2 years old">stale</span>}
+        {v.fallback && <span className="badge info" title="World Bank had no value; IMF WEO value used">IMF fallback</span>}
       </div>
       {v.detail && v.detail.length > 0 && def.id !== 'trade_disputes' && (
         <div className="ind-detail">{v.detail.map((d) => SENDER_LABEL[d] ?? d).join(' · ')}</div>
@@ -268,12 +269,12 @@ export function relationsFor(iso3: string, rel: RelationsFile | null) {
   return { received, imposed }
 }
 
-/** Rank among the countries that report a context indicator (1 = highest risk). */
+/** Rank among the countries that report a context indicator (1 = lowest value = least risky). */
 export function reportingRank(countries: Country[], id: string, iso3: string): { rank: number; n: number } | null {
   const vals = countries.map((c) => ({ iso: c.iso3, v: c.indicators[id]?.value })).filter((x): x is { iso: string; v: number } => typeof x.v === 'number')
   const me = vals.find((x) => x.iso === iso3)
   if (!me) return null
-  return { rank: 1 + vals.filter((x) => x.v > me.v).length, n: vals.length }
+  return { rank: 1 + vals.filter((x) => x.v < me.v).length, n: vals.length }
 }
 
 /** Unscored external-debt context (World Bank IDS covers low- and middle-income countries only). */

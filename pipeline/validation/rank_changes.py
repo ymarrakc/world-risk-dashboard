@@ -18,13 +18,17 @@ TOP = 10
 
 
 def compute(old: Dict[str, dict], new: List[dict], top: int = TOP) -> dict:
+    # Both compared in "riskiest first" order (the old snapshot used 1 = highest risk; the app now
+    # uses 1 = least risky, so the new risk position is recomputed from the overall scores).
+    scored = [c["overall"] for c in new if c["rank"] is not None]
     rows = []
     for c in new:
         o = old.get(c["iso3"])
         if not o or o["rank"] is None or c["rank"] is None:
             continue
-        rows.append({"iso3": c["iso3"], "name": c["name"], "old_rank": int(o["rank"]), "new_rank": int(c["rank"]),
-                     "change": int(o["rank"]) - int(c["rank"]),  # + = moved toward rank 1 (riskier)
+        risk_pos = 1 + sum(1 for v in scored if v > c["overall"])
+        rows.append({"iso3": c["iso3"], "name": c["name"], "old_rank": int(o["rank"]), "new_rank": risk_pos,
+                     "change": int(o["rank"]) - risk_pos,  # + = moved toward the riskiest end
                      "pillars": {k: (round(v, 1) if v is not None else None) for k, v in c["pillars"].items()},
                      "subscores": {k: (round(v, 1) if v is not None else None) for k, v in c["subscores"].items()}})
     rows.sort(key=lambda r: -abs(r["change"]))

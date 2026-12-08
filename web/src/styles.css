@@ -379,3 +379,4 @@ details.pillar-sub[open] > summary .pillar-label::after { content: ' ▾'; }
 .fx-ch .neg { color: #f0a46a; } .fx-ch .pos { color: #9fd3a8; }
 .treaties { margin-bottom: 10px; }
 .treaty-line { font-size: 12.5px; margin: 3px 0; }
+.rank-table-flip, .card-head .link-btn.small { white-space: nowrap; }

@@ -228,7 +228,7 @@ def test_wto_disputes_are_not_scored(meta):
 def test_ranks_are_ordered_by_overall(countries):
     ranked = sorted((c for c in countries if c["rank"]), key=lambda c: c["rank"])
     overall = [c["overall"] for c in ranked]
-    assert overall == sorted(overall, reverse=True)
+    assert overall == sorted(overall)          # rank 1 = least risky (final iteration, phase 2)
     assert ranked[0]["rank"] == 1
 
 
