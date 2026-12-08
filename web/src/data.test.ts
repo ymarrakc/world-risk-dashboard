@@ -80,11 +80,38 @@ describe('data files', () => {
 })
 
 describe('focus view zoom (Phase 3)', () => {
-  it('comes ~40% closer than the old 1.7 for large countries and closer still for small ones', async () => {
+  it('focus mode zooms more tightly than the old 1.02 and closer still for small countries', async () => {
     const { focusAltitude } = await import('./data')
-    expect(focusAltitude(80)).toBeCloseTo(1.7 * 0.6, 5)
-    expect(focusAltitude(0)).toBe(0.4)
-    expect(focusAltitude(25)).toBeGreaterThan(0.4)
-    expect(focusAltitude(25)).toBeLessThan(1.02)
+    expect(focusAltitude(80)).toBe(0.8)
+    expect(focusAltitude(0)).toBe(0.32)
+    expect(focusAltitude(25)).toBeGreaterThan(0.32)
+    expect(focusAltitude(25)).toBeLessThan(0.8)
+  })
+})
+
+describe('focus mode (final iteration, phase 4)', () => {
+  it('a double-click never selects, in either event order; a single click still does', async () => {
+    const { makeClickGate } = await import('./focusMode')
+    let now = 0
+    const q = new Map<number, () => void>(); let id = 0
+    const timers = { set: (f: () => void) => { q.set(++id, f); return id }, clear: (i: number) => { q.delete(i) }, now: () => now }
+    const flush = () => { const fs = [...q.values()]; q.clear(); fs.forEach((f) => f()) }
+    const picked: string[] = []
+    const g = makeClickGate<string>((x) => picked.push(x), 260, timers)
+    g.click('CAN'); now += 120; g.click('CAN'); g.dblclick(); flush()          // browser order
+    expect(picked).toEqual([])
+    now += 1000
+    g.dblclick(); now += 10; g.click('MEX'); now += 100; g.click('MEX'); flush() // globe clicks after dblclick
+    expect(picked).toEqual([])
+    now += 1000
+    g.click('BRA'); flush()
+    expect(picked).toEqual(['BRA'])
+  })
+
+  it('greys every other country, color only (selected keeps its color)', async () => {
+    const { focusColor } = await import('./focusMode')
+    expect(focusColor('#ff0000', 'USA', 'USA', true)).toBe('#ff0000')
+    expect(focusColor('#ff0000', 'CAN', 'USA', true)).not.toBe('#ff0000')
+    expect(focusColor('#ff0000', 'CAN', 'USA', false)).toBe('#ff0000')   // exit focus restores colors
   })
 })

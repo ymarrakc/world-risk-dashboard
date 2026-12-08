@@ -86,6 +86,13 @@ Earlier common causes:
 - **Performance** (headless Chrome, GPU): load 293 ms; 60 fps rotating, focused and during transitions; 0 long tasks. Click → panel header within 1 frame; → labels 1.46–1.49 s by design (flight + fade). Before/after numbers are in AGENT_LOG.md.
 - **Unit tests:** no arc/ring/path layer anywhere in the code; every indicator and every ⓘ link target has a Sources-page row with a source, link and date; polygon transitions are off when the set changes; the region loader caches and cancels.
 
+## Focus mode (final iteration, phase 4)
+
+- **Click gate (unit test):** a double-click never selects, whichever order the browser's `dblclick` and the globe's click callbacks arrive in; a single click still selects.
+- **Headless check:** a double-click on the globe with nothing selected selected nothing; a single click entered focus (other countries greyed, "Exit focus" shown); a double-click and Esc each restored the previous view without changing the country.
+- **Exit frames** (`docs/validation/transitions/fx_exit_*.jpg`, Canada, 0/0.3/0.6/1.0 s) show whole shapes. Greying is a color change only, so the polygon set never changes on enter or exit.
+- **10 countries in a row** at 1024×768 and 1440×900: no console errors, no panel layout shift.
+
 ## Bugs and data problems caught by validation
 
 These were found by the checks above, or by inspecting the output, while the project was being built. None was found by luck.
@@ -105,6 +112,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 13. **Torn polygons on click.** New polygons were animated up from inside the globe. Reproduced with captured frames and fixed (Step 1).
 14. **Fade-in never finishing.** The swap effect's cleanup cancelled the fade, so the focus regions stayed transparent and the labels never appeared. Caught by a screenshot.
 15. **Mixed UCDP sides.** "Government of Mali, Wagner" would have been read as one government called "Mali, Wagner". Caught by a unit test before it reached the data.
+17. **Double-click selected a country.** The globe library reports its clicks after the browser's `dblclick`, so the first gate let a double-click through. Caught by the headless check; the gate now treats two clicks within 260 ms as a double-click.
 16. **Wikidata label gaps.** Oslo had only a language-neutral (`mul`) label, so Norway showed no capital; Denmark was dropped by a "sovereign state" filter. Both were caught by output tests.
 
 ## Known limitations

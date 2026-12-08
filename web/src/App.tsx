@@ -18,6 +18,7 @@ import {
 } from './colors'
 import { dirLabel, KIND_LABEL, relationView } from './relations'
 import { overlayPaths } from './hatch'
+import { focusColor } from './focusMode'
 import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
 import { binsFor, buildMeasures, colorValueOf } from './measures'
@@ -90,6 +91,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [underlay, setUnderlay] = useState<string | null>(null)
   const flyKey = useRef(0)
   const [territory, setTerritory] = useState<string | null>(null)
+  // Focus mode: tighter zoom + other countries greyed; double-click / Esc / button restores the previous view
+  const [focusMode, setFocusMode] = useState<boolean>(() => /^#\/c\/[A-Z]{3}/.test(window.location.hash))
+  const lastPov = useRef<{ lat: number; lng: number; altitude: number }>({ lat: 20, lng: 10, altitude: 2.4 })
+  const prevPov = useRef<{ lat: number; lng: number; altitude: number }>({ lat: 20, lng: 10, altitude: 2.4 })
+  const suppressAuto = useRef(false)
   const [regionMode, setRegionMode] = useState<RegionMode>('density')
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
@@ -120,14 +126,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const relView = useMemo(() => (selected ? relationView(selected, ds.relations) : null), [selected, ds.relations])
   const relationsOn = !!selected && !!ds.relations && colorMode === 'relations'
   useEffect(() => { manualMode.current = false; setColorMode('risk') }, [selected])
-  const onAltitude = useCallback((alt: number) => {
-    if (!selected || manualMode.current) return
+  const onAltitude = useCallback((alt: number, pov?: { lat: number; lng: number; altitude: number }) => {
+    if (pov) lastPov.current = pov
+    if (!selected || manualMode.current || suppressAuto.current) return
     if (alt > 1.6) setColorMode('relations')       // zoomed out to a world view
     else if (alt < 1.2) setColorMode('risk')        // back in the focus view
   }, [selected])
   const pickMode = (m: 'risk' | 'relations') => { manualMode.current = true; setColorMode(m) }
   const worldView = () => {
     manualMode.current = false
+    suppressAuto.current = false
     if (selected) flyTo(selected, 2.35)
   }
 
@@ -168,12 +176,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => cancelAnimationFrame(raf)
   }, [target])
 
+  const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
-    if (!unMember) return NOT_SCORED
-    const base = shown.get(iso3) ?? NOT_SCORED
+    if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
+    const base = focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
     if (blocMembers && !blocMembers.has(iso3)) return mix(base, SURFACE, 0.72)
     return base
-  }, [shown, blocMembers])
+  }, [shown, blocMembers, greyOthers, selected])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -229,11 +238,30 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (iso3 === 'ESH') { setTerritory('ESH'); return } // UN non-self-governing territory: info card only
     if (!byIso.has(iso3)) return
     setTerritory(null)
+    if (!focusMode) prevPov.current = { ...lastPov.current } // remember the view to restore on exit
+    suppressAuto.current = false
+    setFocusMode(true)
     setSelected(iso3)
     window.history.replaceState(null, '', `#/c/${iso3}`)
     setAutoRotate(false)
     flyTo(iso3)
-  }, [byIso, flyTo])
+  }, [byIso, flyTo, focusMode])
+
+  const exitFocus = useCallback(() => {
+    if (!focusMode) return
+    setFocusMode(false)
+    suppressAuto.current = true // the restored view keeps the risk coloring
+    const p = prevPov.current
+    const key = Date.now()
+    flyKey.current = key
+    setTransitioning(true)
+    setFocus({ lat: p.lat, lng: p.lng, altitude: p.altitude, key })
+  }, [focusMode])
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') exitFocus() }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [exitFocus])
 
   const onFlyEnd = useCallback((key: number) => {
     if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
@@ -365,6 +393,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <button className={relationsOn ? 'on' : ''} onClick={() => pickMode('relations')}>Relations</button>
       </div>
       <button className="link-btn small" onClick={worldView} title="Zoom out to the full globe; relations color the map">World view</button>
+      {focusMode && <button className="link-btn small" onClick={exitFocus} title="Restore the previous view (also: double-click or Esc)">Exit focus</button>}
     </div>
   ) : null
   const conflictRow = showConflict && ds.conflict ? (
@@ -404,6 +433,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
         overlayPaths={disputedPaths}
+        onDoubleClick={exitFocus}
         smallStates={ds.smallStates}
         colorOf={colorOf}
         altitudeOf={altitudeOf}

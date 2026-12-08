@@ -166,4 +166,6 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-08 | Phase 3: EAEU added (official page). BRICS, ASEAN, Arab League, OPEC/OPEC+, China–Russia and Russia–DPRK pacts still **not added**: their official/primary pages were unreachable on a second attempt | Never invent; documented in DATA_SOURCES and README Roadmap |
 | 2026-12-08 | Western Sahara focus label shown only when the focused country is nearby | It appeared at the globe's edge when Brazil was focused |
 | 2026-12-08 | Main exports still pending: Comtrade quota (HTTP 403) on a second attempt | Documented; one command to fill later |
+| 2026-12-08 | Phase 4: focus mode = tighter fly-to (0.8 max, 0.32 min altitude), others greyed by color only; exit by double-click, Esc or "Exit focus" restores the camera view from before the selection and keeps the panel; zooming out after exit doesn't auto-switch to relations | As specified. **Existing test changed:** focusAltitude bounds (1.02/0.4 → 0.8/0.32) |
+| 2026-12-08 | Click gate: single clicks wait 260 ms; two clicks inside that window = a double-click (cancelled) | The first version relied on the dblclick event, which the globe's click callbacks follow; the headless check caught a double-click selecting Brazil |
 

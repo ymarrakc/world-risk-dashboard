@@ -4,6 +4,7 @@ import { MeshPhongMaterial } from 'three'
 import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
 import { polygonTransitionMs } from '../transition'
+import { makeClickGate } from '../focusMode'
 import type { OverlayPath } from '../hatch'
 import type { GeoFeature, RegionFeature, SmallState } from '../types'
 
@@ -50,7 +51,9 @@ interface Props {
   labelOf: (iso3: string, name: string, unMember: boolean) => string
   extraPoints: PointDatum[]
   /** camera altitude after each zoom/rotate (the app switches to the relations view when zoomed out) */
-  onAltitude?: (altitude: number) => void
+  onAltitude?: (altitude: number, pov?: { lat: number; lng: number; altitude: number }) => void
+  /** double-click anywhere on the globe (exits focus mode; never selects) */
+  onDoubleClick?: () => void
   onHover: (iso3: string | null) => void
   onSelect: (iso3: string) => void
   focus: { lat: number; lng: number; key: number; altitude?: number } | null
@@ -66,6 +69,10 @@ function GlobeView(props: Props) {
   const [ready, setReady] = useState(false)
   const [hoverRegion, setHoverRegion] = useState<number | null>(null)
   const [zoomedOut, setZoomedOut] = useState(false)
+  // single clicks wait briefly so a double-click (exit focus) never changes the country
+  const selectRef = useRef(props.onSelect)
+  selectRef.current = props.onSelect
+  const gate = useMemo(() => makeClickGate<string>((iso) => selectRef.current(iso)), [])
   const { onUserInteract } = props
 
   useEffect(() => {
@@ -176,7 +183,7 @@ function GlobeView(props: Props) {
   }, [declutter])
 
   return (
-    <div className="globe-wrap" ref={wrapRef}>
+    <div className="globe-wrap" ref={wrapRef} onDoubleClick={() => { gate.dblclick(); props.onDoubleClick?.() }}>
       <Globe
         ref={globeRef}
         width={size.w}
@@ -218,7 +225,7 @@ function GlobeView(props: Props) {
         onPolygonClick={(d: object) => {
           if (isRegion(d)) return
           const p = (d as GeoFeature).properties
-          if (p.un_member || p.iso3 === 'ESH') props.onSelect(p.iso3)
+          if (p.un_member || p.iso3 === 'ESH') gate.click(p.iso3)
         }}
         pathsData={props.overlayPaths ?? NO_PATHS}
         pathPoints="points"
@@ -239,7 +246,7 @@ function GlobeView(props: Props) {
         onZoom={(pov: { altitude: number }) => {
           const out = pov.altitude > LABEL_MAX_ALTITUDE
           if (out !== zoomedOut) setZoomedOut(out)
-          declutter(); props.onAltitude?.(pov.altitude)
+          declutter(); props.onAltitude?.(pov.altitude, pov as { lat: number; lng: number; altitude: number })
         }}
         pointsData={points}
         pointLat="lat"
@@ -252,7 +259,7 @@ function GlobeView(props: Props) {
         pointLabel={(d: object) => (props.transitioning ? '' : (d as PointDatum).label)}
         pointsTransitionDuration={0}
         onPointHover={(d: object | null) => props.onHover(d ? (d as PointDatum).iso3 : null)}
-        onPointClick={(d: object) => props.onSelect((d as PointDatum).iso3)}
+        onPointClick={(d: object) => gate.click((d as PointDatum).iso3)}
       />
     </div>
   )

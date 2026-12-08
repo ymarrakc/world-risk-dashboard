@@ -71,10 +71,10 @@ export function anchorOf(f: GeoFeature): { lat: number; lng: number; span: numbe
   return { lat, lng, span }
 }
 
-/** Fly-to altitude for the focus view: 1.02 (≈40% closer than the old 1.7) for large countries,
- *  closer for small ones so their regions and labels are readable. */
+/** Fly-to altitude for focus mode: tighter than before (final iteration): 0.8 for the largest
+ *  countries, down to 0.32 for small ones. */
 export function focusAltitude(span: number): number {
-  return Math.min(1.02, Math.max(0.4, span / 38))
+  return Math.min(0.8, Math.max(0.32, span / 48))
 }
 
 export function buildAnchors(ds: Pick<Dataset, 'geo' | 'smallStates'>): Map<string, { lat: number; lng: number; span: number }> {
