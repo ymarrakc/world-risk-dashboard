@@ -4,14 +4,22 @@
 
 type Pt = [number, number] // [lng, lat]
 
-const rot = ([x, y]: Pt, s: number): Pt => [x * Math.SQRT1_2 - s * y * Math.SQRT1_2, s * x * Math.SQRT1_2 + y * Math.SQRT1_2]
+const rot = ([x, y]: Pt, s: 1 | -1): Pt => [x * Math.SQRT1_2 - s * y * Math.SQRT1_2, s * x * Math.SQRT1_2 + y * Math.SQRT1_2]
 
-/** Diagonal (45°) hatch segments inside the polygon (outer rings minus holes), `spacing` degrees apart. */
-export function hatchSegments(rings: Pt[][], spacing = 0.35): [Pt, Pt][] {
-  const R = rings.map((r) => r.map((p) => rot(p, 1)))
+/** Diagonal (45°) hatch segments inside the polygon (outer rings minus holes), `spacing` degrees apart.
+ *  dir 1 = "\\" strokes (the default), dir -1 = "/" strokes. */
+export function hatchSegments(rings: Pt[][], spacing = 0.35, dir: 1 | -1 = 1): [Pt, Pt][] {
+  return hatchLines(rings, spacing, dir).map((l) => [l.a, l.b])
+}
+
+/** Same as hatchSegments, plus each stroke's global line index k (adjacent strokes differ by 1, and the
+ *  index is the same across neighbouring polygons), used to alternate stripe colors. */
+export function hatchLines(rings: Pt[][], spacing = 0.35, dir: 1 | -1 = 1): { a: Pt; b: Pt; k: number }[] {
+  const R = rings.map((r) => r.map((p) => rot(p, dir)))
   const ys = R.flat().map((p) => p[1])
-  const out: [Pt, Pt][] = []
-  for (let y = Math.ceil(Math.min(...ys) / spacing) * spacing; y <= Math.max(...ys); y += spacing) {
+  const out: { a: Pt; b: Pt; k: number }[] = []
+  for (let k = Math.ceil(Math.min(...ys) / spacing); k * spacing <= Math.max(...ys); k++) {
+    const y = k * spacing
     const xs: number[] = []
     for (const r of R) {
       for (let i = 0; i < r.length - 1; i++) {
@@ -20,7 +28,7 @@ export function hatchSegments(rings: Pt[][], spacing = 0.35): [Pt, Pt][] {
       }
     }
     xs.sort((p, q) => p - q)
-    for (let i = 0; i + 1 < xs.length; i += 2) out.push([rot([xs[i], y], -1), rot([xs[i + 1], y], -1)])
+    for (let i = 0; i + 1 < xs.length; i += 2) out.push({ a: rot([xs[i], y], -dir as 1 | -1), b: rot([xs[i + 1], y], -dir as 1 | -1), k })
   }
   return out
 }
@@ -34,16 +42,36 @@ export function inside([x, y]: Pt, rings: Pt[][]): boolean {
   return c
 }
 
-export interface OverlayPath { kind: 'hatch' | 'outline'; points: [number, number, number][]; group: string }
+export interface OverlayPath {
+  kind: 'hatch' | 'outline'; points: [number, number, number][]; group: string
+  /** country (ISO3) the stroke lies on, when a locator is given (used to dim it in focus mode) */
+  owner?: string | null
+  /** drawn faint (focus mode, stroke not on the focused country) */
+  dim?: boolean
+  /** hover text: area name and its classification note */
+  label?: string
+}
+
+type OverlayFeature = { properties: { group: string; name?: string; note?: string; un_note?: string }; geometry: { type: string; coordinates: unknown } }
 
 /** Paths for the globe: hatch strokes and dashed outlines at a small altitude above the countries. */
-export function overlayPaths(features: { properties: { group: string }; geometry: { type: string; coordinates: unknown } }[], alt = 0.016): OverlayPath[] {
+export function overlayPaths(features: OverlayFeature[], alt = 0.016, locate?: (p: Pt) => string | null): OverlayPath[] {
   const out: OverlayPath[] = []
   for (const f of features) {
     const polys = (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) as Pt[][][]
+    const label = [f.properties.name, f.properties.note, f.properties.un_note].filter(Boolean).join(' ')
     for (const poly of polys) {
-      for (const ring of poly) out.push({ kind: 'outline', group: f.properties.group, points: ring.map(([x, y]) => [y, x, alt]) })
-      for (const [a, b] of hatchSegments(poly)) out.push({ kind: 'hatch', group: f.properties.group, points: [[a[1], a[0], alt], [b[1], b[0], alt]] })
+      const hatch: OverlayPath[] = []
+      for (const [a, b] of hatchSegments(poly)) {
+        const owner = locate ? locate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) : undefined
+        hatch.push({ kind: 'hatch', group: f.properties.group, points: [[a[1], a[0], alt], [b[1], b[0], alt]], owner, label })
+      }
+      // the outline belongs to the country most of its strokes lie on
+      const counts = new Map<string | null | undefined, number>()
+      hatch.forEach((h) => counts.set(h.owner, (counts.get(h.owner) ?? 0) + 1))
+      const owner = locate ? [...counts.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] ?? locate(poly[0][0]) : undefined
+      for (const ring of poly) out.push({ kind: 'outline', group: f.properties.group, points: ring.map(([x, y]) => [y, x, alt]), owner, label })
+      out.push(...hatch)
     }
   }
   return out

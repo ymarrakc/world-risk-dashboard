@@ -51,6 +51,23 @@
    "source": "Yale Law School Avalon Project (text reprinted from US State Department, American Foreign Policy 1950–1955)",
    "source_url": "https://avalon.law.yale.edu/20th_century/usmu002.asp",
    "as_of": "2026-12-08"
+  },
+  {
+   "id": "US-JPN-1960",
+   "parties": [
+    "USA",
+    "JPN"
+   ],
+   "title": "Treaty of Mutual Cooperation and Security between Japan and the United States of America",
+   "signed": "1960-01-19",
+   "in_force": null,
+   "clause_type": "mutual defence (act to meet the common danger)",
+   "article": "Article V",
+   "quote": "Each Party recognizes that an armed attack against either Party in the territories under the administration of Japan would be dangerous to its own peace and safety and declares that it would act to meet the common danger in accordance with its constitutional provisions and processes.",
+   "status": "Article X: after ten years in force 'either Party may give notice to the other Party of its intention to terminate the Treaty, in which case the Treaty shall terminate one year after such notice has been given.' No termination is recorded on the source page. Entry-into-force date not stated on the source page.",
+   "source": "\"The World and Japan\" Database (GRIPS / University of Tokyo), text from Joyakushu 38-9 and Japan's Foreign Relations: Basic Documents Vol. 1",
+   "source_url": "https://worldjpn.net/documents/texts/docs/19600119.T1E.html",
+   "as_of": "2026-12-08"
   }
  ],
  "not_added": [
@@ -68,11 +85,6 @@
    "pair": "China–DPRK",
    "title": "Treaty of Friendship, Co-operation and Mutual Assistance (1961)",
    "reason": "no reachable primary text (Wilson Center archive DNS failure; Chinese MFA redirect)"
-  },
-  {
-   "pair": "US–Japan",
-   "title": "Treaty of Mutual Cooperation and Security (1960)",
-   "reason": "mofa.go.jp returned HTTP 403 to automated clients"
   }
  ]
 }

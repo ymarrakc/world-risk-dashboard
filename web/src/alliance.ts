@@ -42,3 +42,8 @@ export function allianceStatus(b: Bloc | null): Map<string, 'member' | 'other'> 
 export function allianceColor(status: 'member' | 'other' | undefined): string {
   return status === 'member' ? ALLIANCE_MEMBER : status === 'other' ? ALLIANCE_OTHER : ALLIANCE_REST
 }
+
+/** Display wording for a membership status ("disputed" is shown as "membership unclear"). */
+export function statusLabel(status: string): string {
+  return status === 'disputed' ? 'membership unclear' : status.replace(/_/g, ' ')
+}

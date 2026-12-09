@@ -21,11 +21,18 @@ function Mix({ title, mix }: { title: string; mix: { year: number; shares: Recor
   )
 }
 
+/** One-line preview: the largest primary-energy source, e.g. "Oil 45% of primary energy (2023)". */
+export function energyPreview(c: Country): string {
+  const p = c.energy?.primary
+  const top = p ? Object.entries(p.shares).sort((a, b) => b[1] - a[1])[0] : null
+  return top ? `${LABEL[top[0]] ?? top[0]} ${top[1].toFixed(0)}% of primary energy (${p!.year})` : 'mix, import dependence'
+}
+
 export default function EnergySection({ c, countries, peer, importsDef }: { c: Country; countries: Country[]; peer: PeerGroup | null; importsDef?: IndicatorDef }) {
   const [open, setOpen] = useState(false)
   const e = c.energy
   return (
-    <Section title="Energy" summary="mix, import dependence">
+    <Section title="Energy" persist="energy" summary={energyPreview(c)}>
       <Mix title="Primary energy" mix={e?.primary ?? null} />
       <Mix title="Electricity" mix={e?.electricity ?? null} />
       {e && <div className="hint">Energy mix: {e.source}, {e.license}, as of {e.as_of}{' '}

@@ -36,8 +36,19 @@ describe('disputed-areas overlay', () => {
     expect(new Set(paths.map((p) => p.group))).toContain('Western Sahara')
   })
 
-  it('the layer is off by default (only on with ?layers=disputed)', () => {
-    expect(read('App.tsx')).toMatch(/useState\(\(\) => \(params.get\('layers'\) \?\? ''\).includes\('disputed'\)\)/)
+  it('Stage 1.1: always drawn, with no checkbox; strokes know which country they lie on (for focus dimming)', async () => {
+    expect(read('App.tsx')).not.toMatch(/showDisputed/)
+    expect(read('components/LayersMenu.tsx')).not.toMatch(/Disputed/)
+    expect(read('App.tsx')).toContain('Disputed area, UN borders unchanged')
+    const { overlayPaths } = await import('./hatch')
+    const { countryLocator } = await import('./stripesGeo')
+    const geo = JSON.parse(readFileSync(join(SRC, '..', 'public', 'data', 'countries.geojson'), 'utf8'))
+    const d = JSON.parse(readFileSync(join(SRC, '..', 'public', 'data', 'disputed.json'), 'utf8'))
+    const paths = overlayPaths(d.features, 0.016, countryLocator(geo.features))
+    const owners = (g: string) => new Set(paths.filter((p) => p.group === g && p.kind === 'hatch').map((p) => p.owner))
+    expect([...owners('Crimea')].filter(Boolean)).toHaveLength(1) // one base-map country (see VALIDATION: Crimea on the 110m base map)
+    for (const o of owners('Kashmir region')) if (o) expect(['IND', 'PAK', 'CHN']).toContain(o)
+    for (const p of paths) expect(p.label).toBeTruthy()
   })
 })
 

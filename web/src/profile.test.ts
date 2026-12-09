@@ -30,7 +30,9 @@ describe('currency', () => {
     const fx = defs.find((d) => d.id === 'fx_rate')
     expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('DEU'), fx }))).toMatch(/shared currency \(euro\)/)
     expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('ECU'), fx }))).toMatch(/uses the US dollar/)
-    expect(renderToStaticMarkup(createElement(CurrencyLine, { c: by('BRA'), fx }))).toMatch(/1 USD =.*1y.*5y.*10y/)
+    const bra = renderToStaticMarkup(createElement(CurrencyLine, { c: by('BRA'), fx }))
+    expect(bra).toMatch(/Currency:<\/span> [^<]+ · 1 USD = <b>[\d.,]+<\/b>.*1y [+-]?\d+%/) // one line: name · rate · 1y change
+    expect(bra).toContain('About: currency') // 5y/10y and the strength rank sit behind the ⓘ
   })
 
   it('the 5-year currency measure is null for euro and dollar users and never ranks by value per unit', () => {
@@ -60,7 +62,11 @@ describe('economic profile', () => {
     // "Main exports" is shown only with data, never as an empty row
     expect(html.includes('Main exports')).toBe(!!by('SAU').exports?.items.length)
     expect(html).not.toContain('No UN Comtrade export data')
-    if (by('SAU').exports) expect(by('SAU').exports!.items.length).toBeGreaterThan(0)
+    if (by('SAU').exports) {
+      expect(by('SAU').exports!.items.length).toBeGreaterThan(0)
+      expect(html).toContain('>Fuels and oil <')          // short row label
+      expect(html).toContain('About: HS 27')               // the full chapter name sits in the ⓘ
+    }
   })
 })
 

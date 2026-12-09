@@ -1,5 +1,6 @@
 // Step 3/4: compact economic profile for the Overview (all context, never scored).
 import { fmtValue } from '../format'
+import { hsShort } from '../hsShort'
 import { currencyKind, fxChange, fxRank, significantRents } from '../profile'
 import { rankSentence } from '../stats'
 import type { Country, IndicatorDef } from '../types'
@@ -15,34 +16,45 @@ function Src({ v }: { v?: { source: string; as_of: string } | null }) {
 
 const pctTxt = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(0)}%`
 
-/** "1 USD = X" and change vs USD over 1, 5, 10 years; notes for euro and US-dollar users. */
+const rateTxt = (x: number) => (x >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(x < 10 ? 3 : 2))
+
+/** Stage 1.3: one-line currency summary, e.g. "Algerian dinar · 1 USD = 132 · 1y +2%"; the 5- and 10-year
+ *  changes and the currency-strength rank sit behind the ⓘ. Notes for euro and US-dollar users. */
 export function CurrencyLine({ c, fx, countries }: { c: Country; fx: IndicatorDef | undefined; countries?: Country[] }) {
   const kind = currencyKind(c)
   const v = c.indicators.fx_rate
   const name = c.facts?.currency.join(', ') ?? ''
-  if (kind === 'usd') return <div className="facts-line"><span className="muted">Currency:</span> {name} <span className="muted">· uses the US dollar, so there is no exchange rate to track</span></div>
-  if (!v) return <div className="facts-line"><span className="muted">Currency:</span> {name || <em className="muted">not listed</em>} <span className="muted">· no official exchange rate published</span></div>
+  if (kind === 'usd') return <div className="facts-line one-line"><span><span className="muted">Currency:</span> {name} <span className="muted">· uses the US dollar, so there is no exchange rate to track</span></span></div>
+  if (!v) return <div className="facts-line one-line"><span><span className="muted">Currency:</span> {name || <em className="muted">not listed</em>} <span className="muted">· no official exchange rate published</span></span></div>
   const h = c.history.fx_rate
   const ch = [1, 5, 10].map((y) => ({ y, c: fxChange(h, y) }))
   const rk = countries ? fxRank(countries, c.iso3) : null
+  const y1 = ch[0].c
   return (
-    <div className="facts-line">
-      <span><span className="muted">Currency:</span> {name}</span>
-      <span>1 USD = <b>{v.value >= 100 ? Math.round(v.value).toLocaleString('en-US') : v.value.toFixed(v.value < 10 ? 3 : 2)}</b> <span className="muted">({v.year})</span></span>
-      {kind === 'euro'
-        ? <span className="muted">shared currency (euro): the rate and its changes are the euro&apos;s, not this country&apos;s own</span>
-        : <span className="fx-ch">{ch.map(({ y, c: x }) => <span key={y} className={x ? (x.pct < 0 ? 'neg' : 'pos') : 'muted'}>{y}y {x ? pctTxt(x.pct) : '—'}</span>)}</span>}
-      {kind === 'own' && rk && <span className="fx-rank">Currency strength (12-month change {pctTxt(rk.pct)}): {rankSentence({ rank: rk.rank, n: rk.n, tied: rk.tied }, rk.year)}</span>}
+    <div className="facts-line one-line currency-line">
+      <span><span className="muted">Currency:</span> {name} · 1 USD = <b>{rateTxt(v.value)}</b> <span className="muted">({v.year})</span>
+        {kind === 'euro' ? <span className="muted"> · shared currency (euro)</span>
+          : <> · <span className={y1 ? (y1.pct < 0 ? 'neg' : 'pos') : 'muted'}>1y {y1 ? pctTxt(y1.pct) : '—'}</span></>}</span>
       <Info label="currency" sourceId="fx_rate">
         <p>{fx?.label ?? 'Official exchange rate'}: local currency units per US dollar, period average. Change vs USD = how much one
-          unit of the currency gained or lost in US-dollar terms over 1, 5 and 10 years (negative = it lost value).</p>
+          unit of the currency gained or lost in US-dollar terms (negative = it lost value).</p>
+        {kind === 'euro'
+          ? <p>Shared currency (euro): the rate and its changes are the euro&apos;s, not this country&apos;s own.</p>
+          : <p>Change vs USD: {ch.map(({ y, c: x }) => `${y}y ${x ? pctTxt(x.pct) : '—'}`).join(' · ')}.</p>}
+        {kind === 'own' && rk && <p><b>Currency strength</b> (12-month change {pctTxt(rk.pct)}): {rankSentence({ rank: rk.rank, n: rk.n, tied: rk.tied }, rk.year)}.
+          Rank 1 = largest gain among countries with their own currency (annual averages).</p>}
         <p>This measures <b>stability</b>, not value per unit: a currency worth little per unit is not weak for that reason.
-          The currency-strength rank orders countries with their own currency by the 12-month change (annual averages); rank 1 = largest gain.
           Shared and dollarized currencies get a note instead of a trend.</p>
         <Src v={v} />
       </Info>
     </div>
   )
+}
+
+/** One-line preview for the collapsed Economic profile section. */
+export function profilePreview(c: Country): string {
+  const top = c.exports?.items[0]
+  return top ? `top export: ${hsShort(top.hs, top.name)} (${top.share.toFixed(0)}%)` : 'sectors, resources, military spending'
 }
 
 /** Collapsed sections: main exports, key sectors, natural resources, military spending. */
@@ -60,7 +72,9 @@ export function ProfileBody({ c, defs }: { c: Country; defs: IndicatorDef[] }) {
             <Info label="main exports" sourceId="exports"><p>Top 5 HS chapters by value of goods exports to the world, as a share of all goods exports. Services are not included.</p>
               <p className="muted">Source: {ex.source}, as of {ex.as_of}.</p></Info></div>
           {ex.items.map((x) => (
-            <div key={x.hs} className="prof-row"><span className="prof-name" title={`HS ${x.hs}: ${x.name}`}>{x.name}</span><span className="prof-bar"><i style={{ width: `${Math.min(100, x.share)}%` }} /></span><span className="prof-val">{x.share.toFixed(0)}%</span></div>
+            <div key={x.hs} className="prof-row">
+              <span className="prof-name">{hsShort(x.hs, x.name)} <Info label={`HS ${x.hs}`} sourceId="exports" placement="up"><p>HS chapter {x.hs}: {x.name}</p></Info></span>
+              <span className="prof-bar"><i style={{ width: `${Math.min(100, x.share)}%` }} /></span><span className="prof-val">{x.share.toFixed(0)}%</span></div>
           ))}
         </div>
       )}

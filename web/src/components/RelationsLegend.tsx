@@ -1,16 +1,25 @@
-import { RELATION_COLORS, RELATION_NONE, RELATION_SELF, relationShade } from '../colors'
-import { dirLabel, KIND_LABEL, RELATION_PRIORITY, type RelationView } from '../relations'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { RELATION_NONE, RELATION_RELATED, RELATION_SELF } from '../colors'
+import type { RelationView } from '../relations'
+import type { StripeLegendRow } from '../relstripes'
 import type { Country, RelationsFile } from '../types'
 import { useSessionOpen } from '../ui'
 import Info from './Info'
 
 interface Props {
   country: Country
-  view: RelationView
+  legend: { rows: StripeLegendRow[]; more: number }
+  /** number of UN Security Council regimes concerning the country (no single country to stripe) */
+  unRegimes: number
   relations: RelationsFile
-  nameOf: (code: string) => string
   children?: ReactNode
+}
+
+/** A small striped swatch: "/" for hostile ties, "\\" for cooperative ones. */
+export function stripeSwatch(colors: string[], dir: '/' | '\\'): CSSProperties {
+  const angle = dir === '/' ? 45 : -45
+  const stops = colors.flatMap((c, i) => [`${c} ${i * 6}px`, `${c} ${i * 6 + 2.5}px`, `${RELATION_RELATED} ${i * 6 + 2.5}px`, `${RELATION_RELATED} ${(i + 1) * 6}px`])
+  return { background: `repeating-linear-gradient(${angle}deg, ${stops.join(', ')})` }
 }
 
 /** Countries per (type, direction), counting every relation a country has (not only the one
@@ -43,69 +52,36 @@ export function relationParties(view: RelationView, kind: string, dir: string, n
   return { names: [...names].sort(), sources: [...sources].sort(), asOf }
 }
 
-/** Compact legend for the relations view: one row per type, full color = by, darker = on. */
-export default function RelationsLegend({ country, view, relations, nameOf, children }: Props) {
+/** Stage 1.4: dynamic legend for the focused Relations view: the hostile rows present plus the focused country's
+ *  alliances, as striped swatches, at most five rows; collapsed by default. */
+export default function RelationsLegend({ country, legend, unRegimes, relations, children }: Props) {
   const [open, setOpen] = useSessionOpen('relations')
-  const blocSize = (b: string) => relations.blocs[b]?.members.length ?? 0
-  const who = (k: string, d: string) => {
-    const p = relationParties(view, k, d, nameOf, blocSize)
-    if (!p.names.length) return null
-    const shown = p.names.slice(0, 5).join(', ') + (p.names.length > 5 ? ` +${p.names.length - 5} more` : '')
-    const lead = d === 'mutual' ? 'with:' : d === 'by' ? 'to:' : 'from:'
-    return (
-      <div key={k + d} className="rel-who" title={`${p.names.join(', ')}\nSource: ${p.sources.join('; ')}${p.asOf ? `, as of ${p.asOf}` : ''}`}>
-        <span className="muted">{lead}</span> {shown} <span className="muted">· {p.sources.map((x) => x.replace(/ \(.*\)$/, '')).join('; ')}{p.asOf ? `, ${p.asOf}` : ''}</span>
-      </div>
-    )
-  }
-  const counts = relationCounts(view)
-  const n = (k: string, d: string) => counts.get(`${k}:${d}`) ?? 0
   const name = country.name
-  const short = name.length > 14 ? country.iso3 : name
   const asOf = [...new Set(relations.relations.map((r) => r.as_of))].sort().pop()
   return (
     <div className="legend compact rel-legend" aria-label="Relations legend">
       <button type="button" className="coll-head legend-line" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="acc-caret">{open ? '▾' : '▸'}</span>
         <span className="legend-title">Relations with {name}</span>
-        <span className="rel-key">{RELATION_PRIORITY.map((k) => <i key={k} className="swatch" title={KIND_LABEL[k]} style={{ background: RELATION_COLORS[k] }} />)}</span>
+        <span className="rel-key">{legend.rows.map((r) => <i key={r.key} className="swatch striped" title={r.label} style={stripeSwatch(r.colors, r.dir)} />)}</span>
       </button>
       {children}
       {open && <>
-      <div className="legend-note">Countries colored by their tie to {name} in the cited datasets. Counts include every tie; the color shows the most severe.</div>
-      <div className="rel-row rel-head"><span /><span title={`imposed or brought by ${name}`}>by {short}</span><span title={`imposed on or brought against ${name}`}>on {short}</span></div>
-      {RELATION_PRIORITY.map((k) => {
-        const cell = (d: 'by' | 'on' | 'mutual') => {
-          const count = n(k, d)
-          return (
-            <span key={d} className={`rel-dir ${count ? '' : 'empty'}`} title={dirLabel(k, d, name)}>
-              <i className="swatch" style={{ background: relationShade(k, d) }} />{count}{d === 'mutual' ? ` countr${count === 1 ? 'y' : 'ies'} (mutual)` : ''}
-            </span>
-          )
-        }
-        return (
-          <div key={k}>
-            <div className={`rel-row ${k === 'armed_conflict' ? 'wide' : ''}`}>
-              <span className="rel-kind">{KIND_LABEL[k]}</span>
-              {k === 'armed_conflict' ? cell('mutual') : <>{cell('by')}{cell('on')}</>}
-            </div>
-            {k === 'armed_conflict' ? who(k, 'mutual') : <>{who(k, 'by')}{who(k, 'on')}</>}
-          </div>
-        )
-      })}
-      <div className="legend-specials">
-        <span><i className="swatch" style={{ background: RELATION_SELF }} /> {name}</span>
-        <span><i className="swatch" style={{ background: RELATION_NONE }} /> none recorded</span>
-        <span><i className="swatch" style={{ background: RELATION_COLORS.sanction }} /><i className="swatch" style={{ background: relationShade('sanction', 'on') }} /> full = by, darker = on</span>
-      </div>
-      {view.unRegimes.length > 0 && (
-        <div className="hint">UN Security Council sanctions concerning {name}: {view.unRegimes.length} regime{view.unRegimes.length > 1 ? 's' : ''} (not tied to one country).</div>
-      )}
-      <div className="hint">
-        Sources: UCDP GED, EU Sanctions Map, US OFAC, UK government{asOf ? `; as of ${asOf}` : ''}. WTO trade disputes are not shown as hostility; they are listed on the Geopolitics tab.{' '}
-        <Info label="relations view" sourceId="relations"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
-          <p>EU measures count for every EU member. WTO trade disputes are routine between allies too, so they never color the map. Details: Geopolitics tab.</p></Info>
-      </div>
+        {legend.rows.length ? legend.rows.map((r) => (
+          <div key={r.key} className="legend-sub stripe-row"><i className="swatch striped" style={stripeSwatch(r.colors, r.dir)} /> {r.label}</div>
+        )) : <div className="legend-note">No ties recorded for {name} in the tracked datasets.</div>}
+        {legend.more > 0 && <div className="legend-note">+{legend.more} more (see the country tooltips)</div>}
+        <div className="legend-specials">
+          <span><i className="swatch" style={{ background: RELATION_SELF }} /> {name}</span>
+          <span><i className="swatch" style={{ background: RELATION_NONE }} /> none recorded</span>
+        </div>
+        <div className="legend-note">&quot;/&quot; = sanctions, arms embargo or armed conflict · &quot;\&quot; = shared alliance or defence treaty (up to three alternating colors). Small countries show a solid tint.</div>
+        {unRegimes > 0 && <div className="hint">UN Security Council sanctions concerning {name}: {unRegimes} regime{unRegimes > 1 ? 's' : ''} (not tied to one country).</div>}
+        <div className="hint">
+          Sources: UCDP GED, EU Sanctions Map, US OFAC, UK government; alliance member lists; treaty texts{asOf ? `; as of ${asOf}` : ''}.{' '}
+          <Info label="relations view" sourceId="relations"><p>Facts as published by each source: who imposed what on whom, never a judgment. Armed conflict = UCDP state-based conflict in its latest year with governments on both sides, named as UCDP names it.</p>
+            <p>Alliance stripes mark full members of the blocs {name} belongs to (G7 and G20 are not striped). A defence treaty partner is striped only when no bloc is shared. WTO trade disputes are routine between allies too, so they never mark the map; they are listed on the Geopolitics tab.</p></Info>
+        </div>
       </>}
     </div>
   )

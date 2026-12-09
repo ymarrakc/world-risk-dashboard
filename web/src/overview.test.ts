@@ -17,15 +17,17 @@ const factDefs = [...meta.context_indicators, ...meta.scored_indicators]
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;')
 
 describe('Overview (Phase 4)', () => {
-  it('every country renders capital, short-labelled facts and a source for languages/currency', () => {
+  it('Stage 1.3: every country renders the 3x3 grid (nine numbers, each with an ⓘ), languages and currency; no "More facts"', () => {
     for (const c of countries) {
       const html = renderToStaticMarkup(createElement(KeyFacts, { c, context: factDefs }))
-      expect(html).toContain('Capital')
-      for (const cap of c.facts?.capital ?? []) expect(html, c.iso3).toContain(esc(cap))
-      for (const d of meta.context_indicators.filter((x) => x.id !== 'trade_disputes' && !x.group)) expect(html, `${c.iso3} ${d.id}`).toContain(esc(d.short!))
+      for (const l of ['Population', 'Area', 'Density', 'GDP', 'GDP per capita', 'Gov. debt, % GDP', 'Life expectancy', 'Unemployment', 'Urban population'])
+        expect(html, `${c.iso3} ${l}`).toContain(`>${l} <`)
+      expect((html.match(/class="fact"/g) ?? []).length).toBe(9)
+      expect((html.match(/class="fact-label"[^]*?About: /g) ?? []).length).toBe(9) // each number has its ⓘ
       expect(html).not.toContain('WTO disputes')                       // not a key fact
       expect(html).toContain('About: official languages')           // source sits behind ⓘ
-      expect(html).toMatch(/<summary>More facts<\/summary>/)            // everything past the headline is collapsed
+      expect(html).toContain('Currency:')
+      expect(html).not.toContain('More facts')
     }
   })
 
@@ -57,11 +59,13 @@ describe('Overview (Phase 4)', () => {
       country: c, countries, meta, scored: scored.get('BRA'), relations: null, alliances: null, nameOf: (x: string) => x,
       tab: 'overview', setTab: () => {}, onClose: () => {},
     }))
-    for (const s of ['Overall risk score', 'pillar-row', 'Capital', 'Migration &amp; diaspora', 'Brasília', 'More facts']) expect(html).toContain(s)
+    for (const s of ['Overall risk score', 'pillar-row', 'Migration &amp; diaspora', 'Economic profile', 'Energy']) expect(html).toContain(s)
+    expect(html).toMatch(/class="panel-sub">BRA · Brasília · <span[^>]*>[A-Za-z ]+<\/span>/) // ISO3 · capital · regime type
     expect(html).not.toMatch(/Wikipedia/)        // the summary paragraph was removed
     expect(html).not.toMatch(/class="source"/)   // no inline source lines on the main screens
-    // default view: only 5 key facts visible outside collapsed sections
-    const visible = html.split('<summary>More facts')[0]
-    expect((visible.match(/class="fact"/g) ?? []).length).toBe(5)
+    expect(html).not.toContain('More facts')
+    // the three sections are collapsed by default, each with a one-line preview
+    expect((html.match(/<details class="more persist">/g) ?? []).length).toBe(3)
+    expect(html).toMatch(/Economic profile<\/span><span class="muted sum-preview">· top export: /)
   })
 })

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useSessionOpen } from '../ui'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
 import type { Scored } from '../score'
@@ -11,7 +12,7 @@ import type {
   AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile, TreatiesFile,
 } from '../types'
 import Info from './Info'
-import { CurrencyLine, ProfileBody } from './ProfileSections'
+import { CurrencyLine, ProfileBody, profilePreview } from './ProfileSections'
 import EnergySection from './EnergySection'
 import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
@@ -48,11 +49,24 @@ const BLOC_TYPE_LABEL: Record<string, string> = {
   political_forum: 'Political / diplomatic forum', commodity_cartel: 'Commodity cartel',
 }
 
-/** Collapsible section: a single clear header line, collapsed by default. */
-export function Section({ title, summary, children, defaultOpen = false }: { title: string; summary?: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+/** Collapsible section: a single clear header line, collapsed by default. With `persist`, its open/closed
+ *  state is remembered for the session (also when switching countries); several can be open at once. */
+export function Section({ title, summary, children, defaultOpen = false, persist }: { title: string; summary?: ReactNode; children: ReactNode; defaultOpen?: boolean; persist?: string }) {
+  if (persist) return <PersistentSection id={persist} title={title} summary={summary} defaultOpen={defaultOpen}>{children}</PersistentSection>
   return (
     <details className="more" open={defaultOpen || undefined}>
       <summary>{title}{summary != null && <span className="muted"> · {summary}</span>}</summary>
+      <div className="more-body">{children}</div>
+    </details>
+  )
+}
+
+function PersistentSection({ id, title, summary, children, defaultOpen }: { id: string; title: string; summary?: ReactNode; children: ReactNode; defaultOpen: boolean }) {
+  const [open, setOpen] = useSessionOpen(`section:${id}`, defaultOpen)
+  return (
+    <details className="more persist" open={open || undefined}
+      onToggle={(e) => { const o = (e.currentTarget as HTMLDetailsElement).open; if (o !== open) setOpen(o) }}>
+      <summary><span className="sum-title">{title}</span>{summary != null && <span className="muted sum-preview">· {summary}</span>}</summary>
       <div className="more-body">{children}</div>
     </details>
   )
@@ -171,11 +185,11 @@ function Accordion({ defs, country, countries, peer }: { defs: IndicatorDef[]; c
   ))}</>
 }
 
-/** Shown by default (with the capital); everything else sits in "More facts". */
-export const HEADLINE_FACTS = ['population', 'gdp_per_capita', 'life_expectancy', 'unemployment']
-const GRID_ORDER = ['population', 'gdp_per_capita', 'life_expectancy', 'unemployment', 'gdp_usd', 'area_km2',
-  'pop_density', 'urban_population']
-const HIDDEN_FACTS = ['trade_disputes'] // shown in the Geopolitics tab; not a key fact
+/** Stage 1.3: the always-visible 3x3 grid (rows: people and land / output and debt / living conditions). */
+export const GRID_FACTS = ['population', 'area_km2', 'pop_density', 'gdp_usd', 'gdp_per_capita', 'gov_debt',
+  'life_expectancy', 'unemployment', 'urban_population']
+/** short labels for scored indicators shown in the grid */
+const GRID_SHORT: Record<string, string> = { gov_debt: 'Gov. debt, % GDP' }
 
 function listText(xs: string[], max = 3): string {
   return xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} +${xs.length - max} more`
@@ -185,45 +199,34 @@ function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
   const v = c.indicators[d.id]
   return (
     <div className="fact">
-      <div className="fact-label">{d.short ?? d.label}{d.help && <> <Info label={d.label} sourceId={d.id}><p><b>{d.label}.</b> {d.help.measures}</p>
-        <p><b>Scale.</b> {d.help.scale}.</p><SrcNote source={v?.source ?? d.source} asOf={v?.as_of} /></Info></>}</div>
+      <div className="fact-label">{GRID_SHORT[d.id] ?? d.short ?? d.label} <Info label={d.label} sourceId={d.id}><p><b>{d.label}.</b> {d.help?.measures}</p>
+        {d.help && <p><b>Scale.</b> {d.help.scale}.</p>}<SrcNote source={v?.source ?? d.source} asOf={v?.as_of} /></Info></div>
       <div className="fact-value">{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>}
         {v && <span className={`fact-year ${v.stale ? 'stale' : ''}`} title={v.stale ? 'More than 2 years old' : undefined}> {v.year}</span>}</div>
     </div>
   )
 }
 
-/** Compact grid: capital + 4 headline stats by default; the rest in a collapsed "More facts". */
+/** Stage 1.3: nine key numbers (each with year and ⓘ), then official languages and a one-line currency summary. */
 export function KeyFacts({ c, context, countries }: { c: Country; context: IndicatorDef[]; countries?: Country[] }) {
   const byId = new Map(context.map((d) => [d.id, d]))
-  const ordered = GRID_ORDER.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d && !HIDDEN_FACTS.includes(d.id))
-  const head = ordered.filter((d) => HEADLINE_FACTS.includes(d.id))
-  const rest = ordered.filter((d) => !HEADLINE_FACTS.includes(d.id))
+  const grid = GRID_FACTS.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d)
   const f = c.facts
   return (
     <>
-      <div className="facts-grid">
-        <div className="fact">
-          <div className="fact-label">Capital</div>
-          <div className="fact-value">{f?.capital.length ? f.capital.join(' · ') : <em className="muted">no data</em>}</div>
+      <div className="facts-grid">{grid.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
+      {f && (
+        <div className="facts-line one-line">
+          <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages)
+            : <em className="muted">not listed at national level</em>}</span>
+          <Info label="official languages" sourceId="facts">
+            <p>Per Wikidata, as of {f.as_of}. Official languages are national-level statements only: languages official
+              only in a region or territory (e.g. Hawaiian in the US) are left out. When none is recorded at national level,
+              none is shown.</p>
+          </Info>
         </div>
-        {head.map((d) => <Fact key={d.id} d={d} c={c} />)}
-      </div>
+      )}
       <CurrencyLine c={c} fx={byId.get('fx_rate')} countries={countries} />
-      <Section title="More facts">
-        <div className="facts-grid">{rest.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
-        {f && (
-          <div className="facts-line">
-            <span><span className="muted">Official languages:</span> {f.languages.length ? listText(f.languages)
-              : <em className="muted">not listed at national level</em>}</span>
-            <Info label="official languages" sourceId="facts">
-              <p>Per Wikidata, as of {f.as_of}. Official languages are national-level statements only: languages official
-                only in a region or territory (e.g. Hawaiian in the US) are left out. When none is recorded at national level,
-                none is shown.</p>
-            </Info>
-          </div>
-        )}
-      </Section>
     </>
   )
 }
@@ -247,7 +250,7 @@ function MigrationList({ title, items, total }: { title: string; items: Migratio
 /** Collapsed: emigrant destinations and immigrant origins (UN DESA, mid-2024). */
 export function MigrationSection({ m, name }: { m: Migration; name: string }) {
   return (
-    <Section title="Migration & diaspora" summary={`${m.emigrants_total != null ? `${compact(m.emigrants_total)} abroad` : ''}${m.immigrants_total != null ? ` · ${compact(m.immigrants_total)} foreign-born residents` : ''} (${m.year})`}>
+    <Section title="Migration & diaspora" persist="migration" summary={`${m.emigrants_total != null ? `${compact(m.emigrants_total)} abroad` : ''}${m.immigrants_total != null ? ` · ${compact(m.immigrants_total)} foreign-born residents` : ''} (${m.year})`}>
       <div className="mig">
         <MigrationList title={`Where people born in ${name} live`} items={m.top_destinations} total={m.emigrants_total} />
         <MigrationList title="Where residents born abroad come from" items={m.top_origins} total={m.immigrants_total} />
@@ -380,7 +383,8 @@ export default function CountryPanel(p: Props) {
           <h2>{c.name}</h2>
           <div className="panel-sub">
             {c.iso3}
-            {c.regime && <> · {c.regime.regime} <span className="muted">(V-Dem {c.regime.year})</span></>}
+            {c.facts?.capital.length ? <> · {c.facts.capital.join(' / ')}</> : null}
+            {c.regime && <> · <span title={`Regimes of the World, ${c.regime.source}`}>{c.regime.regime}</span> <span className="muted">(V-Dem {c.regime.year})</span></>}
           </div>
         </div>
         <button className="icon-btn" onClick={p.onClose} aria-label="Close panel">×</button>
@@ -452,7 +456,7 @@ export default function CountryPanel(p: Props) {
             {ready ? (
               <>
                 <KeyFacts c={c} context={factDefs} countries={p.countries} />
-                <Section title="Economic profile" summary="exports, sectors, resources, military spending">
+                <Section title="Economic profile" persist="profile" summary={profilePreview(c)}>
                   <ProfileBody c={c} defs={factDefs} />
                 </Section>
                 <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />

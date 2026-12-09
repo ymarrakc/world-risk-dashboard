@@ -14,15 +14,18 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
 
 - **Default screen:** the globe, a measure picker, search and a one-line legend. Everything else is one click away:
   - pillar weights and the ranking table: collapsible sections, closed by default
-  - bloc highlight, conflict events and rotation: the "Layers" menu
+  - the **Alliance** picker in the top bar (grouped blocs with member counts; one state at a time: picking an alliance clears the focused country)
+  - conflict events, energy sites and rotation: the "Layers" menu
+  - disputed areas are always drawn: subtle light-grey dotted hatching, UN borders unchanged
 - **Globe:** colors all 193 UN member states by any measure. That means the overall score, the four pillars, the two geopolitical sub-scores, any indicator or context series, or the 5-year currency change. Risk measures use a yellow → dark-red scale, context measures blue → teal; both are colorblind-checked.
 - **Focus view:** clicking a country flies the camera to it. Once the flight ends, its first-level regions fade in, with up to 3 city labels and decluttered region names.
   - US and Canadian regions can be colored by official population density (Census Bureau, Statistics Canada).
   - Western Sahara is drawn and labelled separately, as a UN non-self-governing territory.
-- **Relations view:** zoom out or press "World view", and every country is colored by its tie to the selected one: interstate armed conflict (UCDP), sanctions, arms embargo, WTO dispute.
-  - The direction is shown by shade.
-  - The legend names the parties behind each tie, with source and date.
-  - There are no arcs.
+- **Relations view:** zoom out or press "World view", and related countries get stripes:
+  - "/" for hostile ties: orange = sanctions or arms embargo, red = interstate armed conflict (UCDP).
+  - "\\" for cooperative ties: one fixed color per alliance the focused country belongs to (NATO, EU, BRICS, SCO, ASEAN, AU, Arab League; a pale stripe for any other shared bloc; G7/G20 not striped), up to three alternating; a neutral blue for a defence-treaty partner with no shared bloc.
+  - Small countries get a solid tint; a one-line tooltip names the ties ("Germany · NATO, EU"; "China · EU sanctions measures (4)"). The legend is dynamic and collapsed by default.
+  - There are no arcs or connecting lines.
 - **Country panel:**
   - The headline score, the 4 pillar bars (Geopolitical exposure with its two sub-scores) and 5 key facts.
   - The currency line: 1 USD = X, and the 1/5/10-year change.
@@ -33,7 +36,7 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
   - Four weight sliders with "Solo" buttons, which re-score and re-rank live.
   - A sortable, searchable ranking table (Rank 1 = lowest risk, with a flip toggle).
 
-| Focus view (US, regional density) | Relations view (Russia) |
+| Focus view (US, regional density) | Relations view (Russia, stripes) |
 |---|---|
 | ![](docs/screenshots/06-focus-density.png) | ![](docs/screenshots/03-relations-view.png) |
 
@@ -151,7 +154,7 @@ The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md).
 ## Roadmap (not done, and why)
 
 - **BRICS, ASEAN, Arab League, OPEC, OPEC+ in the bloc picker** (SCO, CSTO and EAEU were added from their official pages). Their official member pages refused automated reading (HTTP 403, DNS failure, CAPTCHA, a 307 loop, 402). They can be added through `data/curated/alliances_overrides.json` once an official list is checked by hand.
-- **China–Russia, Russia–North Korea, China–North Korea and US–Japan treaties** (tried twice). The primary texts couldn't be fetched (kremlin.ru timeouts and 404s, an MFA redirect, mofa.go.jp 403). They are listed as "not added" in `treaties.json`.
+- **China–Russia, Russia–North Korea and China–North Korea treaties** (tried twice). The primary texts couldn't be fetched (kremlin.ru timeouts and 404s, an MFA redirect). They are listed as "not added" in `treaties.json`. (US–Japan was added in Stage 1.5 from the GRIPS / University of Tokyo treaty database.)
 - **Oil/gas fields and coal mines (Global Energy Monitor).** Downloads require registration; the Energy sites layer shows power plants from WRI GPPD only.
 - **USGS top minerals.** No verifiable country-level table; the app uses World Bank resource rents instead.
 - **Ethnic composition.** No open, cited source with population shares for all countries.

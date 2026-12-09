@@ -38,6 +38,8 @@ export const RELATION_COLORS: Record<string, string> = {
 }
 export const RELATION_NONE = '#3a4252'
 export const RELATION_SELF = '#f2f2f2'
+/** fill under the relation stripes (Stage 1.4): neutral, slightly lighter than "none recorded" */
+export const RELATION_RELATED = '#4a5468'
 export function relationShade(kind: string, dir: 'by' | 'on' | 'both' | 'mutual'): string {
   const c = RELATION_COLORS[kind] ?? RELATION_NONE
   return dir === 'on' ? mix(c, SURFACE, 0.5) : c

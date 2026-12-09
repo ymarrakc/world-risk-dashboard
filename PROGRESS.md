@@ -12,8 +12,27 @@ Rules: see the pasted brief in the session; keep-as-is except listed items. Tick
 ## Fix + alliances pass
 - [x] 1. Alliance sources (BRICS, ASEAN, Arab League, OPEC via Wikipedia × Wikidata; OPEC+ skipped)
 - [x] 2. Alliance dropdown + highlight + legend
-- [ ] 3. Main exports (Comtrade cache/retry; WITS fallback; hide if none)
+- [x] 3. Main exports (Comtrade cache/retry, batched; 146 countries; WITS empty; hidden if none)
 - [x] 4. Coverage ≥ 80% to rank/color
 - [x] 5. Currency label (metropolitan only)
 - [x] 6. Docs (reserve currency limitation; OECD CRC scope)
 
+
+## Four-stage pass (resume here; brief pasted in the session)
+Rules: change only what is listed; tests before every commit; tick each substage. Cut order if short: Stage 4 optional → Stage 4 → Stage 3 → Stage 2.5.
+
+- [x] 1.1 Disputed areas always visible (dotted hatching, legend row, focus dimming)
+- [x] 1.2 Alliance dropdown in the top bar; one state at a time
+- [x] 1.3 Overview: header line, 3×3 grid, languages + one-line currency, collapsible previews, short export labels
+- [x] 1.4 Relations stripes (hostile "/", cooperative "\\", dynamic legend, one-line tooltip, tint for small countries)
+- [x] 1.5 Small fixes (rotate pause, "membership unclear", US–Japan treaty added)
+- [x] Checkpoint 1 (1024/1440 layout, no JS errors, 60 fps with stripes, README screenshots)
+- [ ] 2.1 Economic pillar: HDI (or export concentration) + GDP growth volatility
+- [ ] 2.2 External debt indicators (count when present; income-group bias check)
+- [ ] 2.3 Geopolitical fallback: dependency needs 2 of 3, else pillar unavailable
+- [ ] 2.4 Re-run validation; new unit tests
+- [ ] 2.5 Docs refresh
+- [ ] Checkpoint 2
+- [ ] 3.1–3.4 Trade partners (IMF IMTS → BACI → WITS)
+- [ ] Checkpoint 3
+- [ ] 4.1–4.7 Compare mode

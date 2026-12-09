@@ -1,8 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Globe, { type GlobeMethods } from 'react-globe.gl'
-import { MeshPhongMaterial } from 'three'
+import { MeshPhongMaterial, type Object3D } from 'three'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
+import type { StripeBatch } from '../stripesGeo'
 import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
+import { escapeHtml } from '../format'
 import { polygonTransitionMs } from '../transition'
 import { makeClickGate } from '../focusMode'
 import type { OverlayPath } from '../hatch'
@@ -30,6 +35,10 @@ type PolyDatum = GeoFeature | RegionDatum
 const isRegion = (d: object): d is RegionDatum => '__region' in d
 const NO_MARKERS: MarkerDatum[] = []
 const NO_PATHS: OverlayPath[] = []
+const NO_STRIPES: StripeBatch[] = []
+/** relation stripes float just above the (flat) country shapes in the Relations view */
+export const STRIPE_ALT = 0.02
+const STRIPE_WIDTH_PX = 1.6
 
 interface Props {
   features: GeoFeature[]
@@ -42,6 +51,8 @@ interface Props {
   onFlyEnd?: (key: number) => void
   /** disputed-areas overlay: hatch strokes + dashed closed outlines (empty when the layer is off) */
   overlayPaths?: OverlayPath[]
+  /** Stage 1.4 relation stripes, batched by color (null = none) */
+  stripes?: StripeBatch[] | null
   regionColorOf: (f: RegionFeature, idx: number) => string
   regionLabelOf: (f: RegionFeature, iso3: string) => string
   markers: MarkerDatum[]
@@ -121,6 +132,38 @@ function GlobeView(props: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.focus, ready])
+
+  // ---- relation stripes: one fat-line object per color (a single draw call each), never hoverable ----
+  const stripeMats = useRef(new Set<LineMaterial>())
+  const stripeObject = useCallback((d: object): Object3D => {
+    const b = d as StripeBatch
+    const g = globeRef.current
+    const pos = new Float32Array((b.segs.length / 2) * 3)
+    for (let i = 0, j = 0; i < b.segs.length; i += 2, j += 3) {
+      const c = g ? g.getCoords(b.segs[i + 1], b.segs[i], STRIPE_ALT) : { x: 0, y: 0, z: 0 }
+      pos[j] = c.x; pos[j + 1] = c.y; pos[j + 2] = c.z
+    }
+    const geom = new LineSegmentsGeometry()
+    geom.setPositions(pos)
+    const mat = new LineMaterial({ color: b.color, linewidth: STRIPE_WIDTH_PX, transparent: true, opacity: 0.95, depthWrite: false })
+    mat.resolution.set(size.w, size.h)
+    stripeMats.current.add(mat)
+    const obj = new LineSegments2(geom, mat)
+    obj.raycast = () => {} // stripes never take the hover from the country underneath
+    obj.userData.dispose = () => { geom.dispose(); mat.dispose(); stripeMats.current.delete(mat) }
+    return obj
+  }, [size.w, size.h])
+  useEffect(() => { stripeMats.current.forEach((m) => m.resolution.set(size.w, size.h)) }, [size.w, size.h])
+  const stripeData = props.stripes ?? NO_STRIPES
+  const prevStripes = useRef<Object3D[]>([])
+  useEffect(() => {
+    // free the previous batches' GPU buffers once the new ones are in
+    const scene = globeRef.current?.scene()
+    const live = new Set<Object3D>()
+    scene?.traverse((o) => { if (o instanceof LineSegments2) live.add(o) })
+    prevStripes.current.forEach((o) => { if (!live.has(o)) (o.userData.dispose as (() => void) | undefined)?.() })
+    prevStripes.current = [...live]
+  }, [stripeData])
 
   const globeMaterial = useMemo(
     () => new MeshPhongMaterial({ color: '#0f1a2b', emissive: '#060b14', shininess: 4 }),
@@ -232,11 +275,19 @@ function GlobeView(props: Props) {
         pathPointLat={(p: number[]) => p[0]}
         pathPointLng={(p: number[]) => p[1]}
         pathPointAlt={(p: number[]) => p[2]}
-        pathColor={(d: object) => ((d as OverlayPath).kind === 'outline' ? 'rgba(235,235,235,0.9)' : 'rgba(235,235,235,0.55)')}
-        pathStroke={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.6 : 0.25)}
-        pathDashLength={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.012 : 1)}
-        pathDashGap={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.008 : 0)}
+        pathColor={(d: object) => {
+          // Stage 1.1: subtle light-grey dotted hatching + thin dashed outline; dimmed on greyed-out countries
+          const p = d as OverlayPath
+          const a = (p.kind === 'outline' ? 0.7 : 0.5) * (p.dim ? 0.3 : 1)
+          return `rgba(214,218,226,${a})`
+        }}
+        pathStroke={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.3 : 0.22)}
+        pathDashLength={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.012 : 0.07)}
+        pathDashGap={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.01 : 0.07)}
+        pathLabel={(d: object) => (props.transitioning || !(d as OverlayPath).label ? '' : `<div class="tip">${escapeHtml((d as OverlayPath).label!)}</div>`)}
         pathTransitionDuration={0}
+        customLayerData={stripeData}
+        customThreeObject={stripeObject}
         htmlElementsData={markers}
         htmlLat="lat"
         htmlLng="lng"

@@ -6,7 +6,7 @@ import RelationsLegend from './components/RelationsLegend'
 import RegionCard, { RegionToggle, type RegionMode } from './components/RegionCard'
 import HowItWorks from './components/HowItWorks'
 import SourcesPage from './components/SourcesPage'
-import LayersMenu from './components/LayersMenu'
+import LayersMenu, { AllianceSelect } from './components/LayersMenu'
 import TerritoryCard from './components/TerritoryCard'
 import Info from './components/Info'
 import Legend from './components/Legend'
@@ -14,12 +14,14 @@ import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
 import {
   colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
-  RELATION_SELF, relationShade, withAlpha,
+  RELATION_RELATED, RELATION_SELF, withAlpha,
 } from './colors'
-import { dirLabel, KIND_LABEL, relationView } from './relations'
-import { overlayPaths } from './hatch'
+import { relationView } from './relations'
+import { relationStripes, stripeLegend, stripeTooltip } from './relstripes'
+import { buildStripes, countryLocator, primaryStripeColor } from './stripesGeo'
+import { overlayPaths, type OverlayPath } from './hatch'
 import { focusColor } from './focusMode'
-import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers } from './alliance'
+import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers, statusLabel } from './alliance'
 import { energyPoints, FUEL_COLORS, type EnergySitesFile } from './energy'
 import { admin1Loader, buildAnchors, focusAltitude, loadDataset } from './data'
 import { escapeHtml, fmtValue } from './format'
@@ -78,7 +80,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
-  const [showDisputed, setShowDisputed] = useState(() => (params.get('layers') ?? '').includes('disputed'))
   const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
@@ -128,6 +129,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // ---------- relations view (replaces arcs) ----------
   const relView = useMemo(() => (selected ? relationView(selected, ds.relations) : null), [selected, ds.relations])
   const relationsOn = !!selected && !!ds.relations && colorMode === 'relations'
+  // Stage 1.4: stripes on the related countries (focused Relations view only)
+  const stripes = useMemo(() => (relationsOn && selected
+    ? relationStripes(selected, relView, ds.alliances?.blocs ?? [], ds.treaties?.treaties ?? [], nameOf) : null),
+  [relationsOn, selected, relView, ds.alliances, ds.treaties, nameOf])
+  const stripeGeo = useMemo(() => (stripes ? buildStripes(ds.geo.features, stripes) : null), [stripes, ds.geo.features])
   useEffect(() => { manualMode.current = false; setColorMode('risk') }, [selected])
   const onAltitude = useCallback((alt: number, pov?: { lat: number; lng: number; altitude: number }) => {
     if (pov) lastPov.current = pov
@@ -145,10 +151,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // ---------- target colors + smooth recolor tween ----------
   const target = useMemo(() => {
     const m = new Map<string, string>()
-    if (relationsOn && relView) {
+    if (relationsOn && stripes && stripeGeo) {
       for (const c of countries) {
-        const r = relView.byCountry.get(c.iso3)
-        m.set(c.iso3, c.iso3 === selected ? RELATION_SELF : r ? relationShade(r.kind, r.dir) : RELATION_NONE)
+        const s = stripes.get(c.iso3)
+        // small countries get a solid tint of their stripe color; the others a neutral fill under the stripes
+        m.set(c.iso3, c.iso3 === selected ? RELATION_SELF : !s ? RELATION_NONE
+          : stripeGeo.tiny.has(c.iso3) ? mix(RELATION_NONE, primaryStripeColor(s), 0.75) : RELATION_RELATED)
       }
       return m
     }
@@ -158,7 +166,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m
-  }, [countries, measure, scored, bins, relationsOn, relView, selected])
+  }, [countries, measure, scored, bins, relationsOn, stripes, stripeGeo, selected])
 
   const [shown, setShown] = useState<Map<string, string>>(target)
   const shownRef = useRef(shown)
@@ -189,11 +197,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
+    if (relationsOn) return iso3 === hovered ? 0.015 : 0.012 // flat, so the stripes stay on top
     if (iso3 === hovered) return 0.07
     if (iso3 === selected) return 0.05
     if (blocMembers?.has(iso3)) return 0.03
     return 0.012
-  }, [hovered, selected, blocMembers])
+  }, [hovered, selected, blocMembers, relationsOn])
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
     if (!unMember) {
@@ -204,15 +213,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     const c = byIso.get(iso3)
     if (!c) return escapeHtml(name)
-    if (relationsOn && relView && selected) {
-      const sel = nameOf(selected)
-      if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(c.name)}</b><div class="tip-muted">Selected country</div></div>`
-      const r = relView.byCountry.get(iso3)
-      if (!r) return `<div class="tip"><b>${escapeHtml(c.name)}</b><div class="tip-muted">No relation with ${escapeHtml(sel)} in the tracked datasets</div></div>`
-      const lines = r.items.slice(0, 4).map(({ r: x, dir, via }) =>
-        `<div><b>${escapeHtml(KIND_LABEL[x.type])}</b> · ${escapeHtml(dirLabel(x.type, dir, sel))}${via ? ` (via ${escapeHtml(nameOf(via))})` : ''}<div class="tip-muted">${escapeHtml(x.title)} · ${escapeHtml(x.source)}, as of ${escapeHtml(x.as_of)}</div></div>`).join('')
-      const more = r.items.length > 4 ? `<div class="tip-muted">+${r.items.length - 4} more in the Geopolitics tab</div>` : ''
-      return `<div class="tip"><b>${escapeHtml(c.name)}</b>${lines}${more}</div>`
+    if (relationsOn && stripes && selected) {
+      if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(c.name)}</b> <span class="tip-muted">· selected country</span></div>`
+      const s = stripes.get(iso3)
+      const line = s ? escapeHtml(stripeTooltip(c.name, s)).replace(escapeHtml(c.name), `<b>${escapeHtml(c.name)}</b>`)
+        : `<b>${escapeHtml(c.name)}</b> <span class="tip-muted">· no tie recorded in the tracked datasets</span>`
+      return `<div class="tip">${line}</div>`
     }
     const v = measure.value(c, scored)
     const year = measure.year?.(c)
@@ -225,7 +231,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, relView, selected, nameOf])
+  }, [byIso, measure, scored, relationsOn, stripes, selected])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -245,8 +251,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
     suppressAuto.current = false
     setFocusMode(true)
     setSelected(iso3)
+    setBlocId('') // one state at a time: focusing a country resets the alliance highlight
     window.history.replaceState(null, '', `#/c/${iso3}`)
-    setAutoRotate(false)
     flyTo(iso3)
   }, [byIso, flyTo, focusMode])
 
@@ -266,6 +272,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => window.removeEventListener('keydown', on)
   }, [exitFocus])
 
+  // one state at a time: choosing an alliance clears the focused country (and with it the relation stripes)
+  const chooseBloc = useCallback((id: string) => {
+    setBlocId(id)
+    if (!id || !selected) return
+    exitFocus()
+    setSelected(null)
+    setTerritory(null)
+    window.history.replaceState(null, '', '#/')
+  }, [selected, exitFocus])
+
   const onFlyEnd = useCallback((key: number) => {
     if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
   }, [])
@@ -275,7 +291,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
-    if (selected) { flyTo(selected); setAutoRotate(false) }
+    if (selected) { flyTo(selected); setBlocId('') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -336,22 +352,40 @@ function Dashboard({ ds }: { ds: Dataset }) {
       ${d && src ? `<div>Density: <b>${fmtValue(d.value, 'per km²')}</b> <span class="tip-muted">(${d.year}; published ${escapeHtml(d.published)})</span></div><div class="tip-muted">Population ${d.population.toLocaleString('en-US')} · ${escapeHtml(src.source)}</div>` : ''}
       <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
   }, [admin1, nameOf])
-  const eshAnchor = anchors.get('ESH')
-  // only label Western Sahara when the focused country is nearby (not at the edge of the globe)
-  const near = (a?: { lat: number; lng: number }, b?: { lat: number; lng: number }) => !!a && !!b && Math.abs(a.lat - b.lat) < 25 && Math.abs(a.lng - b.lng) < 30
   const markers = useMemo<MarkerDatum[]>(() => {
     if (!focusData || focusData.iso3 !== selected || colorMode !== 'risk' || fade < 1) return []
     const cityNames = new Set(focusData.cities.map((c) => c.name))
     // priority order for decluttering: cities first, then regions (largest first)
     return [
       ...focusData.cities.slice(0, 3).map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
-      ...(eshAnchor && near(eshAnchor, anchors.get(focusData.iso3)) ? [{ kind: 'territory' as const, name: 'Western Sahara (non-self-governing territory)', ...eshAnchor }] : []),
       ...focusData.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
     ]
-  }, [focusData, selected, colorMode, fade, eshAnchor, anchors])
+  }, [focusData, selected, colorMode, fade])
 
-  // ---------- disputed-areas overlay (off by default) ----------
-  const disputedPaths = useMemo(() => (showDisputed && ds.disputed ? overlayPaths(ds.disputed.features) : []), [showDisputed, ds.disputed])
+  // ---------- disputed areas: always drawn (Stage 1.1), dimmed on greyed-out countries in focus mode ----------
+  const locate = useMemo(() => countryLocator(ds.geo.features), [ds.geo.features])
+  const disputedBase = useMemo(() => (ds.disputed ? overlayPaths(ds.disputed.features, 0.016, locate) : []), [ds.disputed, locate])
+  const disputedPaths = useMemo<OverlayPath[]>(() => disputedBase.map((p) => {
+    const mine = !!selected && p.owner === selected
+    const dim = focusMode && !!selected && !mine
+    // on the focused country the overlay sits above its raised shape / regions
+    return mine ? { ...p, dim, points: p.points.map(([la, ln]) => [la, ln, 0.056] as [number, number, number]) } : { ...p, dim }
+  }), [disputedBase, selected, focusMode])
+  // labels at close zoom only (the globe hides them when zoomed out): one per disputed group
+  const disputedMarkers = useMemo<MarkerDatum[]>(() => {
+    if (!ds.disputed) return []
+    const groups = new Map<string, { n: number; lat: number; lng: number; un: boolean }>()
+    for (const f of ds.disputed.features) {
+      const ring = (f.geometry.type === 'Polygon' ? (f.geometry.coordinates as number[][][])[0] : (f.geometry.coordinates as number[][][][])[0][0])
+      const g = groups.get(f.properties.group) ?? { n: 0, lat: 0, lng: 0, un: false }
+      if (ring.length > g.n) Object.assign(g, { n: ring.length, lat: ring.reduce((a, p) => a + p[1], 0) / ring.length, lng: ring.reduce((a, p) => a + p[0], 0) / ring.length })
+      g.un = g.un || !!f.properties.un_note
+      groups.set(f.properties.group, g)
+    }
+    return [...groups.entries()].map(([name, g]) => ({ kind: 'territory' as const, lat: g.lat, lng: g.lng,
+      name: g.un ? `${name}, non-self-governing territory` : `${name}, disputed area` }))
+  }, [ds.disputed])
+  const allMarkers = useMemo(() => [...markers, ...disputedMarkers], [markers, disputedMarkers])
 
   // ---------- energy sites (off by default; country view only) ----------
   useEffect(() => {
@@ -418,8 +452,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const conflictRow = showConflict && ds.conflict ? (
     <div className="legend-sub"><span><i className="dot" style={{ background: CONFLICT_COLOR }} />conflict fatalities ({ds.conflict.year}), UCDP</span></div>
   ) : null
-  const disputedRow = showDisputed && ds.disputed ? (
-    <div className="legend-sub"><span><i className="swatch hatched" style={{ background: '#3a4252' }} /> Disputed areas (UN-member borders unchanged)</span>
+  const disputedRow = ds.disputed ? (
+    <div className="legend-sub"><span><i className="swatch dotted" /> Disputed area, UN borders unchanged</span>
       <Info label="disputed areas" sourceId="disputed"><p>{ds.disputed.note}</p>
         {[...new Map(ds.disputed.features.map((f) => [f.properties.group, f.properties])).entries()].map(([g, p]) => (
           <p key={g}><b>{g}:</b> {p.note}{p.un_note ? ` ${p.un_note}` : ''}</p>))}
@@ -437,16 +471,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
     <div className="legend-sub alliance-legend">
       <b>{bloc.name}</b>
       <span><i className="swatch" style={{ background: ALLIANCE_MEMBER }} /> members {fullMembers(bloc).length}</span>
-      {otherMembers(bloc).length > 0 && <span><i className="swatch" style={{ background: ALLIANCE_OTHER }} /> {[...new Set(otherMembers(bloc).map((m) => m.status.replace('_', ' ')))].join(' / ')} {otherMembers(bloc).length}</span>}
+      {otherMembers(bloc).length > 0 && <span><i className="swatch" style={{ background: ALLIANCE_OTHER }} /> {[...new Set(otherMembers(bloc).map((m) => statusLabel(m.status)))].join(' / ')} {otherMembers(bloc).length}</span>}
       <Info label="alliance source" sourceId="alliances"><p>Source: {bloc.source}, as of {bloc.as_of}.</p></Info>
     </div>
   ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
-  const legendCard = relationsOn && relView && selectedCountry ? (
-    <RelationsLegend country={selectedCountry} view={relView} relations={ds.relations!} nameOf={nameOf}>{allianceRow}{modeRow}</RelationsLegend>
+  const legendCard = relationsOn && relView && stripes && selectedCountry ? (
+    <RelationsLegend country={selectedCountry} legend={stripeLegend(selectedCountry.iso3, stripes, ds.alliances?.blocs ?? [])}
+      unRegimes={relView.unRegimes.length} relations={ds.relations!}>{allianceRow}{modeRow}{disputedRow}</RelationsLegend>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
-    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{allianceRow}{modeRow}{conflictRow}{energyRow}</RegionCard>
+    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}</RegionCard>
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
@@ -463,7 +498,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         focusRegions={focusRegions}
         regionColorOf={regionColorOf}
         regionLabelOf={regionLabelOf}
-        markers={markers}
+        markers={allMarkers}
+        stripes={stripeGeo?.batches ?? null}
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
@@ -478,7 +514,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onHover={setHovered}
         onSelect={select}
         focus={focus}
-        autoRotate={autoRotate}
+        autoRotate={autoRotate && !selected && !territory}
         onUserInteract={stopRotate}
         offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
       />
@@ -504,10 +540,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
               placeholder="Search a country…" aria-label="Search a country" />
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
           </form>
-          <LayersMenu blocs={ds.alliances?.blocs ?? []} blocId={blocId} setBlocId={setBlocId}
-            conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
+          {(ds.alliances?.blocs.length ?? 0) > 0 && <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} />}
+          <LayersMenu conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
-            disputedAvailable={!!ds.disputed} showDisputed={showDisputed} setShowDisputed={setShowDisputed}
             countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
         </div>
       </header>

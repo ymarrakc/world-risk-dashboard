@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /** Small ⓘ button. Hover/focus shows the explanation; a click pins it open so its link to the
  *  Sources page can be clicked. The popover is position: fixed so a scrolling panel never clips it. */
-export default function Info({ label, children, sourceId }: { label: string; children: ReactNode; sourceId?: string }) {
+export default function Info({ label, children, sourceId, placement = 'auto' }: { label: string; children: ReactNode; sourceId?: string
+  /** 'up' always opens above the button, so it never covers the rows below it */
+  placement?: 'auto' | 'up' }) {
   const ref = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null)
@@ -12,7 +14,7 @@ export default function Info({ label, children, sourceId }: { label: string; chi
     const r = ref.current?.getBoundingClientRect()
     if (!r) return
     const left = Math.max(8, Math.min(window.innerWidth - W - 8, r.left + r.width / 2 - W / 2))
-    const up = r.bottom > window.innerHeight - 220
+    const up = placement === 'up' ? r.top > 140 : r.bottom > window.innerHeight - 220
     setPos({ left, top: up ? r.top - 6 : r.bottom + 6, up })
   }
   const close = () => { setPos(null); setPinned(false) }
