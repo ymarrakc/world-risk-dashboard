@@ -19,6 +19,7 @@ import {
 import { relationView } from './relations'
 import { relationStripes, stripeLegend, stripeTooltip } from './relstripes'
 import { buildStripes, countryLocator, primaryStripeColor } from './stripesGeo'
+import { tradeColor, tradePhraseFor } from './trade'
 import { overlayPaths, type OverlayPath } from './hatch'
 import { focusColor } from './focusMode'
 import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers, statusLabel } from './alliance'
@@ -152,11 +153,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const target = useMemo(() => {
     const m = new Map<string, string>()
     if (relationsOn && stripes && stripeGeo) {
+      // Stage 3.2: fill = share of the focused country's goods trade (IMF IMTS; no data = grey), stripes on top;
+      // small countries get a solid tint of their stripe color instead
+      const shares = (selected && ds.trade?.countries[selected]?.shares) || null
       for (const c of countries) {
         const s = stripes.get(c.iso3)
-        // small countries get a solid tint of their stripe color; the others a neutral fill under the stripes
-        m.set(c.iso3, c.iso3 === selected ? RELATION_SELF : !s ? RELATION_NONE
-          : stripeGeo.tiny.has(c.iso3) ? mix(RELATION_NONE, primaryStripeColor(s), 0.75) : RELATION_RELATED)
+        const fill = shares ? tradeColor(shares[c.iso3]) : (s ? RELATION_RELATED : RELATION_NONE)
+        m.set(c.iso3, c.iso3 === selected ? RELATION_SELF : s && stripeGeo.tiny.has(c.iso3) ? mix(fill, primaryStripeColor(s), 0.75) : fill)
       }
       return m
     }
@@ -166,7 +169,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m
-  }, [countries, measure, scored, bins, relationsOn, stripes, stripeGeo, selected])
+  }, [countries, measure, scored, bins, relationsOn, stripes, stripeGeo, selected, ds.trade])
 
   const [shown, setShown] = useState<Map<string, string>>(target)
   const shownRef = useRef(shown)
@@ -216,8 +219,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (relationsOn && stripes && selected) {
       if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(c.name)}</b> <span class="tip-muted">· selected country</span></div>`
       const s = stripes.get(iso3)
-      const line = s ? escapeHtml(stripeTooltip(c.name, s)).replace(escapeHtml(c.name), `<b>${escapeHtml(c.name)}</b>`)
-        : `<b>${escapeHtml(c.name)}</b> <span class="tip-muted">· no tie recorded in the tracked datasets</span>`
+      const tr = tradePhraseFor(selected, nameOf(selected), iso3, ds.trade)
+      const line = s || tr ? escapeHtml(stripeTooltip(c.name, s, tr)).replace(escapeHtml(c.name), `<b>${escapeHtml(c.name)}</b>`)
+        : `<b>${escapeHtml(c.name)}</b> <span class="tip-muted">· no tie or trade recorded in the tracked datasets</span>`
       return `<div class="tip">${line}</div>`
     }
     const v = measure.value(c, scored)
@@ -231,7 +235,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, stripes, selected])
+  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -479,7 +483,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
   const legendCard = relationsOn && relView && stripes && selectedCountry ? (
     <RelationsLegend country={selectedCountry} legend={stripeLegend(selectedCountry.iso3, stripes, ds.alliances?.blocs ?? [])}
-      unRegimes={relView.unRegimes.length} relations={ds.relations!}>{allianceRow}{modeRow}{disputedRow}</RelationsLegend>
+      unRegimes={relView.unRegimes.length} relations={ds.relations!} trade={ds.trade ?? null}>{allianceRow}{modeRow}{disputedRow}</RelationsLegend>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
     <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}</RegionCard>
   ) : (
@@ -557,7 +561,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {selectedCountryountry && !territory && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} nameOf={nameOf} ready={!transitioning}
+          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 

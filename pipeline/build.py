@@ -48,6 +48,7 @@ from pipeline.http import fetch_json as _fetch_json
 from pipeline.transform.conflict import conflict_records, yearly_fatalities
 from pipeline.transform.indicators import latest_records, volatility_records
 from pipeline.fetch.hdr import LICENSE as HDR_LICENSE, fetch_hdi
+from pipeline.fetch.imts import fetch_trade_partners, shipped as trade_snapshot
 from pipeline.transform.score import compute
 
 _M49: Dict[int, str] = {}
@@ -314,6 +315,8 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     facts = fetch_facts(universe)
     migration = fetch_migration(universe)
     exports = load_exports()
+    print("Trade partners (IMF IMTS) ...")
+    trade = trade_snapshot(fetch_trade_partners(universe))
     print("Energy mix (OWID) and power plants (WRI GPPD) ...")
     energy = energy_mix(universe)
     from pipeline.fetch.naturalearth import NE_50M
@@ -361,6 +364,8 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
              "as_of": today.isoformat(), "license": "Public domain", "role": "map"},
             {"indicator": "main exports", "source": EXPORTS_SOURCE, "source_url": EXPORTS_PAGE,
              "as_of": today.isoformat(), "license": "UN Comtrade terms of use (free public data, attribution)", "role": "context"},
+            {"indicator": "trade partners", "source": trade["source"], "source_url": trade["source_url"], "api_url": trade["api_url"],
+             "as_of": trade["as_of"], "license": trade["license"], "role": "context"},
             {"indicator": "treaties", "source": "Treaty texts (see data/curated/treaties.json)",
              "source_url": "https://avalon.law.yale.edu/subject_menus/20th.asp", "as_of": "2026-12-08",
              "license": "Public-domain treaty texts", "role": "context"},
@@ -402,6 +407,7 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     write_json(output_dir / "relations.json", conflict["relations_file"])
     write_json(output_dir / "conflict_events.json", conflict["conflict_file"])
     write_json(output_dir / "disputed.json", fetch_disputed())
+    write_json(output_dir / "trade_partners.json", trade)
     treaties = json.loads((config.CURATED_DIR / "treaties.json").read_text(encoding="utf-8"))
     write_json(output_dir / "treaties.json", {"treaties": treaties["treaties"], "not_added": treaties["not_added"]})
     write_json(output_dir / "alliances.json", {"generated_at": conflict["alliances"]["generated_at"],

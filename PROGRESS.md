@@ -33,6 +33,9 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 2.4 Re-run validation; new unit tests
 - [x] 2.5 Docs refresh
 - [ ] Checkpoint 2
-- [ ] 3.1–3.4 Trade partners (IMF IMTS → BACI → WITS)
+- [x] 3.1 IMF IMTS partners (2025, 190 UN members; mirror flagged) — BACI cross-check: pending download
+- [x] 3.2 Relations fill by trade share (teal ramp) + legend row + tooltip
+- [x] 3.3 Geopolitics tab: Top 5 trading partners; Allies and treaty partners (rows fly the globe)
+- [x] 3.4 Tests (shares 0–100, provenance, valid ISO3, list = map) + Sources page + DATA_SOURCES
 - [ ] Checkpoint 3
 - [ ] 4.1–4.7 Compare mode

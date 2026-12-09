@@ -48,6 +48,7 @@ export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'allianc
     row('alliances', 'Bloc memberships', 'alliances', 'Official member lists (EU, NATO, AU, G7, GCC, SCO, CSTO, EAEU), G20 Research Group, and Wikipedia membership tables cross-checked with Wikidata P463 (BRICS, ASEAN, Arab League, OPEC), retrieved 2026-12-08; context only'),
     row('treaties', 'Treaty partners (defence treaties)', 'treaties', 'Only treaties whose text was read from a primary source; see data/curated/treaties.json'),
     row('exports', 'Main exports (HS chapters)', 'main exports', 'Top 5 HS chapters, % of goods exports; UN Comtrade'),
+    row('trade_partners', 'Top trading partners (goods)', 'trade partners', 'IMF IMTS (dataset IMF.STA:IMTS), latest year 2025; country partners only; reporter figures first, partner mirror figures flagged; shares of the published World total. Relations-view fill and Geopolitics tab; context only. Hub re-exports (Netherlands, Singapore, Hong Kong SAR, UAE) inflate some shares'),
     row('geometry', 'Country shapes', 'geometry', 'Natural Earth 110m; Morocco clipped at 27°40′N'),
     row('energy', 'Energy mix', 'energy mix', 'Primary energy and electricity shares by source; context only'),
     row('energy_sites', 'Energy sites (power plants)', 'energy sites', 'Top 300 plants per country by capacity; outliers outside the country not plotted'),

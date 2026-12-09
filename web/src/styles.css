@@ -403,3 +403,12 @@ details.more.persist summary .sum-preview { margin-left: 0.3em; overflow: hidden
 details.more.persist summary::before { flex: none; }
 details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; border-radius: 3px; }
 .prof-name .info-btn { margin-left: 2px; }
+/* Stage 3: trade legend and Geopolitics-tab lists */
+.trade-legend { flex-wrap: wrap; gap: 4px 8px; }
+.trade-ramp { display: inline-flex; align-items: center; gap: 1px; }
+.trade-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.trade-table th { text-align: left; color: var(--text-2); font-weight: 500; padding: 2px 4px; }
+.trade-table td { padding: 3px 4px; border-top: 1px solid rgba(255,255,255,0.05); font-variant-numeric: tabular-nums; }
+.trade-table .badge { margin-left: 4px; }
+.row-link { padding: 0; font-size: inherit; text-align: left; }
+.ally-chips { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 12px; }

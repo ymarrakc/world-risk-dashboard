@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { RELATION_NONE, RELATION_RELATED, RELATION_SELF } from '../colors'
 import type { RelationView } from '../relations'
 import type { StripeLegendRow } from '../relstripes'
-import type { Country, RelationsFile } from '../types'
+import type { Country, RelationsFile, TradePartnersFile } from '../types'
+import { TRADE_NONE, TRADE_RAMP, tradeBinLabels } from '../trade'
 import { useSessionOpen } from '../ui'
 import Info from './Info'
 
@@ -12,6 +13,8 @@ interface Props {
   /** number of UN Security Council regimes concerning the country (no single country to stripe) */
   unRegimes: number
   relations: RelationsFile
+  /** Stage 3.2: trade-share fill (IMF IMTS) */
+  trade?: TradePartnersFile | null
   children?: ReactNode
 }
 
@@ -54,7 +57,7 @@ export function relationParties(view: RelationView, kind: string, dir: string, n
 
 /** Stage 1.4: dynamic legend for the focused Relations view: the hostile rows present plus the focused country's
  *  alliances, as striped swatches, at most five rows; collapsed by default. */
-export default function RelationsLegend({ country, legend, unRegimes, relations, children }: Props) {
+export default function RelationsLegend({ country, legend, unRegimes, relations, trade, children }: Props) {
   const [open, setOpen] = useSessionOpen('relations')
   const name = country.name
   const asOf = [...new Set(relations.relations.map((r) => r.as_of))].sort().pop()
@@ -71,9 +74,20 @@ export default function RelationsLegend({ country, legend, unRegimes, relations,
           <div key={r.key} className="legend-sub stripe-row"><i className="swatch striped" style={stripeSwatch(r.colors, r.dir)} /> {r.label}</div>
         )) : <div className="legend-note">No ties recorded for {name} in the tracked datasets.</div>}
         {legend.more > 0 && <div className="legend-note">+{legend.more} more (see the country tooltips)</div>}
+        {trade?.countries[country.iso3] && (
+          <div className="legend-sub trade-legend">
+            <span className="muted">Fill: share of {name}&apos;s goods trade ({trade.countries[country.iso3].year})</span>
+            <span className="trade-ramp">{TRADE_RAMP.map((c, i) => <i key={c} className="swatch" title={tradeBinLabels()[i]} style={{ background: c }} />)}
+              <span className="muted"> low → high</span> <i className="swatch" style={{ background: TRADE_NONE }} /> <span className="muted">no data</span></span>
+            <Info label="trade share" sourceId="trade_partners"><p>Fill = the partner&apos;s share of {name}&apos;s goods trade (exports + imports) in {trade.countries[country.iso3].year}, in seven
+              bins: {tradeBinLabels().join(', ')}. Shares are against the World total published by the IMF; partner sums need not equal 100%.</p>
+              <p>&quot;mirror&quot; values use the partner&apos;s figure where {name}&apos;s own is missing.</p>
+              <p className="muted">Source: {trade.source} ({trade.dataset}), {trade.license}, as of {trade.as_of}.</p></Info>
+          </div>
+        )}
         <div className="legend-specials">
           <span><i className="swatch" style={{ background: RELATION_SELF }} /> {name}</span>
-          <span><i className="swatch" style={{ background: RELATION_NONE }} /> none recorded</span>
+          {!trade?.countries[country.iso3] && <span><i className="swatch" style={{ background: RELATION_NONE }} /> none recorded</span>}
         </div>
         <div className="legend-note">&quot;/&quot; = sanctions, arms embargo or armed conflict · &quot;\&quot; = shared alliance or defence treaty (up to three alternating colors). Small countries show a solid tint.</div>
         {unRegimes > 0 && <div className="hint">UN Security Council sanctions concerning {name}: {unRegimes} regime{unRegimes > 1 ? 's' : ''} (not tied to one country).</div>}

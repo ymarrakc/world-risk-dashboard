@@ -1451,6 +1451,15 @@
    "role": "context"
   },
   {
+   "indicator": "trade partners",
+   "source": "IMF, International Trade in Goods by Partner Country (IMTS, formerly DOTS)",
+   "source_url": "https://data.imf.org/en/datasets/IMF.STA:IMTS",
+   "api_url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IMTS/+/*.XG_FOB_USD+MG_CIF_USD.*.A",
+   "as_of": "2026-12-09",
+   "license": "IMF copyright; free reuse with attribution (imf.org/external/terms.htm)",
+   "role": "context"
+  },
+  {
    "indicator": "treaties",
    "source": "Treaty texts (see data/curated/treaties.json)",
    "source_url": "https://avalon.law.yale.edu/subject_menus/20th.asp",

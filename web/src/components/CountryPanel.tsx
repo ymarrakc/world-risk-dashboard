@@ -9,8 +9,9 @@ import {
   type PeerGroup,
 } from '../stats'
 import type {
-  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile, TreatiesFile,
+  AlliancesFile, Country, IndicatorDef, Meta, Migration, MigrationLink, Relation, RelationsFile, TradePartnersFile, TreatiesFile,
 } from '../types'
+import { alliesOf, topPartners } from '../trade'
 import Info from './Info'
 import { CurrencyLine, ProfileBody, profilePreview } from './ProfileSections'
 import EnergySection from './EnergySection'
@@ -27,6 +28,10 @@ interface Props {
   relations: RelationsFile | null
   alliances: AlliancesFile | null
   treaties?: TreatiesFile | null
+  /** Stage 3.3: IMF IMTS trading partners */
+  trade?: TradePartnersFile | null
+  /** fly the globe to a country (rows in the Geopolitics tab) */
+  onSelectCountry?: (iso3: string) => void
   nameOf: (code: string) => string
   tab: Tab
   setTab: (t: Tab) => void
@@ -302,6 +307,65 @@ export function SolvencySection({ c, countries, defs }: { c: Country; countries:
   )
 }
 
+const fmtShare = (x: number | null) => (x == null ? '–' : `${x >= 10 ? x.toFixed(0) : x.toFixed(1)}%`)
+
+/** Stage 3.3: top 5 trading partners (IMF IMTS) and allies / treaty partners; rows fly the globe to the country. */
+export function TradeAndAllies({ c, p }: { c: Country; p: Pick<Props, 'trade' | 'alliances' | 'treaties' | 'nameOf' | 'onSelectCountry' | 'countries'> }) {
+  const un = new Set(p.countries.map((x) => x.iso3))
+  const name = (iso: string) => p.trade?.partner_names[iso] && !un.has(iso) ? p.trade.partner_names[iso] : p.nameOf(iso)
+  const go = (iso: string, label: string) => un.has(iso) && p.onSelectCountry
+    ? <button type="button" className="link-btn row-link" onClick={() => p.onSelectCountry!(iso)} title={`Fly to ${label}`}>{label}</button>
+    : <span title={un.has(iso) ? undefined : 'Not a UN member state: not on the scored map'}>{label}</span>
+  const top = topPartners(p.trade, c.iso3, 5)
+  const tc = p.trade?.countries[c.iso3]
+  const allies = alliesOf(c.iso3, p.alliances?.blocs ?? [], p.treaties?.treaties ?? [])
+  const nAllies = new Set(allies.blocs.flatMap((b) => b.members)).size
+  return (
+    <>
+      {p.trade && (
+        <Section title="Top 5 trading partners" summary={top.length ? top.map((r) => name(r.iso3)).slice(0, 3).join(', ') + (tc ? ` (${tc.year})` : '') : 'no data'}>
+          {top.length ? (
+            <table className="trade-table">
+              <thead><tr><th>Partner</th><th title="share of goods exports">Exports</th><th title="share of goods imports">Imports</th></tr></thead>
+              <tbody>
+                {top.map((r) => (
+                  <tr key={r.iso3}>
+                    <td>{go(r.iso3, name(r.iso3))}</td>
+                    <td>{fmtShare(r.exp_share)}{r.exp_rank ? <span className="muted"> #{r.exp_rank}</span> : null}{r.exp_basis === 'mirror' && <span className="badge info" title="The partner's reported figure (the reporter's own is missing)">mirror</span>}</td>
+                    <td>{fmtShare(r.imp_share)}{r.imp_rank ? <span className="muted"> #{r.imp_rank}</span> : null}{r.imp_basis === 'mirror' && <span className="badge info" title="The partner's reported figure (the reporter's own is missing)">mirror</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="muted">No partner data in IMTS for {c.name}.</p>}
+          {tc && <div className="hint">Share of {c.name}&apos;s goods exports / imports, {tc.year}; ranked by total goods trade.{' '}
+            <Info label="trading partners" sourceId="trade_partners"><p>{p.trade.note}</p>
+              <p>Partner figures add up to {tc.partner_sum_exp_pct}% of reported exports and {tc.partner_sum_imp_pct}% of imports for {c.name}.</p>
+              <SrcNote source={`${p.trade.source} (${p.trade.dataset}), ${p.trade.license}`} asOf={p.trade.as_of} /></Info></div>}
+        </Section>
+      )}
+      <Section title="Allies and treaty partners" summary={`${allies.blocs.map((b) => b.bloc.id).join(', ') || 'no shared bloc'}${allies.treaty.length ? ` · ${allies.treaty.length} treaty partner${allies.treaty.length > 1 ? 's' : ''}` : ''}`}>
+        {allies.treaty.length > 0 && (
+          <div className="prof-block">
+            <div className="prof-title">Defence treaty partners <Info label="treaties" sourceId="treaties"><p>Tracked treaties only: added where the text was read from a primary source.</p></Info></div>
+            {allies.treaty.map(({ partner, treaty }) => (
+              <div key={treaty.id + partner} className="line-row">{go(partner, name(partner))} <span className="muted">· {treaty.article}, signed {treaty.signed.slice(0, 4)}</span></div>
+            ))}
+          </div>
+        )}
+        {allies.blocs.map(({ bloc, members }) => (
+          <div key={bloc.id} className="prof-block">
+            <div className="prof-title">{bloc.name} <span className="muted">({members.length} other full members)</span></div>
+            <div className="ally-chips">{members.map((m) => <span key={m} className="ally-chip">{go(m, name(m))}</span>)}</div>
+          </div>
+        ))}
+        {!allies.blocs.length && !allies.treaty.length && <p className="muted">No shared full membership of a tracked bloc (G7 and G20 not counted) and no tracked treaty.</p>}
+        <div className="hint">Full members of the same bloc ({nAllies} countries); G7 and G20 not counted. Context only, never scored.</div>
+      </Section>
+    </>
+  )
+}
+
 /** Placeholder blocks with fixed heights, so the layout doesn't jump while the globe is moving. */
 function Skeleton({ rows = 4 }: { rows?: number }) {
   return <div className="skeleton" aria-hidden>{Array.from({ length: rows }, (_, i) => <div key={i} className="sk-line" />)}</div>
@@ -525,6 +589,7 @@ export default function CountryPanel(p: Props) {
             <>
               <div className="line-row muted">Facts as published by each source <Info label="relations" sourceId="relations"><p>Who imposed what, and when, as published by the cited source; never a judgment.
                 On the globe, zoom out (or press &quot;World view&quot;) to color every country by its relation to {c.name}.</p></Info></div>
+              <TradeAndAllies c={c} p={p} />
               {wars.length > 0 && (
                 <Section title="Interstate armed conflict" summary={wars.map((r) => p.nameOf(r.from === c.iso3 ? r.to : r.from)).join(', ')}>
                   <ul className="rel-list">

@@ -232,7 +232,20 @@ export interface DisputedFile {
   features: { type: 'Feature'; properties: { name: string; group: string; note: string; un_note?: string; source: string; source_url: string; as_of: string }; geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] } }[]
 }
 
+/** Stage 3: top trading partners (IMF IMTS). Shares in % of the reporter's goods exports / imports / total trade. */
+export interface TradePartner {
+  iso3: string; rank: number; trade_share: number | null
+  exp_share: number | null; imp_share: number | null; exp_rank: number | null; imp_rank: number | null
+  exp_basis: 'reported' | 'mirror' | null; imp_basis: 'reported' | 'mirror' | null; estimated: boolean
+}
+export interface TradePartnersFile {
+  source: string; source_url: string; api_url: string; license: string; as_of: string; dataset: string; note: string
+  partner_names: Record<string, string>
+  countries: Record<string, { year: number; partner_sum_exp_pct: number; partner_sum_imp_pct: number; top: TradePartner[]; shares: Record<string, number> }>
+}
+
 export interface Dataset {
+  trade?: TradePartnersFile | null
   disputed?: DisputedFile | null
   treaties?: TreatiesFile | null
   meta: Meta

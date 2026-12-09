@@ -93,10 +93,12 @@ export function relationStripes(selected: string, view: RelationView | null, blo
   return out
 }
 
-/** One-line tooltip: "Germany · EU, NATO · treaty partner" or "China · EU sanctions measures (4)". */
-export function stripeTooltip(name: string, s: StripeInfo | undefined): string {
-  if (!s) return name
+/** One-line tooltip: "Germany · EU, NATO · treaty partner" or "China · EU sanctions measures (4)"; `trade` (Stage 3)
+ *  goes right after the name: "China · 9.2% of France's imports (#2) · EU sanctions measures (4)". */
+export function stripeTooltip(name: string, s: StripeInfo | undefined, trade?: string | null): string {
   const parts = [name]
+  if (trade) parts.push(trade)
+  if (!s) return parts.join(' · ')
   if (s.shared.length) parts.push(s.shared.join(', '))
   if (s.treaty) parts.push('treaty partner')
   parts.push(...s.hostileText)
