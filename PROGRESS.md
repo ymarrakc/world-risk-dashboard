@@ -31,7 +31,7 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 2.2 External debt indicators (count when present; income-group bias check)
 - [x] 2.3 Geopolitical fallback: dependency needs 2 of 3, else pillar unavailable
 - [x] 2.4 Re-run validation; new unit tests
-- [ ] 2.5 Docs refresh
+- [x] 2.5 Docs refresh
 - [ ] Checkpoint 2
 - [ ] 3.1–3.4 Trade partners (IMF IMTS → BACI → WITS)
 - [ ] Checkpoint 3

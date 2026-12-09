@@ -37,8 +37,9 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         <li><strong>{meta.counts.countries} UN member states</strong> are scored. Polygons from Natural Earth; {meta.join_report.un_members_as_points ? (meta.join_report.un_members_as_points as string[]).length : 0} small states (e.g. Singapore, Malta, Pacific islands) are drawn as points so every member is clickable.</li>
         <li>Territories that aren't UN members (Kosovo, Taiwan, Palestine, Western Sahara, N. Cyprus, Somaliland, dependencies) are drawn dark grey and not scored. This follows one external convention, UN membership, and is not a judgment on any territory's status.</li>
         {ds.conflict && <li><strong>Conflict layer:</strong> UCDP georeferenced events from {ds.conflict.year}, aggregated to 1° cells, sized by fatalities.</li>}
-        {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, arms embargoes and WTO trade disputes, fetched from the EU Sanctions Map (EU and UN regimes), OFAC, the UK government and the WTO, each with its source link. Select a country and zoom out (or press World view): every other country is colored by its relation to it (interstate armed conflict per UCDP, sanctions, arms embargoes, WTO disputes), with a darker shade for measures imposed on the selected country.</li>}
-        {nBlocs > 0 && <li><strong>Blocs:</strong> {nBlocs} organizations; pick one to highlight its members.</li>}
+        {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, arms embargoes and WTO trade disputes, fetched from the EU Sanctions Map (EU and UN regimes), OFAC, the UK government and the WTO, each with its source link. Select a country and zoom out (or press World view): related countries get stripes. &quot;/&quot; marks hostile ties (orange = sanctions or arms embargo, red = interstate armed conflict per UCDP); &quot;\&quot; marks shared alliances (one color per bloc the selected country belongs to) or a defence treaty. WTO disputes are listed on the Geopolitics tab, never on the map.</li>}
+        {nBlocs > 0 && <li><strong>Blocs:</strong> {nBlocs} organizations; pick one in the Alliance menu (top bar) to highlight its members.</li>}
+        <li><strong>Disputed areas</strong> (Natural Earth) are always drawn with light-grey dotted hatching; UN-member borders are unchanged.</li>
       </ul>
 
       <h2>4. Validation</h2>
@@ -56,7 +57,7 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
       <ul>
         <li>All political, conflict and sanctions labels come from named external datasets, with source and date shown.</li>
         <li>Conflict parties are named as in UCDP. Sanctions are shown as facts (who, what, when, source), never as justified or unjustified.</li>
-        <li>Colors are a neutral single-hue scale with no party or national colors.</li>
+        <li>Colors carry no party or national colors: risk measures use one yellow → dark-red scale; relation stripes use a color-blind-checked palette.</li>
       </ul>
 
       <h2>6. Sources</h2>
@@ -80,8 +81,9 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         <li>Percentiles are relative: if every country gets worse, scores don't move.</li>
         <li>Latest years differ across countries; stale values are flagged but still used.</li>
         <li>Small and conflict-affected states have the most gaps, which is where risk is often highest.</li>
-        <li>Sanctions are counted by sender (UN, EU, US, UK), not by severity; US and UK arms embargoes are not captured.</li>
-        <li>BRICS, ASEAN, OPEC and the SCO are not shown: their official member lists could not be fetched, and Wikidata alone was wrong for them.</li>
+        <li>Sanctions are scored by severity points per sending authority (UN 2; EU, US, UK 1 each), not by the scope of each regime; US and UK arms embargoes are not captured.</li>
+        <li>BRICS, ASEAN, the Arab League and OPEC come from Wikipedia membership tables cross-checked with Wikidata (their official pages refused automated reading); OPEC+ and BRICS partner countries are not shown.</li>
+        <li>The Fiscal pillar does not capture reserve-currency status: the United States scores 99 on it.</li>
         <li>Trade disputes are shown for context but not scored: WTO case counts measure how litigious big trading economies are, not risk.</li>
       </ul>
     </main>

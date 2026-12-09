@@ -54,18 +54,18 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
 ## How the risk score works
 
 1. **Four pillars, each indicator in exactly one:**
-   - Economic: growth, inflation, unemployment, GDP per capita.
-   - Fiscal & external: debt, primary balance, interest / revenue, current account, reserves.
+   - Economic: growth, inflation, unemployment, UNDP's Human Development Index, GDP growth volatility (10-year standard deviation).
+   - Fiscal & external: debt, primary balance, interest / revenue, current account, reserves; plus three external-debt indicators that count when reported (low- and middle-income countries only).
    - Governance: the 6 WGI estimates.
    - Geopolitical exposure.
 2. **Indicators → percentiles (0–100), higher = riskier.** Inflation is scored as its distance from 2.5%.
 3. **Geopolitical exposure = ½ security + ½ dependency.**
    - **Security is the *highest* of:** own conflict deaths (log scale, 0 → 0), conflict in land neighbours (capped at 50), and sanction and arms-embargo severity. So a war can't be averaged away.
-   - **Dependency is the *average* of:** energy-import, food-import, export-concentration and top-partner percentiles.
+   - **Dependency is the *average* of:** energy-import, trade-openness and top-partner percentiles (2 of 3 needed). Without dependency data the pillar is unavailable.
 4. **Each pillar → a percentile among countries *before* weighting,** so a 25% slider really means 25%.
-5. **Overall = the weighted mean of the pillar percentiles** (equal 25% defaults). At least 3 of the 4 pillars are needed; otherwise the country is "insufficient data".
+5. **Overall = the weighted mean of the pillar percentiles** (equal 25% defaults). At least 3 of the 4 pillars and 80% coverage are needed; otherwise the country is "insufficient data" (17 of 193: grey on the map, values still shown).
 
-The score measures **vulnerability, not wealth**. Regime type, leaders, alliances, treaties, WTO disputes, external-debt "Solvency" figures and military spending are **context only**. Full reasoning: [METHODOLOGY.md](METHODOLOGY.md).
+The score measures **vulnerability, not wealth**. Regime type, leaders, alliances, treaties, WTO disputes and military spending are **context only**. Full reasoning: [METHODOLOGY.md](METHODOLOGY.md).
 
 ## Validation
 
@@ -147,13 +147,14 @@ The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md).
 ## Limitations
 
 - Scores are relative: a worldwide deterioration doesn't move them. Data vintages differ by country, and stale values are flagged.
-- The sanctions severity proxy counts senders (the UN double), not the scope of each regime. US and UK arms embargoes aren't captured.
+- Sanctions are scored by severity points per sending authority (UN 2; EU, US, UK 1), not by the scope of each regime. US and UK arms embargoes aren't captured.
+- The Fiscal pillar doesn't capture reserve-currency status (the US scores 99 on it).
 - Resource rents end in 2021. Military spending shows the latest year only (SIPRI fair use). Partner concentration covers 113 countries.
 - Leaders and languages are as Wikidata lists them on the build date.
 
 ## Roadmap (not done, and why)
 
-- **BRICS, ASEAN, Arab League, OPEC, OPEC+ in the bloc picker** (SCO, CSTO and EAEU were added from their official pages). Their official member pages refused automated reading (HTTP 403, DNS failure, CAPTCHA, a 307 loop, 402). They can be added through `data/curated/alliances_overrides.json` once an official list is checked by hand.
+- **OPEC+ and BRICS partner countries.** BRICS, ASEAN, the Arab League and OPEC are shipped from Wikipedia membership tables cross-checked with Wikidata (their official pages refused automated reading); OPEC+ has no Wikidata members to cross-check, and Wikipedia has no BRICS partner table.
 - **China–Russia, Russia–North Korea and China–North Korea treaties** (tried twice). The primary texts couldn't be fetched (kremlin.ru timeouts and 404s, an MFA redirect). They are listed as "not added" in `treaties.json`. (US–Japan was added in Stage 1.5 from the GRIPS / University of Tokyo treaty database.)
 - **Oil/gas fields and coal mines (Global Energy Monitor).** Downloads require registration; the Energy sites layer shows power plants from WRI GPPD only.
 - **USGS top minerals.** No verifiable country-level table; the app uses World Bank resource rents instead.

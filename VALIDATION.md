@@ -166,7 +166,7 @@ The brief's revert condition (high-income countries systematically lower) is not
 | Eswatini | 144 | 128 | -16 | Fiscal & external pillar -22 (64 → 42) |
 | Timor-Leste | 69 | 85 | +16 | Economic pillar +41 (11 → 52) |
 
-Common causes: small states whose Geopolitical pillar rested on a near-zero security score now lack the pillar (Barbados, Liberia, Vanuatu, Papua New Guinea, Sierra Leone); volatile growth (Cabo Verde, Kyrgyzstan) or a low HDI raise Economic; very low external debt lowers Fiscal (Algeria).
+Common causes: countries whose Geopolitical pillar rested on security alone now lack the pillar. That moves small states with near-zero security toward riskier ranks (Barbados, Liberia, Vanuatu, Sierra Leone) and conflict-affected states with high security toward safer ones (Haiti, Afghanistan, Burundi, Guinea). Volatile growth (Cabo Verde, Kyrgyzstan) or a low HDI raise Economic; very low external debt lowers Fiscal (Algeria).
 
 ## Declutter and transition fix (Step 1): browser evidence
 
@@ -282,8 +282,11 @@ These were found by the checks above, or by inspecting the output, while the pro
 - **Percentiles are relative.** If every country deteriorates, scores don't move, and the size of the gaps between countries is lost.
 - **Mixed vintages.** Latest years differ by country and source; 63 values are stale (flagged, still used). IMF values for 2025 may be staff estimates.
 - **The IMF fallback** (20 values) fills only *absent* World Bank values. It never replaces stale ones.
-- **Sanctions are counted by sender, not by severity**, and US and UK arms embargoes aren't captured. Sanctions start dates aren't available in machine-readable form and are left empty.
-- **Blocs:** BRICS, ASEAN, OPEC and the SCO are withheld because no official list could be fetched. They can be added through `data/curated/alliances_overrides.json`, with a source.
+- **Sanctions are scored by severity points per sending authority** (UN 2; EU, US, UK 1), not by the scope of each regime, and US and UK arms embargoes aren't captured. Sanctions start dates aren't available in machine-readable form and are left empty.
+- **Blocs:** 13 are shipped. BRICS, ASEAN, the Arab League and OPEC come from Wikipedia membership tables cross-checked with Wikidata (their official pages refused automated reading); OPEC+ and BRICS partner countries are not shown.
+- **Reserve-currency status** is not captured by the Fiscal pillar (the US scores 99 on it); see METHODOLOGY §12.
+- **The Stage 2.3 fallback rule cuts both ways.** Countries whose Geopolitical pillar rested on a high security score also lose it (Haiti, Afghanistan, Burundi, Guinea) and move toward safer ranks, just as small states with a near-zero security score move toward riskier ones.
+- **Crimea on the base map.** The Natural Earth 110m country shapes draw Crimea inside Russia (de facto line); the disputed-area overlay marks it, but the underlying polygon was not changed in this pass.
 - **Leaders** are whatever Wikidata says on the build date. They may lag events and are labelled as such.
 - **UCDP conventions are followed** (e.g. events in the Palestinian territories are coded under Israel), and fatality counts are UCDP's "best" estimates.
 - **The source-fidelity check** covers 5 countries × 9 API indicators. Derived conflict indicators are checked for internal consistency instead (sums and counts against the shipped relations and events).

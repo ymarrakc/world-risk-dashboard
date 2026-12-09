@@ -18,26 +18,31 @@ export function ScoreExplainer({ meta }: { meta: Meta }) {
         </li>
         <li>
           <strong>Point everything the same way: higher = riskier.</strong> &quot;Higher is better&quot; indicators
-          (growth, reserves, balances, WGI) are flipped. Inflation is scored as its distance from{' '}
+          (growth, reserves, balances, WGI, the Human Development Index) are flipped. Inflation is scored as its distance from{' '}
           {meta.inflation_target}%, because deflation is a risk too.
         </li>
         <li>
           <strong>Percentile ranks, 0–100</strong> for each indicator: <code>(rank − 1) / (n − 1) × 100</code>. Ranks
           use only order, so one hyperinflation outlier can&apos;t squash everyone else. A pillar needs at least half of
-          its indicators; missing ones are skipped, never counted as zero.
+          its core indicators; missing ones are skipped, never counted as zero. Economic = inflation, growth,
+          unemployment, UNDP&apos;s Human Development Index and GDP growth volatility (10-year standard deviation).
+          Fiscal also counts three external-debt indicators when a country reports them (low- and middle-income only),
+          but never requires them.
         </li>
         <li>
           <strong>Geopolitical exposure = ½ security + ½ dependency.</strong> Security is the <em>highest</em> of:
           own conflict deaths (log scale, 0 deaths = 0), conflict in land neighbours (capped at {meta.spillover_cap ?? 50}),
           sanctions and arms-embargo severity. Highest, so a war can&apos;t be averaged away by a clean sanctions record.
           Dependency is the <em>average</em> of trade-openness, top-partner and energy-import percentiles: several
-          moderate dependencies add up. No dependency data → security alone.
+          moderate dependencies add up. No dependency data → the pillar is unavailable (security alone made small
+          states with missing trade data look safe).
         </li>
         <li>
           <strong>Each pillar becomes a percentile among countries, then the weighted mean.</strong> Averaging pulls a
           pillar toward the middle, more so with more indicators; turning pillars into percentiles first makes a 25%
           slider really mean 25%. Defaults: {meta.pillars.map((p) => `${L[p] ?? p} ${Math.round(w[p] * 100)}%`).join(', ')}.
-          A country needs at least {meta.min_pillars ?? 3} of the 4 pillars, otherwise &quot;insufficient data&quot;.
+          A country needs at least {meta.min_pillars ?? 3} of the 4 pillars and {Math.round((meta.coverage_threshold ?? 0.8) * 100)}% coverage,
+          otherwise &quot;insufficient data&quot; ({meta.counts.insufficient} of {meta.counts.countries} countries: shown grey, values kept, not ranked).
         </li>
       </ol>
       <p>
