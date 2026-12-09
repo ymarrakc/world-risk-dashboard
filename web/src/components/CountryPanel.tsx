@@ -36,6 +36,8 @@ interface Props {
   tab: Tab
   setTab: (t: Tab) => void
   onClose: () => void
+  /** Stage 4.1: open #/compare/THIS/OTHER */
+  onCompare?: (iso3: string) => void
   /** false while the globe is moving: heavy content waits (skeleton shown) */
   ready?: boolean
 }
@@ -194,7 +196,7 @@ function Accordion({ defs, country, countries, peer }: { defs: IndicatorDef[]; c
 export const GRID_FACTS = ['population', 'area_km2', 'pop_density', 'gdp_usd', 'gdp_per_capita', 'gov_debt',
   'life_expectancy', 'unemployment', 'urban_population']
 /** short labels for scored indicators shown in the grid */
-const GRID_SHORT: Record<string, string> = { gov_debt: 'Gov. debt, % GDP' }
+export const GRID_SHORT: Record<string, string> = { gov_debt: 'Gov. debt, % GDP' }
 
 function listText(xs: string[], max = 3): string {
   return xs.length <= max ? xs.join(', ') : `${xs.slice(0, max).join(', ')} +${xs.length - max} more`
@@ -366,6 +368,28 @@ export function TradeAndAllies({ c, p }: { c: Country; p: Pick<Props, 'trade' | 
   )
 }
 
+/** Stage 4.1: "Compare to…" search; the same country can't be chosen twice. */
+export function CompareTo({ self, countries, onPick }: { self: Country; countries: Country[]; onPick: (iso3: string) => void }) {
+  const [q, setQ] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const s = q.trim().toLowerCase()
+    if (!s) return
+    const hit = countries.find((x) => x.name.toLowerCase() === s || x.iso3.toLowerCase() === s)
+      ?? countries.find((x) => x.name.toLowerCase().startsWith(s)) ?? countries.find((x) => x.name.toLowerCase().includes(s))
+    if (!hit) { setErr('No such country'); return }
+    if (hit.iso3 === self.iso3) { setErr('Pick a different country'); return }
+    setErr(null); setQ(''); onPick(hit.iso3)
+  }
+  return (
+    <form className="compare-to" onSubmit={submit}>
+      <input list="country-list" value={q} onChange={(e) => { setQ(e.target.value); setErr(null) }} placeholder="Compare to…" aria-label={`Compare ${self.name} to another country`} />
+      {err && <span className="compare-err" role="alert">{err}</span>}
+    </form>
+  )
+}
+
 /** Placeholder blocks with fixed heights, so the layout doesn't jump while the globe is moving. */
 function Skeleton({ rows = 4 }: { rows?: number }) {
   return <div className="skeleton" aria-hidden>{Array.from({ length: rows }, (_, i) => <div key={i} className="sk-line" />)}</div>
@@ -451,7 +475,10 @@ export default function CountryPanel(p: Props) {
             {c.regime && <> · <span title={`Regimes of the World, ${c.regime.source}`}>{c.regime.regime}</span> <span className="muted">(V-Dem {c.regime.year})</span></>}
           </div>
         </div>
-        <button className="icon-btn" onClick={p.onClose} aria-label="Close panel">×</button>
+        <div className="panel-actions">
+          {p.onCompare && <CompareTo self={c} countries={p.countries} onPick={p.onCompare} />}
+          <button className="icon-btn" onClick={p.onClose} aria-label="Close panel">×</button>
+        </div>
       </header>
       <nav className="tabs" role="tablist">
         {tabs.map((t) => (

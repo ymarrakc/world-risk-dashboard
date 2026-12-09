@@ -39,6 +39,7 @@ export default function HowItWorks({ ds, onBack }: { ds: Dataset; onBack: () => 
         {ds.conflict && <li><strong>Conflict layer:</strong> UCDP georeferenced events from {ds.conflict.year}, aggregated to 1° cells, sized by fatalities.</li>}
         {nRelations > 0 && <li><strong>Relations:</strong> {nRelations} sanctions regimes, arms embargoes and WTO trade disputes, fetched from the EU Sanctions Map (EU and UN regimes), OFAC, the UK government and the WTO, each with its source link. Select a country and zoom out (or press World view): related countries get stripes. &quot;/&quot; marks hostile ties (orange = sanctions or arms embargo, red = interstate armed conflict per UCDP); &quot;\&quot; marks shared alliances (one color per bloc the selected country belongs to) or a defence treaty. WTO disputes are listed on the Geopolitics tab, never on the map.</li>}
         {nBlocs > 0 && <li><strong>Blocs:</strong> {nBlocs} organizations; pick one in the Alliance menu (top bar) to highlight its members.</li>}
+        <li><strong>Compare mode:</strong> &quot;Compare to…&quot; in a country&apos;s panel opens <code>#/compare/AAA/BBB</code>: two true-scale maps (equal-area projection, one shared km-per-pixel), the scores, the nine key numbers and the ties between the two countries.</li>
         <li><strong>Disputed areas</strong> (Natural Earth) are always drawn with light-grey dotted hatching; UN-member borders are unchanged.</li>
       </ul>
 

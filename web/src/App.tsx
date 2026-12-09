@@ -6,6 +6,8 @@ import RelationsLegend from './components/RelationsLegend'
 import RegionCard, { RegionToggle, type RegionMode } from './components/RegionCard'
 import HowItWorks from './components/HowItWorks'
 import SourcesPage from './components/SourcesPage'
+import ComparePage from './components/ComparePage'
+import { compareHash, parseCompareHash, validPair } from './compare'
 import LayersMenu, { AllianceSelect } from './components/LayersMenu'
 import TerritoryCard from './components/TerritoryCard'
 import Info from './components/Info'
@@ -33,19 +35,20 @@ import type { Admin1File, Dataset, PillarId, RegionFeature, Weights } from './ty
 const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
 const TWEEN_MS = 650
 
-type View = 'map' | 'how' | 'sources'
+type View = 'map' | 'how' | 'sources' | 'compare'
 function readView(): View {
   const h = window.location.hash
-  return h.startsWith('#/how') ? 'how' : h.startsWith('#/sources') ? 'sources' : 'map'
+  return h.startsWith('#/how') ? 'how' : h.startsWith('#/sources') ? 'sources' : h.startsWith('#/compare') ? 'compare' : 'map'
 }
-function useHashView(): [View, (v: View) => void] {
+function useHashView(): [View, (v: View) => void, string] {
   const [view, setView] = useState<View>(readView)
+  const [hash, setHash] = useState(() => window.location.hash) // compare pairs change without changing the view
   useEffect(() => {
-    const on = () => setView(readView())
+    const on = () => { setView(readView()); setHash(window.location.hash) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return [view, (v) => { window.location.hash = v === 'how' ? '#/how' : v === 'sources' ? '#/sources' : '#/' }]
+  return [view, (v) => { window.location.hash = v === 'how' ? '#/how' : v === 'sources' ? '#/sources' : '#/' }, hash]
 }
 
 export default function App() {
@@ -60,7 +63,7 @@ export default function App() {
 
 function Dashboard({ ds }: { ds: Dataset }) {
   const { meta, countries } = ds
-  const [view, setView] = useHashView()
+  const [view, setView, hash] = useHashView()
   const measures = useMemo(() => buildMeasures(meta), [meta])
   const params = useMemo(() => new URLSearchParams(window.location.search), [])
   const [measureId, setMeasureId] = useState(() => params.get('measure') ?? 'overall')
@@ -438,6 +441,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   if (view === 'how') return <HowItWorks ds={ds} onBack={() => setView('map')} />
   if (view === 'sources') return <SourcesPage ds={ds} onBack={() => setView('map')} />
+  if (view === 'compare') {
+    const pair = parseCompareHash(hash)
+    if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
+      return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
+        <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
+    }
+    return <ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
+      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} />
+  }
 
   const groups = [...new Set(measures.map((m) => m.group))]
   const selectedCountry = selected ? byIso.get(selected) ?? null : null
@@ -562,7 +574,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {selectedCountryountry && !territory && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
-          tab={tab} setTab={setTab} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
+          tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 
       <footer className="footer">

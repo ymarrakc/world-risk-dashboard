@@ -32,6 +32,7 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
   - Everything else sits in collapsed sections: more facts, economic profile (main exports, sectors, natural resources, military spending), migration.
   - The Economy, Governance and Exposure tabs use an accordion: one indicator open at a time, with its scale label, position bar, rank, 20-year chart, regional median and cited benchmarks.
   - Explanations live in ⓘ tooltips, which link to the Sources page.
+- **Compare mode** (`#/compare/AAA/BBB`, shareable): a "Compare to…" search in the panel header opens two columns with true-scale maps (equal-area projection centred on each country, one shared km-per-pixel, admin-1 regions, capital and three largest cities, a scale bar, "Japan is about 2.3× the size of Tunisia"), aligned rows (overall score and rank, mirrored pillar bars, the nine key numbers with the better side marked, currency, top exports, top energy sources) and a "Between them" strip (sanctions each way, shared blocs, treaties, trade). The pillar sliders stay live, with "▲/▼ vs default" changes; ⇄ swaps the pair.
 - **Analysis tools:**
   - Four weight sliders with "Solo" buttons, which re-score and re-rank live.
   - A sortable, searchable ranking table (Rank 1 = lowest risk, with a flip toggle).

@@ -32,10 +32,16 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 2.3 Geopolitical fallback: dependency needs 2 of 3, else pillar unavailable
 - [x] 2.4 Re-run validation; new unit tests
 - [x] 2.5 Docs refresh
-- [ ] Checkpoint 2
+- [x] Checkpoint 2 (Ukraine, Spain, Canada, US, Samoa/Barbados spot-checked; live Color by checked after deploy)
 - [x] 3.1 IMF IMTS partners (2025, 190 UN members; mirror flagged) — BACI cross-check: pending download
 - [x] 3.2 Relations fill by trade share (teal ramp) + legend row + tooltip
 - [x] 3.3 Geopolitics tab: Top 5 trading partners; Allies and treaty partners (rows fly the globe)
 - [x] 3.4 Tests (shares 0–100, provenance, valid ISO3, list = map) + Sources page + DATA_SOURCES
 - [ ] Checkpoint 3
-- [ ] 4.1–4.7 Compare mode
+- [x] 4.1 Entry ("Compare to…" in the panel header), #/compare/AAA/BBB, ⇄ swap, Back to globe, same country rejected
+- [x] 4.2 Plain page, compact weights bar (shared state), Reset, default/custom label
+- [x] 4.3 Two columns: true-scale equal-area maps (regions, capital + 3 cities, scale bar, area, size sentence, main landmass + note, outline fallback, True scale / Fit to frame, >40× inset), aligned rows
+- [x] 4.4 Between them strip
+- [x] 4.5 (optional) "▲/▼ vs default" deltas — done; tiny flat world map — skipped
+- [x] 4.6 Tests (swap, direct URL, same-country rejected, missing data, scores = main view; 1024/1440 checked headless)
+- [x] 4.7 Map tests (shared scale, Japan/Tunisia ratio 2.37 vs 2.31, regions vs outline, no overflow, toggle; 61 fps)
