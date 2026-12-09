@@ -1,0 +1,4319 @@
+{
+ "source": "CEPII BACI V202601 (HS22), licence Etalab 2.0",
+ "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+ "file": "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS22_V202601.zip",
+ "year": 2024,
+ "compared": 190,
+ "same_set": 93,
+ "same_order": 72,
+ "overlap_2_or_more": 168,
+ "disagreements": {
+  "AFG": {
+   "imf": [
+    "IRN",
+    "IND",
+    "KAZ"
+   ],
+   "baci": [
+    "PAK",
+    "CHN",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "AGO": {
+   "imf": [
+    "CHN",
+    "IND",
+    "ESP"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ALB": {
+   "imf": [
+    "ITA",
+    "CHN",
+    "TUR"
+   ],
+   "baci": [
+    "ITA",
+    "CHN",
+    "GRC"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BDI": {
+   "imf": [
+    "TZA",
+    "CHN",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "UGA",
+    "TZA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BFA": {
+   "imf": [
+    "CHE",
+    "ARE",
+    "CIV"
+   ],
+   "baci": [
+    "CHE",
+    "ARE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BHR": {
+   "imf": [
+    "SAU",
+    "ARE",
+    "USA"
+   ],
+   "baci": [
+    "SAU",
+    "ARE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BHS": {
+   "imf": [
+    "USA",
+    "ZWE",
+    "HND"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ZWE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BIH": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "SRB"
+   ],
+   "baci": [
+    "DEU",
+    "SRB",
+    "HRV"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BLR": {
+   "imf": [
+    "RUS",
+    "CHN",
+    "POL"
+   ],
+   "baci": [
+    "CHN",
+    "POL",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BLZ": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "GTM"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BRB": {
+   "imf": [
+    "USA",
+    "TTO",
+    "NLD"
+   ],
+   "baci": [
+    "USA",
+    "TTO",
+    "GBR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BTN": {
+   "imf": [
+    "IND",
+    "VNM",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "SGP",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BWA": {
+   "imf": [
+    "ZAF",
+    "NAM",
+    "ARE"
+   ],
+   "baci": [
+    "ZAF",
+    "IND",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CAF": {
+   "imf": [
+    "CMR",
+    "CHN",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "CMR",
+    "PAK"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CAN": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "GBR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CHN": {
+   "imf": [
+    "USA",
+    "KOR",
+    "HKG"
+   ],
+   "baci": [
+    "USA",
+    "HKG",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CMR": {
+   "imf": [
+    "CHN",
+    "NLD",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "NLD",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "COD": {
+   "imf": [
+    "CHN",
+    "ZAF",
+    "HKG"
+   ],
+   "baci": [
+    "CHN",
+    "ZMB",
+    "ZAF"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "COG": {
+   "imf": [
+    "CHN",
+    "NLD",
+    "NAM"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "COM": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "PAK"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CPV": {
+   "imf": [
+    "PRT",
+    "ESP",
+    "NLD"
+   ],
+   "baci": [
+    "PRT",
+    "ESP",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CUB": {
+   "imf": [
+    "CHN",
+    "ESP",
+    "MEX"
+   ],
+   "baci": [
+    "ESP",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CYP": {
+   "imf": [
+    "GRC",
+    "GBR",
+    "ITA"
+   ],
+   "baci": [
+    "GRC",
+    "TUR",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CZE": {
+   "imf": [
+    "DEU",
+    "POL",
+    "SVK"
+   ],
+   "baci": [
+    "DEU",
+    "POL",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DEU": {
+   "imf": [
+    "NLD",
+    "USA",
+    "POL"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DJI": {
+   "imf": [
+    "ETH",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "MAR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DMA": {
+   "imf": [
+    "USA",
+    "TTO",
+    "GUY"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "DOM": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ESP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ERI": {
+   "imf": [
+    "CHN",
+    "KOR",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "EST": {
+   "imf": [
+    "FIN",
+    "LVA",
+    "DEU"
+   ],
+   "baci": [
+    "FIN",
+    "DEU",
+    "LTU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ETH": {
+   "imf": [
+    "CHN",
+    "SAU",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "FIN": {
+   "imf": [
+    "SWE",
+    "DEU",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "SWE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "FRA": {
+   "imf": [
+    "DEU",
+    "BEL",
+    "ITA"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "ESP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "FSM": {
+   "imf": [
+    "THA",
+    "GUM",
+    "CHN"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GAB": {
+   "imf": [
+    "CHN",
+    "FRA",
+    "MYS"
+   ],
+   "baci": [
+    "CHN",
+    "IDN",
+    "BRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "GBR": {
+   "imf": [
+    "USA",
+    "DEU",
+    "NLD"
+   ],
+   "baci": [
+    "USA",
+    "DEU",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GEO": {
+   "imf": [
+    "TUR",
+    "RUS",
+    "USA"
+   ],
+   "baci": [
+    "TUR",
+    "USA",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GHA": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "CHE"
+   ],
+   "baci": [
+    "CHN",
+    "CHE",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GIN": {
+   "imf": [
+    "CHN",
+    "GHA",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "MYS"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GNB": {
+   "imf": [
+    "SGP",
+    "IND",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "PRT",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GRD": {
+   "imf": [
+    "USA",
+    "TTO",
+    "ITA"
+   ],
+   "baci": [
+    "USA",
+    "NLD",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "GUY": {
+   "imf": [
+    "USA",
+    "NLD",
+    "GBR"
+   ],
+   "baci": [
+    "USA",
+    "NLD",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "HTI": {
+   "imf": [
+    "USA",
+    "CUW",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "DOM",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "IDN": {
+   "imf": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "SGP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "IRN": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "TUR"
+   ],
+   "baci": [
+    "CHN",
+    "TUR",
+    "BRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ISR": {
+   "imf": [
+    "USA",
+    "PSE",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "JAM": {
+   "imf": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KHM": {
+   "imf": [
+    "CHN",
+    "USA",
+    "VNM"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KIR": {
+   "imf": [
+    "CHN",
+    "FJI",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "FJI"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KNA": {
+   "imf": [
+    "USA",
+    "TTO",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KWT": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "LAO": {
+   "imf": [
+    "THA",
+    "CHN",
+    "VNM"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "LBN": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "GRC"
+   ],
+   "baci": [
+    "CHN",
+    "GRC",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "LBR": {
+   "imf": [
+    "CIV",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "LCA": {
+   "imf": [
+    "RUS",
+    "USA",
+    "GUY"
+   ],
+   "baci": [
+    "USA",
+    "BRA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "MAR": {
+   "imf": [
+    "ESP",
+    "FRA",
+    "USA"
+   ],
+   "baci": [
+    "ESP",
+    "FRA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MDG": {
+   "imf": [
+    "CHN",
+    "FRA",
+    "OMN"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MHL": {
+   "imf": [
+    "CHN",
+    "SGP",
+    "KOR"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MKD": {
+   "imf": [
+    "DEU",
+    "GBR",
+    "GRC"
+   ],
+   "baci": [
+    "DEU",
+    "SRB",
+    "GRC"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MLT": {
+   "imf": [
+    "ITA",
+    "FRA",
+    "DEU"
+   ],
+   "baci": [
+    "CHN",
+    "ITA",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "MNE": {
+   "imf": [
+    "SRB",
+    "CHN",
+    "DEU"
+   ],
+   "baci": [
+    "SRB",
+    "ITA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MNG": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "JPN",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MRT": {
+   "imf": [
+    "CHN",
+    "CAN",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "ARE",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NER": {
+   "imf": [
+    "CHN",
+    "IND",
+    "MYS"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NIC": {
+   "imf": [
+    "USA",
+    "CHN",
+    "SLV"
+   ],
+   "baci": [
+    "USA",
+    "MEX",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NLD": {
+   "imf": [
+    "DEU",
+    "BEL",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "BEL",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NOR": {
+   "imf": [
+    "DEU",
+    "GBR",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "GBR",
+    "SWE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NPL": {
+   "imf": [
+    "IND",
+    "CHN",
+    "IDN"
+   ],
+   "baci": [
+    "IND",
+    "CHN",
+    "SGP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "OMN": {
+   "imf": [
+    "ARE",
+    "IND",
+    "SAU"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "PAN": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ECU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "PLW": {
+   "imf": [
+    "USA",
+    "ITA",
+    "SGP"
+   ],
+   "baci": [
+    "CHN",
+    "ITA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "POL": {
+   "imf": [
+    "DEU",
+    "NLD",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "CHN",
+    "CZE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "PRK": {
+   "imf": [
+    "CHN",
+    "TTO",
+    "GAB"
+   ],
+   "baci": [
+    "CHN",
+    "POL",
+    "AUT"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "RWA": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "COD"
+   ],
+   "baci": [
+    "CHN",
+    "KEN",
+    "UGA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "SDN": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "EGY"
+   ],
+   "baci": [
+    "CHN",
+    "SAU",
+    "EGY"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SEN": {
+   "imf": [
+    "CHN",
+    "MLI",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SLE": {
+   "imf": [
+    "CHN",
+    "IND",
+    "MKD"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SMR": {
+   "imf": [
+    "DEU",
+    "USA",
+    "ROU"
+   ],
+   "baci": [
+    "DEU",
+    "ROU",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SOM": {
+   "imf": [
+    "CHN",
+    "IND",
+    "OMN"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "SAU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SSD": {
+   "imf": [
+    "MYS",
+    "UGA",
+    "ITA"
+   ],
+   "baci": [
+    "UGA",
+    "CHN",
+    "KEN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "STP": {
+   "imf": [
+    "PRT",
+    "TGO",
+    "AGO"
+   ],
+   "baci": [
+    "PRT",
+    "CHN",
+    "AGO"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SUR": {
+   "imf": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "baci": [
+    "CHE",
+    "USA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SWZ": {
+   "imf": [
+    "ZAF",
+    "CHN",
+    "GUY"
+   ],
+   "baci": [
+    "ZAF",
+    "NGA",
+    "KEN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "SYC": {
+   "imf": [
+    "ARE",
+    "FRA",
+    "GBR"
+   ],
+   "baci": [
+    "ARE",
+    "FRA",
+    "CYP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SYR": {
+   "imf": [
+    "SAU",
+    "IRQ",
+    "LBN"
+   ],
+   "baci": [
+    "TUR",
+    "CHN",
+    "EGY"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 0
+  },
+  "TCD": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "DEU"
+   ],
+   "baci": [
+    "CHN",
+    "DEU",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TGO": {
+   "imf": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "NGA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TJK": {
+   "imf": [
+    "CHN",
+    "KAZ",
+    "RUS"
+   ],
+   "baci": [
+    "CHN",
+    "KAZ",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TLS": {
+   "imf": [
+    "IDN",
+    "CHN",
+    "TWN"
+   ],
+   "baci": [
+    "IDN",
+    "CHN",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TON": {
+   "imf": [
+    "SGP",
+    "NZL",
+    "USA"
+   ],
+   "baci": [
+    "FJI",
+    "NZL",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "TTO": {
+   "imf": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TUV": {
+   "imf": [
+    "SGP",
+    "AUS",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "FJI",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 0
+  },
+  "UZB": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "KAZ"
+   ],
+   "baci": [
+    "CHN",
+    "RUS",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "VCT": {
+   "imf": [
+    "USA",
+    "TTO",
+    "GBR"
+   ],
+   "baci": [
+    "USA",
+    "GBR",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "VUT": {
+   "imf": [
+    "AUS",
+    "CHN",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "MYS"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "YEM": {
+   "imf": [
+    "SAU",
+    "ARE",
+    "CHN"
+   ],
+   "baci": [
+    "CHN",
+    "SAU",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ZAF": {
+   "imf": [
+    "CHN",
+    "DEU",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  }
+ },
+ "countries": {
+  "AFG": {
+   "imf": [
+    "IRN",
+    "IND",
+    "KAZ"
+   ],
+   "baci": [
+    "PAK",
+    "CHN",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "AGO": {
+   "imf": [
+    "CHN",
+    "IND",
+    "ESP"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ALB": {
+   "imf": [
+    "ITA",
+    "CHN",
+    "TUR"
+   ],
+   "baci": [
+    "ITA",
+    "CHN",
+    "GRC"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ARE": {
+   "imf": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ARG": {
+   "imf": [
+    "BRA",
+    "CHN",
+    "USA"
+   ],
+   "baci": [
+    "BRA",
+    "CHN",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ARM": {
+   "imf": [
+    "RUS",
+    "ARE",
+    "CHN"
+   ],
+   "baci": [
+    "RUS",
+    "ARE",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ATG": {
+   "imf": [
+    "USA",
+    "POL",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "POL",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "AUS": {
+   "imf": [
+    "CHN",
+    "JPN",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "JPN",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "AUT": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "USA"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "AZE": {
+   "imf": [
+    "ITA",
+    "TUR",
+    "RUS"
+   ],
+   "baci": [
+    "ITA",
+    "TUR",
+    "RUS"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BDI": {
+   "imf": [
+    "TZA",
+    "CHN",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "UGA",
+    "TZA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BEL": {
+   "imf": [
+    "NLD",
+    "DEU",
+    "FRA"
+   ],
+   "baci": [
+    "NLD",
+    "DEU",
+    "FRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BEN": {
+   "imf": [
+    "IND",
+    "BGD",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "CHN",
+    "BGD"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "BFA": {
+   "imf": [
+    "CHE",
+    "ARE",
+    "CIV"
+   ],
+   "baci": [
+    "CHE",
+    "ARE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BGD": {
+   "imf": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BGR": {
+   "imf": [
+    "DEU",
+    "ROU",
+    "TUR"
+   ],
+   "baci": [
+    "DEU",
+    "ROU",
+    "TUR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BHR": {
+   "imf": [
+    "SAU",
+    "ARE",
+    "USA"
+   ],
+   "baci": [
+    "SAU",
+    "ARE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BHS": {
+   "imf": [
+    "USA",
+    "ZWE",
+    "HND"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ZWE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BIH": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "SRB"
+   ],
+   "baci": [
+    "DEU",
+    "SRB",
+    "HRV"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BLR": {
+   "imf": [
+    "RUS",
+    "CHN",
+    "POL"
+   ],
+   "baci": [
+    "CHN",
+    "POL",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BLZ": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "GTM"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BOL": {
+   "imf": [
+    "CHN",
+    "BRA",
+    "ARG"
+   ],
+   "baci": [
+    "CHN",
+    "BRA",
+    "ARG"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BRA": {
+   "imf": [
+    "CHN",
+    "USA",
+    "ARG"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "ARG"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "BRB": {
+   "imf": [
+    "USA",
+    "TTO",
+    "NLD"
+   ],
+   "baci": [
+    "USA",
+    "TTO",
+    "GBR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BRN": {
+   "imf": [
+    "MYS",
+    "AUS",
+    "CHN"
+   ],
+   "baci": [
+    "MYS",
+    "CHN",
+    "AUS"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "BTN": {
+   "imf": [
+    "IND",
+    "VNM",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "SGP",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "BWA": {
+   "imf": [
+    "ZAF",
+    "NAM",
+    "ARE"
+   ],
+   "baci": [
+    "ZAF",
+    "IND",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CAF": {
+   "imf": [
+    "CMR",
+    "CHN",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "CMR",
+    "PAK"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CAN": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "GBR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CHE": {
+   "imf": [
+    "DEU",
+    "USA",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "USA",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "CHL": {
+   "imf": [
+    "CHN",
+    "USA",
+    "BRA"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "BRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "CHN": {
+   "imf": [
+    "USA",
+    "KOR",
+    "HKG"
+   ],
+   "baci": [
+    "USA",
+    "HKG",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CIV": {
+   "imf": [
+    "CHN",
+    "NLD",
+    "CHE"
+   ],
+   "baci": [
+    "CHE",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "CMR": {
+   "imf": [
+    "CHN",
+    "NLD",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "NLD",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "COD": {
+   "imf": [
+    "CHN",
+    "ZAF",
+    "HKG"
+   ],
+   "baci": [
+    "CHN",
+    "ZMB",
+    "ZAF"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "COG": {
+   "imf": [
+    "CHN",
+    "NLD",
+    "NAM"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "COL": {
+   "imf": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "COM": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "PAK"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CPV": {
+   "imf": [
+    "PRT",
+    "ESP",
+    "NLD"
+   ],
+   "baci": [
+    "PRT",
+    "ESP",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CRI": {
+   "imf": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "CUB": {
+   "imf": [
+    "CHN",
+    "ESP",
+    "MEX"
+   ],
+   "baci": [
+    "ESP",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "CYP": {
+   "imf": [
+    "GRC",
+    "GBR",
+    "ITA"
+   ],
+   "baci": [
+    "GRC",
+    "TUR",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "CZE": {
+   "imf": [
+    "DEU",
+    "POL",
+    "SVK"
+   ],
+   "baci": [
+    "DEU",
+    "POL",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DEU": {
+   "imf": [
+    "NLD",
+    "USA",
+    "POL"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DJI": {
+   "imf": [
+    "ETH",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "MAR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DMA": {
+   "imf": [
+    "USA",
+    "TTO",
+    "GUY"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "DNK": {
+   "imf": [
+    "DEU",
+    "SWE",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "SWE",
+    "NLD"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "DOM": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ESP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "DZA": {
+   "imf": [
+    "ITA",
+    "CHN",
+    "FRA"
+   ],
+   "baci": [
+    "ITA",
+    "CHN",
+    "FRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ECU": {
+   "imf": [
+    "USA",
+    "CHN",
+    "PAN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "PAN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "EGY": {
+   "imf": [
+    "CHN",
+    "SAU",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "SAU",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ERI": {
+   "imf": [
+    "CHN",
+    "KOR",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ESP": {
+   "imf": [
+    "FRA",
+    "DEU",
+    "ITA"
+   ],
+   "baci": [
+    "FRA",
+    "DEU",
+    "ITA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "EST": {
+   "imf": [
+    "FIN",
+    "LVA",
+    "DEU"
+   ],
+   "baci": [
+    "FIN",
+    "DEU",
+    "LTU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ETH": {
+   "imf": [
+    "CHN",
+    "SAU",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "FIN": {
+   "imf": [
+    "SWE",
+    "DEU",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "SWE",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "FJI": {
+   "imf": [
+    "SGP",
+    "AUS",
+    "CHN"
+   ],
+   "baci": [
+    "SGP",
+    "AUS",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "FRA": {
+   "imf": [
+    "DEU",
+    "BEL",
+    "ITA"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "ESP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "FSM": {
+   "imf": [
+    "THA",
+    "GUM",
+    "CHN"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GAB": {
+   "imf": [
+    "CHN",
+    "FRA",
+    "MYS"
+   ],
+   "baci": [
+    "CHN",
+    "IDN",
+    "BRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "GBR": {
+   "imf": [
+    "USA",
+    "DEU",
+    "NLD"
+   ],
+   "baci": [
+    "USA",
+    "DEU",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GEO": {
+   "imf": [
+    "TUR",
+    "RUS",
+    "USA"
+   ],
+   "baci": [
+    "TUR",
+    "USA",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GHA": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "CHE"
+   ],
+   "baci": [
+    "CHN",
+    "CHE",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GIN": {
+   "imf": [
+    "CHN",
+    "GHA",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "MYS"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GMB": {
+   "imf": [
+    "SEN",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "SEN",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "GNB": {
+   "imf": [
+    "SGP",
+    "IND",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "PRT",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "GNQ": {
+   "imf": [
+    "CHN",
+    "ESP",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "ESP",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "GRC": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "GRD": {
+   "imf": [
+    "USA",
+    "TTO",
+    "ITA"
+   ],
+   "baci": [
+    "USA",
+    "NLD",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "GTM": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "GUY": {
+   "imf": [
+    "USA",
+    "NLD",
+    "GBR"
+   ],
+   "baci": [
+    "USA",
+    "NLD",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "HND": {
+   "imf": [
+    "USA",
+    "CHN",
+    "GTM"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "GTM"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "HRV": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "SVN"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "SVN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "HTI": {
+   "imf": [
+    "USA",
+    "CUW",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "DOM",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "HUN": {
+   "imf": [
+    "DEU",
+    "POL",
+    "SVK"
+   ],
+   "baci": [
+    "DEU",
+    "POL",
+    "SVK"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "IDN": {
+   "imf": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "SGP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "IND": {
+   "imf": [
+    "USA",
+    "CHN",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "ARE"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "IRL": {
+   "imf": [
+    "USA",
+    "GBR",
+    "DEU"
+   ],
+   "baci": [
+    "USA",
+    "GBR",
+    "DEU"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "IRN": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "TUR"
+   ],
+   "baci": [
+    "CHN",
+    "TUR",
+    "BRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "IRQ": {
+   "imf": [
+    "CHN",
+    "IND",
+    "TUR"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "TUR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ISL": {
+   "imf": [
+    "NLD",
+    "USA",
+    "NOR"
+   ],
+   "baci": [
+    "NLD",
+    "USA",
+    "NOR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ISR": {
+   "imf": [
+    "USA",
+    "PSE",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "DEU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ITA": {
+   "imf": [
+    "DEU",
+    "FRA",
+    "USA"
+   ],
+   "baci": [
+    "DEU",
+    "FRA",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "JAM": {
+   "imf": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "JOR": {
+   "imf": [
+    "SAU",
+    "CHN",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "SAU"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "JPN": {
+   "imf": [
+    "CHN",
+    "USA",
+    "KOR"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "KOR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "KAZ": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "ITA"
+   ],
+   "baci": [
+    "CHN",
+    "RUS",
+    "ITA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "KEN": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "ARE",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "KGZ": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "GBR"
+   ],
+   "baci": [
+    "CHN",
+    "RUS",
+    "GBR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "KHM": {
+   "imf": [
+    "CHN",
+    "USA",
+    "VNM"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KIR": {
+   "imf": [
+    "CHN",
+    "FJI",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "FJI"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KNA": {
+   "imf": [
+    "USA",
+    "TTO",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "KOR": {
+   "imf": [
+    "CHN",
+    "USA",
+    "VNM"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "VNM"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "KWT": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "LAO": {
+   "imf": [
+    "THA",
+    "CHN",
+    "VNM"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "LBN": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "GRC"
+   ],
+   "baci": [
+    "CHN",
+    "GRC",
+    "TUR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "LBR": {
+   "imf": [
+    "CIV",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "LBY": {
+   "imf": [
+    "ITA",
+    "DEU",
+    "CHN"
+   ],
+   "baci": [
+    "ITA",
+    "DEU",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "LCA": {
+   "imf": [
+    "RUS",
+    "USA",
+    "GUY"
+   ],
+   "baci": [
+    "USA",
+    "BRA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "LKA": {
+   "imf": [
+    "IND",
+    "CHN",
+    "USA"
+   ],
+   "baci": [
+    "IND",
+    "CHN",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "LSO": {
+   "imf": [
+    "ZAF",
+    "BEL",
+    "USA"
+   ],
+   "baci": [
+    "ZAF",
+    "USA",
+    "BEL"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "LTU": {
+   "imf": [
+    "POL",
+    "DEU",
+    "LVA"
+   ],
+   "baci": [
+    "POL",
+    "DEU",
+    "LVA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "LUX": {
+   "imf": [
+    "DEU",
+    "BEL",
+    "FRA"
+   ],
+   "baci": [
+    "DEU",
+    "BEL",
+    "FRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "LVA": {
+   "imf": [
+    "LTU",
+    "EST",
+    "DEU"
+   ],
+   "baci": [
+    "LTU",
+    "DEU",
+    "EST"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "MAR": {
+   "imf": [
+    "ESP",
+    "FRA",
+    "USA"
+   ],
+   "baci": [
+    "ESP",
+    "FRA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MDA": {
+   "imf": [
+    "ROU",
+    "UKR",
+    "CHN"
+   ],
+   "baci": [
+    "ROU",
+    "UKR",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MDG": {
+   "imf": [
+    "CHN",
+    "FRA",
+    "OMN"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MDV": {
+   "imf": [
+    "ARE",
+    "IND",
+    "CHN"
+   ],
+   "baci": [
+    "IND",
+    "CHN",
+    "ARE"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "MEX": {
+   "imf": [
+    "USA",
+    "CHN",
+    "CAN"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "CAN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MHL": {
+   "imf": [
+    "CHN",
+    "SGP",
+    "KOR"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "JPN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MKD": {
+   "imf": [
+    "DEU",
+    "GBR",
+    "GRC"
+   ],
+   "baci": [
+    "DEU",
+    "SRB",
+    "GRC"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MLI": {
+   "imf": [
+    "CIV",
+    "SEN",
+    "CHN"
+   ],
+   "baci": [
+    "CIV",
+    "SEN",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MLT": {
+   "imf": [
+    "ITA",
+    "FRA",
+    "DEU"
+   ],
+   "baci": [
+    "CHN",
+    "ITA",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "MMR": {
+   "imf": [
+    "CHN",
+    "THA",
+    "SGP"
+   ],
+   "baci": [
+    "CHN",
+    "THA",
+    "SGP"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MNE": {
+   "imf": [
+    "SRB",
+    "CHN",
+    "DEU"
+   ],
+   "baci": [
+    "SRB",
+    "ITA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MNG": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "JPN",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MOZ": {
+   "imf": [
+    "ZAF",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "ZAF",
+    "CHN",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MRT": {
+   "imf": [
+    "CHN",
+    "CAN",
+    "ARE"
+   ],
+   "baci": [
+    "CHN",
+    "ARE",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "MUS": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "ARE"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "MWI": {
+   "imf": [
+    "ZAF",
+    "CHN",
+    "TZA"
+   ],
+   "baci": [
+    "ZAF",
+    "CHN",
+    "TZA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "MYS": {
+   "imf": [
+    "CHN",
+    "SGP",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "SGP",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "NAM": {
+   "imf": [
+    "ZAF",
+    "CHN",
+    "BWA"
+   ],
+   "baci": [
+    "ZAF",
+    "CHN",
+    "BWA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "NER": {
+   "imf": [
+    "CHN",
+    "IND",
+    "MYS"
+   ],
+   "baci": [
+    "CHN",
+    "FRA",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NGA": {
+   "imf": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "NIC": {
+   "imf": [
+    "USA",
+    "CHN",
+    "SLV"
+   ],
+   "baci": [
+    "USA",
+    "MEX",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NLD": {
+   "imf": [
+    "DEU",
+    "BEL",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "BEL",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NOR": {
+   "imf": [
+    "DEU",
+    "GBR",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "GBR",
+    "SWE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NPL": {
+   "imf": [
+    "IND",
+    "CHN",
+    "IDN"
+   ],
+   "baci": [
+    "IND",
+    "CHN",
+    "SGP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "NRU": {
+   "imf": [
+    "THA",
+    "AUS",
+    "CHN"
+   ],
+   "baci": [
+    "THA",
+    "AUS",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "NZL": {
+   "imf": [
+    "CHN",
+    "AUS",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "AUS",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "OMN": {
+   "imf": [
+    "ARE",
+    "IND",
+    "SAU"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "KOR"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "PAK": {
+   "imf": [
+    "CHN",
+    "ARE",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "ARE"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "PAN": {
+   "imf": [
+    "USA",
+    "CHN",
+    "MEX"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "ECU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "PER": {
+   "imf": [
+    "CHN",
+    "USA",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "PHL": {
+   "imf": [
+    "CHN",
+    "JPN",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "PLW": {
+   "imf": [
+    "USA",
+    "ITA",
+    "SGP"
+   ],
+   "baci": [
+    "CHN",
+    "ITA",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "PNG": {
+   "imf": [
+    "AUS",
+    "CHN",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "AUS",
+    "JPN"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "POL": {
+   "imf": [
+    "DEU",
+    "NLD",
+    "CHN"
+   ],
+   "baci": [
+    "DEU",
+    "CHN",
+    "CZE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "PRK": {
+   "imf": [
+    "CHN",
+    "TTO",
+    "GAB"
+   ],
+   "baci": [
+    "CHN",
+    "POL",
+    "AUT"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "PRT": {
+   "imf": [
+    "ESP",
+    "DEU",
+    "FRA"
+   ],
+   "baci": [
+    "ESP",
+    "DEU",
+    "FRA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "PRY": {
+   "imf": [
+    "BRA",
+    "CHN",
+    "ARG"
+   ],
+   "baci": [
+    "BRA",
+    "CHN",
+    "ARG"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "QAT": {
+   "imf": [
+    "CHN",
+    "KOR",
+    "IND"
+   ],
+   "baci": [
+    "CHN",
+    "KOR",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ROU": {
+   "imf": [
+    "DEU",
+    "ITA",
+    "HUN"
+   ],
+   "baci": [
+    "DEU",
+    "ITA",
+    "HUN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "RUS": {
+   "imf": [
+    "CHN",
+    "IND",
+    "TUR"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "TUR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "RWA": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "COD"
+   ],
+   "baci": [
+    "CHN",
+    "KEN",
+    "UGA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "SAU": {
+   "imf": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SDN": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "EGY"
+   ],
+   "baci": [
+    "CHN",
+    "SAU",
+    "EGY"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SEN": {
+   "imf": [
+    "CHN",
+    "MLI",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SGP": {
+   "imf": [
+    "CHN",
+    "MYS",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "MYS",
+    "USA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SLB": {
+   "imf": [
+    "CHN",
+    "AUS",
+    "SGP"
+   ],
+   "baci": [
+    "CHN",
+    "AUS",
+    "SGP"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SLE": {
+   "imf": [
+    "CHN",
+    "IND",
+    "MKD"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SLV": {
+   "imf": [
+    "USA",
+    "GTM",
+    "CHN"
+   ],
+   "baci": [
+    "USA",
+    "GTM",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SMR": {
+   "imf": [
+    "DEU",
+    "USA",
+    "ROU"
+   ],
+   "baci": [
+    "DEU",
+    "ROU",
+    "ITA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SOM": {
+   "imf": [
+    "CHN",
+    "IND",
+    "OMN"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "SAU"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SRB": {
+   "imf": [
+    "DEU",
+    "CHN",
+    "ITA"
+   ],
+   "baci": [
+    "DEU",
+    "CHN",
+    "ITA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SSD": {
+   "imf": [
+    "MYS",
+    "UGA",
+    "ITA"
+   ],
+   "baci": [
+    "UGA",
+    "CHN",
+    "KEN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "STP": {
+   "imf": [
+    "PRT",
+    "TGO",
+    "AGO"
+   ],
+   "baci": [
+    "PRT",
+    "CHN",
+    "AGO"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SUR": {
+   "imf": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "baci": [
+    "CHE",
+    "USA",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SVK": {
+   "imf": [
+    "DEU",
+    "CZE",
+    "POL"
+   ],
+   "baci": [
+    "DEU",
+    "CZE",
+    "POL"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SVN": {
+   "imf": [
+    "CHE",
+    "DEU",
+    "ITA"
+   ],
+   "baci": [
+    "CHE",
+    "DEU",
+    "ITA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "SWE": {
+   "imf": [
+    "DEU",
+    "NOR",
+    "NLD"
+   ],
+   "baci": [
+    "DEU",
+    "NLD",
+    "NOR"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "SWZ": {
+   "imf": [
+    "ZAF",
+    "CHN",
+    "GUY"
+   ],
+   "baci": [
+    "ZAF",
+    "NGA",
+    "KEN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "SYC": {
+   "imf": [
+    "ARE",
+    "FRA",
+    "GBR"
+   ],
+   "baci": [
+    "ARE",
+    "FRA",
+    "CYP"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "SYR": {
+   "imf": [
+    "SAU",
+    "IRQ",
+    "LBN"
+   ],
+   "baci": [
+    "TUR",
+    "CHN",
+    "EGY"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 0
+  },
+  "TCD": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "DEU"
+   ],
+   "baci": [
+    "CHN",
+    "DEU",
+    "FRA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TGO": {
+   "imf": [
+    "CHN",
+    "IND",
+    "FRA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "NGA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "THA": {
+   "imf": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "TJK": {
+   "imf": [
+    "CHN",
+    "KAZ",
+    "RUS"
+   ],
+   "baci": [
+    "CHN",
+    "KAZ",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TKM": {
+   "imf": [
+    "CHN",
+    "UZB",
+    "TUR"
+   ],
+   "baci": [
+    "CHN",
+    "TUR",
+    "UZB"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "TLS": {
+   "imf": [
+    "IDN",
+    "CHN",
+    "TWN"
+   ],
+   "baci": [
+    "IDN",
+    "CHN",
+    "THA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TON": {
+   "imf": [
+    "SGP",
+    "NZL",
+    "USA"
+   ],
+   "baci": [
+    "FJI",
+    "NZL",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "TTO": {
+   "imf": [
+    "USA",
+    "CHN",
+    "BRA"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "NLD"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "TUN": {
+   "imf": [
+    "FRA",
+    "ITA",
+    "DEU"
+   ],
+   "baci": [
+    "FRA",
+    "ITA",
+    "DEU"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "TUR": {
+   "imf": [
+    "RUS",
+    "CHN",
+    "DEU"
+   ],
+   "baci": [
+    "DEU",
+    "CHN",
+    "RUS"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "TUV": {
+   "imf": [
+    "SGP",
+    "AUS",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "FJI",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 0
+  },
+  "TZA": {
+   "imf": [
+    "CHN",
+    "IND",
+    "ZAF"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "ZAF"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "UGA": {
+   "imf": [
+    "ARE",
+    "CHN",
+    "TZA"
+   ],
+   "baci": [
+    "ARE",
+    "CHN",
+    "TZA"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "UKR": {
+   "imf": [
+    "CHN",
+    "POL",
+    "DEU"
+   ],
+   "baci": [
+    "POL",
+    "CHN",
+    "DEU"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "URY": {
+   "imf": [
+    "BRA",
+    "CHN",
+    "ARG"
+   ],
+   "baci": [
+    "CHN",
+    "BRA",
+    "ARG"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "USA": {
+   "imf": [
+    "MEX",
+    "CAN",
+    "CHN"
+   ],
+   "baci": [
+    "MEX",
+    "CAN",
+    "CHN"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "UZB": {
+   "imf": [
+    "CHN",
+    "RUS",
+    "KAZ"
+   ],
+   "baci": [
+    "CHN",
+    "RUS",
+    "CHE"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "VCT": {
+   "imf": [
+    "USA",
+    "TTO",
+    "GBR"
+   ],
+   "baci": [
+    "USA",
+    "GBR",
+    "CHN"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "VEN": {
+   "imf": [
+    "USA",
+    "CHN",
+    "IND"
+   ],
+   "baci": [
+    "USA",
+    "CHN",
+    "IND"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "VNM": {
+   "imf": [
+    "CHN",
+    "USA",
+    "KOR"
+   ],
+   "baci": [
+    "CHN",
+    "USA",
+    "KOR"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "VUT": {
+   "imf": [
+    "AUS",
+    "CHN",
+    "NZL"
+   ],
+   "baci": [
+    "THA",
+    "CHN",
+    "MYS"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 1
+  },
+  "WSM": {
+   "imf": [
+    "NZL",
+    "SGP",
+    "CHN"
+   ],
+   "baci": [
+    "CHN",
+    "NZL",
+    "SGP"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  },
+  "YEM": {
+   "imf": [
+    "SAU",
+    "ARE",
+    "CHN"
+   ],
+   "baci": [
+    "CHN",
+    "SAU",
+    "IND"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ZAF": {
+   "imf": [
+    "CHN",
+    "DEU",
+    "USA"
+   ],
+   "baci": [
+    "CHN",
+    "IND",
+    "USA"
+   ],
+   "same_set": false,
+   "same_order": false,
+   "overlap": 2
+  },
+  "ZMB": {
+   "imf": [
+    "CHE",
+    "CHN",
+    "ZAF"
+   ],
+   "baci": [
+    "CHE",
+    "CHN",
+    "ZAF"
+   ],
+   "same_set": true,
+   "same_order": true,
+   "overlap": 3
+  },
+  "ZWE": {
+   "imf": [
+    "ZAF",
+    "ARE",
+    "CHN"
+   ],
+   "baci": [
+    "ZAF",
+    "CHN",
+    "ARE"
+   ],
+   "same_set": true,
+   "same_order": false,
+   "overlap": 3
+  }
+ }
+}

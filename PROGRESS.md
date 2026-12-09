@@ -33,11 +33,11 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 2.4 Re-run validation; new unit tests
 - [x] 2.5 Docs refresh
 - [x] Checkpoint 2 (Ukraine, Spain, Canada, US, Samoa/Barbados spot-checked; live Color by checked after deploy)
-- [x] 3.1 IMF IMTS partners (2025, 190 UN members; mirror flagged) — BACI cross-check: pending download
+- [x] 3.1 IMF IMTS partners (2025, 190 UN members; mirror flagged) — BACI cross-check done (93/190 same top-3 set, 168 share ≥ 2)
 - [x] 3.2 Relations fill by trade share (teal ramp) + legend row + tooltip
 - [x] 3.3 Geopolitics tab: Top 5 trading partners; Allies and treaty partners (rows fly the globe)
 - [x] 3.4 Tests (shares 0–100, provenance, valid ISO3, list = map) + Sources page + DATA_SOURCES
-- [ ] Checkpoint 3
+- [x] Checkpoint 3 (France–China, Germany–US, Samoa checked headless; 61 fps)
 - [x] 4.1 Entry ("Compare to…" in the panel header), #/compare/AAA/BBB, ⇄ swap, Back to globe, same country rejected
 - [x] 4.2 Plain page, compact weights bar (shared state), Reset, default/custom label
 - [x] 4.3 Two columns: true-scale equal-area maps (regions, capital + 3 cities, scale bar, area, size sentence, main landmass + note, outline fallback, True scale / Fit to frame, >40× inset), aligned rows
