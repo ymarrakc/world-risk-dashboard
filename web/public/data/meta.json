@@ -91,6 +91,39 @@
    "benchmarks": []
   },
   {
+   "id": "hdi",
+   "label": "Human Development Index (UNDP, 0–1)",
+   "unit": "index (0-1)",
+   "pillar": "economic",
+   "direction": "higher_better",
+   "source": "undp",
+   "code": "HDR26 hdi",
+   "fallback": null,
+   "help": {
+    "scale": "0 to 1 · higher = less risk",
+    "measures": "UNDP's Human Development Index: the geometric mean of a health index (life expectancy), an education index (expected and mean years of schooling) and a standard-of-living index (log GNI per capita, PPP). Published value, not recomputed.",
+    "why": "Health, education and income are the base an economy recovers from: low human development leaves less capacity to absorb shocks. The geometric mean means a weak dimension can't be fully offset by a strong one; the income term is logged because an extra dollar matters less at higher incomes.",
+    "note": "Higher HDI is lower risk, so the score uses the flipped percentile (100 − percentile)."
+   },
+   "benchmarks": []
+  },
+  {
+   "id": "gdp_volatility",
+   "label": "GDP growth volatility (std. dev. of real growth, 10 years)",
+   "unit": "pp",
+   "pillar": "economic",
+   "direction": "higher_worse",
+   "source": "derived_volatility",
+   "code": "std(NY.GDP.MKTP.KD.ZG)",
+   "fallback": null,
+   "help": {
+    "scale": "percentage points (std. dev.) · higher = more risk",
+    "measures": "The sample standard deviation of annual real GDP growth over the last 10 complete years (2020 included), from the same World Bank series as GDP growth. At least 8 of the 10 years must have a value; missing years are not filled in.",
+    "why": "An economy whose growth swings widely is harder to plan around and to borrow against: revenues, jobs and debt ratios swing with it. The standard deviation measures the typical size of a year's departure from the 10-year average; 2020 is kept because how hard an economy is hit by a shock is part of what this measures."
+   },
+   "benchmarks": []
+  },
+  {
    "id": "gov_debt",
    "label": "General government gross debt (% of GDP)",
    "unit": "% of GDP",
@@ -469,6 +502,60 @@
     "why": "Reliance on one buyer exposes a country to that partner's demand, policy or political leverage."
    },
    "benchmarks": []
+  },
+  {
+   "id": "external_debt_gni",
+   "label": "External debt stocks (% of GNI)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.DOD.DECT.GN.ZS",
+   "direction": "higher_worse",
+   "pillar": "fiscal",
+   "optional": true,
+   "fallback": null,
+   "help": {
+    "scale": "% of GNI · low- and middle-income countries only · context, not scored",
+    "measures": "Total external debt owed to non-residents, as a share of gross national income.",
+    "why": "Ranked only among reporting (low/middle-income) countries; high-income countries are not in this dataset."
+   },
+   "short": "External debt",
+   "benchmarks": []
+  },
+  {
+   "id": "short_term_debt_reserves",
+   "label": "Short-term external debt (% of reserves)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.DOD.DSTC.IR.ZS",
+   "direction": "higher_worse",
+   "pillar": "fiscal",
+   "optional": true,
+   "fallback": null,
+   "help": {
+    "scale": "% of total reserves · low- and middle-income countries only · context, not scored",
+    "measures": "External debt due within a year, as a share of foreign-exchange reserves.",
+    "why": "Above 100% means reserves would not cover a year of maturing short-term debt (rollover risk)."
+   },
+   "short": "ST debt / reserves",
+   "benchmarks": []
+  },
+  {
+   "id": "debt_service_exports",
+   "label": "External debt service (% of exports)",
+   "unit": "%",
+   "source": "worldbank",
+   "code": "DT.TDS.DECT.EX.ZS",
+   "direction": "higher_worse",
+   "pillar": "fiscal",
+   "optional": true,
+   "fallback": null,
+   "help": {
+    "scale": "% of exports of goods, services and primary income · low/middle-income only · context, not scored",
+    "measures": "Principal and interest paid on external debt, as a share of export earnings.",
+    "why": "Shows how much foreign-currency income is absorbed by debt payments."
+   },
+   "short": "Debt service",
+   "benchmarks": []
   }
  ],
  "context_indicators": [
@@ -612,54 +699,6 @@
     "why": "A narrow export base (e.g. one commodity) makes income and foreign currency volatile."
    },
    "short": "Export conc.",
-   "benchmarks": []
-  },
-  {
-   "id": "external_debt_gni",
-   "label": "External debt stocks (% of GNI)",
-   "unit": "%",
-   "source": "worldbank",
-   "code": "DT.DOD.DECT.GN.ZS",
-   "group": "solvency",
-   "direction": "higher_worse",
-   "help": {
-    "scale": "% of GNI · low- and middle-income countries only · context, not scored",
-    "measures": "Total external debt owed to non-residents, as a share of gross national income.",
-    "why": "Ranked only among reporting (low/middle-income) countries; high-income countries are not in this dataset."
-   },
-   "short": "External debt",
-   "benchmarks": []
-  },
-  {
-   "id": "short_term_debt_reserves",
-   "label": "Short-term external debt (% of reserves)",
-   "unit": "%",
-   "source": "worldbank",
-   "code": "DT.DOD.DSTC.IR.ZS",
-   "group": "solvency",
-   "direction": "higher_worse",
-   "help": {
-    "scale": "% of total reserves · low- and middle-income countries only · context, not scored",
-    "measures": "External debt due within a year, as a share of foreign-exchange reserves.",
-    "why": "Above 100% means reserves would not cover a year of maturing short-term debt (rollover risk)."
-   },
-   "short": "ST debt / reserves",
-   "benchmarks": []
-  },
-  {
-   "id": "debt_service_exports",
-   "label": "External debt service (% of exports)",
-   "unit": "%",
-   "source": "worldbank",
-   "code": "DT.TDS.DECT.EX.ZS",
-   "group": "solvency",
-   "direction": "higher_worse",
-   "help": {
-    "scale": "% of exports of goods, services and primary income · low/middle-income only · context, not scored",
-    "measures": "Principal and interest paid on external debt, as a share of export earnings.",
-    "why": "Shows how much foreign-currency income is absorbed by debt payments."
-   },
-   "short": "Debt service",
    "benchmarks": []
   },
   {
@@ -884,6 +923,26 @@
    "role": "primary"
   },
   {
+   "indicator": "hdi",
+   "code": "HDR26 hdi",
+   "source": "UNDP, Human Development Report 2026 (composite indices time series)",
+   "source_url": "https://hdr.undp.org/data-center/documentation-and-downloads",
+   "api_url": "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
+   "as_of": "2026-12-08",
+   "license": "CC BY 3.0 IGO (UNDP Human Development Report Office)",
+   "role": "primary"
+  },
+  {
+   "indicator": "gdp_volatility",
+   "code": "std(NY.GDP.MKTP.KD.ZG)",
+   "source": "Derived from World Bank, World Development Indicators (real GDP growth), sample std. dev. over 10 years",
+   "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "gov_debt",
    "code": "GGXWDG_NGDP",
    "source": "IMF, World Economic Outlook",
@@ -1034,6 +1093,36 @@
    "role": "primary"
   },
   {
+   "indicator": "external_debt_gni",
+   "code": "DT.DOD.DECT.GN.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DECT.GN.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DECT.GN.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "short_term_debt_reserves",
+   "code": "DT.DOD.DSTC.IR.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DSTC.IR.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DSTC.IR.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
+   "indicator": "debt_service_exports",
+   "code": "DT.TDS.DECT.EX.ZS",
+   "source": "World Bank, World Development Indicators",
+   "source_url": "https://data.worldbank.org/indicator/DT.TDS.DECT.EX.ZS",
+   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.TDS.DECT.EX.ZS?format=json&date=2005%3A2025&per_page=20000",
+   "as_of": "2026-11-11",
+   "license": "CC BY 4.0",
+   "role": "primary"
+  },
+  {
    "indicator": "population",
    "code": "SP.POP.TOTL",
    "source": "World Bank, World Development Indicators",
@@ -1121,36 +1210,6 @@
    "api_url": "https://unctadstat-api.unctad.org/bulkdownload/US.ConcentDiversIndices/US_ConcentDiversIndices",
    "as_of": "2026-12-08",
    "license": "UNCTADstat terms of use (free reuse with attribution)",
-   "role": "primary"
-  },
-  {
-   "indicator": "external_debt_gni",
-   "code": "DT.DOD.DECT.GN.ZS",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DECT.GN.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DECT.GN.ZS?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
-   "indicator": "short_term_debt_reserves",
-   "code": "DT.DOD.DSTC.IR.ZS",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/DT.DOD.DSTC.IR.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.DOD.DSTC.IR.ZS?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
-   "role": "primary"
-  },
-  {
-   "indicator": "debt_service_exports",
-   "code": "DT.TDS.DECT.EX.ZS",
-   "source": "World Bank, World Development Indicators",
-   "source_url": "https://data.worldbank.org/indicator/DT.TDS.DECT.EX.ZS",
-   "api_url": "https://api.worldbank.org/v2/country/all/indicator/DT.TDS.DECT.EX.ZS?format=json&date=2005%3A2025&per_page=20000",
-   "as_of": "2026-11-11",
-   "license": "CC BY 4.0",
    "role": "primary"
   },
   {
@@ -1743,7 +1802,7 @@
   "countries": 193,
   "scored": 176,
   "insufficient": 17,
-  "stale_values": 1202,
+  "stale_values": 1203,
   "fallback_values": 20
  }
 }

@@ -4,7 +4,7 @@
   "source_url": "https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf",
   "valid_as_of": "16 October 2026",
   "parsed": 201,
-  "compared": 130,
+  "compared": 125,
   "not_classified": [
    "AND",
    "AUS",
@@ -72,92 +72,92 @@
    "WSM"
   ],
   "spearman": {
-   "overall": 0.492,
-   "economic": 0.197,
-   "fiscal": 0.195,
-   "governance": 0.707,
-   "geopolitical": 0.211
+   "overall": 0.532,
+   "economic": 0.326,
+   "fiscal": 0.143,
+   "governance": 0.693,
+   "geopolitical": 0.195
   },
   "disagreements": [
    {
     "iso3": "ROU",
     "name": "Romania",
     "crc": 3,
-    "score": 71.1,
-    "gap_pct_points": 73.8,
-    "line": "The composite places Romania higher than its OECD category (3); its Economic pillar is at the 91st percentile."
-   },
-   {
-    "iso3": "MEX",
-    "name": "Mexico",
-    "crc": 3,
-    "score": 68.6,
-    "gap_pct_points": 67.7,
-    "line": "The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 95th percentile."
+    "score": 67.8,
+    "gap_pct_points": 67.2,
+    "line": "The composite places Romania higher than its OECD category (3); its Fiscal & external pillar is at the 81st percentile."
    },
    {
     "iso3": "COL",
     "name": "Colombia",
     "crc": 4,
-    "score": 70.3,
-    "gap_pct_points": 61.9,
-    "line": "The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 83rd percentile."
+    "score": 73.4,
+    "gap_pct_points": 66.0,
+    "line": "The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 85th percentile."
    },
    {
     "iso3": "PAN",
     "name": "Panama",
     "crc": 4,
-    "score": 68.7,
-    "gap_pct_points": 58.1,
-    "line": "The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 86th percentile."
+    "score": 70.5,
+    "gap_pct_points": 62.0,
+    "line": "The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 83rd percentile."
    },
    {
-    "iso3": "BRA",
-    "name": "Brazil",
+    "iso3": "MEX",
+    "name": "Mexico",
+    "crc": 3,
+    "score": 66.4,
+    "gap_pct_points": 61.6,
+    "line": "The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 98th percentile."
+   },
+   {
+    "iso3": "DOM",
+    "name": "Dominican Republic",
     "crc": 4,
-    "score": 66.5,
-    "gap_pct_points": 51.2,
-    "line": "The composite places Brazil higher than its OECD category (4); its Economic pillar is at the 78th percentile."
+    "score": 66.7,
+    "gap_pct_points": 53.2,
+    "line": "The composite places Dominican Republic higher than its OECD category (4); its Geopolitical exposure pillar is at the 83rd percentile."
    },
    {
     "iso3": "ATG",
     "name": "Antigua and Barbuda",
     "crc": 7,
-    "score": 32.2,
-    "gap_pct_points": -74.2,
-    "line": "The composite places Antigua and Barbuda lower than its OECD category (7); its Economic pillar is at the 14th percentile."
-   },
-   {
-    "iso3": "TKM",
-    "name": "Turkmenistan",
-    "crc": 7,
-    "score": 35.1,
-    "gap_pct_points": -71.2,
-    "line": "The composite places Turkmenistan lower than its OECD category (7); its Economic pillar is at the 5th percentile."
+    "score": 35.6,
+    "gap_pct_points": -72.0,
+    "line": "The composite places Antigua and Barbuda lower than its OECD category (7); its Geopolitical exposure pillar is at the 17th percentile."
    },
    {
     "iso3": "TJK",
     "name": "Tajikistan",
     "crc": 7,
-    "score": 37.7,
-    "gap_pct_points": -68.1,
-    "line": "The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 4th percentile."
-   },
-   {
-    "iso3": "LBR",
-    "name": "Liberia",
-    "crc": 7,
-    "score": 39.1,
-    "gap_pct_points": -65.8,
-    "line": "The composite places Liberia lower than its OECD category (7); its Geopolitical exposure pillar is at the 5th percentile."
+    "score": 35.7,
+    "gap_pct_points": -71.2,
+    "line": "The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 9th percentile."
    },
    {
     "iso3": "GHA",
     "name": "Ghana",
     "crc": 7,
-    "score": 39.8,
-    "gap_pct_points": -65.0,
-    "line": "The composite places Ghana lower than its OECD category (7); its Economic pillar is at the 33rd percentile."
+    "score": 37.4,
+    "gap_pct_points": -69.6,
+    "line": "The composite places Ghana lower than its OECD category (7); its Fiscal & external pillar is at the 29th percentile."
+   },
+   {
+    "iso3": "TCD",
+    "name": "Chad",
+    "crc": 7,
+    "score": 46.5,
+    "gap_pct_points": -55.2,
+    "line": "The composite places Chad lower than its OECD category (7); its Fiscal & external pillar is at the 6th percentile."
+   },
+   {
+    "iso3": "MDG",
+    "name": "Madagascar",
+    "crc": 7,
+    "score": 48.5,
+    "gap_pct_points": -51.2,
+    "line": "The composite places Madagascar lower than its OECD category (7); its Geopolitical exposure pillar is at the 1st percentile."
    }
   ]
  },
@@ -165,88 +165,98 @@
   "drop_one": [
    {
     "indicator": "gdp_growth",
-    "spearman": 0.9633,
-    "moved_gt_10": 69
+    "spearman": 0.9785,
+    "moved_gt_10": 50
    },
    {
     "indicator": "inflation",
-    "spearman": 0.9657,
-    "moved_gt_10": 87
+    "spearman": 0.9769,
+    "moved_gt_10": 49
    },
    {
     "indicator": "unemployment",
-    "spearman": 0.9664,
-    "moved_gt_10": 70
+    "spearman": 0.9723,
+    "moved_gt_10": 59
    },
    {
-    "indicator": "gov_debt",
-    "spearman": 0.9844,
-    "moved_gt_10": 38
+    "indicator": "hdi",
+    "spearman": 0.9782,
+    "moved_gt_10": 50
    },
    {
-    "indicator": "primary_balance",
-    "spearman": 0.9821,
-    "moved_gt_10": 53
-   },
-   {
-    "indicator": "interest_revenue",
-    "spearman": 0.9826,
-    "moved_gt_10": 43
-   },
-   {
-    "indicator": "current_account",
-    "spearman": 0.982,
+    "indicator": "gdp_volatility",
+    "spearman": 0.9769,
     "moved_gt_10": 55
    },
    {
+    "indicator": "gov_debt",
+    "spearman": 0.9911,
+    "moved_gt_10": 20
+   },
+   {
+    "indicator": "primary_balance",
+    "spearman": 0.9899,
+    "moved_gt_10": 27
+   },
+   {
+    "indicator": "interest_revenue",
+    "spearman": 0.9906,
+    "moved_gt_10": 23
+   },
+   {
+    "indicator": "current_account",
+    "spearman": 0.9916,
+    "moved_gt_10": 22
+   },
+   {
     "indicator": "reserves_months",
-    "spearman": 0.985,
-    "moved_gt_10": 47
+    "spearman": 0.9926,
+    "moved_gt_10": 28
    },
    {
     "indicator": "wgi_voice_accountability",
-    "spearman": 0.9988,
+    "spearman": 0.9989,
     "moved_gt_10": 0
    },
    {
     "indicator": "wgi_political_stability",
-    "spearman": 0.9983,
-    "moved_gt_10": 2
+    "spearman": 0.9984,
+    "moved_gt_10": 0
    },
    {
     "indicator": "wgi_government_effectiveness",
-    "spearman": 0.999,
+    "spearman": 0.9988,
     "moved_gt_10": 0
    },
    {
     "indicator": "wgi_regulatory_quality",
-    "spearman": 0.9988,
-    "moved_gt_10": 1
+    "spearman": 0.9989,
+    "moved_gt_10": 0
    },
    {
     "indicator": "wgi_rule_of_law",
-    "spearman": 0.9994,
+    "spearman": 0.9996,
     "moved_gt_10": 0
    },
    {
     "indicator": "wgi_control_of_corruption",
-    "spearman": 0.9993,
+    "spearman": 0.9994,
     "moved_gt_10": 0
    },
    {
     "indicator": "conflict_fatalities",
-    "spearman": 0.9267,
-    "moved_gt_10": 102
+    "spearman": 0.9186,
+    "moved_gt_10": 94
    },
    {
     "indicator": "neighbor_fatalities",
-    "spearman": 0.9597,
-    "moved_gt_10": 95
+    "spearman": 0.9563,
+    "moved_gt_10": 87
    },
    {
     "indicator": "sanctions_senders",
-    "spearman": 0.9921,
-    "moved_gt_10": 5
+    "spearman": 0.9966,
+    "moved_gt_10": 3
    },
    {
     "indicator": "arms_embargo_senders",
@@ -255,25 +265,40 @@
    },
    {
     "indicator": "energy_imports",
-    "spearman": 0.9697,
-    "moved_gt_10": 52
+    "spearman": 0.9728,
+    "moved_gt_10": 45
    },
    {
     "indicator": "trade_openness",
-    "spearman": 0.9825,
-    "moved_gt_10": 36
+    "spearman": 0.9789,
+    "moved_gt_10": 38
    },
    {
     "indicator": "partner_concentration",
-    "spearman": 0.9668,
-    "moved_gt_10": 68
+    "spearman": 0.9633,
+    "moved_gt_10": 69
+   },
+   {
+    "indicator": "external_debt_gni",
+    "spearman": 0.9965,
+    "moved_gt_10": 7
+   },
+   {
+    "indicator": "short_term_debt_reserves",
+    "spearman": 0.9959,
+    "moved_gt_10": 11
+   },
+   {
+    "indicator": "debt_service_exports",
+    "spearman": 0.9953,
+    "moved_gt_10": 12
    }
   ],
   "perturbation": {
    "draws": 1000,
    "range": "each weight × U(0.8, 1.2), renormalized",
-   "median_spearman": 0.9962,
-   "min_spearman": 0.9825,
+   "median_spearman": 0.9964,
+   "min_spearman": 0.9863,
    "median_top20_overlap": 0.95,
    "median_bottom20_overlap": 0.95
   }

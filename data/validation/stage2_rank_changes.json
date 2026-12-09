@@ -1,0 +1,759 @@
+{
+ "_readme": "Stage 2 (2026-12-08): ranks before vs after adding HDI + GDP growth volatility (Economic), optional external-debt indicators (Fiscal) and the geopolitical fallback rule. Rank 1 = least risky. driver = the pillar percentile that changed most (or the pillar that became unavailable).",
+ "ranked": 176,
+ "top10": [
+  {
+   "rank": 1,
+   "iso3": "DNK",
+   "name": "Denmark",
+   "overall": 8.6
+  },
+  {
+   "rank": 2,
+   "iso3": "NOR",
+   "name": "Norway",
+   "overall": 10.8
+  },
+  {
+   "rank": 3,
+   "iso3": "JPN",
+   "name": "Japan",
+   "overall": 11.0
+  },
+  {
+   "rank": 4,
+   "iso3": "QAT",
+   "name": "Qatar",
+   "overall": 12.5
+  },
+  {
+   "rank": 5,
+   "iso3": "KOR",
+   "name": "Republic of Korea",
+   "overall": 15.0
+  },
+  {
+   "rank": 6,
+   "iso3": "SWE",
+   "name": "Sweden",
+   "overall": 15.7
+  },
+  {
+   "rank": 7,
+   "iso3": "CZE",
+   "name": "Czechia",
+   "overall": 17.4
+  },
+  {
+   "rank": 8,
+   "iso3": "AUS",
+   "name": "Australia",
+   "overall": 18.0
+  },
+  {
+   "rank": 9,
+   "iso3": "DEU",
+   "name": "Germany",
+   "overall": 18.4
+  },
+  {
+   "rank": 10,
+   "iso3": "WSM",
+   "name": "Samoa",
+   "overall": 19.0
+  }
+ ],
+ "bottom10": [
+  {
+   "rank": 167,
+   "iso3": "ZMB",
+   "name": "Zambia",
+   "overall": 76.4
+  },
+  {
+   "rank": 168,
+   "iso3": "VEN",
+   "name": "Venezuela, Bolivarian Republic of",
+   "overall": 77.3
+  },
+  {
+   "rank": 169,
+   "iso3": "SUR",
+   "name": "Suriname",
+   "overall": 80.7
+  },
+  {
+   "rank": 170,
+   "iso3": "SSD",
+   "name": "South Sudan",
+   "overall": 80.7
+  },
+  {
+   "rank": 171,
+   "iso3": "LBY",
+   "name": "Libya",
+   "overall": 80.7
+  },
+  {
+   "rank": 172,
+   "iso3": "MOZ",
+   "name": "Mozambique",
+   "overall": 83.9
+  },
+  {
+   "rank": 173,
+   "iso3": "UKR",
+   "name": "Ukraine",
+   "overall": 87.9
+  },
+  {
+   "rank": 174,
+   "iso3": "LBN",
+   "name": "Lebanon",
+   "overall": 89.3
+  },
+  {
+   "rank": 175,
+   "iso3": "YEM",
+   "name": "Yemen",
+   "overall": 89.9
+  },
+  {
+   "rank": 176,
+   "iso3": "SDN",
+   "name": "Sudan",
+   "overall": 94.7
+  }
+ ],
+ "moved_more_than_15": [
+  {
+   "iso3": "BRB",
+   "name": "Barbados",
+   "old_rank": 65,
+   "new_rank": 133,
+   "change": 68,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "DZA",
+   "name": "Algeria",
+   "old_rank": 115,
+   "new_rank": 52,
+   "change": -63,
+   "driver": "Fiscal & external pillar -48 (69 → 21)"
+  },
+  {
+   "iso3": "LBR",
+   "name": "Liberia",
+   "old_rank": 42,
+   "new_rank": 99,
+   "change": 57,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "CPV",
+   "name": "Cabo Verde",
+   "old_rank": 25,
+   "new_rank": 81,
+   "change": 56,
+   "driver": "Economic pillar +42 (22 → 64)"
+  },
+  {
+   "iso3": "VUT",
+   "name": "Vanuatu",
+   "old_rank": 16,
+   "new_rank": 65,
+   "change": 49,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "FIN",
+   "name": "Finland",
+   "old_rank": 109,
+   "new_rank": 63,
+   "change": -46,
+   "driver": "Economic pillar -39 (94 → 55)"
+  },
+  {
+   "iso3": "STP",
+   "name": "Sao Tome and Principe",
+   "old_rank": 151,
+   "new_rank": 105,
+   "change": -46,
+   "driver": "Fiscal & external pillar -37 (95 → 57)"
+  },
+  {
+   "iso3": "KGZ",
+   "name": "Kyrgyzstan",
+   "old_rank": 45,
+   "new_rank": 88,
+   "change": 43,
+   "driver": "Fiscal & external pillar +24 (30 → 55)"
+  },
+  {
+   "iso3": "SLE",
+   "name": "Sierra Leone",
+   "old_rank": 83,
+   "new_rank": 126,
+   "change": 43,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "PNG",
+   "name": "Papua New Guinea",
+   "old_rank": 31,
+   "new_rank": 70,
+   "change": 39,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 31 from security alone)"
+  },
+  {
+   "iso3": "LCA",
+   "name": "Saint Lucia",
+   "old_rank": 80,
+   "new_rank": 117,
+   "change": 37,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "GIN",
+   "name": "Guinea",
+   "old_rank": 133,
+   "new_rank": 97,
+   "change": -36,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 56 from security alone)"
+  },
+  {
+   "iso3": "JAM",
+   "name": "Jamaica",
+   "old_rank": 95,
+   "new_rank": 131,
+   "change": 36,
+   "driver": "Fiscal & external pillar +35 (37 → 73)"
+  },
+  {
+   "iso3": "GAB",
+   "name": "Gabon",
+   "old_rank": 145,
+   "new_rank": 112,
+   "change": -33,
+   "driver": "Economic pillar -23 (72 → 49)"
+  },
+  {
+   "iso3": "HND",
+   "name": "Honduras",
+   "old_rank": 110,
+   "new_rank": 143,
+   "change": 33,
+   "driver": "Economic pillar +26 (53 → 78)"
+  },
+  {
+   "iso3": "MNG",
+   "name": "Mongolia",
+   "old_rank": 102,
+   "new_rank": 135,
+   "change": 33,
+   "driver": "Fiscal & external pillar +36 (35 → 71)"
+  },
+  {
+   "iso3": "LTU",
+   "name": "Lithuania",
+   "old_rank": 74,
+   "new_rank": 42,
+   "change": -32,
+   "driver": "Economic pillar -36 (60 → 24)"
+  },
+  {
+   "iso3": "SLV",
+   "name": "El Salvador",
+   "old_rank": 125,
+   "new_rank": 157,
+   "change": 32,
+   "driver": "Economic pillar +32 (34 → 66)"
+  },
+  {
+   "iso3": "SVK",
+   "name": "Slovakia",
+   "old_rank": 156,
+   "new_rank": 124,
+   "change": -32,
+   "driver": "Economic pillar -36 (74 → 38)"
+  },
+  {
+   "iso3": "PAK",
+   "name": "Pakistan",
+   "old_rank": 124,
+   "new_rank": 155,
+   "change": 31,
+   "driver": "Fiscal & external pillar +20 (42 → 62)"
+  },
+  {
+   "iso3": "BDI",
+   "name": "Burundi",
+   "old_rank": 140,
+   "new_rank": 110,
+   "change": -30,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 58 from security alone)"
+  },
+  {
+   "iso3": "NIC",
+   "name": "Nicaragua",
+   "old_rank": 92,
+   "new_rank": 122,
+   "change": 30,
+   "driver": "Economic pillar +19 (14 → 33)"
+  },
+  {
+   "iso3": "VCT",
+   "name": "Saint Vincent and the Grenadines",
+   "old_rank": 97,
+   "new_rank": 127,
+   "change": 30,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "BEL",
+   "name": "Belgium",
+   "old_rank": 75,
+   "new_rank": 46,
+   "change": -29,
+   "driver": "Economic pillar -27 (47 → 19)"
+  },
+  {
+   "iso3": "LAO",
+   "name": "Lao People’s Democratic Republic",
+   "old_rank": 76,
+   "new_rank": 104,
+   "change": 28,
+   "driver": "Fiscal & external pillar +27 (37 → 64)"
+  },
+  {
+   "iso3": "LVA",
+   "name": "Latvia",
+   "old_rank": 108,
+   "new_rank": 80,
+   "change": -28,
+   "driver": "Economic pillar -24 (65 → 41)"
+  },
+  {
+   "iso3": "NGA",
+   "name": "Nigeria",
+   "old_rank": 101,
+   "new_rank": 129,
+   "change": 28,
+   "driver": "Fiscal & external pillar +25 (7 → 32)"
+  },
+  {
+   "iso3": "AUT",
+   "name": "Austria",
+   "old_rank": 73,
+   "new_rank": 47,
+   "change": -26,
+   "driver": "Economic pillar -25 (68 → 43)"
+  },
+  {
+   "iso3": "TCD",
+   "name": "Chad",
+   "old_rank": 47,
+   "new_rank": 73,
+   "change": 26,
+   "driver": "Economic pillar +35 (23 → 58)"
+  },
+  {
+   "iso3": "ETH",
+   "name": "Ethiopia",
+   "old_rank": 128,
+   "new_rank": 103,
+   "change": -25,
+   "driver": "Fiscal & external pillar -27 (66 → 39)"
+  },
+  {
+   "iso3": "HTI",
+   "name": "Haiti",
+   "old_rank": 166,
+   "new_rank": 141,
+   "change": -25,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 100 from security alone)"
+  },
+  {
+   "iso3": "PER",
+   "name": "Peru",
+   "old_rank": 41,
+   "new_rank": 66,
+   "change": 25,
+   "driver": "Economic pillar +24 (32 → 56)"
+  },
+  {
+   "iso3": "RUS",
+   "name": "Russian Federation",
+   "old_rank": 116,
+   "new_rank": 91,
+   "change": -25,
+   "driver": "Economic pillar -23 (67 → 45)"
+  },
+  {
+   "iso3": "KEN",
+   "name": "Kenya",
+   "old_rank": 106,
+   "new_rank": 82,
+   "change": -24,
+   "driver": "Fiscal & external pillar -12 (83 → 71)"
+  },
+  {
+   "iso3": "CAN",
+   "name": "Canada",
+   "old_rank": 58,
+   "new_rank": 35,
+   "change": -23,
+   "driver": "Economic pillar -30 (57 → 27)"
+  },
+  {
+   "iso3": "CHN",
+   "name": "China (the People's Republic of)",
+   "old_rank": 55,
+   "new_rank": 32,
+   "change": -23,
+   "driver": "Economic pillar -18 (38 → 20)"
+  },
+  {
+   "iso3": "PRY",
+   "name": "Paraguay",
+   "old_rank": 49,
+   "new_rank": 72,
+   "change": 23,
+   "driver": "Fiscal & external pillar +25 (31 → 56)"
+  },
+  {
+   "iso3": "SRB",
+   "name": "Serbia",
+   "old_rank": 64,
+   "new_rank": 41,
+   "change": -23,
+   "driver": "Economic pillar -27 (71 → 44)"
+  },
+  {
+   "iso3": "BGD",
+   "name": "Bangladesh",
+   "old_rank": 129,
+   "new_rank": 107,
+   "change": -22,
+   "driver": "Economic pillar -16 (61 → 45)"
+  },
+  {
+   "iso3": "COG",
+   "name": "Congo",
+   "old_rank": 139,
+   "new_rank": 161,
+   "change": 22,
+   "driver": "Economic pillar +21 (54 → 75)"
+  },
+  {
+   "iso3": "LKA",
+   "name": "Sri Lanka",
+   "old_rank": 72,
+   "new_rank": 94,
+   "change": 22,
+   "driver": "Fiscal & external pillar +19 (68 → 87)"
+  },
+  {
+   "iso3": "BTN",
+   "name": "Bhutan",
+   "old_rank": 53,
+   "new_rank": 74,
+   "change": 21,
+   "driver": "Economic pillar +21 (6 → 26)"
+  },
+  {
+   "iso3": "FRA",
+   "name": "France",
+   "old_rank": 122,
+   "new_rank": 101,
+   "change": -21,
+   "driver": "Economic pillar -17 (85 → 67)"
+  },
+  {
+   "iso3": "GEO",
+   "name": "Georgia",
+   "old_rank": 94,
+   "new_rank": 115,
+   "change": 21,
+   "driver": "Fiscal & external pillar +29 (38 → 67)"
+  },
+  {
+   "iso3": "IND",
+   "name": "India",
+   "old_rank": 100,
+   "new_rank": 79,
+   "change": -21,
+   "driver": "Fiscal & external pillar -30 (80 → 50)"
+  },
+  {
+   "iso3": "SLB",
+   "name": "Solomon Islands",
+   "old_rank": 6,
+   "new_rank": 27,
+   "change": 21,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "USA",
+   "name": "United States of America",
+   "old_rank": 59,
+   "new_rank": 38,
+   "change": -21,
+   "driver": "Economic pillar -24 (29 → 5)"
+  },
+  {
+   "iso3": "MDA",
+   "name": "Republic of Moldova",
+   "old_rank": 134,
+   "new_rank": 154,
+   "change": 20,
+   "driver": "Economic pillar +16 (52 → 68)"
+  },
+  {
+   "iso3": "FJI",
+   "name": "Fiji",
+   "old_rank": 90,
+   "new_rank": 109,
+   "change": 19,
+   "driver": "Economic pillar +17 (69 → 87)"
+  },
+  {
+   "iso3": "GBR",
+   "name": "United Kingdom of Great Britain and Northern Ireland",
+   "old_rank": 68,
+   "new_rank": 49,
+   "change": -19,
+   "driver": "Economic pillar -16 (62 → 46)"
+  },
+  {
+   "iso3": "SYC",
+   "name": "Seychelles",
+   "old_rank": 50,
+   "new_rank": 69,
+   "change": 19,
+   "driver": "Economic pillar +23 (31 → 53)"
+  },
+  {
+   "iso3": "UGA",
+   "name": "Uganda",
+   "old_rank": 119,
+   "new_rank": 100,
+   "change": -19,
+   "driver": "Fiscal & external pillar -16 (94 → 78)"
+  },
+  {
+   "iso3": "ARM",
+   "name": "Armenia",
+   "old_rank": 127,
+   "new_rank": 145,
+   "change": 18,
+   "driver": "Economic pillar +13 (29 → 42)"
+  },
+  {
+   "iso3": "CHL",
+   "name": "Chile",
+   "old_rank": 85,
+   "new_rank": 67,
+   "change": -18,
+   "driver": "Economic pillar -9 (79 → 70)"
+  },
+  {
+   "iso3": "CYP",
+   "name": "Cyprus",
+   "old_rank": 61,
+   "new_rank": 43,
+   "change": -18,
+   "driver": "Economic pillar -20 (55 → 35)"
+  },
+  {
+   "iso3": "ECU",
+   "name": "Ecuador",
+   "old_rank": 93,
+   "new_rank": 111,
+   "change": 18,
+   "driver": "Economic pillar +21 (32 → 53)"
+  },
+  {
+   "iso3": "GRC",
+   "name": "Greece",
+   "old_rank": 77,
+   "new_rank": 59,
+   "change": -18,
+   "driver": "Economic pillar -11 (48 → 37)"
+  },
+  {
+   "iso3": "LUX",
+   "name": "Luxembourg",
+   "old_rank": 39,
+   "new_rank": 21,
+   "change": -18,
+   "driver": "Economic pillar -34 (57 → 24)"
+  },
+  {
+   "iso3": "DOM",
+   "name": "Dominican Republic",
+   "old_rank": 130,
+   "new_rank": 147,
+   "change": 17,
+   "driver": "Economic pillar +12 (59 → 71)"
+  },
+  {
+   "iso3": "EST",
+   "name": "Estonia",
+   "old_rank": 79,
+   "new_rank": 62,
+   "change": -17,
+   "driver": "Economic pillar -14 (92 → 78)"
+  },
+  {
+   "iso3": "GUY",
+   "name": "Guyana",
+   "old_rank": 38,
+   "new_rank": 55,
+   "change": 17,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 26 from security alone)"
+  },
+  {
+   "iso3": "NPL",
+   "name": "Nepal",
+   "old_rank": 54,
+   "new_rank": 71,
+   "change": 17,
+   "driver": "Economic pillar +20 (27 → 47)"
+  },
+  {
+   "iso3": "AFG",
+   "name": "Afghanistan",
+   "old_rank": 165,
+   "new_rank": 149,
+   "change": -16,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 98 from security alone)"
+  },
+  {
+   "iso3": "AZE",
+   "name": "Azerbaijan",
+   "old_rank": 103,
+   "new_rank": 87,
+   "change": -16,
+   "driver": "Economic pillar -9 (85 → 76)"
+  },
+  {
+   "iso3": "CHE",
+   "name": "Switzerland",
+   "old_rank": 28,
+   "new_rank": 12,
+   "change": -16,
+   "driver": "Economic pillar -47 (76 → 29)"
+  },
+  {
+   "iso3": "GMB",
+   "name": "Gambia (Republic of The)",
+   "old_rank": 112,
+   "new_rank": 96,
+   "change": -16,
+   "driver": "Fiscal & external pillar -9 (73 → 64)"
+  },
+  {
+   "iso3": "LBY",
+   "name": "Libya",
+   "old_rank": 155,
+   "new_rank": 171,
+   "change": 16,
+   "driver": "Economic pillar +43 (27 → 69)"
+  },
+  {
+   "iso3": "SMR",
+   "name": "San Marino",
+   "old_rank": 8,
+   "new_rank": 24,
+   "change": 16,
+   "driver": "Geopolitical pillar now unavailable (no dependency data; was 5 from security alone)"
+  },
+  {
+   "iso3": "SWZ",
+   "name": "Eswatini",
+   "old_rank": 144,
+   "new_rank": 128,
+   "change": -16,
+   "driver": "Fiscal & external pillar -22 (64 → 42)"
+  },
+  {
+   "iso3": "TLS",
+   "name": "Timor-Leste",
+   "old_rank": 69,
+   "new_rank": 85,
+   "change": 16,
+   "driver": "Economic pillar +41 (11 → 52)"
+  }
+ ],
+ "external_debt_income_check": [
+  {
+   "inc": "High income",
+   "fiscal_without": 47.4,
+   "fiscal_with": 47.3,
+   "overall_without": 35.6,
+   "overall_with": 35.5,
+   "n": 63,
+   "fiscal_shift": -0.1
+  },
+  {
+   "inc": "Low income",
+   "fiscal_without": 62.1,
+   "fiscal_with": 48.9,
+   "overall_without": 68.1,
+   "overall_with": 64.4,
+   "n": 23,
+   "fiscal_shift": -13.2
+  },
+  {
+   "inc": "Lower middle income",
+   "fiscal_without": 49.1,
+   "fiscal_with": 51.0,
+   "overall_without": 56.5,
+   "overall_with": 56.9,
+   "n": 46,
+   "fiscal_shift": 1.9
+  },
+  {
+   "inc": "Upper middle income",
+   "fiscal_without": 48.7,
+   "fiscal_with": 52.7,
+   "overall_without": 53.6,
+   "overall_with": 54.8,
+   "n": 56,
+   "fiscal_shift": 4.0
+  }
+ ],
+ "geopolitical_unavailable": [
+  "AFG",
+  "AND",
+  "BDI",
+  "BRB",
+  "DMA",
+  "ERI",
+  "FSM",
+  "GIN",
+  "GNB",
+  "GRD",
+  "GUY",
+  "HTI",
+  "KNA",
+  "LBR",
+  "LCA",
+  "LIE",
+  "MCO",
+  "MHL",
+  "NRU",
+  "PLW",
+  "PNG",
+  "PRK",
+  "SLB",
+  "SLE",
+  "SMR",
+  "SOM",
+  "TUV",
+  "VCT",
+  "VUT"
+ ]
+}

@@ -69,6 +69,13 @@ SCORED_INDICATORS = [
      "pillar": "economic", "direction": "higher_worse", "source": "worldbank", "code": "SL.UEM.TOTL.ZS",
      "fallback": None},
     # ---- B. Fiscal & external solvency ----
+    # Stage 2.1: published UNDP HDI (latest year, never recomputed) and GDP growth volatility
+    # (sample standard deviation of annual real growth over the last 10 complete years, >= 8 years needed).
+    {"id": "hdi", "label": "Human Development Index (UNDP, 0–1)", "unit": "index (0-1)", "pillar": "economic",
+     "direction": "higher_better", "source": "undp", "code": "HDR26 hdi", "fallback": None},
+    {"id": "gdp_volatility", "label": "GDP growth volatility (std. dev. of real growth, 10 years)", "unit": "pp",
+     "pillar": "economic", "direction": "higher_worse", "source": "derived_volatility",
+     "code": "std(NY.GDP.MKTP.KD.ZG)", "fallback": None},
     {"id": "gov_debt", "label": "General government gross debt (% of GDP)", "unit": "% of GDP",
      "pillar": "fiscal", "direction": "higher_worse", "source": "imf", "code": "GGXWDG_NGDP",
      "fallback": None},
@@ -153,14 +160,6 @@ CONTEXT_INDICATORS = [
      "code": "TM.VAL.FOOD.ZS.UN", "group": "trade"},
     {"id": "export_concentration", "label": "Export concentration (UNCTAD Herfindahl index, 0–1)", "unit": "index (0-1)",
      "source": "unctad", "code": "US.ConcentDiversIndices", "group": "trade"},
-    # Solvency context (World Bank International Debt Statistics): low- and middle-income countries only,
-    # so not scored; ranked only among reporting countries.
-    {"id": "external_debt_gni", "label": "External debt stocks (% of GNI)", "unit": "%", "source": "worldbank",
-     "code": "DT.DOD.DECT.GN.ZS", "group": "solvency", "direction": "higher_worse"},
-    {"id": "short_term_debt_reserves", "label": "Short-term external debt (% of reserves)", "unit": "%",
-     "source": "worldbank", "code": "DT.DOD.DSTC.IR.ZS", "group": "solvency", "direction": "higher_worse"},
-    {"id": "debt_service_exports", "label": "External debt service (% of exports)", "unit": "%", "source": "worldbank",
-     "code": "DT.TDS.DECT.EX.ZS", "group": "solvency", "direction": "higher_worse"},
     # Economic profile (Overview, collapsed; context only)
     {"id": "agri_share", "label": "Agriculture, value added (% of GDP)", "unit": "%", "source": "worldbank", "code": "NV.AGR.TOTL.ZS", "group": "profile"},
     {"id": "industry_share", "label": "Industry incl. construction, value added (% of GDP)", "unit": "%", "source": "worldbank", "code": "NV.IND.TOTL.ZS", "group": "profile"},
@@ -179,6 +178,24 @@ CONTEXT_INDICATORS = [
     {"id": "fx_rate", "label": "Official exchange rate (local currency per US$, period average)", "unit": "per US$",
      "source": "worldbank", "code": "PA.NUS.FCRF", "group": "profile"},
 ]
+
+# Stage 2.2: World Bank International Debt Statistics (low- and middle-income countries only).
+# Scored in the fiscal pillar when present ("optional": they never count toward the pillar's
+# 3-of-5 core rule or toward coverage, so a high-income country is not penalised for not reporting).
+# Set EXTERNAL_DEBT_SCORED = False to keep them as context only (see the income-group bias check).
+EXTERNAL_DEBT_SCORED = True
+EXTERNAL_DEBT_INDICATORS = [
+    {"id": "external_debt_gni", "label": "External debt stocks (% of GNI)", "unit": "%", "source": "worldbank",
+     "code": "DT.DOD.DECT.GN.ZS", "direction": "higher_worse"},
+    {"id": "short_term_debt_reserves", "label": "Short-term external debt (% of reserves)", "unit": "%",
+     "source": "worldbank", "code": "DT.DOD.DSTC.IR.ZS", "direction": "higher_worse"},
+    {"id": "debt_service_exports", "label": "External debt service (% of exports)", "unit": "%", "source": "worldbank",
+     "code": "DT.TDS.DECT.EX.ZS", "direction": "higher_worse"},
+]
+if EXTERNAL_DEBT_SCORED:
+    SCORED_INDICATORS += [dict(d, pillar="fiscal", optional=True, fallback=None) for d in EXTERNAL_DEBT_INDICATORS]
+else:
+    CONTEXT_INDICATORS += [dict(d, group="solvency") for d in EXTERNAL_DEBT_INDICATORS]
 
 # Short labels for the compact Overview grid.
 SHORT_LABELS = {
@@ -203,6 +220,17 @@ WGI_NOTE = ("WGI estimates come with margins of error (± shown), so small diffe
             "countries are not statistically meaningful.")
 
 INDICATOR_HELP = {
+    "hdi": {
+        "scale": "0 to 1 · higher = less risk",
+        "measures": "UNDP's Human Development Index: the geometric mean of a health index (life expectancy), an education index (expected and mean years of schooling) and a standard-of-living index (log GNI per capita, PPP). Published value, not recomputed.",
+        "why": "Health, education and income are the base an economy recovers from: low human development leaves less capacity to absorb shocks. The geometric mean means a weak dimension can't be fully offset by a strong one; the income term is logged because an extra dollar matters less at higher incomes.",
+        "note": "Higher HDI is lower risk, so the score uses the flipped percentile (100 − percentile).",
+    },
+    "gdp_volatility": {
+        "scale": "percentage points (std. dev.) · higher = more risk",
+        "measures": "The sample standard deviation of annual real GDP growth over the last 10 complete years (2020 included), from the same World Bank series as GDP growth. At least 8 of the 10 years must have a value; missing years are not filled in.",
+        "why": "An economy whose growth swings widely is harder to plan around and to borrow against: revenues, jobs and debt ratios swing with it. The standard deviation measures the typical size of a year's departure from the 10-year average; 2020 is kept because how hard an economy is hit by a shock is part of what this measures.",
+    },
     "inflation": {
         "scale": "% per year · both high inflation and deflation add risk",
         "measures": "Annual change in consumer prices (CPI).",

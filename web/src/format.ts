@@ -29,6 +29,8 @@ export function fmtValue(value: number | null | undefined, unit: string): string
       return `${compact(value)} km²`
     case 'per US$':
       return value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(value < 10 ? 3 : 2)
+    case 'pp':
+      return `${value.toFixed(1)} pp`
     case 'per km²':
       return `${value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(1)} /km²`
     default:

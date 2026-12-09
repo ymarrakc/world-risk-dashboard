@@ -46,7 +46,8 @@ from pipeline.transform.neighbors import land_neighbours, neighbour_fatalities
 from pipeline.fetch.worldbank import fetch_indicator
 from pipeline.http import fetch_json as _fetch_json
 from pipeline.transform.conflict import conflict_records, yearly_fatalities
-from pipeline.transform.indicators import latest_records
+from pipeline.transform.indicators import latest_records, volatility_records
+from pipeline.fetch.hdr import LICENSE as HDR_LICENSE, fetch_hdi
 from pipeline.transform.score import compute
 
 _M49: Dict[int, str] = {}
@@ -89,6 +90,8 @@ def fetch_series(ind: dict, refresh: bool, universe: List[str] = ()) -> dict:
         return fetch_wgi(ind["code"], refresh=refresh)
     if ind["source"] == "imf":
         return fetch_weo(ind["code"], refresh=refresh)
+    if ind["source"] == "undp":
+        return fetch_hdi(refresh=refresh)
     raise ValueError(f"unknown source {ind['source']}")
 
 
@@ -99,6 +102,13 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
     for ind in config.SCORED_INDICATORS + config.CONTEXT_INDICATORS:
         if ind["source"] == "derived":
             continue  # conflict pillar: computed by gather_conflict
+        if ind["source"] == "derived_volatility":  # Stage 2.1: from the GDP growth history already fetched
+            g = records["gdp_growth"]
+            records[ind["id"]] = volatility_records(g, config.HISTORY_END, run_year, ind["code"])
+            src = next(s for s in sources if s["indicator"] == "gdp_growth" and s["role"] == "primary")
+            sources.append(dict(src, indicator=ind["id"], code=ind["code"],
+                                source=f"Derived from {src['source']} (real GDP growth), sample std. dev. over 10 years"))
+            continue
         primary = fetch_series(ind, refresh, universe)
         fallback = fetch_weo(ind["fallback"], refresh=refresh) if ind.get("fallback") else None
         records[ind["id"]] = latest_records(primary, universe, run_year, fallback=fallback)
@@ -116,7 +126,7 @@ def gather_indicators(universe: List[str], run_year: int, refresh: bool = False)
             sources.append({"indicator": ind["id"], "code": s["code"], "source": s["source"],
                             "source_url": s["source_url"], "api_url": s["api_url"],
                             "as_of": s["as_of"],
-                            "license": ind.get("license") or LICENSES.get(s["source"]) or (UNCTAD_LICENSE if ind["source"] == "unctad" else COMTRADE_LICENSE if ind["source"] == "comtrade" else None),
+                            "license": ind.get("license") or LICENSES.get(s["source"]) or (UNCTAD_LICENSE if ind["source"] == "unctad" else COMTRADE_LICENSE if ind["source"] == "comtrade" else HDR_LICENSE if ind["source"] == "undp" else None),
                             "role": "fallback" if s is fallback else "primary"})
     return records, sources
 

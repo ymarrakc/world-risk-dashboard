@@ -90,6 +90,8 @@ export interface IndicatorDef {
   code: string
   fallback?: string | null
   always_available?: boolean
+  /** Stage 2.2: counts in the pillar when present, never toward its minimum-indicator rule or coverage */
+  optional?: boolean
   subscore?: 'security' | 'dependency'
   method?: string
   max_points?: number

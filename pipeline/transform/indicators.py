@@ -62,3 +62,44 @@ def latest_records(series: dict, universe: Iterable[str], run_year: int,
             "history": [[r["year"], r["value"]] for r in rows],
         }
     return out
+
+
+# ---------------------------------------------------------------------------
+# Stage 2.1: GDP growth volatility (derived from the growth history; never filled in)
+# ---------------------------------------------------------------------------
+
+VOLATILITY_WINDOW = 10
+VOLATILITY_MIN_YEARS = 8
+
+
+def growth_volatility(history: List[List[float]], end: int, window: int = VOLATILITY_WINDOW,
+                      min_years: int = VOLATILITY_MIN_YEARS) -> Optional[float]:
+    """Sample standard deviation (n - 1) of annual real GDP growth over the `window` years ending in
+    `end` (inclusive; 2020 is included like any other year). None when fewer than `min_years` of
+    those years have a value: missing years are never interpolated."""
+    vals = [float(v) for y, v in history if end - window < y <= end and v is not None]
+    if len(vals) < min_years:
+        return None
+    m = sum(vals) / len(vals)
+    return (sum((v - m) ** 2 for v in vals) / (len(vals) - 1)) ** 0.5
+
+
+def volatility_records(growth: Dict[str, dict], end: int, run_year: int, code: str) -> Dict[str, dict]:
+    """ISO3 -> record for the volatility indicator. The scored value uses the fixed window ending in
+    `end` (the last complete year); the history is the same statistic over rolling windows."""
+    out: Dict[str, dict] = {}
+    for iso, rec in growth.items():
+        hist = rec.get("history") or []
+        v = growth_volatility(hist, end)
+        if v is None:
+            continue
+        last = max(y for y, val in hist if end - VOLATILITY_WINDOW < y <= end)
+        rolling = [[y, growth_volatility(hist, y)] for y in range(min(y for y, _ in hist) + VOLATILITY_WINDOW - 1, end + 1)]
+        out[iso] = {
+            "value": v, "year": last,
+            "source": f"Derived: standard deviation of real GDP growth, {end - VOLATILITY_WINDOW + 1}–{end} ({rec['source']})",
+            "source_url": rec["source_url"], "source_code": code, "as_of": rec["as_of"],
+            "stale": is_stale(last, run_year), "fallback": False,  # derived; the source names IMF when growth came from the WEO fallback
+            "history": [[y, x] for y, x in rolling if x is not None],
+        }
+    return out

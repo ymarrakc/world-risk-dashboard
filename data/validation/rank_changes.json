@@ -1,18 +1,52 @@
 {
  "compared": 176,
- "median_abs_change": 17.0,
+ "median_abs_change": 22.0,
  "top_movers": [
+  {
+   "iso3": "CPV",
+   "name": "Cabo Verde",
+   "old_rank": 175,
+   "new_rank": 96,
+   "change": 79,
+   "pillars": {
+    "economic": 64.2,
+    "fiscal": 53.5,
+    "governance": 25.5,
+    "geopolitical": 51.5
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 78.6
+   }
+  },
+  {
+   "iso3": "DOM",
+   "name": "Dominican Republic",
+   "old_rank": 103,
+   "new_rank": 30,
+   "change": 73,
+   "pillars": {
+    "economic": 70.5,
+    "fiscal": 73.8,
+    "governance": 39.1,
+    "geopolitical": 83.4
+   },
+   "subscores": {
+    "security": 34.2,
+    "dependency": 70.3
+   }
+  },
   {
    "iso3": "TCD",
    "name": "Chad",
    "old_rank": 31,
-   "new_rank": 130,
-   "change": -99,
+   "new_rank": 104,
+   "change": -73,
    "pillars": {
-    "economic": 22.6,
-    "fiscal": 12.3,
+    "economic": 57.9,
+    "fiscal": 5.9,
     "governance": 92.7,
-    "geopolitical": 35.9
+    "geopolitical": 29.4
    },
    "subscores": {
     "security": 49.5,
@@ -20,50 +54,16 @@
    }
   },
   {
-   "iso3": "LBR",
-   "name": "Liberia",
-   "old_rank": 51,
-   "new_rank": 135,
-   "change": -84,
-   "pillars": {
-    "economic": 30.0,
-    "fiscal": 48.7,
-    "governance": 72.9,
-    "geopolitical": 4.7
-   },
-   "subscores": {
-    "security": 0.0,
-    "dependency": null
-   }
-  },
-  {
-   "iso3": "KGZ",
-   "name": "Kyrgyzstan",
-   "old_rank": 52,
-   "new_rank": 132,
-   "change": -80,
-   "pillars": {
-    "economic": 26.3,
-    "fiscal": 30.5,
-    "governance": 72.4,
-    "geopolitical": 30.2
-   },
-   "subscores": {
-    "security": 0.0,
-    "dependency": 60.4
-   }
-  },
-  {
    "iso3": "JOR",
    "name": "Jordan",
    "old_rank": 107,
-   "new_rank": 28,
-   "change": 79,
+   "new_rank": 37,
+   "change": 70,
    "pillars": {
-    "economic": 66.3,
-    "fiscal": 73.8,
+    "economic": 36.8,
+    "fiscal": 90.9,
     "governance": 46.9,
-    "geopolitical": 85.9
+    "geopolitical": 86.5
    },
    "subscores": {
     "security": 43.0,
@@ -71,50 +71,67 @@
    }
   },
   {
-   "iso3": "PNG",
-   "name": "Papua New Guinea",
-   "old_rank": 75,
-   "new_rank": 146,
-   "change": -71,
-   "pillars": {
-    "economic": 16.3,
-    "fiscal": 25.1,
-    "governance": 70.8,
-    "geopolitical": 31.2
-   },
-   "subscores": {
-    "security": 30.4,
-    "dependency": null
-   }
-  },
-  {
-   "iso3": "FIN",
-   "name": "Finland",
-   "old_rank": 137,
-   "new_rank": 68,
+   "iso3": "RWA",
+   "name": "Rwanda",
+   "old_rank": 93,
+   "new_rank": 24,
    "change": 69,
    "pillars": {
-    "economic": 94.2,
-    "fiscal": 77.0,
-    "governance": 2.1,
-    "geopolitical": 47.9
+    "economic": 78.9,
+    "fiscal": 84.5,
+    "governance": 40.1,
+    "geopolitical": 69.9
    },
    "subscores": {
-    "security": 36.8,
-    "dependency": 37.4
+    "security": 40.5,
+    "dependency": 49.5
    }
   },
   {
-   "iso3": "SLE",
-   "name": "Sierra Leone",
-   "old_rank": 26,
-   "new_rank": 94,
-   "change": -68,
+   "iso3": "ARM",
+   "name": "Armenia",
+   "old_rank": 100,
+   "new_rank": 32,
+   "change": 68,
    "pillars": {
-    "economic": 33.7,
-    "fiscal": 77.5,
-    "governance": 77.9,
-    "geopolitical": 4.7
+    "economic": 42.1,
+    "fiscal": 88.8,
+    "governance": 49.5,
+    "geopolitical": 85.3
+   },
+   "subscores": {
+    "security": 31.3,
+    "dependency": 75.9
+   }
+  },
+  {
+   "iso3": "JAM",
+   "name": "Jamaica",
+   "old_rank": 113,
+   "new_rank": 46,
+   "change": 67,
+   "pillars": {
+    "economic": 75.3,
+    "fiscal": 72.7,
+    "governance": 38.5,
+    "geopolitical": 62.6
+   },
+   "subscores": {
+    "security": 0.0,
+    "dependency": 86.3
+   }
+  },
+  {
+   "iso3": "BRB",
+   "name": "Barbados",
+   "old_rank": 109,
+   "new_rank": 44,
+   "change": 65,
+   "pillars": {
+    "economic": 84.2,
+    "fiscal": 89.8,
+    "governance": 14.6,
+    "geopolitical": null
    },
    "subscores": {
     "security": 0.0,
@@ -122,54 +139,37 @@
    }
   },
   {
-   "iso3": "CRI",
-   "name": "Costa Rica",
-   "old_rank": 139,
-   "new_rank": 73,
-   "change": 66,
+   "iso3": "GEO",
+   "name": "Georgia",
+   "old_rank": 126,
+   "new_rank": 62,
+   "change": 64,
    "pillars": {
-    "economic": 61.6,
-    "fiscal": 51.3,
-    "governance": 16.7,
-    "geopolitical": 85.4
-   },
-   "subscores": {
-    "security": 43.5,
-    "dependency": 65.8
-   }
-  },
-  {
-   "iso3": "LVA",
-   "name": "Latvia",
-   "old_rank": 135,
-   "new_rank": 69,
-   "change": 66,
-   "pillars": {
-    "economic": 64.7,
-    "fiscal": 72.2,
-    "governance": 14.1,
-    "geopolitical": 69.8
+    "economic": 43.7,
+    "fiscal": 67.4,
+    "governance": 45.1,
+    "geopolitical": 78.5
    },
    "subscores": {
     "security": 36.8,
-    "dependency": 52.7
+    "dependency": 60.7
    }
   },
   {
-   "iso3": "HUN",
-   "name": "Hungary",
-   "old_rank": 91,
-   "new_rank": 29,
-   "change": 62,
+   "iso3": "MDG",
+   "name": "Madagascar",
+   "old_rank": 37,
+   "new_rank": 99,
+   "change": -62,
    "pillars": {
-    "economic": 76.8,
-    "fiscal": 70.1,
-    "governance": 38.0,
-    "geopolitical": 87.5
+    "economic": 81.1,
+    "fiscal": 32.1,
+    "governance": 80.2,
+    "geopolitical": 0.6
    },
    "subscores": {
-    "security": 50.0,
-    "dependency": 67.1
+    "security": 0.0,
+    "dependency": 28.2
    }
   }
  ],

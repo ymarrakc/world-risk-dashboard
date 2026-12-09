@@ -6,8 +6,12 @@ Four pillars (each indicator in exactly one):
   D geopolitical exposure = 50/50 of two sub-scores:
       security   = HIGHEST of absolute 0–100 components (log-scaled fatalities, neighbour
                    spillover capped at 50, sanction / embargo severity points); 0 risk -> 0
-      dependency = AVERAGE of indicator percentiles (energy, food, export and partner concentration)
-      (security alone when dependency is missing; missing is never treated as zero)
+      dependency = AVERAGE of indicator percentiles (energy imports, trade openness, partner
+                   concentration); needs 2 of its 3 indicators
+      Stage 2.3: the pillar is unavailable when dependency is missing (it used to fall back to
+      security alone, which made small states with missing trade data look safe)
+  Optional indicators (Stage 2.2, external debt) count in the pillar mean when present but never
+  toward its minimum-indicator rule or toward coverage.
 Each pillar raw score -> percentile among countries that have the pillar (BEFORE weighting).
 Overall = weighted mean of the pillar percentiles a country has; >= MIN_PILLARS pillars required.
 """
@@ -106,9 +110,9 @@ def subscores(scores: pd.DataFrame, indicators: List[Mapping]) -> pd.DataFrame:
 
 
 def pillar_scores(scores: pd.DataFrame, indicators: List[Mapping], pillars: Iterable[str]) -> pd.DataFrame:
-    """Raw pillar scores. A–C: mean of the available indicator scores, if at least
-    PILLAR_MIN_SHARE of the pillar's indicators exist (else NaN). Geopolitical: 50/50 of the
-    security and dependency sub-scores, or security alone when dependency is missing."""
+    """Raw pillar scores. A–C: mean of the available indicator scores (optional ones included when
+    present), if at least PILLAR_MIN_SHARE of the pillar's CORE indicators exist (else NaN).
+    Geopolitical: 50/50 of the security and dependency sub-scores; NaN when either is missing."""
     out = {}
     subs = subscores(scores, indicators)
     for p in pillars:
@@ -116,10 +120,11 @@ def pillar_scores(scores: pd.DataFrame, indicators: List[Mapping], pillars: Iter
         if not cols:
             out[p] = pd.Series(np.nan, index=scores.index)
         elif any(i.get("subscore") for i in indicators if i["pillar"] == p):
-            out[p] = subs[["security", "dependency"]].mean(axis=1, skipna=True).where(subs["security"].notna())
+            out[p] = subs[["security", "dependency"]].mean(axis=1).where(subs["security"].notna() & subs["dependency"].notna())
         else:
-            n = scores[cols].notna().sum(axis=1)
-            out[p] = scores[cols].mean(axis=1, skipna=True).where(n >= math.ceil(len(cols) * PILLAR_MIN_SHARE))
+            core = [i["id"] for i in indicators if i["pillar"] == p and i["id"] in scores and not i.get("optional")]
+            n = scores[core].notna().sum(axis=1)
+            out[p] = scores[cols].mean(axis=1, skipna=True).where(n >= math.ceil(len(core) * PILLAR_MIN_SHARE))
     return pd.DataFrame(out, index=scores.index)
 
 
@@ -154,8 +159,9 @@ def overall_score(pillars: pd.DataFrame, weights: Mapping[str, float]) -> pd.Ser
 def coverage(values: pd.DataFrame, indicators: List[Mapping]) -> pd.Series:
     """Share of the data-limited indicators that are present. Indicators flagged
     always_available (complete-by-construction counts such as UCDP fatalities) are left out:
-    counting them would make every country look well covered."""
-    ids = [i["id"] for i in indicators if not i.get("always_available")] or [i["id"] for i in indicators]
+    counting them would make every country look well covered. Optional indicators (reported only
+    by some income groups) are left out too, so not reporting them never lowers coverage."""
+    ids = [i["id"] for i in indicators if not i.get("always_available") and not i.get("optional")] or [i["id"] for i in indicators]
     present = values.reindex(columns=ids).notna().sum(axis=1)
     return present / len(ids)
 

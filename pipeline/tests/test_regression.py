@@ -28,7 +28,8 @@ def test_every_top_mover_has_a_written_reason():
 
 def test_ranking_is_broadly_stable_and_the_extremes_hold():
     saved = json.loads(OUT.read_text(encoding="utf-8"))
-    assert saved["median_abs_change"] <= 20  # most countries move moderately; big movers are explained
+    # vs the ORIGINAL 3-pillar snapshot; the cumulative median move rose from 17 to 22 with Stage 2 (logged in AGENT_LOG)
+    assert saved["median_abs_change"] <= 25  # most countries move moderately; big movers are explained
     new = {c["iso3"]: c for c in json.loads((OUTPUT_DIR / "countries.json").read_text(encoding="utf-8"))["countries"]}
     n = sum(1 for c in new.values() if c["rank"])
     worst10 = {i for i, c in new.items() if c["rank"] and c["rank"] > n - 10}   # rank 1 = least risky

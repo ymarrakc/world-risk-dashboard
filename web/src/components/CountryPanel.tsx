@@ -446,8 +446,8 @@ export default function CountryPanel(p: Props) {
                       })}
                       <Info label="geopolitical sub-scores" sourceId="score"><p>Sub-scores are 0–100 before the pillar becomes a percentile.
                         Security = the highest of conflict deaths, neighbour conflict, sanctions and embargoes (so a war is never averaged away).
-                        Dependency = the average of energy-import, food-import, export- and partner-concentration percentiles.
-                        The pillar is their 50/50 mean, or security alone if dependency is missing.</p></Info>
+                        Dependency = the average of the energy-import, trade-openness and top-partner percentiles (at least 2 of the 3 needed).
+                        The pillar is their 50/50 mean; without dependency data the pillar is unavailable (security alone made small states with missing trade data look safe).</p></Info>
                     </div>
                   </details>
                 )

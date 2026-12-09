@@ -68,3 +68,18 @@ describe('weights', () => {
     for (const c of countries.filter((x) => !x.insufficient)) expect(c.coverage).toBeGreaterThanOrEqual(0.8)
   })
 })
+
+describe('Stage 2 in the browser', () => {
+  it('HDI and GDP growth volatility are in the Color by menu and the Economic pillar; external debt is optional fiscal', async () => {
+    const { buildMeasures } = await import('./measures')
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const meta = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'data', 'meta.json'), 'utf8'))
+    const ids = buildMeasures(meta).map((m) => m.id)
+    expect(ids).toEqual(expect.arrayContaining(['hdi', 'gdp_volatility']))
+    const eco = meta.scored_indicators.filter((d: { pillar: string }) => d.pillar === 'economic').map((d: { id: string }) => d.id)
+    expect(eco).toEqual(expect.arrayContaining(['hdi', 'gdp_volatility']))
+    const opt = meta.scored_indicators.filter((d: { optional?: boolean }) => d.optional).map((d: { id: string }) => d.id).sort()
+    expect(opt).toEqual(['debt_service_exports', 'external_debt_gni', 'short_term_debt_reserves'])
+  })
+})

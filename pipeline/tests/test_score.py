@@ -218,8 +218,9 @@ def test_security_is_the_highest_component_so_a_war_is_not_diluted():
 def test_missing_dependency_is_not_treated_as_zero():
     out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
     assert np.isnan(out.loc["CCC", "sub_dependency"])
-    # geopolitical raw score uses security alone, not (security + 0) / 2
-    assert out.loc["CCC", "pillar_raw_geopolitical"] == out.loc["CCC", "sub_security"] == 50.0
+    # Stage 2.3: neither (security + 0) / 2 nor security alone: the pillar is unavailable
+    assert out.loc["CCC", "sub_security"] == 50.0
+    assert np.isnan(out.loc["CCC", "pillar_raw_geopolitical"]) and np.isnan(out.loc["CCC", "pillar_geopolitical"])
     assert out.loc["AAA", "pillar_raw_geopolitical"] == pytest.approx((out.loc["AAA", "sub_security"] + out.loc["AAA", "sub_dependency"]) / 2)
 
 
@@ -254,3 +255,59 @@ def test_rank_one_is_the_least_risky():
 def test_coverage_ignores_always_available_indicators():
     # EEE has 1 of the 7 data-limited indicators; the 3 always-present counts must not lift it to 4/10
     assert coverage(frame(), IND)["EEE"] == pytest.approx(1 / 7)
+
+
+# ---------- Stage 2: HDI orientation, growth volatility, optional indicators, geopolitical fallback ----------
+
+def test_hdi_is_flipped_higher_hdi_is_lower_risk():
+    from pipeline.config import SCORED_INDICATORS as S
+    hdi = next(i for i in S if i["id"] == "hdi")
+    assert hdi["direction"] == "higher_better" and hdi["pillar"] == "economic"
+    sc = indicator_scores(pd.DataFrame({"hdi": [0.95, 0.70, 0.40]}, index=["NOR", "MID", "LOW"]), [hdi])
+    assert sc.loc["NOR", "hdi"] == 0.0 and sc.loc["LOW", "hdi"] == 100.0   # raising HDI lowers the risk score
+
+
+def test_volatility_is_the_sample_std_of_a_known_series():
+    from pipeline.transform.indicators import growth_volatility
+    hist = [[2016 + k, v] for k, v in enumerate([2, 4, 4, 4, 5, 5, 7, 9, 3, 3])]  # 2016–2025
+    vals = [2, 4, 4, 4, 5, 5, 7, 9, 3, 3]
+    m = sum(vals) / 10
+    expected = (sum((v - m) ** 2 for v in vals) / 9) ** 0.5             # n - 1 (sample), not n
+    assert growth_volatility(hist, 2025) == pytest.approx(expected)
+    assert growth_volatility(hist, 2025) == pytest.approx(pd.Series(vals).std(ddof=1))
+    # 2020 (a shock year) is included like any other year
+    shocked = [[y, (-10.0 if y == 2020 else v)] for y, v in hist]
+    assert growth_volatility(shocked, 2025) > growth_volatility(hist, 2025)
+
+
+def test_volatility_needs_8_of_the_10_years():
+    from pipeline.transform.indicators import growth_volatility
+    full = [[y, float(y % 3)] for y in range(2016, 2026)]
+    eight = [r for r in full if r[0] not in (2017, 2019)]
+    seven = [r for r in eight if r[0] != 2021]
+    assert growth_volatility(eight, 2025) is not None
+    assert growth_volatility(seven, 2025) is None                        # missing years are never filled in
+    old = [[y, 1.0 + (y % 2)] for y in range(2005, 2016)]                 # outside the window: ignored
+    assert growth_volatility(old + seven, 2025) is None
+
+
+def test_optional_indicators_count_when_present_but_not_toward_the_core_rule():
+    inds = [
+        {"id": "a", "pillar": "fiscal", "direction": "higher_worse"},
+        {"id": "b", "pillar": "fiscal", "direction": "higher_worse"},
+        {"id": "x", "pillar": "fiscal", "direction": "higher_worse", "optional": True},
+    ]
+    v = pd.DataFrame({"a": [1, 2, 3, np.nan], "b": [1, np.nan, 3, np.nan], "x": [np.nan, 5, 1, 9]}, index=list("PQRS"))
+    s = indicator_scores(v, inds)
+    raw = pillar_scores(s, inds, ["fiscal"])["fiscal"]
+    assert raw["Q"] == pytest.approx((s.loc["Q", "a"] + s.loc["Q", "x"]) / 2)  # optional included when present
+    assert np.isnan(raw["S"])                                                  # optional alone is not enough
+    from pipeline.transform.score import coverage
+    assert coverage(v, inds)["P"] == 1.0                                       # not reporting it never lowers coverage
+
+
+def test_geopolitical_pillar_needs_dependency():
+    out = compute(frame(), IND, PILLARS, DEFAULT_WEIGHTS)
+    has_dep = out["sub_dependency"].notna()
+    assert out.loc[~has_dep, "pillar_geopolitical"].isna().all()
+    assert out.loc[has_dep & out["sub_security"].notna(), "pillar_geopolitical"].notna().all()

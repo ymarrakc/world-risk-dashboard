@@ -1,7 +1,7 @@
 {
- "_readme": "Why the 10 biggest rank changes (3-pillar 45/35/20 -> final 4-pillar 25 each) happened; checked against each country's values. A test requires a reason for every top mover.",
+ "_readme": "Why the 10 biggest rank changes (3-pillar 45/35/20 snapshot -> current 4-pillar score, equal weights; Stage 2 added HDI and GDP growth volatility to Economic, optional external-debt indicators to Fiscal, and made Geopolitical unavailable without dependency data) happened; checked against each country's values. A test requires a reason for every top mover.",
  "reasons": {
-  "TCD": "GDP per capita is no longer scored (final spec: Economic = inflation, growth, unemployment), and its measured unemployment (1.1%) and growth (5.6%) look benign; spillover from Sudan and neighbours gives security 50, not more.",
+  "TCD": "Safer: GDP per capita is no longer scored, and measured unemployment (1.1%) and growth (5.6%) look benign; Fiscal is low (6) and dependency is low (15). HDI (0.43, 98th risk percentile) offsets part of this but not all; spillover gives security 50, not more.",
   "LBR": "GDP per capita no longer scored; peace and no sanctions give security 0, and no dependency data exists, so Geopolitical rests on security alone.",
   "KGZ": "At peace with no sanctions (security 0) and a sound fiscal position; GDP per capita no longer scored.",
   "JOR": "Spillover from neighbouring conflicts (security 43), unemployment of 16.5%, interest at 18.6% of revenue, and high trade openness and energy imports (dependency 67).",
@@ -9,9 +9,16 @@
   "SLE": "GDP per capita no longer scored; peace (security 0) and no dependency data.",
   "FIN": "Unemployment of 9.5% and near-zero growth (Economic 94), a fiscal deficit, spillover from Russia (security 37) and an open economy; it ranked low before partly because of its high income, which is no longer scored.",
   "COM": "GDP per capita no longer scored; peace and no sanctions (security 0).",
-  "MDG": "GDP per capita no longer scored; peace and no sanctions (security 0).",
+  "MDG": "Safer: GDP per capita is no longer scored; peace and no sanctions (security 0) with low dependency give Geopolitical 1, and Fiscal is 32. HDI (0.48) raises Economic to 81 but does not offset the two low pillars.",
   "CRI": "UCDP records 142 deaths in two non-state conflicts between armed groups in 2025 (security 43), plus high trade openness, energy imports and partner concentration (dependency 66).",
   "LVA": "Spillover from Russia and Belarus (security 37), unemployment and a fiscal deficit (Fiscal 72), and an open, import-dependent economy; its income is no longer scored.",
-  "HUN": "Spillover from the war in neighbouring Ukraine (security 50), high energy-import dependence and trade openness (dependency 67), and inflation and interest costs (Economic 77, Fiscal 70)."
+  "HUN": "Spillover from the war in neighbouring Ukraine (security 50), high energy-import dependence and trade openness (dependency 67), and inflation and interest costs (Economic 77, Fiscal 70).",
+  "CPV": "Riskier: the new Fiscal pillar (government debt 115% of GDP) and Geopolitical pillar (dependency 79) did not exist in the 3-pillar score, and Economic rose from 30 to 64 with growth volatility of 9.4 pp (95th risk percentile) and unemployment of 11.9%.",
+  "DOM": "Riskier: Geopolitical exposure 83 (dependency 70, security 34) and Fiscal 74 (interest at 19.3% of revenue) are new pillars; Economic rose from 55 to 71 with growth volatility of 5.5 pp.",
+  "RWA": "Riskier: Fiscal 84 (current-account deficit 12% of GDP) and Geopolitical 70 (security 40 from neighbouring conflict) are new pillars; Economic rose from 57 to 79 (unemployment 11.4%, inflation 5.9%, HDI 0.59).",
+  "ARM": "Riskier: Fiscal 89 (current-account deficit 8.7% of GDP, 3.3 months of reserves) and Geopolitical 85 (dependency 76, security 31) are new pillars.",
+  "JAM": "Riskier: Fiscal 73 (interest at 22.4% of revenue) and Geopolitical 63 (dependency 86) are new pillars; Economic rose from 53 to 75 (growth 0.1%).",
+  "BRB": "Riskier: Fiscal 90 (debt 96% of GDP, interest 25.6% of revenue, 1.3 months of reserves) is a new pillar; Economic 84 (growth volatility 8.3 pp). Geopolitical is now unavailable (no dependency data), so the low security-only value (0) no longer pulls the score down (Stage 2.3).",
+  "GEO": "Riskier: Geopolitical 79 (dependency 61, security 37) and Fiscal 67 are new pillars; unemployment of 12.1% and growth volatility of 5.0 pp."
  }
 }

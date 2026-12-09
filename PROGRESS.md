@@ -27,9 +27,9 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 1.4 Relations stripes (hostile "/", cooperative "\\", dynamic legend, one-line tooltip, tint for small countries)
 - [x] 1.5 Small fixes (rotate pause, "membership unclear", US–Japan treaty added)
 - [x] Checkpoint 1 (1024/1440 layout, no JS errors, 60 fps with stripes, README screenshots)
-- [ ] 2.1 Economic pillar: HDI (or export concentration) + GDP growth volatility
-- [ ] 2.2 External debt indicators (count when present; income-group bias check)
-- [ ] 2.3 Geopolitical fallback: dependency needs 2 of 3, else pillar unavailable
+- [x] 2.1 Economic pillar: HDI (or export concentration) + GDP growth volatility
+- [x] 2.2 External debt indicators (count when present; income-group bias check)
+- [x] 2.3 Geopolitical fallback: dependency needs 2 of 3, else pillar unavailable
 - [ ] 2.4 Re-run validation; new unit tests
 - [ ] 2.5 Docs refresh
 - [ ] Checkpoint 2

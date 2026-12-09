@@ -150,8 +150,9 @@ def test_overall_equals_weighted_mean_of_pillars(countries, meta):
 
 
 def test_pillar_raw_scores_follow_the_method(countries, meta):
-    """A–C raw = mean of available indicator scores; geopolitical raw = 50/50 of the sub-scores
-    (security alone when dependency is missing); security = the HIGHEST component."""
+    """A–C raw = mean of available indicator scores (optional ones included when present), if at
+    least half of the CORE indicators exist; geopolitical raw = 50/50 of the sub-scores, unavailable
+    when dependency is missing (Stage 2.3); security = the HIGHEST component."""
     import math
     for c in countries:
         for p in meta["pillars"]:
@@ -161,11 +162,15 @@ def test_pillar_raw_scores_follow_the_method(countries, meta):
                 sec = [c["indicators"][i["id"]]["score"] for i in defs if i.get("subscore") == "security"]
                 assert c["subscores"]["security"] == pytest.approx(max(sec)), c["iso3"]
                 dep = c["subscores"]["dependency"]
-                expected = c["subscores"]["security"] if dep is None else (c["subscores"]["security"] + dep) / 2
-                assert raw == pytest.approx(expected), c["iso3"]
+                if dep is None:
+                    assert raw is None and c["pillars"][p] is None, c["iso3"]
+                else:
+                    assert raw == pytest.approx((c["subscores"]["security"] + dep) / 2), c["iso3"]
                 continue
             scores = [c["indicators"][i["id"]]["score"] for i in defs if c["indicators"][i["id"]] is not None]
-            if len(scores) >= math.ceil(len(defs) * 0.5):
+            core = [i for i in defs if not i.get("optional")]
+            n_core = sum(1 for i in core if c["indicators"][i["id"]] is not None)
+            if n_core >= math.ceil(len(core) * 0.5):
                 assert raw == pytest.approx(sum(scores) / len(scores)), (c["iso3"], p)
             else:
                 assert raw is None and c["pillars"][p] is None, (c["iso3"], p)
@@ -183,7 +188,7 @@ def test_pillars_are_percentiles_of_raw_scores(countries, meta):
 
 
 def test_coverage_and_min_pillars_rule(countries, meta):
-    ids = [i["id"] for i in meta["scored_indicators"] if not i.get("always_available")]
+    ids = [i["id"] for i in meta["scored_indicators"] if not i.get("always_available") and not i.get("optional")]
     for c in countries:
         present = sum(1 for i in ids if c["indicators"][i] is not None)
         assert c["coverage"] == pytest.approx(present / len(ids))
@@ -217,9 +222,12 @@ def test_bordering_an_active_conflict_gives_spillover(countries):
 
 
 def test_missing_dependency_is_not_zero(countries):
+    """Stage 2.3: with fewer than 2 of the 3 dependency indicators the pillar is unavailable (not
+    "security alone", which made small states with missing trade data look safe)."""
     missing = [c for c in countries if c["subscores"]["dependency"] is None]
+    assert missing  # the rule is exercised by real countries
     for c in missing:
-        assert c["pillars_raw"]["geopolitical"] == pytest.approx(c["subscores"]["security"]), c["iso3"]
+        assert c["pillars_raw"]["geopolitical"] is None and c["pillars"]["geopolitical"] is None, c["iso3"]
 
 
 def test_wto_disputes_are_not_scored(meta):
@@ -288,7 +296,10 @@ def test_meta_ships_help_and_benchmarks_for_every_indicator(meta):
 
 def test_pillar_composition_as_specified(meta):
     pil = {p: sorted(i["id"] for i in meta["scored_indicators"] if i["pillar"] == p) for p in meta["pillars"]}
-    assert pil["economic"] == sorted(["inflation", "gdp_growth", "unemployment"])
+    assert pil["economic"] == sorted(["inflation", "gdp_growth", "unemployment", "hdi", "gdp_volatility"])  # Stage 2.1
+    optional = sorted(i["id"] for i in meta["scored_indicators"] if i.get("optional"))
+    assert optional == sorted(["external_debt_gni", "short_term_debt_reserves", "debt_service_exports"])   # Stage 2.2
+    assert all(i["pillar"] == "fiscal" for i in meta["scored_indicators"] if i.get("optional"))
     assert {"gov_debt", "current_account", "reserves_months"} <= set(pil["fiscal"])
     dep = sorted(i["id"] for i in meta["scored_indicators"] if i.get("subscore") == "dependency")
     assert dep == sorted(["trade_openness", "partner_concentration", "energy_imports"])

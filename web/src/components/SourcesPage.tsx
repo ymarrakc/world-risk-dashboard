@@ -28,7 +28,7 @@ export function sourceRows(meta: Meta, ds?: Pick<Dataset, 'relations' | 'allianc
     return {
       id: d.id, name: d.label, group, source: fmt(list, (s) => `${s.source}${s.role === 'fallback' ? ' (fallback)' : ''}`) || d.source,
       url: list[0]?.source_url ?? '', license: fmt(list, (s) => s.license ?? ''), asOf: fmt(list, (s) => s.as_of ?? ''),
-      notes: [d.code && `code ${d.code}`, d.help?.scale, d.pillar ? `scored (${d.pillar} pillar)` : 'context only, not scored'].filter(Boolean).join(' · '),
+      notes: [d.code && `code ${d.code}`, d.help?.scale, d.pillar ? `scored (${d.pillar} pillar${d.optional ? '; counts when reported: World Bank IDS covers low- and middle-income countries only' : ''})` : 'context only, not scored'].filter(Boolean).join(' · '),
     }
   }
   const row = (id: string, name: string, key: string, notes: string): SourceRow => {
