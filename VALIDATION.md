@@ -1,14 +1,14 @@
 # Validation
 
 **Summary (2026-12-08):**
-- 155 offline pipeline tests plus the live source-fidelity checks (`pytest -m live`), and 64 front-end tests. All pass.
+- 176 offline pipeline tests plus the live source-fidelity checks (`pytest -m live`), and 95 front-end tests. All pass.
 - Headless-browser checks of transitions, layout and performance at 1024×768 and 1440×900 (below).
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ```bash
-pytest                 # 155 offline tests: parsers, score math, and the shipped data itself
+pytest                 # 176 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 45 live checks: shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 64 front-end tests (scoring parity, panel rendering, colors, relations, Sources page)
+cd web && npm test     # 95 front-end tests (scoring parity, panel rendering, colors, relations, Sources page)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -37,46 +37,136 @@ Most tests run against **the JSON the app actually ships** (`web/public/data/`),
 | **HTTP layer** | Blocked sources fail loudly | 401/403/404 are never retried or cached; 429 and 5xx back off; an HTML error page served with status 200 is rejected; the curl fallback only follows connection-level failures | Pass |
 | **Front end** | The app builds and loads all data | Every JSON file in `public/data` parses and has the fields the UI reads; every map measure yields a number or null for every country; every country gets a map anchor; `npm run build` in CI | Pass. A headless-Chrome screenshot was also checked after each UI change |
 
-## Four-pillar score (Step 2): what is tested
+## Four-pillar score: what is tested
 
 | Check | How | Result |
 |---|---|---|
-| Each indicator in exactly one pillar | `test_each_real_indicator_is_in_exactly_one_pillar` | 23 indicators, 4 pillars; WTO disputes not scored |
+| Each indicator in exactly one pillar | `test_each_real_indicator_is_in_exactly_one_pillar` | 26 indicators (3 optional), 4 pillars; WTO disputes not scored |
 | Weights normalize; equal defaults | Python and TS tests | 25/25/25/25 |
 | Pillar percentiles in [0, 100] and computed from the raw pillar scores | `test_pillars_are_percentiles_of_raw_scores` (real data, average-rank ties) | Pass for all 4 pillars |
-| Direction flips | reserves ↑ → risk ↓; debt ↑ → risk ↑; inflation symmetric around 2.5% | Pass |
+| Direction flips | reserves ↑ → risk ↓; debt ↑ → risk ↑; inflation symmetric around 2.5%; **HDI ↑ → risk ↓** (`test_hdi_is_flipped…`) | Pass |
+| GDP growth volatility formula | `test_volatility_is_the_sample_std_of_a_known_series` (n − 1, 2020 included) and `test_volatility_needs_8_of_the_10_years` | Pass |
+| Optional indicators (external debt) | `test_optional_indicators_count_when_present_but_not_toward_the_core_rule` (in the mean when present; not in the 3-of-5 rule or coverage) | Pass |
 | Solo pillar = that pillar's percentile | `test_solo_pillar_score_equals…` (Python) and "Solo" (TS, every country, every pillar) | Exact (1e-9) |
 | Weights reorder a toy ranking as expected | `test_changing_weights_changes_ranking_as_expected` | Pass |
-| Minimum 3 of 4 pillars | Toy test + `test_coverage_and_min_pillars_rule` (real data) | 2 countries insufficient (North Korea, Monaco: 2 pillars each) |
+| Minimum 3 of 4 pillars and 80% coverage | Toy test + `test_coverage_and_min_pillars_rule` (real data) | 17 countries insufficient (shown grey, values kept in the panel) |
 | War not diluted; zero = 0 | `test_war_is_not_diluted`, `test_zero_fatality_country_scores_at_the_bottom…` | Ukraine security = 100; Spain (0 deaths) conflict score 0 and security ≤ 5; Sudan ≥ 80 |
 | Peace maps to 0 | `test_peaceful_country_without_sanctions…` | Iceland security = 0 |
 | Spillover | `test_bordering_an_active_conflict_gives_spillover` | Poland > 0 (borders Ukraine) and ≤ 50 |
-| Missing dependency ≠ 0 | Toy test + real data (10 countries without a dependency sub-score use security alone) | Pass |
-| Browser = pipeline | `score.test.ts` | 192/193 overall scores and all ranks identical |
-| Regression, old vs new | `test_regression.py` recomputes the biggest movers from the saved 3-pillar snapshot and requires a written reason for each | Median change 15 places over 190 countries |
+| Missing dependency ≠ 0, and no "security alone" fallback (Stage 2.3) | Toy test (`test_geopolitical_pillar_needs_dependency`) + real data (`test_missing_dependency_is_not_zero`) | 29 countries have no Geopolitical pillar; none is scored on security alone |
+| Browser = pipeline | `score.test.ts` (parity for all 193 countries) | Every overall score (1e-9) and every rank identical |
+| Regression, original 3-pillar snapshot vs now | `test_regression.py` recomputes the biggest movers from the saved snapshot and requires a written reason for each | Median change 22 places over 176 countries (17 before Stage 2) |
 
-**Biggest rank changes (3 pillars at 45/35/20 → 4 pillars at 25 each).** Rank 1 = highest risk; "+" = moved toward riskier.
+**Biggest rank changes since the original 3-pillar version** (45/35/20 → 4 pillars at 25 each, with the Stage 2 changes). Positions are counted riskiest-first here (1 = riskiest), as in the saved snapshot; "+" = moved toward riskier.
 
-| Country | Old rank | New rank | Change | Why |
+| Country | Old position | New position | Change | Why |
 |---|---|---|---|---|
-| Chad | 31 | 135 | -104 | GDP per capita is no longer scored (final spec: Economic = inflation, growth, unemployment), and its measured unemployment (1.1%) and growth (5.6%) look benign; spillover from Sudan and neighbours gives security 50, not more. |
-| Liberia | 51 | 141 | -90 | GDP per capita no longer scored; peace and no sanctions give security 0, and no dependency data exists, so Geopolitical rests on security alone. |
-| Kyrgyzstan | 52 | 139 | -87 | At peace with no sanctions (security 0) and a sound fiscal position; GDP per capita no longer scored. |
-| Jordan | 107 | 30 | +77 | Spillover from neighbouring conflicts (security 43), unemployment of 16.5%, interest at 18.6% of revenue, and high trade openness and energy imports (dependency 67). |
-| Papua New Guinea | 75 | 152 | -77 | GDP per capita no longer scored; no dependency data, so Geopolitical rests on security (30) alone. |
-| Sierra Leone | 26 | 99 | -73 | GDP per capita no longer scored; peace (security 0) and no dependency data. |
-| Finland | 137 | 72 | +65 | Unemployment of 9.5% and near-zero growth (Economic 94), a fiscal deficit, spillover from Russia (security 37) and an open economy; it ranked low before partly because of its high income, which is no longer scored. |
-| Comoros | 97 | 161 | -64 | GDP per capita no longer scored; peace and no sanctions (security 0). |
-| Madagascar | 37 | 100 | -63 | GDP per capita no longer scored; peace and no sanctions (security 0). |
-| Costa Rica | 139 | 77 | +62 | UCDP records 142 deaths in two non-state conflicts between armed groups in 2025 (security 43), plus high trade openness, energy imports and partner concentration (dependency 66). |
+| Cabo Verde | 175 | 96 | +79 | Riskier: the new Fiscal pillar (government debt 115% of GDP) and Geopolitical pillar (dependency 79) did not exist in the 3-pillar score, and Economic rose from 30 to 64 with growth volatility of 9.4 pp (95th risk percentile) and unemployment of 11.9%. |
+| Dominican Republic | 103 | 30 | +73 | Riskier: Geopolitical exposure 83 (dependency 70, security 34) and Fiscal 74 (interest at 19.3% of revenue) are new pillars; Economic rose from 55 to 71 with growth volatility of 5.5 pp. |
+| Chad | 31 | 104 | -73 | Safer: GDP per capita is no longer scored, and measured unemployment (1.1%) and growth (5.6%) look benign; Fiscal is low (6) and dependency is low (15). HDI (0.43, 98th risk percentile) offsets part of this but not all; spillover gives security 50, not more. |
+| Jordan | 107 | 37 | +70 | Spillover from neighbouring conflicts (security 43), unemployment of 16.5%, interest at 18.6% of revenue, and high trade openness and energy imports (dependency 67). |
+| Rwanda | 93 | 24 | +69 | Riskier: Fiscal 84 (current-account deficit 12% of GDP) and Geopolitical 70 (security 40 from neighbouring conflict) are new pillars; Economic rose from 57 to 79 (unemployment 11.4%, inflation 5.9%, HDI 0.59). |
+| Armenia | 100 | 32 | +68 | Riskier: Fiscal 89 (current-account deficit 8.7% of GDP, 3.3 months of reserves) and Geopolitical 85 (dependency 76, security 31) are new pillars. |
+| Jamaica | 113 | 46 | +67 | Riskier: Fiscal 73 (interest at 22.4% of revenue) and Geopolitical 63 (dependency 86) are new pillars; Economic rose from 53 to 75 (growth 0.1%). |
+| Barbados | 109 | 44 | +65 | Riskier: Fiscal 90 (debt 96% of GDP, interest 25.6% of revenue, 1.3 months of reserves) is a new pillar; Economic 84 (growth volatility 8.3 pp). Geopolitical is now unavailable (no dependency data), so the low security-only value (0) no longer pulls the score down (Stage 2.3). |
+| Georgia | 126 | 62 | +64 | Riskier: Geopolitical 79 (dependency 61, security 37) and Fiscal 67 are new pillars; unemployment of 12.1% and growth volatility of 5.0 pp. |
+| Madagascar | 37 | 99 | -62 | Safer: GDP per capita is no longer scored; peace and no sanctions (security 0) with low dependency give Geopolitical 1, and Fiscal is 32. HDI (0.48) raises Economic to 81 but does not offset the two low pillars. |
 
-**Final iteration:** Economic is now inflation, growth and unemployment only, so GDP per capita is context. That moves several low-income countries with benign measured unemployment toward safer ranks (Chad, Liberia, Sierra Leone). This is a direct consequence of the specification, reported here rather than adjusted.
+## Stage 2 score changes (2026-12-08)
 
-Earlier common causes:
-- **Countries at peace with no sanctions** lost the old "tie at zero ≈ 41" conflict percentile. Their security score is now 0 (Kyrgyzstan, Serbia).
-- **War next door** now counts through spillover (Jordan, Rwanda).
-- **The new fiscal indicators:** primary deficits and interest burdens (Kiribati, St Vincent, Bahrain).
-- **Equal weights** give governance the same weight as the economy (Turkmenistan, Botswana).
+What changed: Economic gained the **UNDP Human Development Index** (HDR 2026, published values, CC BY 3.0 IGO) and **GDP growth volatility** (sample standard deviation of real growth over 2016–2025, at least 8 of 10 years); Fiscal gained three **optional** external-debt indicators (World Bank IDS); Geopolitical is now **unavailable without dependency data** instead of resting on security alone.
+
+**New top 10 (rank 1 = least risky, 176 ranked):** 1 Denmark (8.6), 2 Norway (10.8), 3 Japan (11.0), 4 Qatar (12.5), 5 Republic of Korea (15.0), 6 Sweden (15.7), 7 Czechia (17.4), 8 Australia (18.0), 9 Germany (18.4), 10 Samoa (19.0).
+
+**New bottom 10:** 167 Zambia (76.4), 168 Venezuela, Bolivarian Republic of (77.3), 169 Suriname (80.7), 170 South Sudan (80.7), 171 Libya (80.7), 172 Mozambique (83.9), 173 Ukraine (87.9), 174 Lebanon (89.3), 175 Yemen (89.9), 176 Sudan (94.7).
+
+**External-debt indicators by income group** (mean Fiscal pillar percentile, without → with the three optional indicators; World Bank income classification):
+
+| Income group | Countries | Without | With | Shift |
+|---|---|---|---|---|
+| High income | 63 | 47.4 | 47.3 | -0.1 |
+| Low income | 23 | 62.1 | 48.9 | -13.2 |
+| Lower middle income | 46 | 49.1 | 51.0 | +1.9 |
+| Upper middle income | 56 | 48.7 | 52.7 | +4.0 |
+
+The brief's revert condition (high-income countries systematically lower) is not met: their mean moves by −0.1. Reported rather than hidden: **low-income countries look markedly less risky on Fiscal** (−13.2), because their external-debt ratios (especially debt service as a share of exports) rank low among the reporting countries. The flag `EXTERNAL_DEBT_SCORED` in `pipeline/config.py` returns the three indicators to context.
+
+**Every country that moved more than 15 ranks** (70; rank 1 = least risky; "+" = toward riskier; driver = the pillar percentile that changed most). Full list with values: [`data/validation/stage2_rank_changes.json`](data/validation/stage2_rank_changes.json).
+
+| Country | Before | After | Change | Main driver |
+|---|---|---|---|---|
+| Barbados | 65 | 133 | +68 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Algeria | 115 | 52 | -63 | Fiscal & external pillar -48 (69 → 21) |
+| Liberia | 42 | 99 | +57 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Cabo Verde | 25 | 81 | +56 | Economic pillar +42 (22 → 64) |
+| Vanuatu | 16 | 65 | +49 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Finland | 109 | 63 | -46 | Economic pillar -39 (94 → 55) |
+| Sao Tome and Principe | 151 | 105 | -46 | Fiscal & external pillar -37 (95 → 57) |
+| Kyrgyzstan | 45 | 88 | +43 | Fiscal & external pillar +24 (30 → 55) |
+| Sierra Leone | 83 | 126 | +43 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Papua New Guinea | 31 | 70 | +39 | Geopolitical pillar now unavailable (no dependency data; was 31 from security alone) |
+| Saint Lucia | 80 | 117 | +37 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Guinea | 133 | 97 | -36 | Geopolitical pillar now unavailable (no dependency data; was 56 from security alone) |
+| Jamaica | 95 | 131 | +36 | Fiscal & external pillar +35 (37 → 73) |
+| Gabon | 145 | 112 | -33 | Economic pillar -23 (72 → 49) |
+| Honduras | 110 | 143 | +33 | Economic pillar +26 (53 → 78) |
+| Mongolia | 102 | 135 | +33 | Fiscal & external pillar +36 (35 → 71) |
+| Lithuania | 74 | 42 | -32 | Economic pillar -36 (60 → 24) |
+| El Salvador | 125 | 157 | +32 | Economic pillar +32 (34 → 66) |
+| Slovakia | 156 | 124 | -32 | Economic pillar -36 (74 → 38) |
+| Pakistan | 124 | 155 | +31 | Fiscal & external pillar +20 (42 → 62) |
+| Burundi | 140 | 110 | -30 | Geopolitical pillar now unavailable (no dependency data; was 58 from security alone) |
+| Nicaragua | 92 | 122 | +30 | Economic pillar +19 (14 → 33) |
+| Saint Vincent and the Grenadines | 97 | 127 | +30 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Belgium | 75 | 46 | -29 | Economic pillar -27 (47 → 19) |
+| Lao People’s Democratic Republic | 76 | 104 | +28 | Fiscal & external pillar +27 (37 → 64) |
+| Latvia | 108 | 80 | -28 | Economic pillar -24 (65 → 41) |
+| Nigeria | 101 | 129 | +28 | Fiscal & external pillar +25 (7 → 32) |
+| Austria | 73 | 47 | -26 | Economic pillar -25 (68 → 43) |
+| Chad | 47 | 73 | +26 | Economic pillar +35 (23 → 58) |
+| Ethiopia | 128 | 103 | -25 | Fiscal & external pillar -27 (66 → 39) |
+| Haiti | 166 | 141 | -25 | Geopolitical pillar now unavailable (no dependency data; was 100 from security alone) |
+| Peru | 41 | 66 | +25 | Economic pillar +24 (32 → 56) |
+| Russian Federation | 116 | 91 | -25 | Economic pillar -23 (67 → 45) |
+| Kenya | 106 | 82 | -24 | Fiscal & external pillar -12 (83 → 71) |
+| Canada | 58 | 35 | -23 | Economic pillar -30 (57 → 27) |
+| China (the People's Republic of) | 55 | 32 | -23 | Economic pillar -18 (38 → 20) |
+| Paraguay | 49 | 72 | +23 | Fiscal & external pillar +25 (31 → 56) |
+| Serbia | 64 | 41 | -23 | Economic pillar -27 (71 → 44) |
+| Bangladesh | 129 | 107 | -22 | Economic pillar -16 (61 → 45) |
+| Congo | 139 | 161 | +22 | Economic pillar +21 (54 → 75) |
+| Sri Lanka | 72 | 94 | +22 | Fiscal & external pillar +19 (68 → 87) |
+| Bhutan | 53 | 74 | +21 | Economic pillar +21 (6 → 26) |
+| France | 122 | 101 | -21 | Economic pillar -17 (85 → 67) |
+| Georgia | 94 | 115 | +21 | Fiscal & external pillar +29 (38 → 67) |
+| India | 100 | 79 | -21 | Fiscal & external pillar -30 (80 → 50) |
+| Solomon Islands | 6 | 27 | +21 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| United States of America | 59 | 38 | -21 | Economic pillar -24 (29 → 5) |
+| Republic of Moldova | 134 | 154 | +20 | Economic pillar +16 (52 → 68) |
+| Fiji | 90 | 109 | +19 | Economic pillar +17 (69 → 87) |
+| United Kingdom of Great Britain and Northern Ireland | 68 | 49 | -19 | Economic pillar -16 (62 → 46) |
+| Seychelles | 50 | 69 | +19 | Economic pillar +23 (31 → 53) |
+| Uganda | 119 | 100 | -19 | Fiscal & external pillar -16 (94 → 78) |
+| Armenia | 127 | 145 | +18 | Economic pillar +13 (29 → 42) |
+| Chile | 85 | 67 | -18 | Economic pillar -9 (79 → 70) |
+| Cyprus | 61 | 43 | -18 | Economic pillar -20 (55 → 35) |
+| Ecuador | 93 | 111 | +18 | Economic pillar +21 (32 → 53) |
+| Greece | 77 | 59 | -18 | Economic pillar -11 (48 → 37) |
+| Luxembourg | 39 | 21 | -18 | Economic pillar -34 (57 → 24) |
+| Dominican Republic | 130 | 147 | +17 | Economic pillar +12 (59 → 71) |
+| Estonia | 79 | 62 | -17 | Economic pillar -14 (92 → 78) |
+| Guyana | 38 | 55 | +17 | Geopolitical pillar now unavailable (no dependency data; was 26 from security alone) |
+| Nepal | 54 | 71 | +17 | Economic pillar +20 (27 → 47) |
+| Afghanistan | 165 | 149 | -16 | Geopolitical pillar now unavailable (no dependency data; was 98 from security alone) |
+| Azerbaijan | 103 | 87 | -16 | Economic pillar -9 (85 → 76) |
+| Switzerland | 28 | 12 | -16 | Economic pillar -47 (76 → 29) |
+| Gambia (Republic of The) | 112 | 96 | -16 | Fiscal & external pillar -9 (73 → 64) |
+| Libya | 155 | 171 | +16 | Economic pillar +43 (27 → 69) |
+| San Marino | 8 | 24 | +16 | Geopolitical pillar now unavailable (no dependency data; was 5 from security alone) |
+| Eswatini | 144 | 128 | -16 | Fiscal & external pillar -22 (64 → 42) |
+| Timor-Leste | 69 | 85 | +16 | Economic pillar +41 (11 → 52) |
+
+Common causes: small states whose Geopolitical pillar rested on a near-zero security score now lack the pillar (Barbados, Liberia, Vanuatu, Papua New Guinea, Sierra Leone); volatile growth (Cabo Verde, Kyrgyzstan) or a low HDI raise Economic; very low external debt lowers Fiscal (Algeria).
 
 ## Declutter and transition fix (Step 1): browser evidence
 
@@ -97,57 +187,67 @@ Earlier common causes:
 
 **Benchmark: OECD Country Risk Classification** (valid as of 16 October 2026, [PDF](https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf)).
 - The OECD CRC (0 = lowest risk, 7 = highest) is openly published by the OECD. **What it measures:** country credit risk for officially supported **export credits**, i.e. transfer and convertibility risk (the risk that a borrower cannot convert and transfer payments) and cases of force majeure. **It does not measure sovereign default risk**; it is not a sovereign credit rating, so moderate agreement is expected.
-- **Coverage:** the current list (valid as of 16 October 2026) has 201 countries, of which 137 carry a 0–7 category. High-income OECD and euro-area countries are not classified. 130 of those also have an overall score here and are compared.
+- **Coverage:** the current list (valid as of 16 October 2026) has 201 countries, of which 137 carry a 0–7 category. High-income OECD and euro-area countries are not classified. 125 of those also have an overall score here and are compared (the earlier published figure, 130, predates the fix pass's 80% coverage rule).
 - The rating agencies' sovereign ratings are not openly published as a dataset, so they were not used, and no paid site was scraped. The CRC is a country-risk classification, not a credit rating.
 - High-income OECD countries are not classified ("-") and are left out rather than guessed.
-- 201 rows parsed, 130 countries compared.
+- 201 rows parsed, 125 countries compared.
 
 | Spearman ρ with the CRC | Overall | Economic | Fiscal & external | Governance | Geopolitical |
 |---|---|---|---|---|---|
-| | 0.49 | 0.20 | 0.20 | 0.71 | 0.21 |
+| Before Stage 2 (n = 125) | 0.49 | 0.20 | 0.21 | 0.69 | 0.19 |
+| **After Stage 2** (n = 125) | **0.53** | **0.33** | **0.14** | **0.69** | **0.20** |
+
+Agreement rose overall (0.49 → 0.53), mostly through Economic (0.20 → 0.33: HDI and growth volatility move it toward what the CRC weighs). Fiscal fell (0.21 → 0.14), consistent with the income-group effect of the external-debt indicators described above.
 
 ![Composite score vs OECD CRC](docs/validation/crc_scatter.svg)
 
 The composite agrees in direction with the OECD classification (moderate correlation). Governance tracks it most closely. The other pillars measure things the CRC weighs differently, such as cyclical conditions, trade dependency and neighbour spillover. **Largest disagreements** (rank-percentile gap):
-- The composite places Romania higher than its OECD category (3); its Economic pillar is at the 91st percentile.
-- The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 95th percentile.
-- The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 83rd percentile.
-- The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 86th percentile.
-- The composite places Brazil higher than its OECD category (4); its Economic pillar is at the 78th percentile.
-- The composite places Antigua and Barbuda lower than its OECD category (7); its Economic pillar is at the 14th percentile.
-- The composite places Turkmenistan lower than its OECD category (7); its Economic pillar is at the 5th percentile.
-- The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 4th percentile.
-- The composite places Liberia lower than its OECD category (7); its Geopolitical exposure pillar is at the 5th percentile.
-- The composite places Ghana lower than its OECD category (7); its Economic pillar is at the 33rd percentile.
+- The composite places Romania higher than its OECD category (3); its Fiscal & external pillar is at the 81st percentile.
+- The composite places Colombia higher than its OECD category (4); its Economic pillar is at the 85th percentile.
+- The composite places Panama higher than its OECD category (4); its Fiscal & external pillar is at the 83rd percentile.
+- The composite places Mexico higher than its OECD category (3); its Geopolitical exposure pillar is at the 98th percentile.
+- The composite places Dominican Republic higher than its OECD category (4); its Geopolitical exposure pillar is at the 83rd percentile.
+- The composite places Antigua and Barbuda lower than its OECD category (7); its Geopolitical exposure pillar is at the 17th percentile.
+- The composite places Tajikistan lower than its OECD category (7); its Fiscal & external pillar is at the 9th percentile.
+- The composite places Ghana lower than its OECD category (7); its Fiscal & external pillar is at the 29th percentile.
+- The composite places Chad lower than its OECD category (7); its Fiscal & external pillar is at the 6th percentile.
+- The composite places Madagascar lower than its OECD category (7); its Geopolitical exposure pillar is at the 1st percentile.
 
 **Stability: drop one indicator.** Each indicator is removed in turn and the score recomputed: Spearman ρ with the baseline, and the number of countries that move more than 10 ranks.
 
 | Dropped indicator | ρ with baseline | Countries moving > 10 ranks |
 |---|---|---|
-| conflict_fatalities | 0.927 | 102 |
-| neighbor_fatalities | 0.960 | 95 |
-| gdp_growth | 0.963 | 69 |
-| inflation | 0.966 | 87 |
-| unemployment | 0.966 | 70 |
-| partner_concentration | 0.967 | 68 |
-| energy_imports | 0.970 | 52 |
-| current_account | 0.982 | 55 |
-| primary_balance | 0.982 | 53 |
-| trade_openness | 0.983 | 36 |
-| interest_revenue | 0.983 | 43 |
-| gov_debt | 0.984 | 38 |
-| reserves_months | 0.985 | 47 |
-| sanctions_senders | 0.992 | 5 |
-| wgi_political_stability | 0.998 | 2 |
-| wgi_voice_accountability | 0.999 | 0 |
-| wgi_regulatory_quality | 0.999 | 1 |
+| conflict_fatalities | 0.919 | 94 |
+| neighbor_fatalities | 0.956 | 87 |
+| partner_concentration | 0.963 | 69 |
+| unemployment | 0.972 | 59 |
+| energy_imports | 0.973 | 45 |
+| inflation | 0.977 | 49 |
+| gdp_volatility | 0.977 | 55 |
+| hdi | 0.978 | 50 |
+| gdp_growth | 0.979 | 50 |
+| trade_openness | 0.979 | 38 |
+| primary_balance | 0.990 | 27 |
+| interest_revenue | 0.991 | 23 |
+| gov_debt | 0.991 | 20 |
+| current_account | 0.992 | 22 |
+| reserves_months | 0.993 | 28 |
+| debt_service_exports | 0.995 | 12 |
+| short_term_debt_reserves | 0.996 | 11 |
+| external_debt_gni | 0.997 | 7 |
+| sanctions_senders | 0.997 | 3 |
+| wgi_political_stability | 0.998 | 0 |
 | wgi_government_effectiveness | 0.999 | 0 |
+| wgi_voice_accountability | 0.999 | 0 |
+| wgi_regulatory_quality | 0.999 | 0 |
 | wgi_control_of_corruption | 0.999 | 0 |
-| wgi_rule_of_law | 0.999 | 0 |
+| wgi_rule_of_law | 1.000 | 0 |
 | arms_embargo_senders | 1.000 | 0 |
 
+Median drop-one ρ 0.992 (previous published run: 0.983); minimum 0.919 (previous: 0.927). With five Economic indicators instead of three, no single Economic indicator moves the ranking as much as before.
+
 **Stability: 1,000 weight perturbations** (each pillar weight × U(0.8, 1.2), renormalized):
-- median Spearman ρ 0.996 (minimum 0.983)
+- median Spearman ρ 0.996 (minimum 0.986; previous published run: 0.996, minimum 0.983)
 - median top-20 overlap 95%
 - median bottom-20 overlap 95%
 
