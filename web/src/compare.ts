@@ -60,13 +60,21 @@ export interface MapShape {
   outlying: boolean
   /** true = admin-1 regions drawn; false = plain outline ("regional boundaries not available") */
   hasRegions: boolean
+  /** the projection used (km) and the lng/lat box of what is drawn (to place disputed areas) */
+  proj: (p: Pt) => [number, number]
+  geoBox: { x0: number; y0: number; x1: number; y1: number }
 }
+
+/** How far around the main landmass islands and exclaves are kept, as a share of its size. 1.0 keeps e.g.
+ *  Okinawa with Japan, Alaska and Hawaii with the US, Kaliningrad with Russia; far overseas territories
+ *  (Réunion, French Polynesia, Guam) are left out and noted. */
+export const KEEP_GROW = 1.0
 
 /** Main landmass only. The anchor is the largest polygon of the country's own outline (Natural Earth 110m, when
  *  the country has one; else its largest region polygon); every region polygon whose bounding box meets the
  *  anchor's box grown by 35% is kept (Hokkaido with Honshu, Corsica with France; overseas territories, Alaska
  *  and Hawaii are dropped). Regions alone can't be the anchor: a country's main island is split across them. */
-export function buildShape(file: Admin1File, outline?: { type: string; coordinates: unknown } | null): MapShape {
+export function buildShape(file: Admin1File, outline?: { type: string; coordinates: unknown } | null, grow = KEEP_GROW, nCities = 2): MapShape {
   const feats = file.regions.features
   const polys: { region: number; ring: Pt[][]; area: number }[] = []
   // a rough planar area in degrees² (cos-latitude weighted) is enough to find the largest polygon
@@ -90,7 +98,7 @@ export function buildShape(file: Admin1File, outline?: { type: string; coordinat
     ? outlinePolys.reduce((a, b) => (roughArea(b[0]) > roughArea(a[0]) ? b : a))[0]
     : polys.reduce((a, b) => (b.area > a.area ? b : a)).ring[0]
   const bb = bbox(anchor)
-  const gx = (bb.x1 - bb.x0) * 0.35, gy = (bb.y1 - bb.y0) * 0.35
+  const gx = (bb.x1 - bb.x0) * grow, gy = (bb.y1 - bb.y0) * grow
   const grown = { x0: bb.x0 - gx, x1: bb.x1 + gx, y0: bb.y0 - gy, y1: bb.y1 + gy }
   const keep = polys.filter((p) => {
     const b = bbox(p.ring[0])
@@ -112,10 +120,10 @@ export function buildShape(file: Admin1File, outline?: { type: string; coordinat
   for (const p of keep) p.ring.forEach((ring, i) => { areaKm2 += (i === 0 ? 1 : -1) * ringArea(ring.map(proj)) })
   const inside = (c: { lat: number; lng: number }) => c.lng >= grown.x0 && c.lng <= grown.x1 && c.lat >= grown.y0 && c.lat <= grown.y1
   const top = file.cities.filter(inside)
-  const shown = [...top.filter((c) => c.capital), ...top.filter((c) => !c.capital).slice(0, 3)]
+  const shown = [...top.filter((c) => c.capital), ...top.filter((c) => !c.capital).slice(0, nCities)]
   return {
-    iso3: file.iso3, regions, box: bbox(pts as Pt[]), areaKm2, outlying: total > 0 && (total - kept) / total > 0.005,
-    hasRegions: feats.length > 1, cities: shown.map((c) => ({ name: c.name, capital: c.capital, xy: proj([c.lng, c.lat]) })),
+    iso3: file.iso3, regions, box: bbox(pts as Pt[]), areaKm2, outlying: total > 0 && (total - kept) / total > 0.02,
+    hasRegions: feats.length > 1, proj, geoBox: kb, cities: shown.map((c) => ({ name: c.name, capital: c.capital, xy: proj([c.lng, c.lat]) })),
   }
 }
 
@@ -157,4 +165,90 @@ export function pathFor(rings: [number, number][][], box: MapShape['box'], k: nu
 export function pointFor([x, y]: [number, number], box: MapShape['box'], k: number, w: number, h: number): [number, number] {
   const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2
   return [w / 2 + (x - cx) * k, h / 2 - (y - cy) * k]
+}
+
+// ---------- one shared canvas (compare page redesign) ----------
+export interface Placement { k: number; ox: number; oy: number }
+export interface CanvasLayout { W: number; H: number; a: Placement; b: Placement; inset: 'a' | 'b' | null; stacked: boolean }
+const PAD = 22
+/** Both countries on ONE canvas. 'true': one shared km-per-pixel for both, side by side on a common baseline
+ *  (or stacked, same scale); 'fit': each fills its own half. Tight crop: the canvas is as tall as the taller
+ *  shape plus a small margin. `maxH` caps a single shape's height. */
+export function layoutMaps(a: MapShape, b: MapShape, mode: ScaleMode, W: number, stacked: boolean, maxH = 340): CanvasLayout {
+  const cellW = stacked ? W - 2 * PAD : (W - 3 * PAD) / 2
+  const dims = (s: MapShape) => ({ w: Math.max(1, s.box.x1 - s.box.x0), h: Math.max(1, s.box.y1 - s.box.y0) })
+  const fit = (s: MapShape) => Math.min(cellW / dims(s).w, maxH / dims(s).h)
+  const ka = mode === 'true' ? Math.min(fit(a), fit(b)) : fit(a)
+  const kb = mode === 'true' ? ka : fit(b)
+  const ha = dims(a).h * ka, hb = dims(b).h * kb, wa = dims(a).w * ka, wb = dims(b).w * kb
+  const ratio = Math.max(a.areaKm2, b.areaKm2) / Math.max(1e-9, Math.min(a.areaKm2, b.areaKm2))
+  const inset = mode === 'true' && ratio > INSET_RATIO ? (a.areaKm2 < b.areaKm2 ? 'a' : 'b') : null
+  const insetH = inset ? 110 : 0
+  if (stacked) {
+    const hA = Math.max(ha, inset === 'a' ? insetH : 0), hB = Math.max(hb, inset === 'b' ? insetH : 0)
+    return { W, H: hA + hB + 3 * PAD, stacked, inset,
+      a: { k: ka, ox: (W - wa) / 2, oy: PAD + (hA - ha) }, b: { k: kb, ox: (W - wb) / 2, oy: 2 * PAD + hA + (hB - hb) } }
+  }
+  const base = PAD + Math.max(ha, hb, insetH)        // common baseline: both shapes end on it
+  return { W, H: base + PAD, stacked, inset,
+    a: { k: ka, ox: PAD + (cellW - wa) / 2, oy: base - ha }, b: { k: kb, ox: 2 * PAD + cellW + (cellW - wb) / 2, oy: base - hb } }
+}
+export function px(s: MapShape, p: Placement, [x, y]: [number, number]): [number, number] {
+  return [p.ox + (x - s.box.x0) * p.k, p.oy + (s.box.y1 - y) * p.k]
+}
+export function pxPath(s: MapShape, p: Placement, rings: [number, number][][]): string {
+  return rings.map((r) => r.map((q, i) => { const [x, y] = px(s, p, q); return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}` }).join('') + 'Z').join('')
+}
+/** "Japan is about 2.3× larger by area than Tunisia" from the published Area values. */
+export function largerSentence(nameA: string, areaA: number | null | undefined, nameB: string, areaB: number | null | undefined): string | null {
+  if (!areaA || !areaB) return null
+  const [big, small, r] = areaA >= areaB ? [nameA, nameB, areaA / areaB] : [nameB, nameA, areaB / areaA]
+  if (r < 1.05) return `${nameA} and ${nameB} are about the same size by area`
+  return `${big} is about ${r >= 10 ? Math.round(r).toLocaleString('en-US') : r.toFixed(1)}× larger by area than ${small}`
+}
+
+// ---------- compare page logic (pure) ----------
+export const ACCENT_A = '#2DD4BF' // teal
+export const ACCENT_B = '#A3E635' // lime
+export const NA = 'Not available'
+
+/** Better value: lower for risk-type values, higher for HDI, GDP per capita, life expectancy; undefined elsewhere. */
+export const BETTER_DIR: Record<string, 'higher' | 'lower'> = {
+  hdi: 'higher', gdp_per_capita: 'higher', life_expectancy: 'higher',
+  gov_debt: 'lower', unemployment: 'lower', gdp_volatility: 'lower', energy_imports: 'lower',
+}
+export function betterOf(id: string, va: number | null | undefined, vb: number | null | undefined): 'a' | 'b' | null {
+  const dir = BETTER_DIR[id]
+  if (!dir || va == null || vb == null || !Number.isFinite(va) || !Number.isFinite(vb) || va === vb) return null
+  return (dir === 'higher') === (va > vb) ? 'a' : 'b'
+}
+
+/** "Japan has 56.6 points lower risk"; null when either overall score is missing. */
+export function differenceLine(nameA: string, sa: number | null | undefined, nameB: string, sb: number | null | undefined): string | null {
+  if (sa == null || sb == null) return null
+  const d = Math.abs(sa - sb)
+  if (d < 0.05) return `${nameA} and ${nameB} have the same overall risk score`
+  return `${sa < sb ? nameA : nameB} has ${d.toFixed(1)} points lower risk`
+}
+
+/** "Most of the difference comes from Economic (85 pts) and Fiscal & external (65 pts)": the two shared pillars
+ *  whose weighted difference contributes most to the overall gap (pts = the pillar-score difference shown). */
+export function driversLine(pa: Record<string, number | null>, pb: Record<string, number | null>, weights: Record<string, number>,
+  labels: Record<string, string>): string | null {
+  const shared = Object.keys(weights).filter((p) => pa[p] != null && pb[p] != null)
+  if (shared.length < 2) return null
+  const wsum = shared.reduce((s, p) => s + weights[p], 0) || 1
+  const contrib = shared.map((p) => ({ p, c: (weights[p] / wsum) * (pa[p]! - pb[p]!), d: Math.abs(pa[p]! - pb[p]!) }))
+  const total = contrib.reduce((s, x) => s + x.c, 0)
+  const sign = total >= 0 ? 1 : -1
+  const top = contrib.filter((x) => weights[x.p] > 0).sort((x, y) => sign * y.c - sign * x.c).slice(0, 2)
+  if (top.length < 2 || top[0].d < 0.5) return null
+  return `Most of the difference comes from ${labels[top[0].p] ?? top[0].p} (${top[0].d.toFixed(0)} pts) and ${labels[top[1].p] ?? top[1].p} (${top[1].d.toFixed(0)} pts)`
+}
+
+/** Partner `p`'s share of `sel`'s goods trade and its rank among `sel`'s partners (1 = largest). */
+export function shareAndRank(shares: Record<string, number> | undefined, p: string): { share: number; rank: number } | null {
+  if (!shares || shares[p] == null) return null
+  const v = shares[p]
+  return { share: v, rank: 1 + Object.values(shares).filter((x) => x > v).length }
 }

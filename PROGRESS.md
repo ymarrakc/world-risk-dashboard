@@ -45,3 +45,15 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 4.5 (optional) "▲/▼ vs default" deltas — done; tiny flat world map — skipped
 - [x] 4.6 Tests (swap, direct URL, same-country rejected, missing data, scores = main view; 1024/1440 checked headless)
 - [x] 4.7 Map tests (shared scale, Japan/Tunisia ratio 2.37 vs 2.31, regions vs outline, no overflow, toggle; 61 fps)
+
+## Compare page redesign (resume here; brief pasted in the session)
+- [x] 1 Top bar (Back to globe, centred A ⇄ B, compact weights on the right)
+- [x] 2 Hero cards (accent top border and score, rank sentence, difference line; "Not ranked" skips it)
+- [x] 3 Drivers line (two pillars with the largest weighted contribution to the gap)
+- [x] 4 Between them: Trade (IMF IMTS both ways + partner rank), Sanctions and conflict, Alliances and treaties (Relations stripe colors)
+- [x] 5 One shared map canvas (equal-area, one scale, common baseline, accent-tinted regions, capital + 2 cities, scale bar, "N× larger by area", toggle, >40× inset, islands/exclaves kept, disputed areas dotted)
+- [x] 6 Compact weights line ("Weights: default/custom" + Reset; expands the sliders)
+- [x] 7 Rows (value | label | value; five groups; mirrored pillar bars; better value bold + accent underline)
+- [x] 8 Drill-downs per pillar (collapsed; geopolitical split into security and dependency)
+- [x] 9 Responsive (≤ 1024px: stacked hero, cards and maps; no horizontal scroll)
+- [x] 10 Tests (routing, hero, difference/drivers, Not available, better marker, weights collapse, drill-downs, shared map scale)

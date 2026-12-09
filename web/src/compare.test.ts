@@ -89,37 +89,148 @@ describe('compare routing and page (Stage 4.1 / 4.6)', () => {
     expect(parseCompareHash('#/c/FRA')).toBeNull()
   })
 
-  it('renders both columns; scores equal the main view for the same weights; missing data shows "–" with coverage', async () => {
-    const { createElement } = await import('react')
-    const { renderToStaticMarkup } = await import('react-dom/server')
-    const { default: ComparePage } = await import('./components/ComparePage')
-    const { scoreAll } = await import('./score')
-    const meta = JSON.parse(readFileSync(join(DATA, 'meta.json'), 'utf8'))
-    const load = (f: string) => JSON.parse(readFileSync(join(DATA, f), 'utf8'))
-    const ds = { meta, countries, geo: { type: 'FeatureCollection', features: geo }, smallStates: [], relations: load('relations.json'),
-      conflict: null, alliances: load('alliances.json'), treaties: load('treaties.json'), disputed: null, trade: load('trade_partners.json') }
-    const weights = { economic: 0.4, fiscal: 0.2, governance: 0.2, geopolitical: 0.2 }
-    const scored = scoreAll(countries, weights)
-    const render = (a: string, b: string) => renderToStaticMarkup(createElement(ComparePage, {
-      ds: ds as never, a, b, weights, setWeights: () => {}, scored, onBack: () => {}, onSwap: () => {},
-      files: { [a]: file(a), [b]: file(b) }, width: 1440 }))
-    const html = render('JPN', 'TUN')
-    expect(html).toContain(`<b class="cmp-score">${scored.get('JPN')!.overall!.toFixed(1)}</b>`)
-    expect(html).toContain(`<b class="cmp-score">${scored.get('TUN')!.overall!.toFixed(1)}</b>`)
-    expect(html).toContain('Japan is about 2.3× the size of Tunisia')
-    expect(html).toContain('custom weights')
-    expect(html).toContain('vs default')                      // 4.5: change vs the default weights
-    expect((html.match(/class="cmp-map"/g) ?? []).length).toBe(2)
-    expect(html).toContain('Between them')
-    const prk = render('PRK', 'MCO')                           // both insufficient, few values
-    expect(prk).toContain('limited coverage')
-    expect(prk).toContain('Insufficient data: not ranked')
-    expect(prk).toContain('regional boundaries not available')
-    expect(prk).toMatch(/<td>–<\/td>|>–</)
-    const usa = render('USA', 'FRA')
-    expect(usa).toContain('overseas territories and outlying parts not shown')
-    expect(usa).toContain('both full members of NATO')
-    const none = render('TUV', 'BOL')
-    expect(none).toMatch(/No recorded ties in the tracked datasets|% of/)
+})
+
+// ---------- compare page redesign ----------
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import ComparePage, { WeightsControl } from './components/ComparePage'
+import { betterOf, differenceLine, driversLine, largerSentence, layoutMaps, pxPath, shareAndRank } from './compare'
+import { scoreAll } from './score'
+
+const meta = JSON.parse(readFileSync(join(DATA, 'meta.json'), 'utf8'))
+const loadJ = (f: string) => JSON.parse(readFileSync(join(DATA, f), 'utf8'))
+const ds = { meta, countries, geo: { type: 'FeatureCollection', features: geo }, smallStates: [], relations: loadJ('relations.json'),
+  conflict: null, alliances: loadJ('alliances.json'), treaties: loadJ('treaties.json'), disputed: loadJ('disputed.json'), trade: loadJ('trade_partners.json') }
+const W0 = meta.default_weights
+const scored0 = scoreAll(countries, W0)
+const page = (a: string, b: string, width = 1440, weights = W0, scored = scored0) => renderToStaticMarkup(createElement(ComparePage, {
+  ds: ds as never, a, b, weights, setWeights: () => {}, scored, onBack: () => {}, onSwap: () => {}, files: { [a]: file(a), [b]: file(b) }, width }))
+
+describe('compare page: hero, difference and drivers', () => {
+  it('hero cards show each score in its accent and the existing rank sentence', () => {
+    const html = page('TUN', 'JPN')
+    const t = scored0.get('TUN')!, j = scored0.get('JPN')!
+    expect(html).toContain(`color:#2DD4BF">${t.overall!.toFixed(1)}<`)
+    expect(html).toContain(`color:#A3E635">${j.overall!.toFixed(1)}<`)
+    expect(html).toMatch(/Rank #\d+ of 176 · \d+% of countries do (better|worse)/)
+    expect(html).toContain(`Japan has ${(t.overall! - j.overall!).toFixed(1)} points lower risk`)
+    expect(html).toContain('Most of the difference comes from')
+  })
+
+  it('difference line and drivers follow the pillar scores; skipped when a country is not ranked', () => {
+    expect(differenceLine('A', 30, 'B', 50.04)).toBe('A has 20.0 points lower risk')
+    expect(differenceLine('A', null, 'B', 50)).toBeNull()
+    const labels = { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }
+    const w = { economic: 0.25, fiscal: 0.25, governance: 0.25, geopolitical: 0.25 }
+    expect(driversLine({ economic: 90, fiscal: 80, governance: 50, geopolitical: 40 }, { economic: 5, fiscal: 15, governance: 45, geopolitical: 50 }, w, labels))
+      .toBe('Most of the difference comes from Economic (85 pts) and Fiscal & external (65 pts)')
+    expect(driversLine({ economic: 90, fiscal: null, governance: null, geopolitical: null }, { economic: 5, fiscal: 1, governance: 2, geopolitical: 3 }, w, labels)).toBeNull()
+    const prk = page('PRK', 'FRA')                      // North Korea is not ranked
+    expect(prk).toContain('Not ranked')
+    expect(prk).not.toContain('points lower risk')
+    expect(prk).not.toContain('Most of the difference')
+  })
+})
+
+describe('compare page: "Not available", better values, weights, drill-downs', () => {
+  it('missing values read "Not available", never "–" or 0', () => {
+    const html = page('MCO', 'PRK')
+    expect(html).toContain('Not available')
+    expect(html).not.toMatch(/>–</)
+    expect(html).not.toMatch(/class="cmp-v [ab][^"]*">0</)
+  })
+
+  it('better-value marker: lower for risk-type values, higher for HDI / GDP per capita / life expectancy; none where undefined', () => {
+    expect(betterOf('gov_debt', 200, 80)).toBe('b')
+    expect(betterOf('unemployment', 2, 15)).toBe('a')
+    expect(betterOf('hdi', 0.9, 0.7)).toBe('a')
+    expect(betterOf('gdp_per_capita', 5000, 36000)).toBe('b')
+    expect(betterOf('life_expectancy', 84, 76)).toBe('a')
+    expect(betterOf('population', 1, 2)).toBeNull()
+    expect(betterOf('gdp_usd', 1, 2)).toBeNull()
+    expect(betterOf('hdi', null, 0.7)).toBeNull()
+    const html = page('JPN', 'TUN')
+    expect(html).toMatch(/class="cmp-v b better">[^<]*% of GDP/)   // Tunisia's lower debt
+    expect(html).toMatch(/class="cmp-v a better">84\.0 years/)      // Japan's life expectancy
+    expect(html).not.toMatch(/better">[^<]*M <span class="muted small">\d{4}<\/span><\/div><div class="cmp-l">Population/)
+  })
+
+  it('weights: one compact line; clicking expands the four sliders', () => {
+    const closed = renderToStaticMarkup(createElement(WeightsControl, { weights: W0, defaults: W0, labels: meta.pillar_labels, setWeights: () => {} }))
+    expect(closed).toContain('Weights: default')
+    expect(closed).not.toContain('type="range"')
+    const custom = { ...W0, economic: 0.5 }
+    const open = renderToStaticMarkup(createElement(WeightsControl, { weights: custom, defaults: W0, labels: meta.pillar_labels, setWeights: () => {}, initiallyOpen: true }))
+    expect(open).toContain('Weights: custom')
+    expect((open.match(/type="range"/g) ?? []).length).toBe(4)
+    expect(open).toContain('aria-expanded="true"')
+  })
+
+  it('pillar drill-downs are collapsed by default (chevrons, aria-expanded false)', () => {
+    const html = page('FRA', 'CHN')
+    expect((html.match(/class="cmp-drill" aria-expanded="false"/g) ?? []).length).toBe(4)
+    expect(html).not.toContain('cmp-drill-body')
+  })
+
+  it('scores equal the main view for the same weights', () => {
+    const w = { economic: 0.4, fiscal: 0.2, governance: 0.2, geopolitical: 0.2 }
+    const sc = scoreAll(countries, w)
+    const html = page('CAN', 'MEX', 1440, w, sc)
+    expect(html).toContain(`>${sc.get('CAN')!.overall!.toFixed(1)}<`)
+    expect(html).toContain(`>${sc.get('MEX')!.overall!.toFixed(1)}<`)
+    expect(html).toContain('Weights: custom')
+  })
+})
+
+describe('compare page: Between them', () => {
+  it('trade both ways with partner ranks; sanctions/conflict; alliances in the Relations colors', async () => {
+    const { BLOC_STRIPE } = await import('./relstripes')
+    expect(shareAndRank({ X: 5, Y: 2, Z: 9 }, 'Y')).toEqual({ share: 2, rank: 3 })
+    const fc = page('FRA', 'CHN')
+    expect(fc).toMatch(/China \(the People&#x27;s Republic of\): [\d.]+% of France&#x27;s goods trade \(#\d+ partner\)/)
+    expect(fc).toMatch(/EU sanctions measures/)
+    expect(fc).toContain('No shared alliance')
+    const usa = page('USA', 'MLT')
+    expect(usa).toContain('None found')
+    const cm = page('CAN', 'FRA')
+    expect(cm).toContain(BLOC_STRIPE.NATO)                     // NATO stripe swatch, same color as the legend
+  })
+})
+
+describe('compare page: map canvas', () => {
+  it('both shapes use one projection scale: rendered area ratio = true ratio within 5%', () => {
+    for (const [x, y] of [['JPN', 'TUN'], ['CAN', 'MEX'], ['FRA', 'CHN']]) {
+      const sa = shape(x), sb = shape(y)
+      const L = layoutMaps(sa, sb, 'true', 1052, false)
+      expect(L.a.k).toBe(L.b.k)
+      const pxArea = (s: typeof sa, pl: typeof L.a) => s.regions.reduce((t, r) => {
+        const nums = pxPath(s, pl, r.rings).split('Z').filter(Boolean).map((ring) => ring.slice(1).split('L').map((q) => q.split(',').map(Number) as [number, number]))
+        return t + nums.reduce((u, ring) => u + ringArea(ring), 0)
+      }, 0)
+      const rendered = pxArea(sa, L.a) / pxArea(sb, L.b)
+      const truth = sa.areaKm2 / sb.areaKm2          // the shapes' true (equal-area) ratio
+      expect(Math.abs(rendered / truth - 1), `${x}/${y} ${rendered} vs ${truth}`).toBeLessThan(0.05)
+      if (x === 'JPN') expect(Math.abs(rendered / (area(x) / area(y)) - 1)).toBeLessThan(0.05) // and the published Area ratio
+    }
+  })
+
+  it('common baseline side by side; stacked at 1024px with the same scale; US vs Malta gets an inset', () => {
+    const sa = shape('JPN'), sb = shape('TUN')
+    const L = layoutMaps(sa, sb, 'true', 1052, false)
+    const bottom = (s: typeof sa, pl: typeof L.a) => pl.oy + (s.box.y1 - s.box.y0) * pl.k
+    expect(bottom(sa, L.a)).toBeCloseTo(bottom(sb, L.b), 6)
+    const S = layoutMaps(sa, sb, 'true', 976, true)
+    expect(S.stacked && S.a.k === S.b.k).toBe(true)
+    expect(layoutMaps(shape('USA'), shape('MLT'), 'true', 1052, false).inset).toBe('b')
+    expect(page('USA', 'MLT')).toContain('inset, not to scale')
+    expect(page('CAN', 'MEX')).toContain('the drawn shapes give about')   // World Bank lists Canada at 15.6M km²
+    expect(largerSentence('Japan', area('JPN'), 'Tunisia', area('TUN'))).toBe('Japan is about 2.3× larger by area than Tunisia')
+  })
+
+  it('islands and exclaves are kept (Okinawa, Alaska); disputed areas drawn dotted', () => {
+    expect(shape('USA').regions.some((r) => r.name === 'Alaska')).toBe(true)
+    expect(shape('JPN').regions.some((r) => r.name === 'Okinawa Prefecture')).toBe(true)
+    expect(page('IND', 'PAK')).toContain('url(#cmp-dots)')
   })
 })
