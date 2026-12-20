@@ -665,3 +665,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
   .rail { position: relative; top: auto; left: auto; flex-direction: row; justify-content: center; margin: 6px 10px 0; order: 0; }
   .sidebar.rail-panel { position: relative; left: auto; top: auto; width: auto; margin: 10px; }
 }
+.layers-inline { display: flex; flex-direction: column; gap: 10px; }
+.map-panel { display: flex; flex-direction: column; gap: 10px; }
+.map-panel .layers-group + .layers-group, .map-panel .layers-inline + .layers-group { border-top: 1px solid var(--border); padding-top: 10px; }

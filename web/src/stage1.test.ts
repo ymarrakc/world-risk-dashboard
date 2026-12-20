@@ -109,12 +109,14 @@ describe('small fixes and labels', () => {
     expect(hsShort('27', 'Mineral fuels…')).toBe('Fuels and oil')
   })
 
-  it('Alliance sits in the top bar; Layers keeps only conflict events, energy sites and rotation', () => {
+  it('Alliance sits in the Map panel of the left rail; Layers keeps only conflict events, energy sites, maritime and rotation', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
     const layers = readFileSync(join(__dirname, 'components', 'LayersMenu.tsx'), 'utf8')
     const menuBody = layers.slice(layers.indexOf('export default function LayersMenu'))
     expect(menuBody).not.toMatch(/Alliance|Disputed|bloc/i)
     expect(app).toMatch(/<AllianceSelect[^>]*setBlocId=\{chooseBloc\}/)
+    expect(app).toMatch(/railPanel === 'map' && \([\s\S]{0,600}<AllianceSelect/) // in the Map panel, not the top bar
+    expect(app.slice(app.indexOf('<header className="topbar">'), app.indexOf('</header>'))).not.toMatch(/AllianceSelect|LayersMenu|net-toggle/)
     // one state at a time
     expect(app).toMatch(/setBlocId\(''\) \/\/ one state at a time/)
     expect(app).toMatch(/const chooseBloc[\s\S]{0,200}setSelected\(null\)/)

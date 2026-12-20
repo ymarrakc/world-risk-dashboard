@@ -1067,9 +1067,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
       </Suspense>
 
       <header className="topbar">
-        <div className="brand">
+        <div className="brand" title={`Country risk & geopolitics · ${countries.length} UN member states`}>
           <h1>World Risk Dashboard</h1>
-          <span className="tagline">Country risk &amp; geopolitics · {countries.length} UN member states</span>
         </div>
         <div className="controls">
           <label className="ctl">
@@ -1087,13 +1086,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
               placeholder="Search a country…" aria-label="Search a country" />
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
           </form>
-          {(ds.alliances?.blocs.length ?? 0) > 0 && <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} />}
-          <LayersMenu conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
-            autoRotate={autoRotate} setAutoRotate={setAutoRotate}
-            countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy}
-            showMaritime={showMaritime} setShowMaritime={setShowMaritime} />
-          <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
-            onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null), setNetCommodity(commodityId)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>
       </header>
 
@@ -1111,6 +1103,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
             <h2>{RAIL.find((r) => r.id === railPanel)?.label}</h2>
             <button type="button" className="icon-btn" onClick={() => setRailPanel(null)} aria-label="Collapse the panel" title="Collapse">‹</button>
           </div>
+          {railPanel === 'map' && (
+            <section className="card map-panel" aria-label="Map layers and alliance">
+              <LayersMenu inline conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
+                autoRotate={autoRotate} setAutoRotate={setAutoRotate}
+                countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy}
+                showMaritime={showMaritime} setShowMaritime={setShowMaritime} />
+              {(ds.alliances?.blocs.length ?? 0) > 0 && <div className="layers-group">
+                <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} /></div>}
+            </section>
+          )}
           {railPanel === 'map' && legendCard}
           {railPanel === 'networks' && (networksOn ? (
             <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}

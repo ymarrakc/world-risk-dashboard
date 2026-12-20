@@ -34,7 +34,7 @@ export function AllianceSelect({ blocs, blocId, setBlocId }: { blocs: Bloc[]; bl
 }
 
 /** "Layers" dropdown: conflict events, energy sites, rotation (kept out of the default screen). */
-export default function LayersMenu(p: Props) {
+export default function LayersMenu(p: Props & { inline?: boolean }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -44,12 +44,8 @@ export default function LayersMenu(p: Props) {
     return () => document.removeEventListener('mousedown', on)
   }, [open])
   const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showMaritime ? 1 : 0)
-  return (
-    <div className="layers" ref={ref}>
-      <button className="link-btn" aria-expanded={open} aria-haspopup="true" aria-controls="layers-pop" onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
-      {open && (
-        <div className="layers-pop" id="layers-pop" role="group" aria-label="Map layers"
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false) } }}>
+  const groups = (
+    <>
           {(p.conflictAvailable || p.setShowEnergy) && <div className="layers-group" role="group" aria-labelledby="lg-events">
             <div className="layers-h" id="lg-events">Events and sites</div>
             {p.conflictAvailable && (
@@ -68,6 +64,17 @@ export default function LayersMenu(p: Props) {
             <div className="layers-h" id="lg-display">Display</div>
             <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
           </div>
+    </>
+  )
+  // inline: the grouped checkboxes shown directly (Map panel of the left rail)
+  if (p.inline) return <div className="layers-inline" role="group" aria-label="Map layers">{groups}</div>
+  return (
+    <div className="layers" ref={ref}>
+      <button className="link-btn" aria-expanded={open} aria-haspopup="true" aria-controls="layers-pop" onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
+      {open && (
+        <div className="layers-pop" id="layers-pop" role="group" aria-label="Map layers"
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false) } }}>
+          {groups}
         </div>
       )}
     </div>
