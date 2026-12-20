@@ -381,3 +381,23 @@ These were found by the checks above, or by inspecting the output, while the pro
 | Headless Chrome (1440 px) | routes visible and following the coasts; hovering Gibraltar highlights its routes; hovering a route shows its tooltip; clicking "Asia – Europe via Suez" dims the other routes and enlarges Taiwan Strait, Malacca, Bab-el-Mandeb, Suez and Gibraltar | Pass, no console errors |
 
 **Route visibility (2026-12-20).** The globe library draws a numeric path width in screen pixels (its README says angular degrees), so the earlier 0.3–0.4 values were sub-pixel; routes are now 2.6 px (4 px highlighted) on a 5 px halo (7 px highlighted). The three strokes per route (invisible 14 px hit area, halo, line) sit at altitudes 0.010 / 0.015 / 0.021: at 0.001 apart they z-fought and solid routes looked dashed. Checked in headless Chrome at 1440 × 900 and 1024 × 768, world view and zoomed in (Egypt, Panama, Russia): solid lines continuous, Arctic routes dashed and equally visible, hovering 5 px beside a line shows its tooltip and highlights it, no console errors.
+
+## Disruption ("what if") mode (2026-12-20)
+
+**An exposure estimate, not a forecast; never part of the score.** The scoring pipeline is untouched and the byte-identical score regression test still passes.
+
+| Check | How | Result |
+|---|---|---|
+| Exposure formula, hand-made | `disruption.test.ts`: total 100, groups Suez 40, Suez+Bab 30, Hormuz 10 → Suez closed 70%; Suez and Bab closed still 70% (no double count); Suez 50% → 35%; Suez 25% + Bab 100% → 40; Hormuz → 10%, all oil; classes sum to the value; reductions capped at 100% | Pass |
+| Route assignment, hand-made | `test_disruption.py`: a five-country world; land neighbours and intra-EU pairs cross nothing; trade with unknown partners counts in the total only | Pass |
+| Consistency with §15 | closing one chokepoint reproduces every published dependence share in `chokepoints.json` (to 3 decimals) | Pass |
+| Bounds | for every country, exposure with all estimated chokepoints closed lies in 0–1; grouped trade ≤ total; classes sum to each group | Pass |
+| Network removal, hand-made | path A–B–C–D–E: removing B isolates A, C loses 5 of 6, flows removed 2, value 15; cutting C–D splits the graph into 2 components (pair order irrelevant); flows both ways count in both degrees; sanction cuts expand the EU to members and never cut a target with itself | Pass |
+| Full trade edges | 24,519 flows = the Networks `edges_total`; the largest equals the Networks top edge; cutting China–US removes exactly the two published China–US flows | Pass |
+| Scenario URL | every preset round-trips; a custom scenario encodes to `cp.hormuz.100~cp.suez.50~node.RUS~node.bloc:EU~cut.CHN.USA~sanc.IRN` and back; malformed tokens are dropped, not thrown | Pass |
+| Alternatives | Suez closed affects exactly the two Suez routes and offers the Cape (+4,000 to +12,000 km); every detour starts and ends at its original segment's ends and is longer; detour lines cross no land at 110m (same exemptions as the routes) | Pass |
+| Headless Chrome (1440 × 900, 1280 × 800) | Red Sea link restores the scenario; Hormuz ranks Qatar 91% (LNG, oil), Iraq 89%, Bahrain 88%, UAE 87%, Kuwait 86%; Panama shows "not estimated" with the reason, the Suez alternative (+2,142 km, +3.4 days) and keeps the risk map; Russia sanctioned removes 58 flows (US$ 76.5B), Russia −14%, no country isolated, cut edges ghosted in the graph; "Remove from trade network" on the US writes `?scn=node.USA` (Mexico −65%, Canada −62%); CSV export captured (header with scenario, source and licence, 170 rows) | Pass, no console errors |
+
+**Sanity notes.** Hormuz: the five Gulf-group states lead (86–91%), as expected; Saudi Arabia, Iran and Oman rank low because the curated Gulf group excludes countries with coasts outside the Gulf, so only their trade with Gulf-group states counts (a limitation, stated in METHODOLOGY §16). The Cape detour (Shanghai–Rotterdam +6,926 km) is close to commonly quoted figures (about +3,500 nautical miles); the Panama detour via Suez (+2,142 km) is a rough, likely low, figure from the stylized lines.
+
+**Not verified:** the "Copy share link" button in a real browser with clipboard permission (headless Chrome has none); mobile widths below 1024 px; exposure for Panama and the Taiwan Strait (not estimated by design).

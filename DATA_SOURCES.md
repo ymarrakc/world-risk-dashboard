@@ -114,3 +114,14 @@ Edges are annual flows or recorded relationships, not vessel movements. No reque
 | Data | Source | License | As of | Notes |
 |---|---|---|---|---|
 | Ten main shipping routes (waypoint lists, chokepoints passed, notes) | **Hand-drawn approximations by the project** along well-known sea lanes; no published route dataset was used | Project-made | 2026-12-20 | **Stylized, not vessel tracks and not traffic volumes.** Checked against the Natural Earth 110m land shapes by a test: no route crosses land except at chokepoints and two passages the 110m shapes draw closed (Gulf of Suez, Dardanelles). The Arctic routes are seasonal and still minor in volume. Logged in AGENT_LOG.md |
+
+## Disruption ("what if") mode (exposure estimate, never scored; added 2026-12-20, files in `web/public/data/disruption/`)
+
+| Data | Source | License | Year | Notes |
+|---|---|---|---|---|
+| Every bilateral goods flow between UN members, and each country's trade grouped by the chokepoints it crosses, by product class | [CEPII BACI V202601](https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37) (HS 2022, from UN Comtrade), already in the project | Etalab Open Licence 2.0 | 2024 | Values, not tonnage. Product classes by HS code; "manufactures" (HS 84–96) is a proxy for containerised goods |
+| Route assignment | the curated chokepoint side rules (`data/curated/chokepoint_routes.json`) | project-made | — | Approximate; Panama, the Cape, the Taiwan Strait and Lombok not estimated |
+| Sanction senders (for "sanctioned") | the app's existing sanctions data (EU Sanctions Map, OFAC, UK government) | public sources | 2026 | EU expanded to member states |
+| Alternative routes and added distance | hand-drawn detour lines in `routes.json` (`bypasses`), distances measured on the drawn lines; 14 knots assumed | project-made | — | Rough, for orientation; logged in AGENT_LOG.md |
+
+No paid or key-gated source was used.
