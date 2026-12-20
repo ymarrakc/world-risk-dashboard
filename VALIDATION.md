@@ -293,3 +293,27 @@ These were found by the checks above, or by inspecting the output, while the pro
 - **Python version:** the local environment is Python 3.9, while CI uses 3.11. The code is written to run on both.
 
 **Cross-check against CEPII BACI (Stage 3.1).** Top 3 partners by total goods trade, IMF IMTS vs BACI V202601 (HS22, licence Etalab 2.0; raw files in `data/raw/baci/`, never committed), both for 2024 (BACI's latest year): 190 countries compared; same three partners in 93 (72 in the same order); at least two of three shared in 168. Examples: US identical (Mexico, Canada, China); France IMTS Germany, Belgium, Italy vs BACI Germany, Italy, Spain; Germany IMTS Netherlands, US, Poland vs BACI US, China, Netherlands; China IMTS US, Korea, Hong Kong SAR vs BACI US, Hong Kong SAR, Japan. Hub economies (Belgium, the Netherlands, Hong Kong SAR) rank higher in IMTS, consistent with BACI reconciling reported flows toward origin and destination. Countries sharing at most one of three: AFG, BWA, COG, COM, CYP, DMA, ETH, GAB, GRD, KWT, LBR, LCA, MLT, OMN, PRK, RWA, SSD, SWZ, SYR, TON, TUV, VUT. The shipped data stays IMTS (the brief's primary source); full list in [`data/validation/baci_crosscheck.json`](data/validation/baci_crosscheck.json). Reproduce: `python -m pipeline.validation.baci_check`.
+
+## Commodities (informational feature, 2026-12-20)
+
+**Commodity metrics are informational only and excluded from the score on purpose**, to avoid double-counting: commodity dependence already shows up in the Fiscal & external pillar (current account, reserves) and in the Geopolitical exposure pillar (trade openness, top-partner concentration, energy imports).
+
+| Check | How | Result |
+|---|---|---|
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before`: overall, rank, coverage, pillars, raw pillars and sub-scores of all 193 countries compared as JSON with `data/validation/score_snapshot_pre_commodities.json` | Identical |
+| Panel untouched | `commodities.test.ts`: the country panel for 8 countries × 6 tabs is byte-identical to a markup snapshot taken before the feature; with commodity data, identical once the new collapsed section is removed | Pass (48 renders) |
+| Default view untouched | Headless Chrome: top bar and sidebar HTML compared before/after | Top bar identical; sidebar identical apart from the new collapsed "Commodities" card |
+| Ranges | shares in 0–1, top-5 shares sum ≤ 1, HHI in 0–1, commodity share in 0–1, rents ≥ 0, production shares > 0 (missing = absent, never 0) | Pass |
+| Provenance | every production, trade and profile block carries source, URL, licence and year | Pass |
+| Determinism | two pipeline runs produce byte-identical files | Pass (a set-ordering difference in `net_status` was found and fixed) |
+
+**Sanity checks (production rank 1–5, share of world output):**
+- Crude oil 2024: United States 18.9%, Russia 11.6%, Saudi Arabia 11.2%, Canada 6.4%, Iran 5.2%: **Saudi Arabia, the US and Russia are the top three. Pass.**
+- Cobalt 2025: **DR Congo first, 74.2%**, Indonesia 14.2%. Pass.
+- Copper 2025: **Chile first, 23.0%**, DR Congo 13.9%, Peru 11.7%. Pass.
+- Soybeans 2024: **Brazil first, 36.3%**, United States 29.9%, Argentina 12.1%. Pass.
+- No mismatch found. Other leaders: coal China 51.8%; rare earths China 69.2%; lithium Australia 31.7%; wheat China 17.5%; maize United States 31.0%; natural gas United States 25.1%.
+
+**Coverage:** export composition for 191 of 193 UN members (no BACI data for Liechtenstein and Monaco); 102 of 191 are commodity-dependent (> 60%); HHI labels: 81 diversified, 44 moderate, 66 concentrated; resource rents for 190 (latest year 2021 for 182). Itemized producers: oil 50, gas 49, coal 34, copper 14, lithium 9 (United States withheld, "W"), cobalt 12, rare earths 12, wheat 121, soybeans 101, maize 161. USGS itemizes only major producers, so its listed shares sum to 87–99.7% of the world total ("Other countries" are not split).
+
+**Performance (headless Chrome, production build):** selecting a commodity to legend shown: 13 ms; `profiles.json` 15 ms (153 KB transferred, gzip), a commodity file 4 ms (3 KB). Frame rate on this machine: 29 fps without a commodity and 29 fps with cobalt selected (this session's headless GPU caps near 30; earlier sessions measured 60 on the same views), so the commodity recolor costs nothing measurable. No console errors; keyboard (Enter opens the tab, the select and producer rows are native controls) and 390 px mobile width checked, no horizontal scrolling.

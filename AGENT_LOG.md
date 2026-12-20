@@ -212,3 +212,13 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-08 | "N× larger by area" uses the cited World Bank surface areas; when the drawn shapes disagree by > 10% the line says so. World Bank AG.SRF.TOTL.K2 lists Canada at 15,634,410 km² for 2024, ~1.6× the shape (≈ 9.9M); not corrected | Never invent data; the map test checks the rendered ratio against the shapes' own equal-area ratio |
 | 2026-12-08 | Geopolitical drill-down: when dependency is missing the note says the pillar is not available (since Stage 2.3 it is never security-only), not "security-only" as the brief's wording assumed | Matches the shipped scoring rule |
 | 2026-12-08 | Accent check: accents are never used inside the Between-them cards (only stripe swatches and neutral text). Closest pairs if placed together: teal–AU ΔE 7.2, teal–SCO 9.8, lime–BRICS yellow 10.0 (2.0 protan) | Colors fixed by the brief and by the Relations legend |
+
+## Commodities feature (2026-12-20, branch `commodities`)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-20 | Export composition from CEPII BACI 2024 (Etalab 2.0) instead of the UN Comtrade API or WITS | The brief allows whichever has a clear licence and reliable bulk access; Comtrade's API hit its quota earlier and WITS returned empty responses; BACI is Comtrade-derived and already used for the trade cross-check |
+| 2026-12-20 | "Commodities tab" implemented as a collapsed sidebar card next to Pillar weights and Ranking; the country panel's six tabs unchanged, with a collapsed Commodities section in Overview | The selector recolors the whole globe, so it belongs with the global controls; there is no Relations *tab* in the app (Relations is a legend mode), and it is untouched |
+| 2026-12-20 | A selected commodity overrides map coloring (like an alliance highlight); choosing an alliance clears it and vice versa; the focused country's regions are hidden while it is on | One coloring at a time; the US kept its density-colored regions in the first version |
+| 2026-12-20 | USGS "—" read as none reported, only "W" as withheld | The dash was mis-decoded; the first build called Germany, Japan and Korea "withheld" for copper |
+| 2026-12-20 | Shares stored to 4 significant figures | Rounding to 5 decimals turned tiny real producers (Spain's coal, Cabo Verde's maize) into 0 |

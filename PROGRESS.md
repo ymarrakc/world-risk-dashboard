@@ -57,3 +57,9 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] 8 Drill-downs per pillar (collapsed; geopolitical split into security and dependency)
 - [x] 9 Responsive (≤ 1024px: stacked hero, cards and maps; no horizontal scroll)
 - [x] 10 Tests (routing, hero, difference/drivers, Not available, better marker, weights collapse, drill-downs, shared map scale)
+
+## Commodities feature (branch `commodities`)
+- [x] Part 1 data pipeline (`pipeline/commodities.py` → `web/public/data/commodities/`), tests, score snapshot
+- [x] Part 2 UI (Commodities card, globe recolor + legend + Back to risk score, top lists, country-panel section)
+- [x] Part 3 tests and validation (ranges, provenance, panel snapshot, byte-identical scores, sanity checks, load time / FPS)
+- [x] Docs (METHODOLOGY §13, VALIDATION, DATA_SOURCES, README, Sources page)
