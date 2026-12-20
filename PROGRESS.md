@@ -76,3 +76,4 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Tests (schema, helpers, card, toggle)
 - [x] Docs (METHODOLOGY §15, VALIDATION, DATA_SOURCES, Sources page, README, AGENT_LOG)
 - [x] Chokepoints: cyan markers + risk ring, Trade routes layer, routes tests, docs
+- [x] Maritime layers merged into one toggle; routes thicker with halo and hit area

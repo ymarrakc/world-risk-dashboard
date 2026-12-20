@@ -268,3 +268,6 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | **Guess:** the Northwest Passage follows Parry Channel and M'Clure Strait (the deep-water northern variant), not the southern channels | The southern channels are closed in the 110m map shapes |
 | 2026-12-20 | **Guess:** the Northern Sea Route runs north of Novaya Zemlya and through a water corridor at about 74.4°N near the New Siberian Islands | Kara Gate and Dmitry Laptev Strait are closed at 110m |
 | 2026-12-20 | Routes use the globe's paths layer (as the disputed-area hatching does), not arcs; the land test exempts the Gulf of Suez and the Dardanelles by name | Those passages are filled in by the 110m country shapes |
+| 2026-12-20 | Merged "Maritime chokepoints" and "Trade routes (stylized)" into one Layers checkbox and one legend block; `maritimeFromLayers` keeps old `?layers=chokepoints` / `?layers=routes` links working | As asked |
+| 2026-12-20 | Route widths are now in screen pixels (2.6 px line, 5 px dark halo, 14 px invisible hit area; 4 / 7 px when highlighted), color #B388FF | Found that three-globe treats a numeric pathStroke as pixels, not degrees: the old 0.38 was sub-pixel |
+| 2026-12-20 | Stroke altitudes 0.010 / 0.015 / 0.021 (hit / halo / line), hit area lowest | At 0.001 apart the strokes z-fought and solid routes looked dashed |

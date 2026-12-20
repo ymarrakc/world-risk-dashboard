@@ -109,7 +109,7 @@ Edges are annual flows or recorded relationships, not vessel movements. No reque
 
 **Checked but not used:** the US EIA *World Oil Transit Chokepoints* page (oil flows in million barrels a day) returned HTTP 403 to automated requests, so no EIA figures are used and **share of world flow is shown as not available**. No other open source gives a per-chokepoint share of world trade. PortWatch's disruption "spillover" datasets are per event, not per chokepoint, so they were not used. No key-gated or paid source was used.
 
-### Trade routes (stylized; added 2026-12-20, file `web/public/data/routes.json`)
+### Trade routes (stylized; added 2026-12-20, file `web/public/data/routes.json`; shown in the same Layers checkbox as the chokepoints)
 
 | Data | Source | License | As of | Notes |
 |---|---|---|---|---|
