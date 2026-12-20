@@ -1,0 +1,4251 @@
+{
+"_readme": "Snapshot taken before the Commodities feature (2026-12-20). A test requires the shipped scores, pillars and ranks to stay byte-identical.",
+"countries": {
+"AFG": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 67.5895858742221,
+"pillars": {
+"economic": 98.42105263157895,
+"fiscal": 6.951871657754011,
+"geopolitical": null,
+"governance": 97.39583333333334
+},
+"pillars_raw": {
+"economic": 86.89788609349463,
+"fiscal": 22.604200062753016,
+"geopolitical": null,
+"governance": 95.83333333333333
+},
+"rank": 149.0,
+"subscores": {
+"dependency": null,
+"security": 80.0
+}
+},
+"AGO": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 70.19392677732951,
+"pillars": {
+"economic": 92.10526315789474,
+"fiscal": 74.33155080213903,
+"geopolitical": 38.036809815950924,
+"governance": 76.30208333333334
+},
+"pillars_raw": {
+"economic": 70.15220154399199,
+"fiscal": 60.87047114514767,
+"geopolitical": 34.52424445016912,
+"governance": 73.69791666666667
+},
+"rank": 156.0,
+"subscores": {
+"dependency": 29.070843527284328,
+"security": 39.97764537305391
+}
+},
+"ALB": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 30.024142115493863,
+"pillars": {
+"economic": 25.263157894736842,
+"fiscal": 29.946524064171122,
+"geopolitical": 22.699386503067483,
+"governance": 42.1875
+},
+"pillars_raw": {
+"economic": 40.66411694707436,
+"fiscal": 42.64553860522783,
+"geopolitical": 29.96392227777186,
+"governance": 42.53472222222223
+},
+"rank": 25.0,
+"subscores": {
+"dependency": 59.92784455554372,
+"security": 0.0
+}
+},
+"AND": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 13.684210526315791,
+"fiscal": 2.13903743315508,
+"geopolitical": null,
+"governance": 8.854166666666668
+},
+"pillars_raw": {
+"economic": 33.55649202629411,
+"fiscal": 10.454193729830285,
+"geopolitical": null,
+"governance": 12.196180555555555
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"ARE": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 21.259488133102188,
+"pillars": {
+"economic": 13.157894736842104,
+"fiscal": 5.347593582887701,
+"geopolitical": 40.49079754601227,
+"governance": 26.041666666666668
+},
+"pillars_raw": {
+"economic": 33.05678698269924,
+"fiscal": 19.430721871949636,
+"geopolitical": 36.29524301355847,
+"governance": 28.038194444444454
+},
+"rank": 13.0,
+"subscores": {
+"dependency": 64.73974399886536,
+"security": 7.8507420282515685
+}
+},
+"ARG": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 53.38716023017216,
+"pillars": {
+"economic": 81.57894736842105,
+"fiscal": 76.47058823529412,
+"geopolitical": 12.269938650306749,
+"governance": 43.22916666666667
+},
+"pillars_raw": {
+"economic": 61.47981569867469,
+"fiscal": 61.874844355191826,
+"geopolitical": 24.9120540993359,
+"governance": 44.70486111111111
+},
+"rank": 98.0,
+"subscores": {
+"dependency": 16.273091515087046,
+"security": 33.551016683584756
+}
+},
+"ARM": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 66.40763923003229,
+"pillars": {
+"economic": 42.10526315789473,
+"fiscal": 88.77005347593582,
+"geopolitical": 85.2760736196319,
+"governance": 49.47916666666667
+},
+"pillars_raw": {
+"economic": 47.686545712637184,
+"fiscal": 69.38011117987169,
+"geopolitical": 53.64584994554091,
+"governance": 50.34722222222222
+},
+"rank": 145.0,
+"subscores": {
+"dependency": 75.94316207495656,
+"security": 31.348537816125255
+}
+},
+"ATG": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 35.59397349538855,
+"pillars": {
+"economic": 35.78947368421053,
+"fiscal": 66.84491978609626,
+"geopolitical": 16.56441717791411,
+"governance": 23.177083333333336
+},
+"pillars_raw": {
+"economic": 45.18205262598873,
+"fiscal": 58.310689403294916,
+"geopolitical": 25.876768428890543,
+"governance": 25.0
+},
+"rank": 36.0,
+"subscores": {
+"dependency": 51.753536857781086,
+"security": 0.0
+}
+},
+"AUS": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 18.006980603246085,
+"pillars": {
+"economic": 1.5789473684210527,
+"fiscal": 65.24064171122996,
+"geopolitical": 0.0,
+"governance": 5.208333333333334
+},
+"pillars_raw": {
+"economic": 26.659898397099028,
+"fiscal": 57.41274527531939,
+"geopolitical": 13.751817182569232,
+"governance": 9.114583333333334
+},
+"rank": 8.0,
+"subscores": {
+"dependency": 27.503634365138463,
+"security": 0.0
+}
+},
+"AUT": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.6776244652982,
+"pillars": {
+"economic": 43.15789473684211,
+"fiscal": 67.9144385026738,
+"geopolitical": 33.74233128834356,
+"governance": 9.895833333333332
+},
+"pillars_raw": {
+"economic": 47.88097002675174,
+"fiscal": 59.07679925224397,
+"geopolitical": 33.42880190050704,
+"governance": 12.934027777777779
+},
+"rank": 47.0,
+"subscores": {
+"dependency": 66.85760380101408,
+"security": 0.0
+}
+},
+"AZE": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 49.89872780613405,
+"pillars": {
+"economic": 75.78947368421053,
+"fiscal": 3.2085561497326207,
+"geopolitical": 57.05521472392638,
+"governance": 63.541666666666664
+},
+"pillars_raw": {
+"economic": 59.543065707017504,
+"fiscal": 16.244889123096318,
+"geopolitical": 40.97241191364562,
+"governance": 60.850694444444436
+},
+"rank": 87.0,
+"subscores": {
+"dependency": 44.04194589228096,
+"security": 37.90287793501029
+}
+},
+"BDI": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 56.70918746286393,
+"pillars": {
+"economic": 40.0,
+"fiscal": 36.898395721925134,
+"geopolitical": null,
+"governance": 93.22916666666666
+},
+"pillars_raw": {
+"economic": 46.95601026812133,
+"fiscal": 45.25973850233046,
+"geopolitical": null,
+"governance": 89.40972222222221
+},
+"rank": 110.0,
+"subscores": {
+"dependency": null,
+"security": 40.43747568303827
+}
+},
+"BEL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.57866695034929,
+"pillars": {
+"economic": 19.473684210526315,
+"fiscal": 89.3048128342246,
+"geopolitical": 32.515337423312886,
+"governance": 13.020833333333334
+},
+"pillars_raw": {
+"economic": 36.98535285045499,
+"fiscal": 69.88022220146392,
+"geopolitical": 33.105875261497005,
+"governance": 15.885416666666666
+},
+"rank": 46.0,
+"subscores": {
+"dependency": 66.21175052299401,
+"security": 0.0
+}
+},
+"BEN": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 59.23293165767055,
+"pillars": {
+"economic": 8.421052631578947,
+"fiscal": 93.58288770053476,
+"geopolitical": 76.07361963190185,
+"governance": 58.854166666666664
+},
+"pillars_raw": {
+"economic": 30.946581801349815,
+"fiscal": 71.61615289953993,
+"geopolitical": 47.28409417816846,
+"governance": 57.89930555555555
+},
+"rank": 118.0,
+"subscores": {
+"dependency": 50.03900294294933,
+"security": 44.52918541338759
+}
+},
+"BFA": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 64.97527130072976,
+"pillars": {
+"economic": 41.578947368421055,
+"fiscal": 44.919786096256686,
+"geopolitical": 96.31901840490798,
+"governance": 77.08333333333334
+},
+"pillars_raw": {
+"economic": 47.56560266193285,
+"fiscal": 49.34959832900906,
+"geopolitical": 67.8892783503128,
+"governance": 73.87152777777777
+},
+"rank": 139.0,
+"subscores": {
+"dependency": 62.17795979151154,
+"security": 73.60059690911406
+}
+},
+"BGD": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 55.361909734393066,
+"pillars": {
+"economic": 45.26315789473684,
+"fiscal": 57.75401069518716,
+"geopolitical": 39.263803680981596,
+"governance": 79.16666666666666
+},
+"pillars_raw": {
+"economic": 48.17684537720929,
+"fiscal": 53.86889593850383,
+"geopolitical": 35.37491660673609,
+"governance": 75.86805555555556
+},
+"rank": 107.0,
+"subscores": {
+"dependency": 35.7563025210084,
+"security": 34.993530692463786
+}
+},
+"BGR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 32.270112039884495,
+"pillars": {
+"economic": 27.89473684210526,
+"fiscal": 37.4331550802139,
+"geopolitical": 22.085889570552148,
+"governance": 41.66666666666667
+},
+"pillars_raw": {
+"economic": 41.86851858253718,
+"fiscal": 45.81545817978366,
+"geopolitical": 29.886435655358472,
+"governance": 42.53472222222222
+},
+"rank": 29.0,
+"subscores": {
+"dependency": 48.88504768996206,
+"security": 10.887823620754888
+}
+},
+"BHR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 44.98126032333487,
+"pillars": {
+"economic": 20.526315789473685,
+"fiscal": 98.3957219251337,
+"geopolitical": 15.950920245398773,
+"governance": 45.05208333333333
+},
+"pillars_raw": {
+"economic": 37.386908136330305,
+"fiscal": 78.46742579215547,
+"geopolitical": 25.826241889160727,
+"governance": 45.92013888888889
+},
+"rank": 64.0,
+"subscores": {
+"dependency": 51.652483778321454,
+"security": 0.0
+}
+},
+"BHS": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 52.675508204132925,
+"pillars": {
+"economic": 76.31578947368422,
+"fiscal": 75.40106951871658,
+"geopolitical": 31.901840490797547,
+"governance": 27.083333333333332
+},
+"pillars_raw": {
+"economic": 59.744794938453154,
+"fiscal": 61.347083234421916,
+"geopolitical": 33.08078927773641,
+"governance": 28.559027777777775
+},
+"rank": 95.0,
+"subscores": {
+"dependency": 66.16157855547281,
+"security": 0.0
+}
+},
+"BIH": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 53.87283630851143,
+"pillars": {
+"economic": 60.526315789473685,
+"fiscal": 32.62032085561498,
+"geopolitical": 58.282208588957054,
+"governance": 64.0625
+},
+"pillars_raw": {
+"economic": 52.85770074978778,
+"fiscal": 43.87751079700778,
+"geopolitical": 41.66418466120625,
+"governance": 60.85069444444445
+},
+"rank": 102.0,
+"subscores": {
+"dependency": 43.328369322412506,
+"security": 40.0
+}
+},
+"BLR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 68.36504640401527,
+"pillars": {
+"economic": 58.42105263157895,
+"fiscal": 35.294117647058826,
+"geopolitical": 96.93251533742331,
+"governance": 82.8125
+},
+"pillars_raw": {
+"economic": 52.428239411250146,
+"fiscal": 44.95881229798174,
+"geopolitical": 68.89639400063822,
+"governance": 79.60069444444444
+},
+"rank": 152.0,
+"subscores": {
+"dependency": 77.79278800127646,
+"security": 60.0
+}
+},
+"BLZ": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 66.07198798921041,
+"pillars": {
+"economic": 88.42105263157895,
+"fiscal": 42.24598930481284,
+"geopolitical": 84.66257668711657,
+"governance": 48.95833333333333
+},
+"pillars_raw": {
+"economic": 67.21787588785932,
+"fiscal": 47.32847136138207,
+"geopolitical": 53.528582111196584,
+"governance": 48.958333333333336
+},
+"rank": 142.0,
+"subscores": {
+"dependency": 67.71034996276993,
+"security": 39.34681425962325
+}
+},
+"BOL": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 66.42024163060739,
+"pillars": {
+"economic": 91.57894736842105,
+"fiscal": 85.02673796791443,
+"geopolitical": 10.429447852760736,
+"governance": 78.64583333333334
+},
+"pillars_raw": {
+"economic": 69.68685459272062,
+"fiscal": 65.78237854095163,
+"geopolitical": 24.79874847539348,
+"governance": 75.26041666666667
+},
+"rank": 146.0,
+"subscores": {
+"dependency": 21.11814345991561,
+"security": 28.47935349087135
+}
+},
+"BRA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 62.905097521385194,
+"pillars": {
+"economic": 66.3157894736842,
+"fiscal": 66.31016042780749,
+"geopolitical": 61.963190184049076,
+"governance": 57.03125
+},
+"pillars_raw": {
+"economic": 54.29571620677224,
+"fiscal": 58.02459190441127,
+"geopolitical": 42.93691073449867,
+"governance": 56.076388888888886
+},
+"rank": 134.0,
+"subscores": {
+"dependency": 29.52912810693898,
+"security": 56.34469336205836
+}
+},
+"BRB": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 62.87781061387872,
+"pillars": {
+"economic": 84.21052631578947,
+"fiscal": 89.83957219251337,
+"geopolitical": null,
+"governance": 14.583333333333334
+},
+"pillars_raw": {
+"economic": 63.16199934576274,
+"fiscal": 69.92097941871225,
+"geopolitical": null,
+"governance": 18.57638888888889
+},
+"rank": 133.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"BRN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 23.216376217540173,
+"pillars": {
+"economic": 56.315789473684205,
+"fiscal": 12.834224598930483,
+"geopolitical": 1.8404907975460123,
+"governance": 21.875
+},
+"pillars_raw": {
+"economic": 51.25066751853545,
+"fiscal": 29.314683496319358,
+"geopolitical": 19.297769740807713,
+"governance": 24.826388888888886
+},
+"rank": 16.0,
+"subscores": {
+"dependency": 38.595539481615425,
+"security": 0.0
+}
+},
+"BTN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 47.37688211328944,
+"pillars": {
+"economic": 26.31578947368421,
+"fiscal": 60.42780748663101,
+"geopolitical": 80.3680981595092,
+"governance": 22.395833333333336
+},
+"pillars_raw": {
+"economic": 41.35259222291374,
+"fiscal": 55.16697307079208,
+"geopolitical": 50.650894990340404,
+"governance": 24.82638888888889
+},
+"rank": 74.0,
+"subscores": {
+"dependency": 73.10126582278481,
+"security": 28.200524157896
+}
+},
+"BWA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.46960504084512,
+"pillars": {
+"economic": 90.0,
+"fiscal": 15.508021390374333,
+"geopolitical": 20.245398773006134,
+"governance": 28.125
+},
+"pillars_raw": {
+"economic": 68.24679934586973,
+"fiscal": 30.860771689935177,
+"geopolitical": 28.936356818285056,
+"governance": 29.42708333333333
+},
+"rank": 45.0,
+"subscores": {
+"dependency": 45.20831117257029,
+"security": 12.66440246399982
+}
+},
+"CAF": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 71.37256826513152,
+"pillars": {
+"economic": 51.05263157894737,
+"fiscal": 48.663101604278076,
+"geopolitical": 92.02453987730061,
+"governance": 93.75
+},
+"pillars_raw": {
+"economic": 49.52844777545874,
+"fiscal": 50.894177231687486,
+"geopolitical": 61.344005956813106,
+"governance": 91.31944444444446
+},
+"rank": 159.0,
+"subscores": {
+"dependency": 42.68801191362621,
+"security": 80.0
+}
+},
+"CAN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 34.36089876433665,
+"pillars": {
+"economic": 26.842105263157894,
+"fiscal": 93.04812834224599,
+"geopolitical": 11.042944785276074,
+"governance": 6.510416666666667
+},
+"pillars_raw": {
+"economic": 41.35464450728771,
+"fiscal": 70.91772369763301,
+"geopolitical": 24.863844271885966,
+"governance": 9.54861111111111
+},
+"rank": 35.0,
+"subscores": {
+"dependency": 49.72768854377193,
+"security": 0.0
+}
+},
+"CHE": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 20.531338286591534,
+"pillars": {
+"economic": 29.47368421052631,
+"fiscal": 4.27807486631016,
+"geopolitical": 47.85276073619632,
+"governance": 0.5208333333333333
+},
+"pillars_raw": {
+"economic": 42.464708544707186,
+"fiscal": 18.65467446074352,
+"geopolitical": 38.99159663865546,
+"governance": 4.253472222222222
+},
+"rank": 12.0,
+"subscores": {
+"dependency": 77.98319327731092,
+"security": 0.0
+}
+},
+"CHL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 45.36791532703433,
+"pillars": {
+"economic": 70.0,
+"fiscal": 46.524064171122994,
+"geopolitical": 47.239263803680984,
+"governance": 17.708333333333336
+},
+"pillars_raw": {
+"economic": 56.0936048317162,
+"fiscal": 49.89807481959558,
+"geopolitical": 38.86500836371256,
+"governance": 23.003472222222225
+},
+"rank": 67.0,
+"subscores": {
+"dependency": 60.95450838563274,
+"security": 16.775508341792378
+}
+},
+"CHN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 33.37405798557571,
+"pillars": {
+"economic": 20.0,
+"fiscal": 31.016042780748666,
+"geopolitical": 28.834355828220858,
+"governance": 53.645833333333336
+},
+"pillars_raw": {
+"economic": 37.34012667212929,
+"fiscal": 43.42615036512035,
+"geopolitical": 31.768703717098056,
+"governance": 53.298611111111114
+},
+"rank": 32.0,
+"subscores": {
+"dependency": 22.748821047406306,
+"security": 40.7885863867898
+}
+},
+"CIV": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 48.22850692292064,
+"pillars": {
+"economic": 21.578947368421055,
+"fiscal": 79.14438502673798,
+"geopolitical": 27.607361963190186,
+"governance": 64.58333333333334
+},
+"pillars_raw": {
+"economic": 37.90320906662073,
+"fiscal": 62.51142232732951,
+"geopolitical": 31.336606745595134,
+"governance": 61.37152777777778
+},
+"rank": 76.0,
+"subscores": {
+"dependency": 24.074034677162004,
+"security": 38.599178814028264
+}
+},
+"CMR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 49.16261364032066,
+"pillars": {
+"economic": 22.105263157894736,
+"fiscal": 42.780748663101605,
+"geopolitical": 44.785276073619634,
+"governance": 86.97916666666666
+},
+"pillars_raw": {
+"economic": 38.325344827168095,
+"fiscal": 47.911710600099504,
+"geopolitical": 37.66945719036168,
+"governance": 83.50694444444444
+},
+"rank": 83.0,
+"subscores": {
+"dependency": 23.37694571499486,
+"security": 51.961968665728506
+}
+},
+"COD": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 60.19948192129466,
+"pillars": {
+"economic": 27.368421052631582,
+"fiscal": 19.25133689839572,
+"geopolitical": 99.38650306748467,
+"governance": 94.79166666666666
+},
+"pillars_raw": {
+"economic": 41.739307988626166,
+"fiscal": 35.25229022096024,
+"geopolitical": 79.5867460908414,
+"governance": 92.44791666666667
+},
+"rank": 123.0,
+"subscores": {
+"dependency": 59.173492181682796,
+"security": 100.0
+}
+},
+"COG": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 72.15821977934773,
+"pillars": {
+"economic": 74.73684210526315,
+"fiscal": 55.080213903743314,
+"geopolitical": 68.71165644171779,
+"governance": 90.10416666666666
+},
+"pillars_raw": {
+"economic": 57.800909962045196,
+"fiscal": 53.53127576311006,
+"geopolitical": 44.8877895335976,
+"governance": 85.85069444444444
+},
+"rank": 161.0,
+"subscores": {
+"dependency": 49.44828564337127,
+"security": 40.327293423823924
+}
+},
+"COL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 73.35881058454879,
+"pillars": {
+"economic": 84.73684210526315,
+"fiscal": 83.9572192513369,
+"geopolitical": 63.80368098159509,
+"governance": 60.9375
+},
+"pillars_raw": {
+"economic": 63.425999530600585,
+"fiscal": 65.19640131625309,
+"geopolitical": 43.53509869325075,
+"governance": 60.06944444444445
+},
+"rank": 163.0,
+"subscores": {
+"dependency": 26.651065489486935,
+"security": 60.419131897014566
+}
+},
+"COM": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 29.59963784421069,
+"pillars": {
+"economic": 17.894736842105264,
+"fiscal": 14.43850267379679,
+"geopolitical": 4.294478527607362,
+"governance": 81.77083333333334
+},
+"pillars_raw": {
+"economic": 36.055980549522246,
+"fiscal": 30.157337265677842,
+"geopolitical": 21.10387192851824,
+"governance": 77.77777777777779
+},
+"rank": 22.0,
+"subscores": {
+"dependency": 42.20774385703648,
+"security": 0.0
+}
+},
+"CPV": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 48.68525945232204,
+"pillars": {
+"economic": 64.21052631578948,
+"fiscal": 53.475935828877006,
+"geopolitical": 51.533742331288344,
+"governance": 25.520833333333332
+},
+"pillars_raw": {
+"economic": 53.57056469562874,
+"fiscal": 53.3934528200143,
+"geopolitical": 39.28890543559196,
+"governance": 27.51736111111111
+},
+"rank": 81.0,
+"subscores": {
+"dependency": 78.57781087118391,
+"security": 0.0
+}
+},
+"CRI": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 50.183810219423435,
+"pillars": {
+"economic": 46.8421052631579,
+"fiscal": 51.33689839572193,
+"geopolitical": 85.88957055214725,
+"governance": 16.666666666666664
+},
+"pillars_raw": {
+"economic": 48.680208483492486,
+"fiscal": 51.76639565652472,
+"geopolitical": 54.65242826628582,
+"governance": 21.961805555555557
+},
+"rank": 89.0,
+"subscores": {
+"dependency": 65.81462964932808,
+"security": 43.49022688324355
+}
+},
+"CUB": {
+"coverage": 0.6842105263157895,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 68.94736842105263,
+"fiscal": null,
+"geopolitical": 82.82208588957054,
+"governance": 76.30208333333334
+},
+"pillars_raw": {
+"economic": 54.93147688334413,
+"fiscal": null,
+"geopolitical": 52.073626919122084,
+"governance": 73.69791666666667
+},
+"rank": null,
+"subscores": {
+"dependency": 84.14725383824417,
+"security": 20.0
+}
+},
+"CYP": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.34384138925773,
+"pillars": {
+"economic": 34.73684210526316,
+"fiscal": 52.406417112299465,
+"geopolitical": 45.39877300613497,
+"governance": 20.833333333333336
+},
+"pillars_raw": {
+"economic": 44.95496461514308,
+"fiscal": 51.98918644680765,
+"geopolitical": 37.980002127433245,
+"governance": 24.479166666666668
+},
+"rank": 43.0,
+"subscores": {
+"dependency": 75.96000425486649,
+"security": 0.0
+}
+},
+"CZE": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 17.351074248259053,
+"pillars": {
+"economic": 2.631578947368421,
+"fiscal": 21.92513368983957,
+"geopolitical": 33.12883435582822,
+"governance": 11.71875
+},
+"pillars_raw": {
+"economic": 27.885835562809053,
+"fiscal": 36.54527629065474,
+"geopolitical": 33.29885118604404,
+"governance": 14.496527777777777
+},
+"rank": 7.0,
+"subscores": {
+"dependency": 66.59770237208808,
+"security": 0.0
+}
+},
+"DEU": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 18.390689805254006,
+"pillars": {
+"economic": 12.105263157894736,
+"fiscal": 44.38502673796791,
+"geopolitical": 6.134969325153374,
+"governance": 10.9375
+},
+"pillars_raw": {
+"economic": 32.66843736078523,
+"fiscal": 48.92132764403431,
+"geopolitical": 22.098890188986985,
+"governance": 13.28125
+},
+"rank": 9.0,
+"subscores": {
+"dependency": 44.19778037797397,
+"security": 0.0
+}
+},
+"DJI": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 75.21690770875674,
+"pillars": {
+"economic": 72.10526315789474,
+"fiscal": 52.94117647058824,
+"geopolitical": 95.0920245398773,
+"governance": 80.72916666666666
+},
+"pillars_raw": {
+"economic": 57.134575498895046,
+"fiscal": 52.353103478553,
+"geopolitical": 67.48359921257239,
+"governance": 76.90972222222221
+},
+"rank": 165.0,
+"subscores": {
+"dependency": 97.26358897989576,
+"security": 37.703609445249015
+}
+},
+"DMA": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 45.78947368421053,
+"fiscal": 95.72192513368985,
+"geopolitical": null,
+"governance": 32.8125
+},
+"pillars_raw": {
+"economic": 48.513653673821764,
+"fiscal": 73.89085551904996,
+"geopolitical": null,
+"governance": 32.63888888888889
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"DNK": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 8.555147976133537,
+"pillars": {
+"economic": 8.947368421052632,
+"fiscal": 3.7433155080213902,
+"geopolitical": 18.404907975460123,
+"governance": 3.125
+},
+"pillars_raw": {
+"economic": 31.33703527394375,
+"fiscal": 18.506614709963156,
+"geopolitical": 27.801740949544378,
+"governance": 5.034722222222222
+},
+"rank": 1.0,
+"subscores": {
+"dependency": 55.603481899088756,
+"security": 0.0
+}
+},
+"DOM": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 66.70529751385246,
+"pillars": {
+"economic": 70.52631578947368,
+"fiscal": 73.79679144385027,
+"geopolitical": 83.43558282208589,
+"governance": 39.0625
+},
+"pillars_raw": {
+"economic": 57.0150479042332,
+"fiscal": 60.59489357380393,
+"geopolitical": 52.25011364355315,
+"governance": 40.71180555555555
+},
+"rank": 147.0,
+"subscores": {
+"dependency": 70.30883239371698,
+"security": 34.191394893389315
+}
+},
+"DZA": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 40.50264082759061,
+"pillars": {
+"economic": 48.421052631578945,
+"fiscal": 20.855614973262032,
+"geopolitical": 20.858895705521473,
+"governance": 71.875
+},
+"pillars_raw": {
+"economic": 49.33761083069042,
+"fiscal": 35.628096950434966,
+"geopolitical": 29.25183492661075,
+"governance": 70.48611111111111
+},
+"rank": 52.0,
+"subscores": {
+"dependency": 23.029464950537175,
+"security": 35.47420490268433
+}
+},
+"ECU": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 56.963615923811034,
+"pillars": {
+"economic": 52.63157894736842,
+"fiscal": 51.87165775401069,
+"geopolitical": 54.601226993865026,
+"governance": 68.75
+},
+"pillars_raw": {
+"economic": 49.686210391506464,
+"fiscal": 51.83008785482244,
+"geopolitical": 40.374010449708734,
+"governance": 67.0138888888889
+},
+"rank": 111.0,
+"subscores": {
+"dependency": 27.408609013225544,
+"security": 53.33941188619192
+}
+},
+"EGY": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 63.21184565039654,
+"pillars": {
+"economic": 50.526315789473685,
+"fiscal": 87.16577540106952,
+"geopolitical": 41.717791411042946,
+"governance": 73.4375
+},
+"pillars_raw": {
+"economic": 49.499216470623,
+"fiscal": 67.1228540090667,
+"geopolitical": 36.74290991629865,
+"governance": 71.96180555555556
+},
+"rank": 136.0,
+"subscores": {
+"dependency": 23.515406162464984,
+"security": 49.97041367013232
+}
+},
+"ERI": {
+"coverage": 0.6842105263157895,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 73.15789473684211,
+"fiscal": 22.459893048128343,
+"geopolitical": null,
+"governance": 95.83333333333334
+},
+"pillars_raw": {
+"economic": 57.339319547426555,
+"fiscal": 37.51252978625611,
+"geopolitical": null,
+"governance": 94.27083333333331
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 49.50164428280981
+}
+},
+"ESP": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 32.83329910507955,
+"pillars": {
+"economic": 39.473684210526315,
+"fiscal": 64.70588235294117,
+"geopolitical": 7.361963190184049,
+"governance": 19.791666666666664
+},
+"pillars_raw": {
+"economic": 46.828088940880626,
+"fiscal": 57.39645695732198,
+"geopolitical": 23.173687196397548,
+"governance": 24.045138888888886
+},
+"rank": 30.0,
+"subscores": {
+"dependency": 46.347374392795096,
+"security": 0.0
+}
+},
+"EST": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 44.13275717811268,
+"pillars": {
+"economic": 77.89473684210526,
+"fiscal": 33.155080213903744,
+"geopolitical": 57.668711656441715,
+"governance": 7.8125
+},
+"pillars_raw": {
+"economic": 60.09679252350522,
+"fiscal": 44.038858975029186,
+"geopolitical": 41.26265045326318,
+"governance": 10.677083333333334
+},
+"rank": 62.0,
+"subscores": {
+"dependency": 45.73290075523881,
+"security": 36.79240015128754
+}
+},
+"ETH": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 54.18397788031025,
+"pillars": {
+"economic": 30.526315789473685,
+"fiscal": 39.037433155080215,
+"geopolitical": 67.48466257668711,
+"governance": 79.6875
+},
+"pillars_raw": {
+"economic": 43.558687301816136,
+"fiscal": 46.31441100077757,
+"geopolitical": 44.66944641294749,
+"governance": 76.04166666666667
+},
+"rank": 103.0,
+"subscores": {
+"dependency": 13.931673935396944,
+"security": 75.40721889049803
+}
+},
+"FIN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 44.6112200971327,
+"pillars": {
+"economic": 55.26315789473685,
+"fiscal": 77.54010695187165,
+"geopolitical": 43.558282208588956,
+"governance": 2.083333333333333
+},
+"pillars_raw": {
+"economic": 50.526422102733946,
+"fiscal": 61.96040772357479,
+"geopolitical": 37.103784375186365,
+"governance": 4.427083333333334
+},
+"rank": 63.0,
+"subscores": {
+"dependency": 37.4151685990852,
+"security": 36.79240015128754
+}
+},
+"FJI": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 55.872846866569745,
+"pillars": {
+"economic": 86.8421052631579,
+"fiscal": 87.70053475935828,
+"geopolitical": 17.177914110429448,
+"governance": 31.770833333333332
+},
+"pillars_raw": {
+"economic": 65.1664495491933,
+"fiscal": 67.7420348267705,
+"geopolitical": 26.182055100521218,
+"governance": 32.118055555555564
+},
+"rank": 109.0,
+"subscores": {
+"dependency": 52.364110201042436,
+"security": 0.0
+}
+},
+"FRA": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 53.75642193447227,
+"pillars": {
+"economic": 67.36842105263158,
+"fiscal": 81.81818181818183,
+"geopolitical": 49.693251533742334,
+"governance": 16.145833333333336
+},
+"pillars_raw": {
+"economic": 54.35978821521944,
+"fiscal": 64.26235364323959,
+"geopolitical": 39.11768594555661,
+"governance": 21.006944444444446
+},
+"rank": 101.0,
+"subscores": {
+"dependency": 50.063025210084035,
+"security": 28.17234668102918
+}
+},
+"FSM": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 83.6842105263158,
+"fiscal": 2.6737967914438503,
+"geopolitical": null,
+"governance": 31.25
+},
+"pillars_raw": {
+"economic": 63.09652066832784,
+"fiscal": 14.447165163070288,
+"geopolitical": null,
+"governance": 31.987847222222225
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"GAB": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 56.982710945688346,
+"pillars": {
+"economic": 48.94736842105264,
+"fiscal": 78.6096256684492,
+"geopolitical": 30.061349693251532,
+"governance": 70.3125
+},
+"pillars_raw": {
+"economic": 49.37720195160962,
+"fiscal": 62.48174948740813,
+"geopolitical": 32.236405721727664,
+"governance": 68.5763888888889
+},
+"rank": 112.0,
+"subscores": {
+"dependency": 38.49182711059107,
+"security": 25.980984332864253
+}
+},
+"GBR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 39.20855679724556,
+"pillars": {
+"economic": 46.31578947368421,
+"fiscal": 96.79144385026738,
+"geopolitical": 1.2269938650306749,
+"governance": 12.5
+},
+"pillars_raw": {
+"economic": 48.63003911144389,
+"fiscal": 75.24730111092163,
+"geopolitical": 18.754476474133956,
+"governance": 14.84375
+},
+"rank": 49.0,
+"subscores": {
+"dependency": 37.50895294826791,
+"security": 0.0
+}
+},
+"GEO": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 58.660895091499334,
+"pillars": {
+"economic": 43.684210526315795,
+"fiscal": 67.37967914438502,
+"geopolitical": 78.52760736196319,
+"governance": 45.05208333333333
+},
+"pillars_raw": {
+"economic": 47.8815389684793,
+"fiscal": 59.005785805478375,
+"geopolitical": 48.74937501936866,
+"governance": 45.92013888888889
+},
+"rank": 115.0,
+"subscores": {
+"dependency": 60.69549338722831,
+"security": 36.80325665150901
+}
+},
+"GHA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 37.446319513032854,
+"pillars": {
+"economic": 33.1578947368421,
+"fiscal": 29.411764705882355,
+"geopolitical": 42.944785276073624,
+"governance": 44.27083333333333
+},
+"pillars_raw": {
+"economic": 44.749216485258295,
+"fiscal": 42.28508490770017,
+"geopolitical": 36.85029237991086,
+"governance": 45.74652777777777
+},
+"rank": 40.0,
+"subscores": {
+"dependency": 33.43279083785413,
+"security": 40.267793921967595
+}
+},
+"GIN": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 53.08532304468837,
+"pillars": {
+"economic": 28.947368421052634,
+"fiscal": 43.85026737967914,
+"geopolitical": null,
+"governance": 86.45833333333334
+},
+"pillars_raw": {
+"economic": 42.39316772509424,
+"fiscal": 48.851470564343174,
+"geopolitical": null,
+"governance": 82.89930555555556
+},
+"rank": 97.0,
+"subscores": {
+"dependency": null,
+"security": 40.0
+}
+},
+"GMB": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 52.73760806811203,
+"pillars": {
+"economic": 68.42105263157895,
+"fiscal": 64.1711229946524,
+"geopolitical": 15.337423312883436,
+"governance": 63.020833333333336
+},
+"pillars_raw": {
+"economic": 54.84078966974754,
+"fiscal": 57.18120788571796,
+"geopolitical": 25.618019359642588,
+"governance": 60.59027777777778
+},
+"rank": 96.0,
+"subscores": {
+"dependency": 51.236038719285176,
+"security": 0.0
+}
+},
+"GNB": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 67.39455311630233,
+"pillars": {
+"economic": 16.315789473684212,
+"fiscal": 97.32620320855615,
+"geopolitical": null,
+"governance": 88.54166666666666
+},
+"pillars_raw": {
+"economic": 35.23690486370097,
+"fiscal": 75.49688606455261,
+"geopolitical": null,
+"governance": 85.50347222222223
+},
+"rank": 148.0,
+"subscores": {
+"dependency": null,
+"security": 80.0
+}
+},
+"GNQ": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 50.262172281107524,
+"pillars": {
+"economic": 85.78947368421052,
+"fiscal": 11.229946524064172,
+"geopolitical": 12.883435582822086,
+"governance": 91.14583333333334
+},
+"pillars_raw": {
+"economic": 64.05917302609315,
+"fiscal": 27.900753035398804,
+"geopolitical": 25.09133250256658,
+"governance": 87.5
+},
+"rank": 90.0,
+"subscores": {
+"dependency": 24.201680672268907,
+"security": 25.980984332864253
+}
+},
+"GRC": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 43.52186751942682,
+"pillars": {
+"economic": 37.368421052631575,
+"fiscal": 77.00534759358288,
+"geopolitical": 26.380368098159508,
+"governance": 33.33333333333333
+},
+"pillars_raw": {
+"economic": 46.01937915638424,
+"fiscal": 61.883521057919396,
+"geopolitical": 30.810716760205477,
+"governance": 33.15972222222222
+},
+"rank": 59.0,
+"subscores": {
+"dependency": 50.73360989965607,
+"security": 10.887823620754888
+}
+},
+"GRD": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 59.473684210526315,
+"fiscal": 61.49732620320856,
+"geopolitical": null,
+"governance": 32.29166666666667
+},
+"pillars_raw": {
+"economic": 52.5341468297922,
+"fiscal": 55.84636240232241,
+"geopolitical": null,
+"governance": 32.291666666666664
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"GTM": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 40.129785786169926,
+"pillars": {
+"economic": 16.842105263157894,
+"fiscal": 10.695187165775401,
+"geopolitical": 63.190184049079754,
+"governance": 69.79166666666666
+},
+"pillars_raw": {
+"economic": 35.324132930902046,
+"fiscal": 27.200761006309488,
+"geopolitical": 43.42814788971546,
+"governance": 68.40277777777777
+},
+"rank": 51.0,
+"subscores": {
+"dependency": 47.52827713363828,
+"security": 39.32801864579265
+}
+},
+"GUY": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 42.38483910310536,
+"pillars": {
+"economic": 57.36842105263158,
+"fiscal": 19.786096256684495,
+"geopolitical": null,
+"governance": 50.0
+},
+"pillars_raw": {
+"economic": 52.05282509475195,
+"fiscal": 35.52264562571006,
+"geopolitical": null,
+"governance": 50.954861111111114
+},
+"rank": 55.0,
+"subscores": {
+"dependency": null,
+"security": 28.186458070206502
+}
+},
+"HND": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 66.26015079964971,
+"pillars": {
+"economic": 78.42105263157895,
+"fiscal": 45.45454545454545,
+"geopolitical": 65.6441717791411,
+"governance": 75.52083333333334
+},
+"pillars_raw": {
+"economic": 60.25776427855063,
+"fiscal": 49.577581478453006,
+"geopolitical": 44.07022540530541,
+"governance": 73.6111111111111
+},
+"rank": 143.0,
+"subscores": {
+"dependency": 72.08825302272808,
+"security": 16.05219778788273
+}
+},
+"HRV": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 39.84813640558082,
+"pillars": {
+"economic": 36.31578947368421,
+"fiscal": 80.74866310160428,
+"geopolitical": 14.723926380368098,
+"governance": 27.604166666666668
+},
+"pillars_raw": {
+"economic": 45.66694534717526,
+"fiscal": 63.1013647061781,
+"geopolitical": 25.60099989362834,
+"governance": 29.340277777777782
+},
+"rank": 50.0,
+"subscores": {
+"dependency": 51.20199978725668,
+"security": 0.0
+}
+},
+"HTI": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 65.66791170216094,
+"pillars": {
+"economic": 96.3157894736842,
+"fiscal": 6.417112299465241,
+"geopolitical": null,
+"governance": 94.27083333333334
+},
+"pillars_raw": {
+"economic": 79.75569036718188,
+"fiscal": 21.689755326644974,
+"geopolitical": null,
+"governance": 91.92708333333333
+},
+"rank": 141.0,
+"subscores": {
+"dependency": null,
+"security": 100.0
+}
+},
+"HUN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 64.09813421123138,
+"pillars": {
+"economic": 61.578947368421055,
+"fiscal": 68.44919786096256,
+"geopolitical": 88.34355828220859,
+"governance": 38.02083333333333
+},
+"pillars_raw": {
+"economic": 53.110197996379895,
+"fiscal": 59.47435059119747,
+"geopolitical": 58.53942842959968,
+"governance": 38.19444444444445
+},
+"rank": 138.0,
+"subscores": {
+"dependency": 67.07885685919936,
+"security": 50.0
+}
+},
+"IDN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 33.37883011102113,
+"pillars": {
+"economic": 5.263157894736842,
+"fiscal": 38.50267379679144,
+"geopolitical": 35.58282208588957,
+"governance": 54.166666666666664
+},
+"pillars_raw": {
+"economic": 29.266287552280495,
+"fiscal": 46.0007915408663,
+"geopolitical": 34.17444339371621,
+"governance": 54.07986111111111
+},
+"rank": 33.0,
+"subscores": {
+"dependency": 25.170549232351167,
+"security": 43.17833755508126
+}
+},
+"IND": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 48.51397285273196,
+"pillars": {
+"economic": 18.421052631578945,
+"fiscal": 50.26737967914438,
+"geopolitical": 74.84662576687117,
+"governance": 50.520833333333336
+},
+"pillars_raw": {
+"economic": 36.4194436701715,
+"fiscal": 51.452859333787245,
+"geopolitical": 46.86649054445063,
+"governance": 51.30208333333334
+},
+"rank": 79.0,
+"subscores": {
+"dependency": 37.331932773109244,
+"security": 56.401048315792
+}
+},
+"IRL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 21.40104700864847,
+"pillars": {
+"economic": 2.1052631578947367,
+"fiscal": 17.647058823529413,
+"geopolitical": 60.122699386503065,
+"governance": 5.729166666666666
+},
+"pillars_raw": {
+"economic": 27.629836424631158,
+"fiscal": 34.650894830525104,
+"geopolitical": 41.93463461333901,
+"governance": 9.461805555555555
+},
+"rank": 14.0,
+"subscores": {
+"dependency": 83.86926922667801,
+"security": 0.0
+}
+},
+"IRN": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 73.06736451295227,
+"pillars": {
+"economic": 94.73684210526315,
+"fiscal": 10.16042780748663,
+"geopolitical": 95.70552147239265,
+"governance": 91.66666666666666
+},
+"pillars_raw": {
+"economic": 74.66479109612318,
+"fiscal": 26.92403592344092,
+"geopolitical": 67.73853845335603,
+"governance": 88.45486111111113
+},
+"rank": 162.0,
+"subscores": {
+"dependency": 35.47707690671205,
+"security": 100.0
+}
+},
+"IRQ": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 72.05828051786071,
+"pillars": {
+"economic": 96.84210526315789,
+"fiscal": 8.55614973262032,
+"geopolitical": 93.25153374233128,
+"governance": 89.58333333333334
+},
+"pillars_raw": {
+"economic": 81.82891463106041,
+"fiscal": 24.282324934531772,
+"geopolitical": 65.36414565826331,
+"governance": 85.76388888888887
+},
+"rank": 160.0,
+"subscores": {
+"dependency": 50.728291316526615,
+"security": 80.0
+}
+},
+"ISL": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 30.05246113915082,
+"pillars": {
+"economic": 38.421052631578945,
+"fiscal": 56.14973262032086,
+"geopolitical": 21.472392638036812,
+"governance": 4.166666666666666
+},
+"pillars_raw": {
+"economic": 46.75003514547709,
+"fiscal": 53.61520844813485,
+"geopolitical": 29.374534623976174,
+"governance": 7.291666666666667
+},
+"rank": 26.0,
+"subscores": {
+"dependency": 58.74906924795235,
+"security": 0.0
+}
+},
+"ISR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 43.41641814760072,
+"pillars": {
+"economic": 12.631578947368421,
+"fiscal": 40.64171122994652,
+"geopolitical": 90.1840490797546,
+"governance": 30.208333333333332
+},
+"pillars_raw": {
+"economic": 32.83279373770864,
+"fiscal": 46.857414157030476,
+"geopolitical": 60.60574219704334,
+"governance": 31.163194444444443
+},
+"rank": 58.0,
+"subscores": {
+"dependency": 37.20508456547176,
+"security": 84.00639982861493
+}
+},
+"ITA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 33.72983037642949,
+"pillars": {
+"economic": 62.10526315789474,
+"fiscal": 47.593582887700535,
+"geopolitical": 4.9079754601226995,
+"governance": 20.3125
+},
+"pillars_raw": {
+"economic": 53.118768950498335,
+"fiscal": 50.4447065894572,
+"geopolitical": 21.461014785661103,
+"governance": 24.39236111111111
+},
+"rank": 34.0,
+"subscores": {
+"dependency": 42.922029571322206,
+"security": 0.0
+}
+},
+"JAM": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 62.27719610131017,
+"pillars": {
+"economic": 75.26315789473685,
+"fiscal": 72.72727272727273,
+"geopolitical": 62.57668711656442,
+"governance": 38.54166666666667
+},
+"pillars_raw": {
+"economic": 58.042635899196554,
+"fiscal": 60.01117083878689,
+"geopolitical": 43.13517179023508,
+"governance": 39.322916666666664
+},
+"rank": 131.0,
+"subscores": {
+"dependency": 86.27034358047015,
+"security": 0.0
+}
+},
+"JOR": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 65.28231591422784,
+"pillars": {
+"economic": 36.84210526315789,
+"fiscal": 90.9090909090909,
+"geopolitical": 86.50306748466258,
+"governance": 46.875
+},
+"pillars_raw": {
+"economic": 45.99533750385247,
+"fiscal": 70.08373391709816,
+"geopolitical": 54.861469978411606,
+"governance": 47.048611111111114
+},
+"rank": 140.0,
+"subscores": {
+"dependency": 66.75406871609403,
+"security": 42.96887124072918
+}
+},
+"JPN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 10.99718464069075,
+"pillars": {
+"economic": 4.2105263157894735,
+"fiscal": 28.342245989304814,
+"geopolitical": 6.748466257668712,
+"governance": 4.6875
+},
+"pillars_raw": {
+"economic": 28.47842283013814,
+"fiscal": 41.6340301839081,
+"geopolitical": 22.730028720348898,
+"governance": 8.159722222222221
+},
+"rank": 3.0,
+"subscores": {
+"dependency": 45.460057440697796,
+"security": 0.0
+}
+},
+"KAZ": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 45.72629975813233,
+"pillars": {
+"economic": 24.736842105263158,
+"fiscal": 72.19251336898395,
+"geopolitical": 31.28834355828221,
+"governance": 54.6875
+},
+"pillars_raw": {
+"economic": 39.723609487656006,
+"fiscal": 60.00111632095499,
+"geopolitical": 32.338245248143146,
+"governance": 55.03472222222223
+},
+"rank": 68.0,
+"subscores": {
+"dependency": 27.884090344998757,
+"security": 36.79240015128754
+}
+},
+"KEN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 49.131534727630154,
+"pillars": {
+"economic": 34.21052631578947,
+"fiscal": 70.58823529411765,
+"geopolitical": 24.539877300613497,
+"governance": 67.1875
+},
+"pillars_raw": {
+"economic": 44.94567266226387,
+"fiscal": 59.96541629764345,
+"geopolitical": 30.476642616924302,
+"governance": 65.625
+},
+"rank": 82.0,
+"subscores": {
+"dependency": 20.177817962628087,
+"security": 40.77546727122051
+}
+},
+"KGZ": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 49.931963881224256,
+"pillars": {
+"economic": 49.473684210526315,
+"fiscal": 54.54545454545454,
+"geopolitical": 23.31288343558282,
+"governance": 72.39583333333334
+},
+"pillars_raw": {
+"economic": 49.38408594304615,
+"fiscal": 53.52172363039469,
+"geopolitical": 30.218505123568416,
+"governance": 70.74652777777777
+},
+"rank": 88.0,
+"subscores": {
+"dependency": 60.43701024713683,
+"security": 0.0
+}
+},
+"KHM": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 48.29558845472906,
+"pillars": {
+"economic": 9.473684210526317,
+"fiscal": 17.11229946524064,
+"geopolitical": 92.63803680981594,
+"governance": 73.95833333333334
+},
+"pillars_raw": {
+"economic": 31.53417154939235,
+"fiscal": 34.061491353799866,
+"geopolitical": 61.69569599210348,
+"governance": 72.22222222222223
+},
+"rank": 77.0,
+"subscores": {
+"dependency": 78.08158706520582,
+"security": 45.30980491900114
+}
+},
+"KIR": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 42.32786007727275,
+"pillars": {
+"economic": 62.63157894736842,
+"fiscal": 47.05882352941176,
+"geopolitical": 25.766871165644172,
+"governance": 33.85416666666667
+},
+"pillars_raw": {
+"economic": 53.20630854277298,
+"fiscal": 50.262245590550435,
+"geopolitical": 30.632911392405063,
+"governance": 34.114583333333336
+},
+"rank": 54.0,
+"subscores": {
+"dependency": 61.265822784810126,
+"security": 0.0
+}
+},
+"KNA": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 63.1578947368421,
+"fiscal": 80.21390374331551,
+"geopolitical": null,
+"governance": 23.958333333333336
+},
+"pillars_raw": {
+"economic": 53.335724126291936,
+"fiscal": 62.72465860920691,
+"geopolitical": null,
+"governance": 25.520833333333332
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"KOR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 14.97366232099145,
+"pillars": {
+"economic": 1.0526315789473684,
+"fiscal": 25.668449197860966,
+"geopolitical": 19.631901840490798,
+"governance": 13.541666666666666
+},
+"pillars_raw": {
+"economic": 25.051147918222917,
+"fiscal": 40.15833939656751,
+"geopolitical": 28.617611601602672,
+"governance": 16.145833333333332
+},
+"rank": 5.0,
+"subscores": {
+"dependency": 57.235223203205344,
+"security": 0.0
+}
+},
+"KWT": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 27.582130249783155,
+"pillars": {
+"economic": 11.052631578947368,
+"fiscal": 11.76470588235294,
+"geopolitical": 46.62576687116564,
+"governance": 40.88541666666667
+},
+"pillars_raw": {
+"economic": 32.00603178964293,
+"fiscal": 28.313454280928998,
+"geopolitical": 38.80540074449631,
+"governance": 41.84027777777778
+},
+"rank": 19.0,
+"subscores": {
+"dependency": 55.865688047370845,
+"security": 21.745113441621776
+}
+},
+"LAO": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 54.1964540158609,
+"pillars": {
+"economic": 28.421052631578945,
+"fiscal": 63.63636363636363,
+"geopolitical": 53.37423312883436,
+"governance": 71.35416666666666
+},
+"pillars_raw": {
+"economic": 42.065676470246174,
+"fiscal": 57.16324356896766,
+"geopolitical": 40.287104421091115,
+"governance": 69.01041666666667
+},
+"rank": 104.0,
+"subscores": {
+"dependency": 46.09545083856327,
+"security": 34.47875800361895
+}
+},
+"LBN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 89.28401175063327,
+"pillars": {
+"economic": 97.89473684210527,
+"fiscal": 74.8663101604278,
+"geopolitical": 100.0,
+"governance": 84.375
+},
+"pillars_raw": {
+"economic": 84.5785689674706,
+"fiscal": 61.08194943915748,
+"geopolitical": 81.59920930397476,
+"governance": 81.0763888888889
+},
+"rank": 174.0,
+"subscores": {
+"dependency": 63.19841860794951,
+"security": 100.0
+}
+},
+"LBR": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 53.58034681177096,
+"pillars": {
+"economic": 58.94736842105262,
+"fiscal": 28.87700534759358,
+"geopolitical": null,
+"governance": 72.91666666666666
+},
+"pillars_raw": {
+"economic": 52.468640295453056,
+"fiscal": 42.09746071135712,
+"geopolitical": null,
+"governance": 71.61458333333333
+},
+"rank": 99.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"LBY": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 80.72936977888727,
+"pillars": {
+"economic": 69.47368421052632,
+"fiscal": 59.35828877005348,
+"geopolitical": 98.77300613496932,
+"governance": 95.3125
+},
+"pillars_raw": {
+"economic": 55.69447370547762,
+"fiscal": 54.5090176503675,
+"geopolitical": 74.14915966386555,
+"governance": 93.14236111111113
+},
+"rank": 171.0,
+"subscores": {
+"dependency": 48.298319327731086,
+"security": 100.0
+}
+},
+"LCA": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 58.993954639271976,
+"pillars": {
+"economic": 90.52631578947368,
+"fiscal": 59.893048128342244,
+"geopolitical": null,
+"governance": 26.5625
+},
+"pillars_raw": {
+"economic": 68.68560043185025,
+"fiscal": 55.08139373273775,
+"geopolitical": null,
+"governance": 28.298611111111114
+},
+"rank": 117.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"LIE": {
+"coverage": 0.6842105263157895,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 86.31578947368422,
+"fiscal": 1.06951871657754,
+"geopolitical": null,
+"governance": 2.604166666666667
+},
+"pillars_raw": {
+"economic": 64.79129919459454,
+"fiscal": 5.972173778242841,
+"geopolitical": null,
+"governance": 4.947916666666667
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"LKA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 52.11021640710031,
+"pillars": {
+"economic": 63.68421052631579,
+"fiscal": 86.63101604278076,
+"geopolitical": 5.521472392638037,
+"governance": 52.604166666666664
+},
+"pillars_raw": {
+"economic": 53.42527998810076,
+"fiscal": 66.65403662410033,
+"geopolitical": 21.78039570258483,
+"governance": 53.03819444444445
+},
+"rank": 94.0,
+"subscores": {
+"dependency": 43.56079140516966,
+"security": 0.0
+}
+},
+"LSO": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 62.16130675235134,
+"pillars": {
+"economic": 93.15789473684211,
+"fiscal": 13.903743315508022,
+"geopolitical": 82.20858895705521,
+"governance": 59.375
+},
+"pillars_raw": {
+"economic": 73.19074026899544,
+"fiscal": 30.109712729653282,
+"geopolitical": 51.436445461337215,
+"governance": 58.33333333333332
+},
+"rank": 130.0,
+"subscores": {
+"dependency": 90.20848845867461,
+"security": 12.66440246399982
+}
+},
+"LTU": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 37.855315354632765,
+"pillars": {
+"economic": 24.210526315789473,
+"fiscal": 40.106951871657756,
+"geopolitical": 76.68711656441718,
+"governance": 10.416666666666668
+},
+"pillars_raw": {
+"economic": 39.45657349878195,
+"fiscal": 46.780054144895445,
+"geopolitical": 47.701238546728405,
+"governance": 13.194444444444443
+},
+"rank": 42.0,
+"subscores": {
+"dependency": 58.61007694216928,
+"security": 36.79240015128754
+}
+},
+"LUX": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 29.216712222799707,
+"pillars": {
+"economic": 23.684210526315788,
+"fiscal": 37.967914438502675,
+"geopolitical": 55.21472392638037,
+"governance": 0.0
+},
+"pillars_raw": {
+"economic": 39.43966582721165,
+"fiscal": 45.90887923151614,
+"geopolitical": 40.43851717902351,
+"governance": 4.166666666666667
+},
+"rank": 21.0,
+"subscores": {
+"dependency": 80.87703435804703,
+"security": 0.0
+}
+},
+"LVA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 48.586182327342826,
+"pillars": {
+"economic": 40.526315789473685,
+"fiscal": 71.65775401069519,
+"geopolitical": 68.09815950920245,
+"governance": 14.0625
+},
+"pillars_raw": {
+"economic": 46.98092642332559,
+"fiscal": 59.99003772774265,
+"geopolitical": 44.72123641929516,
+"governance": 18.229166666666664
+},
+"rank": 80.0,
+"subscores": {
+"dependency": 52.65007268730278,
+"security": 36.79240015128754
+}
+},
+"MAR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 59.69951552451858,
+"pillars": {
+"economic": 72.63157894736842,
+"fiscal": 49.19786096256685,
+"geopolitical": 58.895705521472394,
+"governance": 58.072916666666664
+},
+"pillars_raw": {
+"economic": 57.233924918108244,
+"fiscal": 50.96840722248662,
+"geopolitical": 41.67329491402025,
+"governance": 57.11805555555555
+},
+"rank": 121.0,
+"subscores": {
+"dependency": 65.1241002730206,
+"security": 18.22248955501991
+}
+},
+"MCO": {
+"coverage": 0.42105263157894735,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": null,
+"fiscal": null,
+"geopolitical": null,
+"governance": 6.510416666666667
+},
+"pillars_raw": {
+"economic": null,
+"fiscal": null,
+"geopolitical": null,
+"governance": 9.54861111111111
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"MDA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 69.73049463477967,
+"pillars": {
+"economic": 67.89473684210526,
+"fiscal": 73.2620320855615,
+"geopolitical": 91.41104294478528,
+"governance": 46.35416666666667
+},
+"pillars_raw": {
+"economic": 54.56265503951873,
+"fiscal": 60.4033930030063,
+"geopolitical": 60.75204765450484,
+"governance": 46.96180555555555
+},
+"rank": 154.0,
+"subscores": {
+"dependency": 71.50409530900968,
+"security": 50.0
+}
+},
+"MDG": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 48.49000583553057,
+"pillars": {
+"economic": 81.05263157894737,
+"fiscal": 32.0855614973262,
+"geopolitical": 0.6134969325153374,
+"governance": 80.20833333333334
+},
+"pillars_raw": {
+"economic": 61.34486976967746,
+"fiscal": 43.8310675703146,
+"geopolitical": 14.075807538205154,
+"governance": 76.47569444444444
+},
+"rank": 78.0,
+"subscores": {
+"dependency": 28.15161507641031,
+"security": 0.0
+}
+},
+"MDV": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 60.60681846600442,
+"pillars": {
+"economic": 52.10526315789473,
+"fiscal": 82.35294117647058,
+"geopolitical": 52.760736196319016,
+"governance": 55.208333333333336
+},
+"pillars_raw": {
+"economic": 49.63563595175291,
+"fiscal": 64.58523333072237,
+"geopolitical": 40.018615040953094,
+"governance": 55.12152777777778
+},
+"rank": 125.0,
+"subscores": {
+"dependency": 80.03723008190619,
+"security": 0.0
+}
+},
+"MEX": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 66.3784303707026,
+"pillars": {
+"economic": 47.89473684210526,
+"fiscal": 50.80213903743316,
+"geopolitical": 97.54601226993866,
+"governance": 69.27083333333334
+},
+"pillars_raw": {
+"economic": 48.964786199690195,
+"fiscal": 51.52501631602463,
+"geopolitical": 71.94963643083764,
+"governance": 67.70833333333333
+},
+"rank": 144.0,
+"subscores": {
+"dependency": 65.24766868772826,
+"security": 78.65160417394702
+}
+},
+"MHL": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 82.63157894736842,
+"fiscal": 0.53475935828877,
+"geopolitical": null,
+"governance": 34.375
+},
+"pillars_raw": {
+"economic": 62.091606632437845,
+"fiscal": 2.8740137067657123,
+"geopolitical": null,
+"governance": 34.93923611111111
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"MKD": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 57.74104719372926,
+"pillars": {
+"economic": 54.21052631578947,
+"fiscal": 85.56149732620321,
+"geopolitical": 50.306748466257666,
+"governance": 40.88541666666667
+},
+"pillars_raw": {
+"economic": 50.35779126281496,
+"fiscal": 65.86891890287069,
+"geopolitical": 39.12660000709145,
+"governance": 41.84027777777778
+},
+"rank": 113.0,
+"subscores": {
+"dependency": 78.2532000141829,
+"security": 0.0
+}
+},
+"MLI": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 55.32315954697404,
+"pillars": {
+"economic": 17.36842105263158,
+"fiscal": 24.06417112299465,
+"geopolitical": 90.79754601226993,
+"governance": 89.0625
+},
+"pillars_raw": {
+"economic": 35.995390860619366,
+"fiscal": 38.57863017463133,
+"geopolitical": 60.61963571456847,
+"governance": 85.67708333333333
+},
+"rank": 106.0,
+"subscores": {
+"dependency": 53.965003723008195,
+"security": 67.27426770612874
+}
+},
+"MLT": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 29.81008908447137,
+"pillars": {
+"economic": 5.7894736842105265,
+"fiscal": 41.17647058823529,
+"geopolitical": 50.920245398773,
+"governance": 21.354166666666664
+},
+"pillars_raw": {
+"economic": 29.359900604735127,
+"fiscal": 47.0248754001806,
+"geopolitical": 39.27029039463886,
+"governance": 24.652777777777782
+},
+"rank": 23.0,
+"subscores": {
+"dependency": 78.54058078927773,
+"security": 0.0
+}
+},
+"MMR": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 74.70686472900576,
+"pillars": {
+"economic": 93.6842105263158,
+"fiscal": 27.807486631016044,
+"geopolitical": 80.98159509202453,
+"governance": 96.35416666666666
+},
+"pillars_raw": {
+"economic": 74.25925119894741,
+"fiscal": 41.471922532751044,
+"geopolitical": 51.04138524052233,
+"governance": 95.1388888888889
+},
+"rank": 164.0,
+"subscores": {
+"dependency": 34.18173598553346,
+"security": 67.90103449551121
+}
+},
+"MNE": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 59.65836047851495,
+"pillars": {
+"economic": 82.10526315789474,
+"fiscal": 94.11764705882352,
+"geopolitical": 26.993865030674847,
+"governance": 35.41666666666667
+},
+"pillars_raw": {
+"economic": 61.82434541014463,
+"fiscal": 72.3397240277982,
+"geopolitical": 30.930131546289402,
+"governance": 36.28472222222223
+},
+"rank": 120.0,
+"subscores": {
+"dependency": 61.860263092578805,
+"security": 0.0
+}
+},
+"MNG": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 63.119618268095685,
+"pillars": {
+"economic": 53.68421052631579,
+"fiscal": 71.12299465240642,
+"geopolitical": 79.75460122699386,
+"governance": 47.91666666666667
+},
+"pillars_raw": {
+"economic": 50.23322135298468,
+"fiscal": 59.97138651748328,
+"geopolitical": 49.01156014372164,
+"governance": 47.30902777777778
+},
+"rank": 135.0,
+"subscores": {
+"dependency": 61.23072013615573,
+"security": 36.79240015128754
+}
+},
+"MOZ": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 83.90177953015166,
+"pillars": {
+"economic": 87.89473684210526,
+"fiscal": 97.86096256684492,
+"geopolitical": 66.25766871165644,
+"governance": 83.59375
+},
+"pillars_raw": {
+"economic": 66.33917104686802,
+"fiscal": 78.031262180997,
+"geopolitical": 44.43987283699982,
+"governance": 80.72916666666667
+},
+"rank": 172.0,
+"subscores": {
+"dependency": 32.663191859022085,
+"security": 56.21655381497755
+}
+},
+"MRT": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 58.34823631592906,
+"pillars": {
+"economic": 60.0,
+"fiscal": 26.203208556149733,
+"geopolitical": 69.32515337423312,
+"governance": 77.86458333333334
+},
+"pillars_raw": {
+"economic": 52.57956925699523,
+"fiscal": 40.36984595975799,
+"geopolitical": 44.89563319607798,
+"governance": 74.8263888888889
+},
+"rank": 114.0,
+"subscores": {
+"dependency": 56.154132539091584,
+"security": 33.63713385306437
+}
+},
+"MUS": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 43.08372046513589,
+"pillars": {
+"economic": 61.05263157894737,
+"fiscal": 83.42245989304813,
+"geopolitical": 8.588957055214724,
+"governance": 19.270833333333336
+},
+"pillars_raw": {
+"economic": 53.098037738413936,
+"fiscal": 65.04480687487042,
+"geopolitical": 24.13812360387193,
+"governance": 23.871527777777775
+},
+"rank": 56.0,
+"subscores": {
+"dependency": 48.27624720774386,
+"security": 0.0
+}
+},
+"MWI": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 62.519461046556465,
+"pillars": {
+"economic": 83.15789473684211,
+"fiscal": 91.44385026737967,
+"geopolitical": 13.496932515337424,
+"governance": 61.979166666666664
+},
+"pillars_raw": {
+"economic": 62.984838369054685,
+"fiscal": 70.13174251513772,
+"geopolitical": 25.133010675913653,
+"governance": 60.416666666666664
+},
+"rank": 132.0,
+"subscores": {
+"dependency": 17.885331347728965,
+"security": 32.38069000409834
+}
+},
+"MYS": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.84789267091608,
+"pillars": {
+"economic": 18.947368421052634,
+"fiscal": 69.5187165775401,
+"geopolitical": 36.19631901840491,
+"governance": 30.729166666666668
+},
+"pillars_raw": {
+"economic": 36.97943274096215,
+"fiscal": 59.67827522483958,
+"geopolitical": 34.30032989487293,
+"governance": 31.770833333333332
+},
+"rank": 48.0,
+"subscores": {
+"dependency": 44.236074176506044,
+"security": 24.36458561323982
+}
+},
+"NAM": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 63.66234945503872,
+"pillars": {
+"economic": 85.26315789473684,
+"fiscal": 88.23529411764706,
+"geopolitical": 44.171779141104295,
+"governance": 36.97916666666667
+},
+"pillars_raw": {
+"economic": 63.99321884926246,
+"fiscal": 68.55242647917918,
+"geopolitical": 37.1994236119999,
+"governance": 37.67361111111111
+},
+"rank": 137.0,
+"subscores": {
+"dependency": 57.91883842144452,
+"security": 16.480008802555275
+}
+},
+"NER": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 59.628509209900386,
+"pillars": {
+"economic": 41.05263157894737,
+"fiscal": 43.31550802139038,
+"geopolitical": 70.5521472392638,
+"governance": 83.59375
+},
+"pillars_raw": {
+"economic": 47.39493390361453,
+"fiscal": 48.30983078688202,
+"geopolitical": 45.25630143438947,
+"governance": 80.72916666666667
+},
+"rank": 119.0,
+"subscores": {
+"dependency": 29.001347374392797,
+"security": 61.51125549438615
+}
+},
+"NGA": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 62.065718912759564,
+"pillars": {
+"economic": 73.68421052631578,
+"fiscal": 31.550802139037433,
+"geopolitical": 60.73619631901841,
+"governance": 82.29166666666666
+},
+"pillars_raw": {
+"economic": 57.586638806999225,
+"fiscal": 43.429726750160064,
+"geopolitical": 41.945854974965314,
+"governance": 78.81944444444444
+},
+"rank": 129.0,
+"subscores": {
+"dependency": 10.867992766726944,
+"security": 73.02371718320369
+}
+},
+"NIC": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 60.18364438416339,
+"pillars": {
+"economic": 32.631578947368425,
+"fiscal": 26.737967914438503,
+"geopolitical": 93.86503067484662,
+"governance": 87.5
+},
+"pillars_raw": {
+"economic": 44.539352243312834,
+"fiscal": 40.5889568998344,
+"geopolitical": 65.5478140623338,
+"governance": 84.20138888888887
+},
+"rank": 122.0,
+"subscores": {
+"dependency": 71.09562812466758,
+"security": 60.0
+}
+},
+"NLD": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 23.666679562966173,
+"pillars": {
+"economic": 15.789473684210526,
+"fiscal": 30.481283422459892,
+"geopolitical": 41.104294478527606,
+"governance": 7.291666666666667
+},
+"pillars_raw": {
+"economic": 34.56037361354147,
+"fiscal": 43.040147608686155,
+"geopolitical": 36.48273233343971,
+"governance": 9.895833333333332
+},
+"rank": 17.0,
+"subscores": {
+"dependency": 72.96546466687941,
+"security": 0.0
+}
+},
+"NOR": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 10.795911986371149,
+"pillars": {
+"economic": 6.842105263157896,
+"fiscal": 9.62566844919786,
+"geopolitical": 25.153374233128833,
+"governance": 1.5625
+},
+"pillars_raw": {
+"economic": 30.019518136537705,
+"fiscal": 24.90740777242347,
+"geopolitical": 30.602082428584943,
+"governance": 4.427083333333333
+},
+"rank": 2.0,
+"subscores": {
+"dependency": 24.41176470588235,
+"security": 36.79240015128754
+}
+},
+"NPL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 46.1986981338533,
+"pillars": {
+"economic": 47.368421052631575,
+"fiscal": 13.368983957219251,
+"geopolitical": 55.828220858895705,
+"governance": 68.22916666666666
+},
+"pillars_raw": {
+"economic": 48.73813586916329,
+"fiscal": 29.455622619130107,
+"geopolitical": 40.47538174706842,
+"governance": 66.31944444444444
+},
+"rank": 71.0,
+"subscores": {
+"dependency": 52.75023933624083,
+"security": 28.200524157896
+}
+},
+"NRU": {
+"coverage": 0.7368421052631579,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 91.05263157894737,
+"fiscal": 1.6042780748663104,
+"geopolitical": null,
+"governance": 37.5
+},
+"pillars_raw": {
+"economic": 69.3562660387908,
+"fiscal": 7.163120567375887,
+"geopolitical": null,
+"governance": 37.93402777777778
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"NZL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 22.242440843936716,
+"pillars": {
+"economic": 15.263157894736842,
+"fiscal": 68.98395721925134,
+"geopolitical": 3.6809815950920246,
+"governance": 1.0416666666666665
+},
+"pillars_raw": {
+"economic": 34.426676879459066,
+"fiscal": 59.49674127944096,
+"geopolitical": 21.013190086161046,
+"governance": 4.340277777777777
+},
+"rank": 15.0,
+"subscores": {
+"dependency": 42.02638017232209,
+"security": 0.0
+}
+},
+"OMN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 40.8659569690955,
+"pillars": {
+"economic": 30.0,
+"fiscal": 25.13368983957219,
+"geopolitical": 72.39263803680981,
+"governance": 35.9375
+},
+"pillars_raw": {
+"economic": 42.589004513352165,
+"fiscal": 40.02333630995996,
+"geopolitical": 46.216297676487784,
+"governance": 37.15277777777778
+},
+"rank": 53.0,
+"subscores": {
+"dependency": 59.779278800127656,
+"security": 32.65331655284791
+}
+},
+"PAK": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 69.87155195758992,
+"pillars": {
+"economic": 54.736842105263165,
+"fiscal": 62.03208556149733,
+"geopolitical": 77.30061349693251,
+"governance": 85.41666666666666
+},
+"pillars_raw": {
+"economic": 50.48398768966166,
+"fiscal": 56.30803102124967,
+"geopolitical": 47.77408088328533,
+"governance": 82.03125
+},
+"rank": 155.0,
+"subscores": {
+"dependency": 24.46725525653299,
+"security": 71.08090651003766
+}
+},
+"PAN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 70.51566874309678,
+"pillars": {
+"economic": 80.0,
+"fiscal": 82.88770053475936,
+"geopolitical": 71.77914110429448,
+"governance": 47.39583333333333
+},
+"pillars_raw": {
+"economic": 60.98146578392668,
+"fiscal": 64.8451999896018,
+"geopolitical": 46.008773341397635,
+"governance": 47.135416666666664
+},
+"rank": 158.0,
+"subscores": {
+"dependency": 61.219019253270936,
+"security": 30.79852742952433
+}
+},
+"PER": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 45.23374695740861,
+"pillars": {
+"economic": 55.78947368421052,
+"fiscal": 18.71657754010695,
+"geopolitical": 46.012269938650306,
+"governance": 60.416666666666664
+},
+"pillars_raw": {
+"economic": 50.573522316159654,
+"fiscal": 34.8136823139691,
+"geopolitical": 38.67260193434309,
+"governance": 59.46180555555554
+},
+"rank": 66.0,
+"subscores": {
+"dependency": 43.943729390490375,
+"security": 33.4014744781958
+}
+},
+"PHL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 49.1807152019708,
+"pillars": {
+"economic": 25.789473684210527,
+"fiscal": 45.98930481283423,
+"geopolitical": 66.87116564417178,
+"governance": 58.072916666666664
+},
+"pillars_raw": {
+"economic": 41.016822507791325,
+"fiscal": 49.662735389391926,
+"geopolitical": 44.61896281048105,
+"governance": 57.11805555555555
+},
+"rank": 84.0,
+"subscores": {
+"dependency": 42.895968513987874,
+"security": 46.34195710697423
+}
+},
+"PLW": {
+"coverage": 0.7368421052631579,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 64.73684210526316,
+"fiscal": 49.73262032085562,
+"geopolitical": null,
+"governance": 18.229166666666664
+},
+"pillars_raw": {
+"economic": 53.58088009482819,
+"fiscal": 51.17404638681234,
+"geopolitical": null,
+"governance": 23.524305555555557
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"PNG": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 46.08038590236733,
+"pillars": {
+"economic": 31.57894736842105,
+"fiscal": 35.82887700534759,
+"geopolitical": null,
+"governance": 70.83333333333334
+},
+"pillars_raw": {
+"economic": 43.67518219829486,
+"fiscal": 44.988761426928974,
+"geopolitical": null,
+"governance": 68.75
+},
+"rank": 70.0,
+"subscores": {
+"dependency": null,
+"security": 30.370815925033185
+}
+},
+"POL": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 43.53883361766346,
+"pillars": {
+"economic": 10.0,
+"fiscal": 58.288770053475936,
+"geopolitical": 87.11656441717791,
+"governance": 18.75
+},
+"pillars_raw": {
+"economic": 31.86568241139441,
+"fiscal": 54.302137029378045,
+"geopolitical": 55.147058823529406,
+"governance": 23.61111111111111
+},
+"rank": 60.0,
+"subscores": {
+"dependency": 60.29411764705882,
+"security": 50.0
+}
+},
+"PRK": {
+"coverage": 0.42105263157894735,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": null,
+"fiscal": null,
+"geopolitical": null,
+"governance": 92.1875
+},
+"pillars_raw": {
+"economic": null,
+"fiscal": null,
+"geopolitical": null,
+"governance": 88.54166666666667
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 100.0
+}
+},
+"PRT": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 27.67476891522012,
+"pillars": {
+"economic": 33.68421052631579,
+"fiscal": 33.68983957219251,
+"geopolitical": 28.22085889570552,
+"governance": 15.104166666666666
+},
+"pillars_raw": {
+"economic": 44.91331915073393,
+"fiscal": 44.29859535789078,
+"geopolitical": 31.468815374250966,
+"governance": 19.270833333333332
+},
+"rank": 20.0,
+"subscores": {
+"dependency": 62.93763074850193,
+"security": 0.0
+}
+},
+"PRY": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 46.41079819388494,
+"pillars": {
+"economic": 21.052631578947366,
+"fiscal": 55.61497326203209,
+"geopolitical": 49.079754601226995,
+"governance": 59.895833333333336
+},
+"pillars_raw": {
+"economic": 37.70079206216757,
+"fiscal": 53.573806447104545,
+"geopolitical": 39.02356498427552,
+"governance": 58.333333333333336
+},
+"rank": 72.0,
+"subscores": {
+"dependency": 49.56777647767968,
+"security": 28.47935349087135
+}
+},
+"QAT": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 12.541846288556517,
+"pillars": {
+"economic": 3.684210526315789,
+"fiscal": 8.02139037433155,
+"geopolitical": 9.815950920245399,
+"governance": 28.645833333333332
+},
+"pillars_raw": {
+"economic": 28.278895451119205,
+"fiscal": 22.852113576302624,
+"geopolitical": 24.701129613753352,
+"governance": 30.121527777777775
+},
+"rank": 4.0,
+"subscores": {
+"dependency": 32.349927312697226,
+"security": 17.052331914809475
+}
+},
+"ROU": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 67.8185516380063,
+"pillars": {
+"economic": 80.52631578947368,
+"fiscal": 81.28342245989305,
+"geopolitical": 73.00613496932516,
+"governance": 36.45833333333333
+},
+"pillars_raw": {
+"economic": 61.07877591107153,
+"fiscal": 64.04003248579461,
+"geopolitical": 46.51375740169486,
+"governance": 37.239583333333336
+},
+"rank": 151.0,
+"subscores": {
+"dependency": 43.027514803389714,
+"security": 50.0
+}
+},
+"RUS": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 51.080875149359656,
+"pillars": {
+"economic": 44.73684210526316,
+"fiscal": 12.299465240641712,
+"geopolitical": 61.34969325153374,
+"governance": 85.9375
+},
+"pillars_raw": {
+"economic": 48.030483728104,
+"fiscal": 28.669984950628574,
+"geopolitical": 42.67484173551617,
+"governance": 82.72569444444444
+},
+"rank": 91.0,
+"subscores": {
+"dependency": 11.764883168457258,
+"security": 73.58480030257508
+}
+},
+"RWA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 68.37054100102335,
+"pillars": {
+"economic": 78.94736842105263,
+"fiscal": 84.49197860962568,
+"geopolitical": 69.93865030674846,
+"governance": 40.10416666666667
+},
+"pillars_raw": {
+"economic": 60.57908831637686,
+"fiscal": 65.6472584380782,
+"geopolitical": 45.00387818328086,
+"governance": 41.579861111111114
+},
+"rank": 153.0,
+"subscores": {
+"dependency": 49.54455199801439,
+"security": 40.46320436854732
+}
+},
+"SAU": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 31.32977233588712,
+"pillars": {
+"economic": 6.315789473684211,
+"fiscal": 27.27272727272727,
+"geopolitical": 52.14723926380368,
+"governance": 39.58333333333333
+},
+"pillars_raw": {
+"economic": 29.433555998103742,
+"fiscal": 40.97159206960393,
+"geopolitical": 39.43999153196273,
+"governance": 41.40625
+},
+"rank": 28.0,
+"subscores": {
+"dependency": 45.88926709924476,
+"security": 32.9907159646807
+}
+},
+"SDN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 94.72939570638482,
+"pillars": {
+"economic": 97.36842105263158,
+"fiscal": 91.97860962566845,
+"geopolitical": 89.57055214723927,
+"governance": 100.0
+},
+"pillars_raw": {
+"economic": 82.25790481777548,
+"fiscal": 70.73677077058609,
+"geopolitical": 60.0,
+"governance": 97.4826388888889
+},
+"rank": 176.0,
+"subscores": {
+"dependency": 20.0,
+"security": 100.0
+}
+},
+"SEN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 55.84524842589603,
+"pillars": {
+"economic": 10.526315789473683,
+"fiscal": 100.0,
+"geopolitical": 64.41717791411043,
+"governance": 48.4375
+},
+"pillars_raw": {
+"economic": 31.91322168154993,
+"fiscal": 85.36567021173805,
+"geopolitical": 43.542851577101274,
+"governance": 47.569444444444436
+},
+"rank": 108.0,
+"subscores": {
+"dependency": 53.44856930113818,
+"security": 33.63713385306437
+}
+},
+"SGP": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 19.869326851297068,
+"pillars": {
+"economic": 7.894736842105263,
+"fiscal": 24.598930481283425,
+"geopolitical": 38.65030674846626,
+"governance": 8.333333333333332
+},
+"pillars_raw": {
+"economic": 30.53638422809169,
+"fiscal": 38.660171293150015,
+"geopolitical": 34.81145622806085,
+"governance": 11.371527777777779
+},
+"rank": 11.0,
+"subscores": {
+"dependency": 69.6229124561217,
+"security": 0.0
+}
+},
+"SLB": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 30.083595240328986,
+"pillars": {
+"economic": 22.63157894736842,
+"fiscal": 16.577540106951872,
+"geopolitical": null,
+"governance": 51.041666666666664
+},
+"pillars_raw": {
+"economic": 38.905186412361225,
+"fiscal": 33.13522752783418,
+"geopolitical": null,
+"governance": 51.736111111111114
+},
+"rank": 27.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"SLE": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 60.62509284016638,
+"pillars": {
+"economic": 50.0,
+"fiscal": 54.01069518716578,
+"geopolitical": null,
+"governance": 77.86458333333334
+},
+"pillars_raw": {
+"economic": 49.456137471920655,
+"fiscal": 53.42600900715455,
+"geopolitical": null,
+"governance": 74.8263888888889
+},
+"rank": 126.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"SLV": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 70.48604381173317,
+"pillars": {
+"economic": 65.78947368421053,
+"fiscal": 95.18716577540107,
+"geopolitical": 59.50920245398773,
+"governance": 61.458333333333336
+},
+"pillars_raw": {
+"economic": 54.04557303877832,
+"fiscal": 73.80749634185337,
+"geopolitical": 41.74636897242255,
+"governance": 60.15625
+},
+"rank": 157.0,
+"subscores": {
+"dependency": 67.01272914228983,
+"security": 16.480008802555275
+}
+},
+"SMR": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 29.91550567595459,
+"pillars": {
+"economic": 56.84210526315789,
+"fiscal": 23.52941176470588,
+"geopolitical": null,
+"governance": 9.375
+},
+"pillars_raw": {
+"economic": 51.34529451200305,
+"fiscal": 38.24758020537581,
+"geopolitical": null,
+"governance": 12.282986111111112
+},
+"rank": 24.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"SOM": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 92.63157894736842,
+"fiscal": 14.973262032085561,
+"geopolitical": null,
+"governance": 98.4375
+},
+"pillars_raw": {
+"economic": 71.51772774463973,
+"fiscal": 30.3718341297077,
+"geopolitical": null,
+"governance": 96.78819444444441
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 80.0
+}
+},
+"SRB": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 37.60343969848632,
+"pillars": {
+"economic": 44.21052631578947,
+"fiscal": 36.36363636363637,
+"geopolitical": 14.11042944785276,
+"governance": 55.729166666666664
+},
+"pillars_raw": {
+"economic": 47.99001190403864,
+"fiscal": 45.09287637387834,
+"geopolitical": 25.480268056589725,
+"governance": 55.81597222222223
+},
+"rank": 41.0,
+"subscores": {
+"dependency": 50.96053611317945,
+"security": 0.0
+}
+},
+"SSD": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 80.66520520296797,
+"pillars": {
+"economic": 100.0,
+"fiscal": 34.22459893048128,
+"geopolitical": 88.95705521472392,
+"governance": 99.47916666666666
+},
+"pillars_raw": {
+"economic": 96.50479777598422,
+"fiscal": 44.80158905298424,
+"geopolitical": 59.73739495798319,
+"governance": 97.30902777777779
+},
+"rank": 170.0,
+"subscores": {
+"dependency": 19.474789915966387,
+"security": 100.0
+}
+},
+"STP": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 55.15933182437636,
+"pillars": {
+"economic": 87.36842105263159,
+"fiscal": 57.21925133689839,
+"geopolitical": 19.018404907975462,
+"governance": 57.03125
+},
+"pillars_raw": {
+"economic": 66.05172972618776,
+"fiscal": 53.81762706429248,
+"geopolitical": 28.4288905435592,
+"governance": 56.076388888888886
+},
+"rank": 105.0,
+"subscores": {
+"dependency": 56.8577810871184,
+"security": 0.0
+}
+},
+"SUR": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 80.65440450716495,
+"pillars": {
+"economic": 94.21052631578948,
+"fiscal": 98.93048128342245,
+"geopolitical": 77.91411042944786,
+"governance": 51.5625
+},
+"pillars_raw": {
+"economic": 74.62522833634848,
+"fiscal": 81.64501817701907,
+"geopolitical": 48.39223120669904,
+"governance": 51.822916666666664
+},
+"rank": 169.0,
+"subscores": {
+"dependency": 68.61211573236889,
+"security": 28.17234668102918
+}
+},
+"SVK": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 60.221930385739284,
+"pillars": {
+"economic": 37.89473684210527,
+"fiscal": 86.09625668449198,
+"geopolitical": 87.73006134969326,
+"governance": 29.166666666666668
+},
+"pillars_raw": {
+"economic": 46.35291233536783,
+"fiscal": 66.19789339391711,
+"geopolitical": 57.94365847604865,
+"governance": 30.46875
+},
+"rank": 124.0,
+"subscores": {
+"dependency": 65.8873169520973,
+"security": 50.0
+}
+},
+"SVN": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 33.282345376066885,
+"pillars": {
+"economic": 14.210526315789473,
+"fiscal": 60.962566844919785,
+"geopolitical": 42.331288343558285,
+"governance": 15.625
+},
+"pillars_raw": {
+"economic": 33.61005588546361,
+"fiscal": 55.23076997789239,
+"geopolitical": 36.79023508137432,
+"governance": 19.531249999999996
+},
+"rank": 31.0,
+"subscores": {
+"dependency": 73.58047016274864,
+"security": 0.0
+}
+},
+"SWE": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 15.688338322420583,
+"pillars": {
+"economic": 35.26315789473684,
+"fiscal": 21.390374331550802,
+"geopolitical": 2.4539877300613497,
+"governance": 3.6458333333333335
+},
+"pillars_raw": {
+"economic": 45.165944998118356,
+"fiscal": 35.720113397476496,
+"geopolitical": 20.266992873098605,
+"governance": 6.25
+},
+"rank": 6.0,
+"subscores": {
+"dependency": 40.53398574619721,
+"security": 0.0
+}
+},
+"SWZ": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 61.18347829709275,
+"pillars": {
+"economic": 42.63157894736842,
+"fiscal": 41.711229946524064,
+"geopolitical": 79.14110429447852,
+"governance": 81.25
+},
+"pillars_raw": {
+"economic": 47.753082032822036,
+"fiscal": 47.19247259095371,
+"geopolitical": 48.78637014294823,
+"governance": 76.90972222222223
+},
+"rank": 128.0,
+"subscores": {
+"dependency": 69.34421870013828,
+"security": 28.228521585758166
+}
+},
+"SYC": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 45.876102957364296,
+"pillars": {
+"economic": 53.1578947368421,
+"fiscal": 48.1283422459893,
+"geopolitical": 65.03067484662577,
+"governance": 17.1875
+},
+"pillars_raw": {
+"economic": 49.87647198072206,
+"fiscal": 50.737051102851595,
+"geopolitical": 43.77140729709605,
+"governance": 22.309027777777775
+},
+"rank": 69.0,
+"subscores": {
+"dependency": 87.5428145941921,
+"security": 0.0
+}
+},
+"SYR": {
+"coverage": 0.631578947368421,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 98.94736842105263,
+"fiscal": null,
+"geopolitical": 84.04907975460122,
+"governance": 97.91666666666666
+},
+"pillars_raw": {
+"economic": 89.56000347839161,
+"fiscal": null,
+"geopolitical": 53.255964139822076,
+"governance": 96.18055555555556
+},
+"rank": null,
+"subscores": {
+"dependency": 35.12605042016807,
+"security": 71.38587785947608
+}
+},
+"TCD": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 46.48331896933782,
+"pillars": {
+"economic": 57.89473684210527,
+"fiscal": 5.88235294117647,
+"geopolitical": 29.447852760736197,
+"governance": 92.70833333333334
+},
+"pillars_raw": {
+"economic": 52.06686482781153,
+"fiscal": 20.499990550503746,
+"geopolitical": 32.034730360824014,
+"governance": 89.06249999999999
+},
+"rank": 73.0,
+"subscores": {
+"dependency": 14.537815126050422,
+"security": 49.53164559559761
+}
+},
+"TGO": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 49.87691646744851,
+"pillars": {
+"economic": 14.736842105263156,
+"fiscal": 75.93582887700535,
+"geopolitical": 34.355828220858896,
+"governance": 74.47916666666666
+},
+"pillars_raw": {
+"economic": 34.28559834672772,
+"fiscal": 61.63871997234397,
+"geopolitical": 33.99824789743179,
+"governance": 72.39583333333333
+},
+"rank": 86.0,
+"subscores": {
+"dependency": 30.76623054285005,
+"security": 37.23026525201353
+}
+},
+"THA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 47.45500189721293,
+"pillars": {
+"economic": 32.10526315789474,
+"fiscal": 22.994652406417114,
+"geopolitical": 81.59509202453987,
+"governance": 53.125
+},
+"pillars_raw": {
+"economic": 44.26869721128471,
+"fiscal": 37.853985204605706,
+"geopolitical": 51.19897797492773,
+"governance": 53.125
+},
+"rank": 75.0,
+"subscores": {
+"dependency": 60.22798993014927,
+"security": 42.16996601970618
+}
+},
+"TJK": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 35.747250669024766,
+"pillars": {
+"economic": 11.578947368421053,
+"fiscal": 9.090909090909092,
+"geopolitical": 37.423312883435585,
+"governance": 84.89583333333334
+},
+"pillars_raw": {
+"economic": 32.3336455634777,
+"fiscal": 24.62572475689442,
+"geopolitical": 34.44401446643106,
+"governance": 81.25
+},
+"rank": 37.0,
+"subscores": {
+"dependency": 43.439173137609465,
+"security": 25.448855795252644
+}
+},
+"TKM": {
+"coverage": 0.7894736842105263,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 0.5263157894736842,
+"fiscal": null,
+"geopolitical": 3.067484662576687,
+"governance": 88.02083333333334
+},
+"pillars_raw": {
+"economic": 22.8953532459144,
+"fiscal": null,
+"geopolitical": 20.97542304019343,
+"governance": 85.06944444444444
+},
+"rank": null,
+"subscores": {
+"dependency": 9.621848739495798,
+"security": 32.328997340891064
+}
+},
+"TLS": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 49.52621423786,
+"pillars": {
+"economic": 51.578947368421055,
+"fiscal": 16.0427807486631,
+"geopolitical": 74.23312883435584,
+"governance": 56.25
+},
+"pillars_raw": {
+"economic": 49.62380944144224,
+"fiscal": 31.66260277194798,
+"geopolitical": 46.74953598966384,
+"governance": 55.989583333333336
+},
+"rank": 85.0,
+"subscores": {
+"dependency": 71.90990320178705,
+"security": 21.58916877754063
+}
+},
+"TON": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 27.101105270424426,
+"pillars": {
+"economic": 31.05263157894737,
+"fiscal": 7.4866310160427805,
+"geopolitical": 34.96932515337423,
+"governance": 34.89583333333333
+},
+"pillars_raw": {
+"economic": 43.652717383534025,
+"fiscal": 22.67104434058485,
+"geopolitical": 34.063663440059564,
+"governance": 36.02430555555555
+},
+"rank": 18.0,
+"subscores": {
+"dependency": 68.12732688011913,
+"security": 0.0
+}
+},
+"TTO": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 43.95303685730024,
+"pillars": {
+"economic": 65.26315789473685,
+"fiscal": 58.82352941176471,
+"geopolitical": 7.975460122699387,
+"governance": 43.75
+},
+"pillars_raw": {
+"economic": 54.00804705908793,
+"fiscal": 54.49907830270579,
+"geopolitical": 23.829113924050635,
+"governance": 45.052083333333336
+},
+"rank": 61.0,
+"subscores": {
+"dependency": 47.65822784810127,
+"security": 0.0
+}
+},
+"TUN": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 67.62282110994367,
+"pillars": {
+"economic": 88.94736842105263,
+"fiscal": 92.51336898395722,
+"geopolitical": 23.92638036809816,
+"governance": 65.10416666666666
+},
+"pillars_raw": {
+"economic": 67.50366459154753,
+"fiscal": 70.88535112450104,
+"geopolitical": 30.367514094245294,
+"governance": 62.760416666666664
+},
+"rank": 150.0,
+"subscores": {
+"dependency": 60.73502818849059,
+"security": 0.0
+}
+},
+"TUR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 58.830689376096814,
+"pillars": {
+"economic": 71.05263157894737,
+"fiscal": 56.68449197860963,
+"geopolitical": 39.87730061349693,
+"governance": 67.70833333333334
+},
+"pillars_raw": {
+"economic": 57.06010233994344,
+"fiscal": 53.731275628266445,
+"geopolitical": 35.9973241587983,
+"governance": 66.23263888888889
+},
+"rank": 116.0,
+"subscores": {
+"dependency": 34.80480799914903,
+"security": 37.18984031844757
+}
+},
+"TUV": {
+"coverage": 0.6842105263157895,
+"insufficient": true,
+"overall": null,
+"pillars": {
+"economic": 79.47368421052632,
+"fiscal": 0.0,
+"geopolitical": null,
+"governance": 29.6875
+},
+"pillars_raw": {
+"economic": 60.787846809802296,
+"fiscal": 0.3603603603603604,
+"geopolitical": null,
+"governance": 30.902777777777782
+},
+"rank": null,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"TZA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 51.372551222950506,
+"pillars": {
+"economic": 3.1578947368421053,
+"fiscal": 62.56684491978609,
+"geopolitical": 73.61963190184049,
+"governance": 66.14583333333334
+},
+"pillars_raw": {
+"economic": 27.90219627188467,
+"fiscal": 56.391486867521074,
+"geopolitical": 46.618692365603174,
+"governance": 63.97569444444445
+},
+"rank": 93.0,
+"subscores": {
+"dependency": 32.616388327482895,
+"security": 60.62099640372345
+}
+},
+"UGA": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 53.60775435603543,
+"pillars": {
+"economic": 7.368421052631578,
+"fiscal": 78.07486631016043,
+"geopolitical": 53.987730061349694,
+"governance": 75.0
+},
+"pillars_raw": {
+"economic": 30.260694952175214,
+"fiscal": 62.38282983946898,
+"geopolitical": 40.33984236675133,
+"governance": 73.4375
+},
+"rank": 100.0,
+"subscores": {
+"dependency": 39.93458142750771,
+"security": 40.74510330599494
+}
+},
+"UKR": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 87.90584249851935,
+"pillars": {
+"economic": 95.26315789473684,
+"fiscal": 96.2566844919786,
+"geopolitical": 94.47852760736197,
+"governance": 65.625
+},
+"pillars_raw": {
+"economic": 75.69130818955634,
+"fiscal": 74.15093754999472,
+"geopolitical": 66.17345672446194,
+"governance": 63.62847222222223
+},
+"rank": 173.0,
+"subscores": {
+"dependency": 32.34691344892387,
+"security": 100.0
+}
+},
+"URY": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 38.386184126889226,
+"pillars": {
+"economic": 71.57894736842105,
+"fiscal": 39.57219251336899,
+"geopolitical": 30.67484662576687,
+"governance": 11.71875
+},
+"pillars_raw": {
+"economic": 57.10947971773486,
+"fiscal": 46.624875914377135,
+"geopolitical": 32.24325792474284,
+"governance": 14.496527777777777
+},
+"rank": 44.0,
+"subscores": {
+"dependency": 36.00716235861433,
+"security": 28.47935349087135
+}
+},
+"USA": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 36.618165114146464,
+"pillars": {
+"economic": 4.736842105263158,
+"fiscal": 99.46524064171123,
+"geopolitical": 17.791411042944784,
+"governance": 24.479166666666664
+},
+"pillars_raw": {
+"economic": 29.150300680363024,
+"fiscal": 81.97831433234293,
+"geopolitical": 27.246934656932133,
+"governance": 26.215277777777782
+},
+"rank": 38.0,
+"subscores": {
+"dependency": 15.168067226890756,
+"security": 39.32580208697351
+}
+},
+"UZB": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 43.262544340247615,
+"pillars": {
+"economic": 23.157894736842106,
+"fiscal": 34.75935828877005,
+"geopolitical": 48.466257668711656,
+"governance": 66.66666666666666
+},
+"pillars_raw": {
+"economic": 39.22089448449415,
+"fiscal": 44.91342651105323,
+"geopolitical": 38.99175761432313,
+"governance": 64.93055555555556
+},
+"rank": 57.0,
+"subscores": {
+"dependency": 52.534659433393614,
+"security": 25.448855795252644
+}
+},
+"VCT": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 60.73881227132001,
+"pillars": {
+"economic": 66.84210526315789,
+"fiscal": 90.37433155080214,
+"geopolitical": null,
+"governance": 25.0
+},
+"pillars_raw": {
+"economic": 54.30773715765283,
+"fiscal": 69.95689834856071,
+"geopolitical": null,
+"governance": 27.430555555555557
+},
+"rank": 127.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"VEN": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 77.28835850503938,
+"pillars": {
+"economic": 95.78947368421052,
+"fiscal": 79.67914438502673,
+"geopolitical": 36.809815950920246,
+"governance": 96.875
+},
+"pillars_raw": {
+"economic": 78.11430073449417,
+"fiscal": 62.545475684645545,
+"geopolitical": 34.40126050420168,
+"governance": 95.39930555555554
+},
+"rank": 168.0,
+"subscores": {
+"dependency": 8.80252100840336,
+"security": 60.0
+}
+},
+"VNM": {
+"coverage": 0.9473684210526315,
+"insufficient": false,
+"overall": 36.96607791192328,
+"pillars": {
+"economic": 0.0,
+"fiscal": 20.32085561497326,
+"geopolitical": 75.4601226993865,
+"governance": 52.083333333333336
+},
+"pillars_raw": {
+"economic": 21.05406480176988,
+"fiscal": 35.54308454996724,
+"geopolitical": 47.26715622567271,
+"governance": 52.77777777777778
+},
+"rank": 39.0,
+"subscores": {
+"dependency": 71.87940999184485,
+"security": 22.65490245950057
+}
+},
+"VUT": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 45.03355927698033,
+"pillars": {
+"economic": 74.21052631578947,
+"fiscal": 18.181818181818183,
+"geopolitical": null,
+"governance": 42.70833333333333
+},
+"pillars_raw": {
+"economic": 57.788251350835026,
+"fiscal": 34.77698082271894,
+"geopolitical": null,
+"governance": 43.75
+},
+"rank": 65.0,
+"subscores": {
+"dependency": null,
+"security": 0.0
+}
+},
+"WSM": {
+"coverage": 0.8947368421052632,
+"insufficient": false,
+"overall": 19.034934991678742,
+"pillars": {
+"economic": 38.94736842105263,
+"fiscal": 4.81283422459893,
+"geopolitical": 9.202453987730062,
+"governance": 23.177083333333336
+},
+"pillars_raw": {
+"economic": 46.82219589683009,
+"fiscal": 18.695435427507057,
+"geopolitical": 24.365227103499628,
+"governance": 25.0
+},
+"rank": 10.0,
+"subscores": {
+"dependency": 48.730454206999255,
+"security": 0.0
+}
+},
+"YEM": {
+"coverage": 0.8421052631578947,
+"insufficient": false,
+"overall": 89.92328275609712,
+"pillars": {
+"economic": 99.47368421052632,
+"fiscal": 63.101604278074866,
+"geopolitical": 98.15950920245399,
+"governance": 98.95833333333334
+},
+"pillars_raw": {
+"economic": 92.28341217415809,
+"fiscal": 56.855462650811056,
+"geopolitical": 73.29690103889658,
+"governance": 97.13541666666667
+},
+"rank": 175.0,
+"subscores": {
+"dependency": 66.59380207779314,
+"security": 80.0
+}
+},
+"ZAF": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 51.09633906252788,
+"pillars": {
+"economic": 76.84210526315789,
+"fiscal": 70.05347593582889,
+"geopolitical": 11.65644171779141,
+"governance": 45.83333333333333
+},
+"pillars_raw": {
+"economic": 59.83564609105567,
+"fiscal": 59.958845252015166,
+"geopolitical": 24.894600161272567,
+"governance": 46.26736111111111
+},
+"rank": 92.0,
+"subscores": {
+"dependency": 21.673758110839273,
+"security": 28.11544221170586
+}
+},
+"ZMB": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 76.42161791038076,
+"pillars": {
+"economic": 77.36842105263158,
+"fiscal": 94.6524064171123,
+"geopolitical": 71.16564417177914,
+"governance": 62.5
+},
+"pillars_raw": {
+"economic": 60.00405155239192,
+"fiscal": 73.68792587298996,
+"geopolitical": 45.27100371177771,
+"governance": 60.59027777777777
+},
+"rank": 167.0,
+"subscores": {
+"dependency": 49.842038081055215,
+"security": 40.699969342500204
+}
+},
+"ZWE": {
+"coverage": 1.0,
+"insufficient": false,
+"overall": 75.57895076786401,
+"pillars": {
+"economic": 89.47368421052632,
+"fiscal": 65.77540106951871,
+"geopolitical": 56.44171779141104,
+"governance": 90.625
+},
+"pillars_raw": {
+"economic": 67.54012054267143,
+"fiscal": 57.78187085564326,
+"geopolitical": 40.5039357515158,
+"governance": 86.45833333333333
+},
+"rank": 166.0,
+"subscores": {
+"dependency": 41.007871503031595,
+"security": 40.0
+}
+}
+}
+}
