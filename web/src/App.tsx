@@ -491,7 +491,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
     if (disruptShares && unMember) {
-      const nm = escapeHtml(byIso.get(iso3)?.name ?? name)
+      const nm = escapeHtml(shortName(byIso.get(iso3)?.name ?? name))
       if (disruptMode === 'maritime' && exposureFile) {
         const c = exposureFile.countries[iso3]
         const r = c ? scenarioExposure(c, scenario.cp) : null
@@ -505,7 +505,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (commodityShares && commodityDoc) {
       const r = commodityShares.get(iso3)
       const net = commodityDoc.trade.net_status[iso3]
-      const nm = byIso.get(iso3)?.name ?? name
+      const nm = shortName(byIso.get(iso3)?.name ?? name)
       return `<div class="tip"><b>${escapeHtml(nm)}</b> <span class="tip-muted">· ${r ? `${pctText(r.share)} of world ${escapeHtml(commodityDoc.label.toLowerCase())} production (#${r.rank}, ${commodityDoc.production.year})` : 'no data'}${net ? ` · ${net} (${commodityDoc.trade.year})` : ''}</span><div class="tip-muted">Source: ${escapeHtml(commodityDoc.production.source)}</div></div>`
     }
     if (!unMember) {
@@ -517,11 +517,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const c = byIso.get(iso3)
     if (!c) return escapeHtml(name)
     if (relationsOn && stripes && selected) {
-      if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(c.name)}</b> <span class="tip-muted">· selected country</span></div>`
+      const sn = shortName(c.name)
+      if (iso3 === selected) return `<div class="tip"><b>${escapeHtml(sn)}</b> <span class="tip-muted">· selected country</span></div>`
       const s = stripes.get(iso3)
-      const tr = tradePhraseFor(selected, nameOf(selected), iso3, ds.trade)
-      const line = s || tr ? escapeHtml(stripeTooltip(c.name, s, tr)).replace(escapeHtml(c.name), `<b>${escapeHtml(c.name)}</b>`)
-        : `<b>${escapeHtml(c.name)}</b> <span class="tip-muted">· no tie or trade recorded in the tracked datasets</span>`
+      const tr = tradePhraseFor(selected, shortName(nameOf(selected)), iso3, ds.trade)
+      const line = s || tr ? escapeHtml(stripeTooltip(sn, s, tr)).replace(escapeHtml(sn), `<b>${escapeHtml(sn)}</b>`)
+        : `<b>${escapeHtml(sn)}</b> <span class="tip-muted">· no tie or trade recorded in the tracked datasets</span>`
       return `<div class="tip">${line}</div>`
     }
     const v = measure.value(c, scored)
@@ -531,7 +532,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     let valueLine: string
     if (measure.id === 'overall' && c.insufficient) valueLine = `<span class="tip-muted">Insufficient data (${Math.round(c.coverage * 100)}% coverage)</span>`
     else valueLine = `${escapeHtml(measure.label)}: <b>${fmtValue(v, measure.unit)}</b>${year ? ` <span class="tip-muted">(${year})</span>` : ''}`
-    return `<div class="tip"><b>${escapeHtml(c.name)}</b>
+    return `<div class="tip"><b>${escapeHtml(shortName(c.name))}</b>
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
@@ -892,8 +893,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         {' '}<Info label="trade routes" sourceId="routes"><p>{routesFile.disclaimer} Hover a route for its name and chokepoints; click it to highlight its chokepoints (click again or press Esc to clear).</p></Info></span>}
       {routeSel && <button type="button" className="link-btn small" onClick={() => setRouteSel(null)}>Clear route highlight</button>}
       {selected && byIso.get(selected) && <span className="choke-exp">{chokeExposure.length
-        ? <>{byIso.get(selected)!.name} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${pctShare(x.share)}`).join(' · ')}</>
-        : <>{byIso.get(selected)!.name}: no chokepoint dependence ≥ 5% in the estimates</>}</span>}
+        ? <>{shortName(byIso.get(selected)!.name)} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${pctShare(x.share)}`).join(' · ')}</>
+        : <>{shortName(byIso.get(selected)!.name)}: no chokepoint dependence ≥ 5% in the estimates</>}</span>}
     </div>
   ) : null
   const allianceRow = bloc ? (
@@ -1027,7 +1028,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           labels={pillarLabels} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
         <CommoditiesCard profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
-          nameOf={(c) => byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c)} isCountry={(c) => byIso.has(c)} onSelect={select}
+          nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
           onOpen={() => setWantProfiles(true)} />
         <DisruptionCard scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
           exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
@@ -1037,7 +1038,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {
         const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
-        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} nameOf={(i) => byIso.get(i)?.name ?? i} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
+        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
       })()}
       {selectedCountryountry && !territory && !chokeId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}

@@ -1,3 +1,4 @@
+import { shortName } from '../network'
 import { useMemo, useState } from 'react'
 import type { Scored } from '../score'
 import { useSessionOpen } from '../ui'
@@ -91,7 +92,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
                   className={`${selected === c.iso3 ? 'selected' : ''} ${dim ? 'dim' : ''}`}>
                   <td className="num">{s?.rank ?? '–'}</td>
                   <td className="left name-cell" title={c.name}>
-                    {c.name}{c.insufficient && <span className="badge warn" title="Fewer than 3 of the 4 pillars: not ranked">insufficient</span>}
+                    {shortName(c.name)}{c.insufficient && <span className="badge warn" title="Fewer than 3 of the 4 pillars: not ranked">insufficient</span>}
                   </td>
                   <td className="num strong">{c.insufficient ? '–' : fmt(s?.overall)}</td>
                   <td className="num">{fmt(c.pillars.economic)}</td>

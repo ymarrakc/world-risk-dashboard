@@ -46,20 +46,28 @@ export default function LayersMenu(p: Props) {
   const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showMaritime ? 1 : 0)
   return (
     <div className="layers" ref={ref}>
-      <button className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
+      <button className="link-btn" aria-expanded={open} aria-haspopup="true" aria-controls="layers-pop" onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
       {open && (
-        <div className="layers-pop" role="menu">
-          {p.conflictAvailable && (
-            <label className="toggle"><input type="checkbox" checked={p.showConflict} onChange={(e) => p.setShowConflict(e.target.checked)} /> Conflict events (UCDP)</label>
-          )}
-          {p.setShowEnergy && (
-            <label className={`toggle ${p.countrySelected ? '' : 'muted'}`} title={p.countrySelected ? '' : 'Select a country first (country view only)'}>
-              <input type="checkbox" disabled={!p.countrySelected} checked={!!p.showEnergy && !!p.countrySelected} onChange={(e) => p.setShowEnergy?.(e.target.checked)} /> Energy sites (country view)</label>
-          )}
-          {p.setShowMaritime && (
+        <div className="layers-pop" id="layers-pop" role="group" aria-label="Map layers"
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false) } }}>
+          {(p.conflictAvailable || p.setShowEnergy) && <div className="layers-group" role="group" aria-labelledby="lg-events">
+            <div className="layers-h" id="lg-events">Events and sites</div>
+            {p.conflictAvailable && (
+              <label className="toggle"><input type="checkbox" checked={p.showConflict} onChange={(e) => p.setShowConflict(e.target.checked)} /> Conflict events (UCDP)</label>
+            )}
+            {p.setShowEnergy && (
+              <label className={`toggle ${p.countrySelected ? '' : 'muted'}`} title={p.countrySelected ? '' : 'Select a country first (country view only)'}>
+                <input type="checkbox" disabled={!p.countrySelected} checked={!!p.showEnergy && !!p.countrySelected} onChange={(e) => p.setShowEnergy?.(e.target.checked)} /> Energy sites (country view)</label>
+            )}
+          </div>}
+          {p.setShowMaritime && <div className="layers-group" role="group" aria-labelledby="lg-maritime">
+            <div className="layers-h" id="lg-maritime">Maritime</div>
             <label className="toggle"><input type="checkbox" checked={!!p.showMaritime} onChange={(e) => p.setShowMaritime?.(e.target.checked)} /> Maritime chokepoints &amp; trade routes</label>
-          )}
-          <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
+          </div>}
+          <div className="layers-group" role="group" aria-labelledby="lg-display">
+            <div className="layers-h" id="lg-display">Display</div>
+            <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
+          </div>
         </div>
       )}
     </div>

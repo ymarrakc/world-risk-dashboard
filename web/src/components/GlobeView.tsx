@@ -220,14 +220,21 @@ function GlobeView(props: Props) {
     declutterRaf.current = requestAnimationFrame(() => {
       const g = globeRef.current
       if (!g) return
-      const boxes = declutterBoxes(markers, (m) => g.getScreenCoords(m.lat, m.lng, 0.03))
+      // labels never sit under the UI: the sidebar cards, the open panels, the top bar and the footer block them
+      const host = wrapRef.current?.getBoundingClientRect()
+      const blockers = host ? [...document.querySelectorAll('.sidebar > *, aside.panel, .topbar, .footer, .legend')]
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ x0: r.left - host.left, y0: r.top - host.top, x1: r.right - host.left, y1: r.bottom - host.top })) : []
+      const boxes = declutterBoxes(markers, (m) => g.getScreenCoords(m.lat, m.lng, 0.03), blockers)
       markers.forEach((m, i) => markerEls.current.get(m)?.classList.toggle('crowded', !boxes[i]))
     })
   }, [markers])
   useEffect(() => {
     const t = window.setTimeout(declutter, 50)
-    return () => clearTimeout(t)
-  }, [declutter])
+    const t2 = window.setTimeout(declutter, 700) // again once panels have opened or closed
+    window.addEventListener('resize', declutter)
+    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('resize', declutter) }
+  }, [declutter, props.offsetX, props.focusRegions])
 
   return (
     <div className="globe-wrap" ref={wrapRef} onDoubleClick={() => { gate.dblclick(); props.onDoubleClick?.() }}>

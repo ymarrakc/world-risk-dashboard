@@ -1,6 +1,7 @@
 // Compare page (#/compare/AAA/BBB), redesign: top bar, hero, "Between them", one shared map canvas, rows.
 // Country A = teal, country B = lime. Red/amber/violet/pink/sky appear only inside the "Between them" cards,
 // where they are the Relations-legend stripe colors.
+import { shortName } from '../network'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   ACCENT_A, ACCENT_B, betterOf, buildShape, differenceLine, driversLine, largerSentence, layoutMaps, NA, px, pxPath,
@@ -270,7 +271,7 @@ export default function ComparePage(p: Props) {
 
   const hero = (c: Country, s: Scored | null, accent: string) => (
     <div className="cmp-hero-card" style={{ borderTopColor: accent }}>
-      <div className="cmp-hero-name">{c.name}</div>
+      <div className="cmp-hero-name" title={c.name}>{shortName(c.name)}</div>
       <div className="cmp-hero-score" style={{ color: accent }}>{s?.overall != null ? s.overall.toFixed(1) : NA}</div>
       <div className="muted">{s?.rank ? rankSentence(rankInfo(s.rank, nRanked)) : 'Not ranked'}</div>
       {c.insufficient && <div className="cmp-note">Limited coverage ({pct(c.coverage)} of indicators): values shown, not ranked</div>}
@@ -282,7 +283,7 @@ export default function ComparePage(p: Props) {
     <main className="compare" aria-label={`Compare ${A.name} and ${B.name}`}>
       <header className="cmp-top">
         <button type="button" className="link-btn" onClick={p.onBack}>← Back to globe</button>
-        <h1 className="cmp-title">{A.name} <button type="button" className="cmp-swap" onClick={p.onSwap} aria-label="Swap the two countries" title="Swap">⇄</button> {B.name}</h1>
+        <h1 className="cmp-title"><span title={A.name}>{shortName(A.name)}</span> <button type="button" className="cmp-swap" onClick={p.onSwap} aria-label="Swap the two countries" title="Swap">⇄</button> <span title={B.name}>{shortName(B.name)}</span></h1>
         <WeightsControl weights={p.weights} defaults={ds.meta.default_weights} labels={labels} setWeights={p.setWeights} />
       </header>
 

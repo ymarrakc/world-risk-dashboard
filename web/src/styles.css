@@ -603,3 +603,6 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .loading-inline { min-height: 120px; justify-content: center; }
 .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.15); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.layers-group { display: flex; flex-direction: column; gap: 6px; }
+.layers-group + .layers-group { border-top: 1px solid var(--border); padding-top: 8px; }
+.layers-h { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); font-weight: 600; }

@@ -10,8 +10,13 @@ export interface MarkerDatum {
 
 /** Greedy label placement in screen space: markers are in priority order (cities first, then
  *  larger regions); a marker is shown only if its box does not overlap an earlier shown one. */
-export function declutterBoxes(markers: MarkerDatum[], project: (m: MarkerDatum) => { x: number; y: number } | null): boolean[] {
-  const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
+export interface Box { x0: number; y0: number; x1: number; y1: number }
+/**
+ * Greedy label placement in priority order: a label is hidden when it overlaps an earlier label or any blocker
+ * (screen areas covered by the UI: sidebar cards, panels, top bar, footer).
+ */
+export function declutterBoxes(markers: MarkerDatum[], project: (m: MarkerDatum) => { x: number; y: number } | null, blockers: Box[] = []): boolean[] {
+  const placed: Box[] = [...blockers]
   return markers.map((m) => {
     const p = project(m)
     if (!p || !Number.isFinite(p.x)) return false
