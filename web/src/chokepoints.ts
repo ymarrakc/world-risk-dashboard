@@ -50,15 +50,15 @@ export function exposureOf(file: ChokepointsFile | null, iso3: string | null, mi
 export const fmtDwt = (v: number) => (v >= 1e9 ? `${(v / 1e9).toFixed(1)} bn dwt` : `${(v / 1e6).toFixed(0)} m dwt`)
 export const pctShare = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`
 
-/** Hover lines: name, what flows, share of world flow, bordering countries. */
+/** Hover lines: name, what flows, bordering countries and their average risk. Rows without data are left out. */
 export function chokeTooltip(c: Chokepoint, nameOf: (iso: string) => string): string[] {
   const mix = vesselMix(c).slice(0, 3).map((m) => `${m.label} ${pctShare(m.share)}`).join(', ')
   return [
     c.name,
     `Flows (last 12 months, ${c.traffic.last_12_months.transits.toLocaleString('en-US')} transits): ${mix}`,
     c.top_industries.length ? `Top industries (PortWatch estimate): ${c.top_industries.join(', ')}` : '',
-    'Share of world flow: not available',
-    `Bordering: ${c.bordering.map((b) => (b.un_member ? nameOf(b.iso3) : `${b.name} (not scored)`)).join(', ') || 'none within 100 km'}`,
+    c.bordering.length ? `Bordering: ${c.bordering.map((b) => (b.un_member ? nameOf(b.iso3) : `${b.name} (not scored)`)).join(', ')}` : '',
+    c.risk.value != null ? `Bordering countries' average risk: ${c.risk.value.toFixed(1)} (outer ring)` : '',
     `Source: ${c.traffic.source}, to ${c.traffic.last_12_months.to}`,
   ].filter(Boolean)
 }

@@ -39,7 +39,7 @@ export default function ChokepointCard({ c, nameOf, onSelectCountry, onClose }: 
         </div>
 
         <div className="prof-block">
-          <div className="prof-title">Bordering countries <span className="muted">· chokepoint risk {c.risk.value == null ? 'not available' : c.risk.value.toFixed(1)}</span>{' '}
+          <div className="prof-title">Bordering countries <span className="muted">· average risk of bordering countries {c.risk.value == null ? 'not available' : c.risk.value.toFixed(1)}</span>{' '}
             <Info label="chokepoint risk" sourceId="chokepoints"><p>{c.risk.basis}. The facts shown beside each country (conflict deaths, sanction points, interstate conflicts) come from the app&apos;s existing UCDP and sanctions data.</p>
               <p className="muted">{c.bordering_method}.</p></Info></div>
           <ul className="plain choke-border">

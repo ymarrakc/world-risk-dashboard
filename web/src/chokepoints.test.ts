@@ -45,10 +45,14 @@ describe('chokepoint helpers', () => {
     expect(isChokeId(`${CHOKE_PREFIX}hormuz`)).toBe(true)
     expect(isChokeId('IRN')).toBe(false)
   })
-  it('tooltip says world share is not available and flags non-UN shores', () => {
+  it('tooltip hides rows without data, flags non-UN shores and shows the bordering average risk', () => {
     const t = chokeTooltip(byId('taiwan_strait'), nameOf).join('\n')
-    expect(t).toMatch(/not available/)
+    expect(t).not.toMatch(/not available/)
     expect(t).toMatch(/not scored/)
+    expect(t).toContain(`average risk: ${byId('taiwan_strait').risk.value!.toFixed(1)}`)
+    const noRisk = { ...byId('suez'), risk: { ...byId('suez').risk, value: null }, top_industries: [] }
+    const u = chokeTooltip(noRisk, nameOf).join('\n')
+    expect(u).not.toMatch(/average risk|Top industries/)
   })
 })
 
