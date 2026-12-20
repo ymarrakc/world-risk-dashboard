@@ -32,6 +32,7 @@ export default function Legend({ measure, bins, coverageThreshold, children }: P
           ))}
         </span>
         <span className="legend-end">{short(edges[edges.length - 1])}</span>
+        <span className="legend-dir" aria-label={`left ${lowLabel}, right ${highLabel}`}>{lowLabel} → {highLabel}</span>
         <Info label="legend" sourceId={measure.id}>
           <p><b>{measure.label}.</b> {measure.note}. Left = {lowLabel}, right = {highLabel}.</p>
           <p>{bins.kind === 'quantile' ? `${RAMP.length} quantile bins (equal number of countries per color).` : 'Equal-width bins on 0–100.'}</p>

@@ -1,0 +1,73 @@
+// What the globe (or the graph) is showing right now: one coloring mode at a time, a caption and a pill that always match.
+// Pure and unit-tested; no scores or data here, only names for what the app already shows.
+
+export type ModeKind = 'networks' | 'scenario' | 'commodity' | 'alliance' | 'measure'
+export interface ModeInput {
+  networksOn: boolean
+  scenarioActive: boolean
+  commodityId: string
+  blocId: string
+  measureId: string
+}
+
+/**
+ * The active mode. Networks replaces the globe, so it wins; then the globe's coloring modes in the order the map uses
+ * (scenario, commodity, alliance), then a Color by choice other than the default overall score. null = the default heatmap.
+ */
+export function activeMode(i: ModeInput): ModeKind | null {
+  if (i.networksOn) return 'networks'
+  if (i.scenarioActive) return 'scenario'
+  if (i.commodityId) return 'commodity'
+  if (i.blocId) return 'alliance'
+  if (i.measureId && i.measureId !== 'overall') return 'measure'
+  return null
+}
+
+/** Turning one coloring mode on clears the others (only one at a time). Networks is a separate view and clears nothing. */
+export function clearsFor(next: ModeKind): { scenario: boolean; commodity: boolean; alliance: boolean; measure: boolean } {
+  if (next === 'networks') return { scenario: false, commodity: false, alliance: false, measure: false }
+  return { scenario: next !== 'scenario', commodity: next !== 'commodity', alliance: next !== 'alliance', measure: next !== 'measure' }
+}
+
+export interface CaptionInput extends ModeInput {
+  measureLabel: string
+  measureKind: 'score' | string
+  measureRamp: 'risk' | 'risk_reversed' | 'context' | string
+  countries: number
+  scenarioLabel?: string
+  scenarioKind?: 'maritime' | 'network' | null
+  commodityLabel?: string
+  blocName?: string
+  networkLabel?: string
+  /** country-context views (not modes): relations stripes, region density, US state data */
+  relationsOf?: string | null
+  regionView?: string | null
+}
+
+/** Direction of a color ramp, in words. */
+export function directionText(ramp: string): string {
+  return ramp === 'risk' ? 'higher = riskier' : ramp === 'risk_reversed' ? 'higher = less risk' : 'context only, not scored'
+}
+
+/** One line: what the colors (or the graph) show. */
+export function captionFor(c: CaptionInput): string {
+  const m = activeMode(c)
+  if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}, links between countries (annual flows or recorded ties)`
+  if (m === 'scenario') return `Scenario: ${c.scenarioLabel ?? 'custom'}, share of each country's trade ${c.scenarioKind === 'network' ? 'lost' : 'exposed'}`
+  if (m === 'commodity') return `${c.commodityLabel ?? 'Commodity'}: share of world production by country`
+  if (m === 'alliance') return `${c.blocName ?? 'Alliance'}: member countries highlighted`
+  if (c.relationsOf) return `Relations of ${c.relationsOf}: sanctions, conflict, alliances and trade`
+  if (c.regionView) return c.regionView
+  return `${c.measureLabel}, ${c.countries} countries, ${directionText(c.measureRamp)}`
+}
+
+/** The pill text for a mode (null for the default heatmap: no pill). */
+export function pillFor(c: CaptionInput): string | null {
+  const m = activeMode(c)
+  if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}`
+  if (m === 'scenario') return `What if: ${c.scenarioLabel ?? 'custom'}`
+  if (m === 'commodity') return `Commodity: ${c.commodityLabel ?? ''}`
+  if (m === 'alliance') return `Alliance: ${c.blocName ?? ''}`
+  if (m === 'measure') return `Color by: ${c.measureLabel}`
+  return null
+}

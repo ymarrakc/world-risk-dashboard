@@ -1,0 +1,53 @@
+// One mode at a time; caption and pill always describe the same mode.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { activeMode, captionFor, clearsFor, directionText, pillFor, type CaptionInput } from './mode'
+
+const base: CaptionInput = { networksOn: false, scenarioActive: false, commodityId: '', blocId: '', measureId: 'overall',
+  measureLabel: 'Overall risk score', measureKind: 'score', measureRamp: 'risk', countries: 176 }
+
+describe('mode', () => {
+  it('default: no mode, the overall risk heatmap', () => {
+    expect(activeMode(base)).toBeNull()
+    expect(captionFor(base)).toBe('Overall risk score, 176 countries, higher = riskier')
+    expect(pillFor(base)).toBeNull()
+  })
+  it('precedence matches the map: networks > scenario > commodity > alliance > Color by', () => {
+    const all = { ...base, networksOn: true, scenarioActive: true, commodityId: 'crude_oil', blocId: 'NATO', measureId: 'inflation' }
+    expect(activeMode(all)).toBe('networks')
+    expect(activeMode({ ...all, networksOn: false })).toBe('scenario')
+    expect(activeMode({ ...all, networksOn: false, scenarioActive: false })).toBe('commodity')
+    expect(activeMode({ ...all, networksOn: false, scenarioActive: false, commodityId: '' })).toBe('alliance')
+    expect(activeMode({ ...base, measureId: 'inflation' })).toBe('measure')
+  })
+  it('turning a coloring mode on clears every other one; Networks clears nothing', () => {
+    expect(clearsFor('commodity')).toEqual({ scenario: true, commodity: false, alliance: true, measure: true })
+    expect(clearsFor('scenario')).toEqual({ scenario: false, commodity: true, alliance: true, measure: true })
+    expect(clearsFor('measure')).toEqual({ scenario: true, commodity: true, alliance: true, measure: false })
+    expect(clearsFor('alliance')).toEqual({ scenario: true, commodity: true, alliance: false, measure: true })
+    expect(clearsFor('networks')).toEqual({ scenario: false, commodity: false, alliance: false, measure: false })
+  })
+  it('captions name what is shown', () => {
+    expect(captionFor({ ...base, scenarioActive: true, scenarioLabel: 'Strait of Hormuz closed', scenarioKind: 'maritime' }))
+      .toBe("Scenario: Strait of Hormuz closed, share of each country's trade exposed")
+    expect(captionFor({ ...base, scenarioActive: true, scenarioLabel: 'Russia sanctioned', scenarioKind: 'network' })).toMatch(/trade lost$/)
+    expect(captionFor({ ...base, commodityId: 'crude_oil', commodityLabel: 'Crude oil' })).toBe('Crude oil: share of world production by country')
+    expect(captionFor({ ...base, measureId: 'gov_effectiveness', measureLabel: 'Government effectiveness', measureRamp: 'risk_reversed' }))
+      .toBe('Government effectiveness, 176 countries, higher = less risk')
+    expect(captionFor({ ...base, relationsOf: 'France' })).toMatch(/^Relations of France/)
+  })
+  it('pills', () => {
+    expect(pillFor({ ...base, scenarioActive: true, scenarioLabel: 'Strait of Hormuz closed' })).toBe('What if: Strait of Hormuz closed')
+    expect(pillFor({ ...base, networksOn: true, networkLabel: 'Sanctions' })).toBe('Networks: Sanctions')
+    expect(pillFor({ ...base, commodityId: 'x', commodityLabel: 'Wheat' })).toBe('Commodity: Wheat')
+  })
+  it('direction words', () => {
+    expect(directionText('risk')).toBe('higher = riskier'); expect(directionText('context')).toMatch(/not scored/)
+  })
+  it('App shows the caption from the same mode input', () => {
+    const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
+    expect(app).toContain('const caption = captionFor(modeInput)')
+    expect(app).toMatch(/<p className="caption" role="status"[^>]*>\{caption\}<\/p>/)
+  })
+})

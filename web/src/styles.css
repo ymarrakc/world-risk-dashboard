@@ -709,3 +709,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 @media (prefers-reduced-motion: reduce) { .rail, .rail-panel, .legend-chip, .footer, aside.panel { transition: none; } }
 .rail-panel .table-card { overflow-x: auto; } /* the ranking never clips its last column */
 @media (max-width: 1350px) { .panel { width: 360px; } }
+
+/* ---------- what you're looking at ---------- */
+.context-col { position: absolute; z-index: 4; top: 64px; left: 70px; max-width: min(560px, calc(100vw - 500px)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.context-col > * { pointer-events: auto; }
+.context-col.with-panel { left: 452px; }
+@media (max-width: 1100px) { .context-col.with-panel { left: 410px; } }
+.caption { margin: 0; font-size: var(--fs-md); color: var(--text); text-shadow: 0 1px 3px #0b0f17, 0 0 8px #0b0f17; line-height: 1.35; }
+.legend-dir { flex-basis: 100%; font-size: var(--fs-xs); color: var(--text-2); }
+@media (max-width: 800px) { .context-col, .context-col.with-panel { position: relative; top: auto; left: auto; max-width: none; margin: 6px 12px 0; } }

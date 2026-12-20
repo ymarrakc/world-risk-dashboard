@@ -16,7 +16,7 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import DisruptionCard, { DisruptionLegend, exposureColor } from './components/DisruptionCard'
-import { activeBypasses, affectedRoutes, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
+import { PRESETS, activeBypasses, affectedRoutes, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
@@ -24,6 +24,7 @@ import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
 import { useSessionOpen } from './ui'
+import { captionFor, type CaptionInput } from './mode'
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
@@ -974,6 +975,26 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
+  // ---------- what you're looking at: one caption and one pill, from the same mode ----------
+  const scenarioLabel = (() => {
+    const q = encodeScenario(scenario)
+    const pre = PRESETS.find((x) => encodeScenario(x.scenario) === q)
+    if (pre) return pre.label
+    const cps = Object.entries(scenario.cp).filter(([, r]) => r > 0).map(([id, r]) => `${chokeFile?.chokepoints.find((c) => c.id === id)?.name ?? id} ${levelLabel(r)}`)
+    const net = [...scenario.sanc.map((x) => `${shortName(nameOf(x))} sanctioned`), ...scenario.nodes.map((x) => `${shortName(nameOf(x))} removed`),
+      ...scenario.cuts.map(([a, b]) => `${shortName(nameOf(a))}–${shortName(nameOf(b))} trade cut`)]
+    return [...cps, ...net].join(', ') || 'custom'
+  })()
+  const modeInput: CaptionInput = {
+    networksOn, scenarioActive: disruptionOn, commodityId, blocId, measureId: measure.id,
+    measureLabel: measure.label, measureKind: measure.kind, measureRamp: measure.ramp, countries: meta.counts.countries - meta.counts.insufficient,
+    scenarioLabel, scenarioKind: disruptMode, commodityLabel: commodityDoc?.label ?? profiles?.commodities.find((c) => c.id === commodityId)?.label,
+    blocName: bloc?.name, networkLabel: netIndex?.networks.find((n) => n.id === netId)?.label ?? netKey,
+    relationsOf: relationsOn && stripes && selectedCountry ? shortName(selectedCountry.name) : null,
+    regionView: inFocus && usActive ? `${usStates!.measures.find((m) => m.id === stateMeasure)?.label ?? 'State data'} by US state, ${String(usStates!.measures.find((m) => m.id === stateMeasure)?.period ?? '')}`
+      : inFocus && hasDensity && effectiveMode === 'density' && admin1 && selectedCountry ? `Population density by region, ${shortName(selectedCountry.name)}` : null,
+  }
+  const caption = captionFor(modeInput)
   const legendCard = disruptShares && disruptMode ? (
     <DisruptionLegend mode={disruptMode} none={NOT_SCORED} onBack={() => setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })} />
   ) : commodityId ? (
@@ -1143,6 +1164,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
             countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>
       )}
+
+      <div className={`context-col ${railPanel ? 'with-panel' : ''}`}>
+        <p className="caption" role="status" aria-live="polite">{caption}</p>
+      </div>
 
       {!networksOn && (() => {
         // the legend chip shows only what is active: the coloring, a small ramp, active layers; the full legend opens on click
