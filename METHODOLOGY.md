@@ -111,7 +111,7 @@ overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country 
 
 ## 6. What is deliberately NOT in the score
 
-**Government ideology (left/right), regime type and alliance membership never enter the risk score.** They are shown for context only. Putting them in the score would turn the tool into a political judgment instead of an analysis. "Democracies are safer" or "BRICS members are riskier" are claims to test, not assumptions to build in.
+**Government ideology (left/right), regime type and alliance membership never enter the risk score.** They are shown for context only. Putting them in the score would turn the tool into a political judgment instead of an analysis. "Democracies are safer" or "BRICS members are riskier" are claims to test, not assumptions to build in. Persona presets only change the starting view. They never change the score, the weights or the data.
 
 ## 7. Geopolitical exposure pillar
 

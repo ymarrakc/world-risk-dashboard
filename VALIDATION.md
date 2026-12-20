@@ -480,3 +480,18 @@ These were found by the checks above, or by inspecting the output, while the pro
 | Red Sea, from 16 Dec 2023 (ongoing) | Suez and Bab-el-Mandeb closed: the same top three as Suez alone (Malta 33%, Israel 24%, Lebanon 24%), because Suez and Bab-el-Mandeb share one route in the model (§16) | Latest 90 days (to 2026-12-13): Bab-el-Mandeb **−65%** (77.1 → 27.2 a day), Suez −43%, Cape of Good Hope **+56%** |
 | Panama drought, 3 Nov 2023 – 5 Aug 2024 | Panama reduced 50%: no country exposure estimate (§16), so the map keeps the risk colors | Panama transits **−23%** (30.6 → 23.6 a day). The baseline was already restricted, so this understates the full drop |
 | EU gas imports from Russia, 2022 | No model estimate (no gas-only cut) | Russia's share of extra-EU natural gas imports in December: **24.5%** (2021), **8.5%** (2022), **9.4%** (2023); in September 21.7%, 7.1%, 9.4% |
+
+## Persona presets (2026-12-20)
+
+A preset (Trader, Macro, Geopolitics) is only a bundle of existing settings applied through the app's own state, so the address is written by the existing URL effects (no `?persona=` parameter).
+- **`web/src/personas.test.ts` (6 tests, all pass).** It checks three presets in order with short "who" lines. Every setting must exist: the measure in `buildMeasures(meta)`, the commodity file, the Networks key in `PICKER`, the layers in `LAYERS`, the panel in `PANEL_IDS`. Each preset must turn on exactly one mode (commodity, measure, networks) and one coloring setting. `personaSearch` must give `?layers=maritime&com=crude_oil&panel=commodities`, `?measure=pillar_fiscal&panel=fx` and `?layers=conflict&net=sanctions`, and `readUrlState` / `readPanel` must give each preset back. A guard checks for neutral wording.
+- **`web/src/starter.test.ts` (1 new test, 1 updated).** StarterCards renders three persona buttons titled Trader, Macro and Geopolitics, each with its line as `title` and `aria-describedby`; the four starter cards stay. App passes `runPersona` to StarterCards, and `runPersona` hides the cards and clears the mode first.
+- **Headless Chrome, 1440 and 1024 px (`web/scripts/personas-browser-check.mjs`): 93 of 93 checks pass, no console or page errors.**
+  - The Start as row overlaps nothing.
+  - For each preset: the address has the parameters of `personaSearch`, the right panel is open (Networks on the Sanctions tab for Geopolitics), and there is one pill with the exact `mode.ts` pill and caption. The layers are as listed, and no country, scenario or replay is left.
+  - Each preset's link opens the same view in a fresh page.
+  - Switching Trader → Macro → Geopolitics → Trader leaves nothing from the previous preset.
+  - From a busy state (the Hormuz scenario and France open, then Start here), Macro wins cleanly.
+  - Screenshots: `docs/screenshots/personas-*.png`.
+- **Unchanged:** `git diff --stat df84ff4 -- web/src/score.ts web/src/disruption.ts pipeline/ web/public/data/ web/src/__snapshots__/` is empty, and the score, regression and Disruption tests pass. Totals: vitest 301, pytest 256. The bundle entry is 134 KB gzipped.
+- **Bug the screenshot caught:** the highlighted preset button sat 4 px low because its class name `.hint` clashed with a global `.hint` rule. It was renamed.

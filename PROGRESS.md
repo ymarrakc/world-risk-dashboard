@@ -99,3 +99,11 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Step 3: Scenarios | Replays switch, replay cards and detail, chart, model vs observed, `?replay=` with Back/Forward, Copy link, one mode at a time; Tour, How it works, Sources. Gas member map cut (member data record the arrival country)
 - [x] Step 4: pipeline tests (25), web tests (15), browser check at 1440 and 1024 px (61 of 61), screenshots, bundle budget
 - [x] Step 5: docs (DATA_SOURCES, METHODOLOGY §19, VALIDATION with the model-vs-observed table, README, AGENT_LOG, PROGRESS)
+
+## Persona presets (2026-12-20)
+- [x] Step 0: synced main (df84ff4), every setting checked, the three addresses opened by hand (one pill each, no console errors)
+- [x] Step 1: `web/src/personas.ts` (PERSONAS, personaState, personaSearch) and tests
+- [x] Step 2: `runPersona` in App (clears the current view, sets the preset through the existing setters; the URL effects write the address)
+- [x] Step 3: "Start as" row in the Start here cards (who line, title, aria description); How it works. Tour unchanged (no Start here step)
+- [x] Step 4: tests, headless browser check at 1440 and 1024 px (93 of 93), screenshots, bundle budget, score untouched
+- [x] Step 5: docs (README, VALIDATION, METHODOLOGY §6 sentence, AGENT_LOG, PROGRESS)
