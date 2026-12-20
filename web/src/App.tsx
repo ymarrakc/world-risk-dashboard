@@ -22,6 +22,7 @@ import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeToolt
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
 import { Loading } from './components/Loading'
+import { reducedMotion } from './motion'
 import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
@@ -98,7 +99,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const ok: Tab[] = ['overview', 'economy', 'governance', 'conflict', 'geopolitics', 'alliances']
     return m && ok.includes(m[1] as Tab) ? (m[1] as Tab) : 'overview'
   })
-  const [autoRotate, setAutoRotate] = useState(true)
+  const [autoRotate, setAutoRotate] = useState(() => !reducedMotion()) // off when the OS asks for reduced motion
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
@@ -231,7 +232,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const start = performance.now()
     let raf = 0
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / TWEEN_MS)
+      const t = reducedMotion() ? 1 : Math.min(1, (now - start) / TWEEN_MS)
       const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease in-out
       const next = new Map<string, string>()
       target.forEach((to, iso) => next.set(iso, mix(from.get(iso) ?? to, to, e)))

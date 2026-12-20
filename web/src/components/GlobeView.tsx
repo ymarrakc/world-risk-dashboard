@@ -8,6 +8,7 @@ import type { StripeBatch } from '../stripesGeo'
 import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
 import { escapeHtml } from '../format'
+import { reducedMotion } from '../motion'
 import { polygonTransitionMs } from '../transition'
 import { makeClickGate } from '../focusMode'
 import type { OverlayPath } from '../hatch'
@@ -129,9 +130,10 @@ function GlobeView(props: Props) {
   // click-to-fly
   useEffect(() => {
     if (ready && props.focus && globeRef.current) {
-      globeRef.current.pointOfView({ lat: props.focus.lat, lng: props.focus.lng, altitude: props.focus.altitude ?? FOCUS_ALTITUDE }, FLY_MS)
+      const fly = reducedMotion() ? 0 : FLY_MS // no camera flight when the OS asks for reduced motion
+      globeRef.current.pointOfView({ lat: props.focus.lat, lng: props.focus.lng, altitude: props.focus.altitude ?? FOCUS_ALTITUDE }, fly)
       const key = props.focus.key
-      const t = window.setTimeout(() => props.onFlyEnd?.(key), FLY_MS + 30)
+      const t = window.setTimeout(() => props.onFlyEnd?.(key), fly + 30)
       return () => clearTimeout(t)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

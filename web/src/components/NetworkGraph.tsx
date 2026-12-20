@@ -1,6 +1,7 @@
 // Networks view: a full-size 2D force-directed graph that replaces the globe while Networks is on.
 // d3-force with a seeded random source (reproducible), a short settle animation (alpha decays to rest in ~1.5 s,
 // then the simulation stops: no endless jitter), drag to pin, wheel zoom, drag-to-pan, click to highlight.
+import { reducedMotion } from '../motion'
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { communityColor, edgeColor, edgeTooltip, edgeWidth, fitView, placeLabels, seededRandom, showArrows, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
@@ -116,6 +117,11 @@ export default function NetworkGraph(p: Props) {
     sim.current = s
     fit()
     if (layout === 'map') { s.stop(); draw.current() }
+    else if (reducedMotion()) { // reduced motion: compute the settled layout at once, no settle animation
+      s.stop(); s.tick(Math.ceil(Math.log(0.001) / Math.log(1 - SETTLE_DECAY)))
+      for (const n of graph.nodes) memory.current.set(n.id, { x: n.x ?? 0, y: n.y ?? 0, pinned: n.pinned })
+      fit(); draw.current()
+    }
     return () => { s.stop() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph])

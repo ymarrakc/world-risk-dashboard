@@ -88,7 +88,9 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
               const s = scored.get(c.iso3)
               const dim = highlight && !highlight.has(c.iso3)
               return (
-                <tr key={c.iso3} onClick={() => onSelect(c.iso3)}
+                <tr key={c.iso3} onClick={() => onSelect(c.iso3)} tabIndex={0} aria-label={`${c.name}: open the country panel`}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(c.iso3) } }}
+                  aria-current={selected === c.iso3 ? 'true' : undefined}
                   className={`${selected === c.iso3 ? 'selected' : ''} ${dim ? 'dim' : ''}`}>
                   <td className="num">{s?.rank ?? '–'}</td>
                   <td className="left name-cell" title={c.name}>
