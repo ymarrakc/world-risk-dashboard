@@ -13,6 +13,8 @@ interface Props {
   onSelect: (iso3: string) => void
   /** called the first time the tab is opened (lazy data load) */
   onOpen?: () => void
+  /** US commodities: the top states and their share of the US (value-based; loaded lazily) */
+  usStates?: { label: string; year: number | string | null; rows: { id: string; name: string; share: number }[] } | null
 }
 
 function RankList({ title, rows, nameOf, isCountry, onSelect, note }: {
@@ -89,6 +91,16 @@ export default function CommoditiesCard(p: Props) {
                 isCountry={p.isCountry} onSelect={p.onSelect} note="share of world export value" />
               <RankList title={`Top importers, ${doc.trade.year}`} rows={doc.trade.importers.slice(0, 5)} nameOf={p.nameOf}
                 isCountry={p.isCountry} onSelect={p.onSelect} note="share of world import value" />
+              {p.usStates && p.usStates.rows.length > 0 && (
+                <div className="cm-list">
+                  <div className="cm-list-title">Within the United States, by state, {p.usStates.year}{' '}
+                    <Info label="US states" sourceId="us_states"><p>{p.usStates.label}: each state&apos;s share of the sum over the 50 states and DC.
+                      Measured in dollars, not volumes (EIA and NASS volume data need an API key). Open the United States to see every state.</p></Info></div>
+                  <ol>{p.usStates.rows.map((r, i) => (
+                    <li key={r.id}><span className="cm-row static"><span className="cm-rank">{i + 1}</span><span className="cm-name">{r.name}</span>
+                      <span className="cm-bar"><i style={{ width: `${(100 * r.share) / p.usStates!.rows[0].share}%` }} /></span><span className="cm-val">{(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%</span></span></li>))}</ol>
+                </div>
+              )}
               <div className="hint">
                 Production: {doc.production.source} ({doc.production.year}, {doc.production.license}). Trade: {doc.trade.source} ({doc.trade.year}, HS {doc.trade.hs6.join(', ')}).{' '}
                 <Info label="commodity data" sourceId="commodities"><p>Production in {doc.unit}{doc.production.note ? `; ${doc.production.note}` : ''}.

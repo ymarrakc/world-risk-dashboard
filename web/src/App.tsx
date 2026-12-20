@@ -23,6 +23,7 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
+import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
 import Tour, { markTourSeen, tourSeen } from './components/Tour'
@@ -36,11 +37,12 @@ const ComparePage = lazy(() => import('./components/ComparePage'))
 const HowItWorks = lazy(() => import('./components/HowItWorks'))
 const SourcesPage = lazy(() => import('./components/SourcesPage'))
 const ChokepointCard = lazy(() => import('./components/ChokepointCard'))
+const StatePanel = lazy(() => import('./components/StatePanel'))
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
 import {
-  colorFor, CONFLICT_COLOR, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
+  colorFor, CONFLICT_COLOR, CONTEXT_RAMP, densityColor, INSUFFICIENT, mix, NOT_SCORED, plainRegionColor, rampOf, RELATION_NONE,
   RELATION_RELATED, RELATION_SELF, withAlpha,
 } from './colors'
 import { relationView } from './relations'
@@ -151,6 +153,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const prevPov = useRef<{ lat: number; lng: number; altitude: number }>({ lat: 20, lng: 10, altitude: 2.4 })
   const suppressAuto = useRef(false)
   const [regionMode, setRegionMode] = useState<RegionMode>('density')
+  // US states (information only): loaded only when the United States is opened or a linked commodity is selected
+  const [usStates, setUsStates] = useState<UsStatesFile | null>(null)
+  const [stateMeasure, setStateMeasure] = useState('')
+  const [stateId, setStateId] = useState<string | null>(null)
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
@@ -436,6 +442,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const selectedRef = useRef(selected); selectedRef.current = selected
   const focusModeRef = useRef(focusMode); focusModeRef.current = focusMode
   const chokeIdRef = useRef(chokeId); chokeIdRef.current = chokeId
+  const stateIdRef = useRef(stateId); stateIdRef.current = stateId
   const routeSelRef = useRef(routeSel); routeSelRef.current = routeSel
   const closeCountry = useCallback(() => {
     setSelected(null); setTerritory(null)
@@ -605,6 +612,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     // then focus mode, then the country panel. Networks handles its own Esc.
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || networksOnRef.current) return
+      if (stateIdRef.current) { setStateId(null); return } // a US state panel goes back to the United States
       if (chokeIdRef.current) { setChokeId(null); return }
       if (routeSelRef.current) { setRouteSel(null); return }
       if (focusModeRef.current) { exitFocus(); return }
@@ -644,7 +652,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [])
 
   // test/benchmark hook (used by the headless transition and performance checks)
-  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select } }, [select])
+  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId } }, [select])
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
@@ -689,6 +697,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => { cancelAnimationFrame(raf); setFade(1); setUnderlay(null) }
   }, [focusIso])
 
+  const usLinked = !!commodityId && ['crude_oil', 'natural_gas', 'maize', 'soybeans', 'wheat'].includes(commodityId)
+  useEffect(() => {
+    if (usStates || !(focusIso === 'USA' || selected === 'USA' || usLinked)) return
+    let live = true
+    loadUsStates(import.meta.env.BASE_URL).then((d) => { if (live) setUsStates(d) }).catch(() => {})
+    return () => { live = false }
+  }, [focusIso, selected, usLinked, usStates])
+  useEffect(() => { if (selected !== 'USA') { setStateId(null); setStateMeasure('') } }, [selected])
+  const usActive = focusIso === 'USA' && !!usStates && !!stateMeasure
+  const usBreaks = useMemo(() => (usStates && stateMeasure ? stateBreaks(usStates, stateMeasure) : []), [usStates, stateMeasure])
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
@@ -697,18 +715,26 @@ function Dashboard({ ds }: { ds: Dataset }) {
     [focusData, colorMode, commodityId],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
-    const c = effectiveMode === 'density' ? densityColor(f.properties.density?.value)
+    const sd = usActive ? usStates!.states[f.properties.code ?? ''] : undefined
+    const c = usActive ? stateColor(sd ? currentValue(usStates!, sd, stateMeasure) : null, usBreaks, NOT_SCORED)
+      : effectiveMode === 'density' ? densityColor(f.properties.density?.value)
       : plainRegionColor(shown.get(focusIso ?? '') ?? NOT_SCORED, idx)
     return fade >= 1 ? c : withAlpha(c, fade)
-  }, [effectiveMode, shown, focusIso, fade])
+  }, [effectiveMode, shown, focusIso, fade, usActive, usStates, stateMeasure, usBreaks])
   const regionLabelOf = useCallback((f: RegionFeature, iso3: string) => {
+    const sd = iso3 === 'USA' && usStates ? usStates.states[f.properties.code ?? ''] : undefined
+    if (sd && usStates) { // US state: the selected state measure (or a hint), rank and source; click opens the state panel
+      const m = usStates.measures.find((x) => x.id === stateMeasure)
+      const line = m ? `${escapeHtml(m.label)}: <b>${fmtStateValue(currentValue(usStates, sd, m.id), m.unit)}</b> <span class="tip-muted">(${m.period}${sd.ranks[m.id] ? `, #${sd.ranks[m.id]} of 50` : ''})</span><div class="tip-muted">Source: ${escapeHtml(usStates.sources[m.source].source)}</div>` : '<span class="tip-muted">Click for state data</span>'
+      return `<div class="tip"><b>${escapeHtml(sd.name)}</b><div>${line}</div></div>`
+    }
     const d = f.properties.density
     const src = admin1?.sources.density
     return `<div class="tip"><b>${escapeHtml(f.properties.name)}</b>${f.properties.type ? ` <span class="tip-muted">${escapeHtml(f.properties.type)}</span>` : ''}
       <div class="tip-muted">${escapeHtml(nameOf(iso3))}</div>
       ${d && src ? `<div>Density: <b>${fmtValue(d.value, 'per km²')}</b> <span class="tip-muted">(${d.year}; published ${escapeHtml(d.published)})</span></div><div class="tip-muted">Population ${d.population.toLocaleString('en-US')} · ${escapeHtml(src.source)}</div>` : ''}
       <div class="tip-muted">Boundaries: Natural Earth admin-1</div></div>`
-  }, [admin1, nameOf])
+  }, [admin1, nameOf, usStates, stateMeasure])
   const markers = useMemo<MarkerDatum[]>(() => {
     if (!focusData || focusData.iso3 !== selected || colorMode !== 'risk' || fade < 1) return []
     const cityNames = new Set(focusData.cities.map((c) => c.name))
@@ -937,11 +963,26 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : relationsOn && relView && stripes && selectedCountry ? (
     <RelationsLegend country={selectedCountry} legend={stripeLegend(selectedCountry.iso3, stripes, ds.alliances?.blocs ?? [])}
       unRegimes={relView.unRegimes.length} relations={ds.relations!} trade={ds.trade ?? null}>{allianceRow}{modeRow}{disputedRow}</RelationsLegend>
+  ) : inFocus && usActive ? (
+    <div className="legend compact region-card" aria-label="US state data legend">
+      <div className="legend-line">
+        <span className="legend-title" title="US states">{usStates!.measures.find((m) => m.id === stateMeasure)?.label} · {String(usStates!.measures.find((m) => m.id === stateMeasure)?.period)}</span>
+        <span className="legend-end">low</span>
+        <span className="legend-strip">{CONTEXT_RAMP.map((c) => <span key={c} style={{ background: c }} />)}</span>
+        <span className="legend-end">high</span>
+        <Info label="US state data" sourceId="us_states"><p>{usStates!.measures.find((m) => m.id === stateMeasure)?.help}. Seven bins at the 50 states&apos; quantiles
+          ({usBreaks.map((b) => fmtStateValue(b, usStates!.measures.find((m) => m.id === stateMeasure)!.unit)).join(', ')}). Grey = no data. Click a state for its panel.</p>
+          <p className="muted">Source: {usStates!.sources[usStates!.measures.find((m) => m.id === stateMeasure)!.source].source}. Information only: not part of the risk score.</p></Info>
+      </div>
+      <RegionToggle mode={effectiveMode} onMode={setRegionMode} stateMeasures={usStates!.measures} stateMeasure={stateMeasure} onStateMeasure={setStateMeasure} />
+      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}
+    </div>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
-    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}>{allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}</RegionCard>
+    <RegionCard country={selectedCountry!} data={admin1} onMode={setRegionMode}
+      toggle={focusIso === 'USA' && usStates ? <RegionToggle mode="density" onMode={setRegionMode} stateMeasures={usStates.measures} stateMeasure={stateMeasure} onStateMeasure={setStateMeasure} /> : undefined}>{allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}</RegionCard>
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
-      {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
+      {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} {...(focusIso === 'USA' && usStates ? { stateMeasures: usStates.measures, stateMeasure, onStateMeasure: setStateMeasure } : {})} />}
       {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}{chokeRow}
     </Legend>
   )
@@ -1000,6 +1041,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         overlayPaths={overlayAll}
         onRouteClick={(id) => { setRouteSel((cur) => (cur === id ? null : id)); setChokeId(null) }}
         onRouteHover={setRouteHover}
+        onRegionClick={(f, iso3) => { if (iso3 === 'USA' && usStates && f.properties.code && usStates.states[f.properties.code]) setStateId(f.properties.code) }}
         onDoubleClick={exitFocus}
         smallStates={ds.smallStates}
         colorOf={colorOf}
@@ -1061,7 +1103,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
         <CommoditiesCard profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
           nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
-          onOpen={() => setWantProfiles(true)} />
+          onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />
         <DisruptionCard scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
           exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
           countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />
@@ -1072,7 +1114,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
         const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
         return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
       })()}
-      {selectedCountryountry && !territory && !chokeId && (
+      {stateId && usStates && !territory && (
+        <Suspense fallback={<Loading what="state data" panel />}><StatePanel file={usStates} id={stateId} onClose={() => setStateId(null)} /></Suspense>
+      )}
+      {selectedCountryountry && !territory && !chokeId && !stateId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} removedNodes={scenario.nodes} onToggleRemove={networksOn ? toggleRemove : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={closeCountry} />

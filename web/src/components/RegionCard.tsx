@@ -6,21 +6,33 @@ import Info from './Info'
 export type RegionMode = 'density' | 'plain'
 
 /** Region coloring toggle (only shown where official regional density exists: US, Canada). */
-export function RegionToggle({ mode, onMode }: { mode: RegionMode; onMode: (m: RegionMode) => void }) {
+export function RegionToggle({ mode, onMode, stateMeasures, stateMeasure, onStateMeasure }: {
+  mode: RegionMode; onMode: (m: RegionMode) => void
+  /** US only: state data options ("Color by" for the 50 states and DC) */
+  stateMeasures?: { id: string; label: string }[]; stateMeasure?: string; onStateMeasure?: (id: string) => void
+}) {
+  const st = !!stateMeasure
   return (
     <div className="legend-sub">
       <span className="muted">Regions</span>
       <div className="seg" role="group" aria-label="Region coloring">
-        <button className={mode === 'density' ? 'on' : ''} onClick={() => onMode('density')}>Density</button>
-        <button className={mode === 'plain' ? 'on' : ''} onClick={() => onMode('plain')}>Plain</button>
+        <button className={!st && mode === 'density' ? 'on' : ''} onClick={() => { onStateMeasure?.(''); onMode('density') }}>Density</button>
+        <button className={!st && mode === 'plain' ? 'on' : ''} onClick={() => { onStateMeasure?.(''); onMode('plain') }}>Plain</button>
       </div>
+      {stateMeasures && onStateMeasure && (
+        <label className="state-select"><span className="muted">State data</span>
+          <select value={stateMeasure ?? ''} onChange={(e) => onStateMeasure(e.target.value)} aria-label="Color the states by">
+            <option value="">—</option>
+            {stateMeasures.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+          </select></label>
+      )}
     </div>
   )
 }
 
 /** Density legend: replaces the generic legend in the focus view (never stacked with it). */
-export default function RegionCard({ country, data, onMode, children }: {
-  country: Country; data: Admin1File; onMode: (m: RegionMode) => void; children?: ReactNode
+export default function RegionCard({ country, data, onMode, children, toggle }: {
+  country: Country; data: Admin1File; onMode: (m: RegionMode) => void; children?: ReactNode; toggle?: ReactNode
 }) {
   const ds = data.sources.density!
   return (
@@ -36,7 +48,7 @@ export default function RegionCard({ country, data, onMode, children }: {
           <p>Regional density is shown only where an official statistics office publishes it (US, Canada). Nothing is estimated.</p>
         </Info>
       </div>
-      <RegionToggle mode="density" onMode={onMode} />
+      {toggle ?? <RegionToggle mode="density" onMode={onMode} />}
       {children}
     </div>
   )

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const SRC = __dirname
 const read = (f: string) => readFileSync(join(SRC, f), 'utf8')
-const LAZY = ['GlobeView', 'NetworkGraph', 'NetworkGraph3D', 'ComparePage', 'HowItWorks', 'SourcesPage', 'ChokepointCard']
+const LAZY = ['GlobeView', 'NetworkGraph', 'NetworkGraph3D', 'ComparePage', 'HowItWorks', 'SourcesPage', 'ChokepointCard', 'StatePanel']
 
 describe('code splitting', () => {
   const app = read('App.tsx')

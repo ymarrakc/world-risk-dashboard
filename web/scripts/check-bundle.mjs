@@ -17,7 +17,7 @@ if (e.gz > BUDGET_GZ) fail.push(`entry ${entry} is ${(e.gz / 1024).toFixed(0)} K
 // chunk file names (e.g. a shared chunk named "OrbitControls-xxxx.js" in the preload list) are not code: ignore them
 const code = e.text.replace(/[\w-]+-[\w-]{8}\.js/g, '')
 for (const sig of ['WebGLRenderer', 'react-globe', 'recharts', 'forceSimulation', 'OrbitControls', 'CSS2DRenderer']) if (code.includes(sig)) fail.push(`entry contains ${sig}: a heavy library leaked into the entry chunk`)
-for (const chunk of ['GlobeView-', 'NetworkGraph-', 'NetworkGraph3D-', 'ComparePage-', 'TrendChart-', 'ChokepointCard-', 'SourcesPage-', 'HowItWorks-'])
+for (const chunk of ['GlobeView-', 'NetworkGraph-', 'NetworkGraph3D-', 'StatePanel-', 'ComparePage-', 'TrendChart-', 'ChokepointCard-', 'SourcesPage-', 'HowItWorks-'])
   if (!assets.some((a) => a.startsWith(chunk) && a.endsWith('.js'))) fail.push(`missing lazy chunk ${chunk}*.js`)
 const rows = assets.filter((a) => a.endsWith('.js')).map((a) => ({ a, ...size(a) })).sort((x, y) => y.raw - x.raw)
 for (const r of rows) console.log(`${r.a.padEnd(36)} ${(r.raw / 1024).toFixed(0).padStart(6)} KB  ${(r.gz / 1024).toFixed(0).padStart(5)} KB gz${r.a === entry ? '  (entry)' : ''}`)

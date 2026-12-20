@@ -636,3 +636,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .net-toolbar .link-btn.on { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .net-notice { font-size: 11.5px; color: var(--warn); }
 .net3d .net-toolbar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+/* US states */
+.state-select { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.state-select select { background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }
+.state-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.state-table th { text-align: left; font-weight: 400; padding: 3px 4px 3px 0; }
+.state-table td { padding: 3px 4px; white-space: nowrap; }
+.state-table td.num { text-align: right; }
+.state-table tr.on th .row-link { font-weight: 600; }
+.state-panel .row-link { border: none; padding: 0; background: none; }
+.state-chart { margin: 10px 0; }

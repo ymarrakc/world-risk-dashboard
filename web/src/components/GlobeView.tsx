@@ -54,6 +54,8 @@ interface Props {
   overlayPaths?: OverlayPath[]
   /** a trade route was clicked (stylized shipping routes layer) */
   onRouteClick?: (id: string) => void
+  /** a sub-national region was clicked (US states open the state panel) */
+  onRegionClick?: (f: RegionFeature, iso3: string) => void
   /** the pointer is over a trade route (its wide invisible hit area), or left it */
   onRouteHover?: (id: string | null) => void
   /** Stage 1.4 relation stripes, batched by color (null = none) */
@@ -233,9 +235,9 @@ function GlobeView(props: Props) {
   }, [markers])
   useEffect(() => {
     const t = window.setTimeout(declutter, 50)
-    const t2 = window.setTimeout(declutter, 700) // again once panels have opened or closed
+    const t2 = window.setInterval(declutter, 1000) // panels open and close without moving the camera: re-check labels
     window.addEventListener('resize', declutter)
-    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('resize', declutter) }
+    return () => { clearTimeout(t); clearInterval(t2); window.removeEventListener('resize', declutter) }
   }, [declutter, props.offsetX, props.focusRegions])
 
   return (
@@ -279,7 +281,7 @@ function GlobeView(props: Props) {
           props.onHover(d ? (isRegion(d) ? d.iso3 : (d as GeoFeature).properties.iso3) : null)
         }}
         onPolygonClick={(d: object) => {
-          if (isRegion(d)) return
+          if (isRegion(d)) { props.onRegionClick?.(d.f, d.iso3); return }
           const p = (d as GeoFeature).properties
           if (p.un_member || p.iso3 === 'ESH') gate.click(p.iso3)
         }}
