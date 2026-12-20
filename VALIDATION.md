@@ -401,3 +401,14 @@ These were found by the checks above, or by inspecting the output, while the pro
 **Sanity notes.** Hormuz: the five Gulf-group states lead (86–91%), as expected; Saudi Arabia, Iran and Oman rank low because the curated Gulf group excludes countries with coasts outside the Gulf, so only their trade with Gulf-group states counts (a limitation, stated in METHODOLOGY §16). The Cape detour (Shanghai–Rotterdam +6,926 km) is close to commonly quoted figures (about +3,500 nautical miles); the Panama detour via Suez (+2,142 km) is a rough, likely low, figure from the stylized lines.
 
 **Not verified:** the "Copy share link" button in a real browser with clipboard permission (headless Chrome has none); mobile widths below 1024 px; exposure for Panama and the Taiwan Strait (not estimated by design).
+
+## Networks 3D view (2026-12-20)
+
+| Check | How | Result |
+|---|---|---|
+| Height mapping | `net3d.test.ts`: score 0 → floor, 100 → top, linear (50 → half); unranked (null, NaN) → a fixed shelf below the floor; hubs → a shelf above the top; out-of-range scores clamped | Pass |
+| Edge cap | at most 600 edges in 3D, strongest first; Disruption's removed edges always kept within the cap; under the cap the list is unchanged | Pass |
+| Toggle and URL | defaults to 2D; local storage remembers the last choice; `?dim=3d` (and `height=off`) wins over storage and is written only while Networks is on; storage errors fall back to 2D | Pass |
+| Fallback | no WebGL → stays in 2D with a notice; a failure of the 3D module is caught and falls back to 2D | Code path tested; not triggered in a real browser |
+| Code splitting | the 3D view is its own chunk (13 KB, 5 KB gzipped); three.js is shared with the globe; the entry chunk stays 125 KB gzipped (bundle check in CI) | Pass |
+| Headless Chrome (1440 × 900, 1024 × 768) | default, top and side views; labels decluttered; selecting Germany highlights its neighbours and opens the panel while the graph refits to the free area; Russia sanctioned shows the cut edges ghosted (red, dashed); height off; Back to globe | Pass, no console errors |
