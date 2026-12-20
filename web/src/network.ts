@@ -174,3 +174,68 @@ export function seededRandom(seed = 42): () => number {
   let s = seed >>> 0
   return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296 }
 }
+
+// ---------------- per-tab, per-mode slider settings ----------------
+/** Top K steps; the last step is "all edges". */
+export const K_STEPS: number[] = [...Array.from({ length: 20 }, (_, i) => (i + 1) * 25), Infinity]
+export interface TabSettings { kIdx: number; minIdx: number }
+/** Each tab's own default: membership and sanctions edges are few and their cut would be arbitrary, so they show all. */
+export function defaultSettings(tab: string): TabSettings {
+  return { kIdx: tab === 'alliances' || tab === 'sanctions' ? K_STEPS.length - 1 : K_STEPS.indexOf(150), minIdx: 0 }
+}
+export const settingsKey = (tab: string, mode: StrengthMode) => `${tab}:${mode}`
+export function getSettings(store: Record<string, TabSettings>, tab: string, mode: StrengthMode): TabSettings {
+  return store[settingsKey(tab, mode)] ?? defaultSettings(tab)
+}
+export function putSettings(store: Record<string, TabSettings>, tab: string, mode: StrengthMode, patch: Partial<TabSettings>): Record<string, TabSettings> {
+  return { ...store, [settingsKey(tab, mode)]: { ...getSettings(store, tab, mode), ...patch } }
+}
+/** Slider value text with its unit. */
+export function kLabel(k: number, total: number): string { return Number.isFinite(k) ? `${k} edges` : `All (${total.toLocaleString('en-US')})` }
+export function minLabel(n: NetConfig | null, mode: StrengthMode, v: number): string {
+  if (!v) return 'none'
+  if (mode === 'dependence') return `≥ ${v * 100}% share`
+  if (n?.unit === 'US$') return `≥ ${fmtUsd(v)}`
+  return `≥ ${v} severity pt${v > 1 ? 's' : ''}`
+}
+
+// ---------------- fitting the graph into its canvas ----------------
+/** Scale and offset that frame every point (with its radius) inside a w × h canvas with `pad` px on each side. */
+export function fitView(pts: { x: number; y: number; r?: number }[], w: number, h: number, pad = 40, maxK = 4): { k: number; x: number; y: number } {
+  if (!pts.length) return { k: 1, x: w / 2, y: h / 2 }
+  const x0 = Math.min(...pts.map((p) => p.x - (p.r ?? 0))), x1 = Math.max(...pts.map((p) => p.x + (p.r ?? 0)))
+  const y0 = Math.min(...pts.map((p) => p.y - (p.r ?? 0))), y1 = Math.max(...pts.map((p) => p.y + (p.r ?? 0)))
+  const k = Math.min((w - 2 * pad) / Math.max(1, x1 - x0), (h - 2 * pad) / Math.max(1, y1 - y0), maxK)
+  return { k, x: w / 2 - (k * (x0 + x1)) / 2, y: h / 2 - (k * (y0 + y1)) / 2 }
+}
+
+// ---------------- names ----------------
+const SHORT: Record<string, string> = {
+  'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom', "China (the People's Republic of)": 'China',
+  'United States of America': 'United States', 'Russian Federation': 'Russia', 'Republic of Korea': 'South Korea',
+  "Democratic People's Republic of Korea": 'North Korea', 'Democratic Republic of the Congo': 'DR Congo',
+  "Lao People's Democratic Republic": 'Laos', 'Syrian Arab Republic': 'Syria', 'United Republic of Tanzania': 'Tanzania',
+  'Republic of Moldova': 'Moldova', 'Viet Nam': 'Vietnam', 'Brunei Darussalam': 'Brunei', 'Central African Republic': 'Central African Rep.',
+  'European Union': 'EU', 'UN Security Council': 'UN Security Council',
+}
+/** Short display name: known overrides, then the part before a parenthesis or comma ("Iran (Islamic Republic of)" → "Iran"). */
+export function shortName(name: string): string {
+  if (SHORT[name]) return SHORT[name]
+  return name.replace(/\s*\(.*\)\s*$/, '').replace(/,.*$/, '').trim() || name
+}
+
+/** Ranking options that mean something for the network (partner concentration is meaningless for memberships). */
+export function rankOptions(n: NetConfig | null): ('deg' | 'btw' | 'hhi')[] {
+  return n?.id === 'alliances' ? ['deg', 'btw'] : ['deg', 'btw', 'hhi']
+}
+
+/** Labels to draw: priority order (focus, hovered, focus neighbours, hubs, then the rest by size); a label that would
+ *  overlap one already placed is skipped. Boxes are screen rectangles. */
+export function placeLabels<T extends { id: string; x: number; y: number; w: number; h: number }>(cands: T[]): T[] {
+  const placed: T[] = []
+  for (const c of cands) {
+    if (placed.some((p) => c.x < p.x + p.w + 2 && p.x < c.x + c.w + 2 && c.y < p.y + p.h && p.y < c.y + c.h)) continue
+    placed.push(c)
+  }
+  return placed
+}

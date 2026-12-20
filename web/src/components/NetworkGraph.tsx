@@ -3,7 +3,7 @@
 // then the simulation stops: no endless jitter), drag to pin, wheel zoom, drag-to-pan, click to highlight.
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { communityColor, edgeColor, edgeTooltip, edgeWidth, seededRandom, showArrows, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
+import { communityColor, edgeColor, edgeTooltip, edgeWidth, fitView, placeLabels, seededRandom, showArrows, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
 
 export type GraphLayout = 'force' | 'map'
 interface GNode extends SimulationNodeDatum { id: string; r: number; color: string; outline: string | null; hub: boolean; pinned: boolean }
@@ -20,14 +20,16 @@ interface Props {
   outline: boolean
   highlight: string | null
   nameOf: (id: string) => string
+  /** short label names ("United Kingdom", "China"); full names show on hover */
+  shortOf: (id: string) => string
   nodeTooltip: (id: string) => string[]
   /** country positions for the "Map position" layout */
   positions: Map<string, { lat: number; lng: number }>
   onNodeClick: (id: string) => void
   onBackgroundClick: () => void
   onBack: () => void
-  /** screen area hidden by the sidebar / country panel / header: the layout is fitted to what stays visible */
-  insets?: { left: number; right: number; top: number; bottom: number }
+  /** the free screen area (px from each edge) left by the sidebar, country panel, header and footer: the canvas fills it */
+  frame?: { left: number; right: number; top: number; bottom: number }
 }
 
 /** alpha decay chosen so the layout settles in about 135 ticks (~2 s at 60 fps), then the simulation stops */
@@ -80,20 +82,14 @@ export default function NetworkGraph(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.doc, p.edges, p.mode, p.outline, layout, resetKey])
 
-  // the simulation's callbacks outlive a render: they read the current size and insets through refs
+  // the simulation's callbacks outlive a render: they read the current size through a ref
   const sizeRef = useRef(size)
   sizeRef.current = size
-  const insetsRef = useRef(p.insets)
-  insetsRef.current = p.insets
+  const TOOLBAR = 52 // the graph toolbar sits at the top of the canvas
   const fit = () => {
-    const size = sizeRef.current
-    const xs = graph.nodes.map((n) => n.x ?? 0), ys = graph.nodes.map((n) => n.y ?? 0)
-    if (!xs.length) return
-    const ins = insetsRef.current ?? { left: 0, right: 0, top: 0, bottom: 0 }
-    const vw = Math.max(200, size.w - ins.left - ins.right), vh = Math.max(200, size.h - ins.top - ins.bottom)
-    const w = Math.max(...xs) - Math.min(...xs) + 80, h = Math.max(...ys) - Math.min(...ys) + 80
-    const k = Math.min(vw / w, vh / h, 4)
-    view.current = { k, x: ins.left + vw / 2 - k * (Math.min(...xs) + Math.max(...xs)) / 2, y: ins.top + vh / 2 - k * (Math.min(...ys) + Math.max(...ys)) / 2 }
+    const { w, h } = sizeRef.current
+    const v = fitView(graph.nodes.map((n) => ({ x: n.x ?? 0, y: n.y ?? 0, r: n.r })), w, Math.max(120, h - TOOLBAR), 40)
+    view.current = { ...v, y: v.y + TOOLBAR }
   }
 
   // simulation: a short settle animation, then it stops (no endless jitter)
@@ -122,7 +118,7 @@ export default function NetworkGraph(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph])
 
-  useEffect(() => { fit(); draw.current() }, [size.w, size.h, p.insets?.left, p.insets?.right]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fit(); draw.current() }, [size.w, size.h]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toScreen = (x: number, y: number) => [view.current.x + x * view.current.k, view.current.y + y * view.current.k] as const
   const curve = (l: GLink) => {
@@ -168,7 +164,7 @@ export default function NetworkGraph(p: Props) {
     g.setLineDash([])
     for (const n of graph.nodes) {
       const [x, y] = toScreen(n.x ?? 0, n.y ?? 0)
-      const r = n.r * view.current.k
+      const r = Math.max(2.5, n.r * view.current.k) // stays visible when the frame is narrow
       const dim = !!focus && n.id !== focus && !neighbors.has(n.id)
       g.globalAlpha = dim ? 0.18 : 1
       g.fillStyle = n.color
@@ -179,12 +175,24 @@ export default function NetworkGraph(p: Props) {
       g.strokeStyle = n.id === focus ? '#ffffff' : n.outline ?? '#0b0f17'
       g.stroke()
       if (n.pinned && layout === 'force') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + r * 0.7, y - r * 0.7, 2, 0, Math.PI * 2); g.fill() }
-      if (p.labels.has(n.id) || n.id === focus || n.id === hovered || (focus && neighbors.has(n.id))) {
-        g.font = `${n.id === focus || n.id === hovered ? 600 : 500} 11px system-ui, sans-serif`
-        g.fillStyle = '#e8ecf2'; g.strokeStyle = '#0b0f17'; g.lineWidth = 3
-        const label = p.nameOf(n.id)
-        g.strokeText(label, x + r + 3, y + 4); g.fillText(label, x + r + 3, y + 4)
-      }
+    }
+    // labels: priority order, overlapping ones skipped (collision avoidance)
+    g.globalAlpha = 1
+    g.font = '500 11px system-ui, sans-serif'
+    const rank = (n: GNode) => (n.id === focus ? 0 : n.id === hovered ? 1 : focus && neighbors.has(n.id) ? 2 : n.hub ? 3 : 4)
+    const cands = graph.nodes
+      .filter((n) => p.labels.has(n.id) || n.id === focus || n.id === hovered || (focus && neighbors.has(n.id)) || n.hub)
+      .sort((a, b) => rank(a) - rank(b) || b.r - a.r)
+      .map((n) => {
+        const [x, y] = toScreen(n.x ?? 0, n.y ?? 0)
+        const r = Math.max(3, n.r * view.current.k)
+        const text = n.id === hovered ? p.nameOf(n.id) : p.shortOf(n.id)
+        return { id: n.id, text, x: x + r + 3, y: y - 7, w: g.measureText(text).width, h: 14, bold: n.id === focus || n.id === hovered }
+      })
+    for (const l of placeLabels(cands)) {
+      g.font = `${l.bold ? 600 : 500} 11px system-ui, sans-serif`
+      g.fillStyle = '#e8ecf2'; g.strokeStyle = '#0b0f17'; g.lineWidth = 3
+      g.strokeText(l.text, l.x, l.y + 11); g.fillText(l.text, l.x, l.y + 11)
     }
     g.globalAlpha = 1
   }
@@ -213,7 +221,7 @@ export default function NetworkGraph(p: Props) {
   const pos = (ev: React.MouseEvent) => { const r = canvas.current!.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top] as const }
 
   return (
-    <div className="net-graph" ref={wrap}>
+    <div className="net-graph" ref={wrap} style={p.frame ? { left: p.frame.left, right: p.frame.right, top: p.frame.top, bottom: p.frame.bottom } : undefined}>
       <canvas ref={canvas} style={{ width: size.w, height: size.h }} tabIndex={0} role="img"
         aria-label={`${p.doc.label} network graph: ${graph.nodes.length} nodes and ${graph.links.length} edges. The ranked list in the Networks panel highlights a country from the keyboard.`}
         onWheel={(ev) => {

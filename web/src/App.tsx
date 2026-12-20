@@ -13,7 +13,7 @@ import CommoditiesCard, { CommodityLegend } from './components/CommoditiesCard'
 import NetworkPanel from './components/NetworkPanel'
 import NetworkGraph from './components/NetworkGraph'
 import {
-  filterEdges, fmtUsd, hasDependence, loadNetIndex, loadNetwork, minSteps, nodeSize,
+  filterEdges, fmtUsd, getSettings, hasDependence, K_STEPS, loadNetIndex, loadNetwork, minSteps, nodeSize, putSettings, shortName, type TabSettings,
   resolveNetworkId, shownDegree, sphericalMean, strength, topNodes, type NetDoc, type NetIndex, type StrengthMode,
 } from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
@@ -229,8 +229,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
   const [netKey, setNetKey] = useState('trade')
   const [netModeRaw, setNetMode] = useState<StrengthMode>('absolute')
-  const [netK, setNetK] = useState(150)
-  const [netMinIdx, setNetMinIdx] = useState(0)
+  // slider state per tab and per strength mode; each tab starts at its own default (Alliances, Sanctions: all edges)
+  const [netSettings, setNetSettings] = useState<Record<string, TabSettings>>({})
+  // the Commodity tab has its own selection (starts from the Commodities card, never writes back to the globe)
+  const [netCommodity, setNetCommodity] = useState('')
   const [ego, setEgo] = useState<string | null>(null)
   const [netOutline, setNetOutline] = useState(true) // Louvain community outlines on by default
   useEffect(() => {
@@ -239,7 +241,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     loadNetIndex().then((i) => { if (live) setNetIndex(i) }).catch(() => {})
     return () => { live = false }
   }, [networksOn])
-  const netId = networksOn ? resolveNetworkId(netKey, commodityId, netIndex) : null
+  const netId = networksOn ? resolveNetworkId(netKey, netCommodity, netIndex) : null
   useEffect(() => {
     setNetDoc(null); setEgo(null)
     if (!netId) return
@@ -248,8 +250,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => { live = false }
   }, [netId])
   const netMode: StrengthMode = hasDependence(netDoc) ? netModeRaw : 'absolute'
-  const netShown = useMemo(() => (netDoc ? filterEdges(netDoc, netMode, netK, minSteps(netDoc, netMode)[Math.min(netMinIdx, minSteps(netDoc, netMode).length - 1)].value, null) : null),
-    [netDoc, netMode, netK, netMinIdx])
+  const tabSettings = getSettings(netSettings, netKey, netMode)
+  const netShown = useMemo(() => {
+    if (!netDoc) return null
+    const steps = minSteps(netDoc, netMode)
+    return filterEdges(netDoc, netMode, K_STEPS[Math.min(tabSettings.kIdx, K_STEPS.length - 1)], steps[Math.min(tabSettings.minIdx, steps.length - 1)].value, null)
+  }, [netDoc, netMode, tabSettings.kIdx, tabSettings.minIdx])
   const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
   const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
   const netNodeColor = useCallback((id: string) => {
@@ -262,6 +268,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const netMaxDeg = useMemo(() => Math.max(0, ...netDeg.values()), [netDeg])
   const netLabelSet = useMemo(() => new Set([...topNodes(netDeg, 15), ...[hovered, selected, ego].filter((x): x is string => !!x)]), [netDeg, hovered, selected, ego])
   const netNameOf = useCallback((id: string) => netDoc?.nodes.find((n) => n.id === id && n.kind === 'hub')?.name ?? byIso.get(id)?.name ?? nameOf(id), [netDoc, byIso, nameOf])
+  const netShortOf = useCallback((id: string) => {
+    const hub = netDoc?.nodes.find((n) => n.id === id && n.kind === 'hub')
+    return hub?.bloc ?? shortName(netNameOf(id))
+  }, [netDoc, netNameOf])
   const netPos = useMemo(() => {
     const pos = new Map<string, { lat: number; lng: number }>()
     if (!netDoc) return pos
@@ -292,14 +302,39 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!networksOn) return
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (ego) setEgo(null)
-      else leaveNetworksRef.current()
+      if (ego || selected) { // first Esc clears the highlight and the country panel; the next one returns to the globe
+        setEgo(null)
+        if (selected) { setSelected(null); window.history.replaceState(null, '', '#/') }
+      } else leaveNetworksRef.current()
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
-  }, [networksOn, ego])
+  }, [networksOn, ego, selected])
 
   const leaveNetworksRef = useRef<() => void>(() => {})
+  const [vw, setVw] = useState(window.innerWidth)
+  useEffect(() => { const on = () => setVw(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
+  /** where the graph canvas goes: the screen minus the left sidebar, the open country panel, the header and the footer,
+   *  measured from the real elements (their sizes change with the window width) */
+  const [netFrame, setNetFrame] = useState({ left: 0, right: 0, top: 58, bottom: 30 })
+  useEffect(() => {
+    if (!networksOn) return
+    const measure = () => {
+      const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null
+      const top = (r('.topbar')?.bottom ?? 56) + 6
+      const side = r('.sidebar'), panel = r('.panel'), foot = r('.footer')
+      const wideNow = window.innerWidth > 800
+      const f = {
+        left: wideNow && side ? Math.round(side.right + 8) : 0,
+        right: wideNow && panel ? Math.round(window.innerWidth - panel.left + 8) : wideNow ? 12 : 0,
+        top: Math.round(top), bottom: foot ? Math.round(window.innerHeight - foot.top + 4) : 30,
+      }
+      setNetFrame((o) => (o.left === f.left && o.right === f.right && o.top === f.top && o.bottom === f.bottom ? o : f))
+    }
+    const raf = requestAnimationFrame(measure)
+    window.addEventListener('resize', measure)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure) }
+  }, [networksOn, selected, territory, vw])
 
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
@@ -645,13 +680,29 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {networksOn ? (
         netDoc && netShown ? (
           <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
-            nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline}
+            nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
             highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
             onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-            insets={wide ? { left: 400, right: selected && !territory ? 430 : 16, top: 110, bottom: 30 } : { left: 0, right: 0, top: 60, bottom: 70 }} />
+            frame={netFrame} />
         ) : (
-          <div className="net-graph net-loading"><button type="button" className="link-btn net-back" onClick={leaveNetworks}>← Back to globe</button>
-            <p className="muted">{netKey === 'commodity' && !netId ? 'Pick a commodity in the Networks panel.' : 'Loading network…'}</p></div>
+          netKey === 'commodity' && !netId ? (
+            <div className="net-graph net-empty" style={netFrame}>
+              <div className="net-empty-card" role="status">
+                <button type="button" className="link-btn net-back" onClick={leaveNetworks}>← Back to globe</button>
+                <h3>{netCommodity ? `No network for ${profiles?.commodities.find((c) => c.id === netCommodity)?.label ?? netCommodity}` : 'Pick a commodity'}</h3>
+                <p>Commodity networks exist where the commodity maps cleanly to its own trade codes:</p>
+                <div className="seg" role="group" aria-label="Commodity">
+                  {(netIndex?.networks ?? []).filter((n) => n.family === 'commodity').map((n) => (
+                    <button key={n.id} onClick={() => setNetCommodity(n.commodity!)}>{n.label.replace(' trade', '')}</button>))}
+                </div>
+                <p className="muted">No network:</p>
+                <ul className="muted">{(netIndex?.skipped_commodities ?? []).map((x) => <li key={x.id}><b>{profiles?.commodities.find((c) => c.id === x.id)?.label ?? (x.id.charAt(0).toUpperCase() + x.id.slice(1)).replace('_', ' ')}</b>: {x.reason}.</li>)}</ul>
+              </div>
+            </div>
+          ) : (
+            <div className="net-graph net-loading" style={netFrame}><button type="button" className="link-btn net-back" onClick={leaveNetworks}>← Back to globe</button>
+              <p className="muted">Loading network…</p></div>
+          )
         )
       ) : <GlobeView
         features={ds.geo.features}
@@ -705,16 +756,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
             countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
           <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
-            onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
+            onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null), setNetCommodity(commodityId)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>
       </header>
 
       <div className="sidebar">
         {networksOn ? (
           <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
-            commodityId={commodityId} setCommodityId={setCommodityId}
+            commodityId={netCommodity} setCommodityId={setNetCommodity}
             commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
-            mode={netMode} setMode={setNetMode} k={netK} setK={setNetK} minIdx={netMinIdx} setMinIdx={setNetMinIdx}
+            mode={netMode} setMode={setNetMode} settings={tabSettings} setSettings={(patch) => setNetSettings((st) => putSettings(st, netKey, netMode, patch))}
+            shownDeg={netDeg} shortOf={netShortOf}
             shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={(id) => (id ? focusNode(id) : setEgo(null))} nameOf={netNameOf} narrow={!wide} />
         ) : legendCard}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}

@@ -518,7 +518,7 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .net-head h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-2); }
 .net-picker { flex-wrap: wrap; }
 .net-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.net-slider { display: grid; grid-template-columns: 92px 1fr 54px; align-items: center; gap: 6px; color: var(--text-2); }
+.net-slider { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 6px; color: var(--text-2); }
 .net-slider b { color: var(--text); text-align: right; font-weight: 500; }
 .net-count { margin: 0; color: var(--text); }
 .net-ego { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; background: rgba(255,255,255,0.05); padding: 4px 6px; border-radius: 6px; }
@@ -540,8 +540,19 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .net-graph canvas:focus-visible { outline: 2px solid #9AA3B2; outline-offset: -2px; }
 .net-tip { position: absolute; pointer-events: none; background: #151b26; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 320px; z-index: 5; }
 .net-metrics li { font-size: 12px; padding: 1px 0; }
-.net-toolbar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+.net-toolbar { position: absolute; top: 8px; left: 50%; white-space: nowrap; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
   background: rgba(18,25,37,0.92); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 5px 10px; z-index: 3; }
 .net-back { font-weight: 600; }
 .net-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 @media (max-width: 800px) { .net-toolbar { top: auto; bottom: 12px; flex-wrap: wrap; justify-content: center; max-width: 92vw; } }
+.net-rank-head select { flex: 1; min-width: 0; }
+.net-rank-head .info-btn { flex: none; }
+.net-shape { display: inline-block; width: 9px; height: 9px; background: #e8ecf2; margin-right: 4px; vertical-align: -1px; }
+.net-shape.ci { border-radius: 50%; background: #fdae3b; }
+.net-graph.net-empty { display: flex; align-items: center; justify-content: center; }
+.net-empty-card { max-width: 520px; background: #121925; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 16px 20px; font-size: 13px; }
+.net-empty-card h3 { margin: 0 0 8px; font-size: 15px; }
+.net-empty-card ul { margin: 6px 0 0; padding-left: 18px; }
+.net-empty-card .seg { flex-wrap: wrap; margin: 6px 0 10px; }
+.net-slider b { white-space: nowrap; min-width: 58px; }
+.net-toolbar button { white-space: nowrap; }

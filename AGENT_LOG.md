@@ -244,3 +244,14 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | Selecting a country while the graph is shown skips the globe flight (the globe is unmounted); Back to globe flies to it | Otherwise the panel waited forever for a flight that never ended |
 | 2026-12-20 | Edge width now log-scaled (×10 = +2 px, $1B 0.5 px … max 6 px); Louvain outlines on by default; arrowheads only for sanctions | As asked; tests updated |
 | 2026-12-20 | Fit the layout into the visible area between the sidebar and the country panel; the fit reads size and insets through refs | Screenshots showed the graph hidden behind the panels, then framed for the first render's default size |
+
+## Networks fixes (2026-12-20, branch `networks-fixes`)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-20 | Slider state kept per tab and per strength mode (Top K index, min-strength index); each tab starts at its own default; values show their unit ("150 edges", "All (236)", "≥ $1B", "≥ 25% share", "≥ 2 severity pts") | One shared index meant 25% = $10B on Trade and 2 points on Sanctions, which hid the EU, US and UK |
+| 2026-12-20 | Alliances and Sanctions default to all edges; Alliances ranking offers Memberships and Betweenness only, and drops the flows footer | Every membership edge weighs 1, so a top-K cut is arbitrary |
+| 2026-12-20 | The Commodity tab has its own commodity selection (starts from the Commodities card, never writes back) | Picking a commodity in Networks recoloured the globe after Back to globe |
+| 2026-12-20 | The graph canvas is sized to the free area measured from the sidebar, header, footer and country panel, then refitted (`fitView`, 40 px padding, room for the toolbar) on open, edge-set or tab change, Reset layout and resize; Esc first clears the highlight and the panel | Clicking a node shrank the graph under the panel; fixed pixel insets broke at narrower widths |
+| 2026-12-20 | Dependence mode ranks by the shown dependence (sum of shares of the edges drawn) | The list showed dollar degree beside a dependence-scaled graph |
+| 2026-12-20 | Labels: short names, collision avoidance (focus, hovered, neighbours, hubs first), full name on hover; square = bloc or organization / circle = country legend on Alliances and Sanctions; Commodity empty state lists the six networks and why copper, lithium, cobalt and rare earths have none | As asked |

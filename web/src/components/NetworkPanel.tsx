@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { RISK_RAMP, INSUFFICIENT } from '../colors'
 import {
-  colorLegend, communityColor, fmtUsd, hasDependence, minSteps, PICKER, widthLegend,
-  type NetDoc, type NetIndex, type Shown, type StrengthMode,
+  colorLegend, communityColor, fmtUsd, hasDependence, K_STEPS, kLabel, minLabel, minSteps, PICKER, rankOptions, widthLegend,
+  type NetDoc, type NetIndex, type Shown, type StrengthMode, type TabSettings,
 } from '../network'
 import Info from './Info'
 
@@ -20,10 +20,12 @@ interface Props {
   commodityLabels: Record<string, string>
   mode: StrengthMode
   setMode: (m: StrengthMode) => void
-  k: number
-  setK: (k: number) => void
-  minIdx: number
-  setMinIdx: (i: number) => void
+  /** this tab's own slider state (per tab and per mode) */
+  settings: TabSettings
+  setSettings: (patch: Partial<TabSettings>) => void
+  /** weighted degree over the edges shown, in the current strength mode (ranking in Dependence mode) */
+  shownDeg: Map<string, number>
+  shortOf: (id: string) => string
   shown: Shown | null
   outline: boolean
   setOutline: (v: boolean) => void
@@ -33,8 +35,9 @@ interface Props {
   narrow: boolean
 }
 
-const fmtMetric = (doc: NetDoc, key: RankKey, v: number | null | undefined) =>
-  v == null ? 'no data' : key === 'deg' ? (doc.unit === 'US$' ? fmtUsd(v) : `${v}`) : key === 'btw' ? v.toFixed(3) : v.toFixed(2)
+const fmtMetric = (doc: NetDoc, key: RankKey, v: number | null | undefined, dep: boolean) =>
+  v == null ? 'no data' : dep ? `Σ ${(v * 100).toFixed(0)}%` : key === 'deg' ? (doc.unit === 'US$' ? fmtUsd(v) : doc.unit === 'points' ? `${v} pts` : `${v}`)
+    : key === 'btw' ? v.toFixed(3) : v.toFixed(2)
 
 export default function NetworkPanel(p: Props) {
   const [rank, setRank] = useState<RankKey>('deg')
@@ -42,10 +45,17 @@ export default function NetworkPanel(p: Props) {
   const cleanCommodities = (p.index?.networks ?? []).filter((n) => n.family === 'commodity').map((n) => n.commodity!)
   const skipped = p.index?.skipped_commodities.find((s) => s.id === p.commodityId)
   const steps = minSteps(doc, p.mode)
-  const minIdx = Math.min(p.minIdx, steps.length - 1)
+  const minIdx = Math.min(p.settings.minIdx, steps.length - 1)
+  const kIdx = Math.min(p.settings.kIdx, K_STEPS.length - 1)
+  const opts = rankOptions(doc)
+  const rk: RankKey = opts.includes(rank) ? rank : 'deg'
+  const depRank = p.mode === 'dependence' && rk === 'deg' // rank by the measure shown on screen
   const tradeLike = !!doc && doc.family !== 'relations'
-  const ranked = doc ? Object.entries(doc.metrics).filter(([, m]) => (rank === 'hhi' ? m.hhi != null : true))
-    .sort((a, b) => (rank === 'hhi' ? (a[1].hhi ?? 1) - (b[1].hhi ?? 1) : (b[1][rank] ?? 0) - (a[1][rank] ?? 0))).slice(0, 10) : []
+  const ranked: [string, number | null][] = !doc ? [] : depRank
+    ? [...p.shownDeg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+    : Object.entries(doc.metrics).filter(([, m]) => (rk === 'hhi' ? m.hhi != null : true))
+      .sort((a, b) => (rk === 'hhi' ? (a[1].hhi ?? 1) - (b[1].hhi ?? 1) : (b[1][rk] ?? 0) - (a[1][rk] ?? 0))).slice(0, 10)
+      .map(([id, m]) => [id, m[rk]])
 
   const controls = (
     <>
@@ -72,14 +82,15 @@ export default function NetworkPanel(p: Props) {
       </div>
       <label className="net-slider">
         <span>Top K edges</span>
-        <input type="range" min={25} max={500} step={25} value={p.k} onChange={(e) => p.setK(Number(e.target.value))} aria-label="Top K edges" />
-        <b>{p.k}</b>
+        <input type="range" min={0} max={K_STEPS.length - 1} step={1} value={kIdx} onChange={(e) => p.setSettings({ kIdx: Number(e.target.value) })}
+          aria-label="Top K edges" aria-valuetext={kLabel(K_STEPS[kIdx], doc?.edges_total ?? 0)} />
+        <b>{kLabel(K_STEPS[kIdx], doc?.edges_total ?? 0)}</b>
       </label>
       <label className="net-slider">
         <span>Min. strength</span>
-        <input type="range" min={0} max={steps.length - 1} step={1} value={minIdx} onChange={(e) => p.setMinIdx(Number(e.target.value))} aria-label="Minimum edge strength"
-          aria-valuetext={steps[minIdx].label} />
-        <b>{steps[minIdx].label}</b>
+        <input type="range" min={0} max={steps.length - 1} step={1} value={minIdx} onChange={(e) => p.setSettings({ minIdx: Number(e.target.value) })} aria-label="Minimum edge strength"
+          aria-valuetext={minLabel(doc, p.mode, steps[minIdx].value)} />
+        <b>{minLabel(doc, p.mode, steps[minIdx].value)}</b>
       </label>
     </>
   )
@@ -95,7 +106,7 @@ export default function NetworkPanel(p: Props) {
 
       {!doc && p.pickerKey === 'commodity' && (
         skipped ? <p className="muted small">No {p.commodityLabels[skipped.id] ?? skipped.id} network: {skipped.reason}.</p>
-          : <p className="muted small">Pick a commodity (shared with the Commodities card).</p>
+          : <p className="muted small">Pick a commodity. Copper, lithium, cobalt and rare earths have no network (their trade codes don&apos;t map cleanly to one product).</p>
       )}
       {!doc && p.pickerKey !== 'commodity' && <p className="muted small">Loading…</p>}
 
@@ -113,6 +124,7 @@ export default function NetworkPanel(p: Props) {
             <div className="net-leg-row"><span className="muted">Nodes: color = overall risk</span>
               <span className="net-ramp">{RISK_RAMP.map((c) => <i key={c} style={{ background: c }} />)}</span>
               <span><i className="swatch" style={{ background: INSUFFICIENT }} /> unranked</span><span className="muted">· size = weighted degree</span></div>
+            {doc.family === 'relations' && <div className="net-leg-row"><span><i className="net-shape sq" /> square = bloc or organization</span><span><i className="net-shape ci" /> circle = country</span></div>}
             {tradeLike && (
               <label className="toggle small"><input type="checkbox" checked={p.outline} onChange={(e) => p.setOutline(e.target.checked)} /> Community outline (Louvain)</label>
             )}
@@ -123,8 +135,10 @@ export default function NetworkPanel(p: Props) {
           <div className="net-rank">
             <div className="net-rank-head">
               <span>Ranked by</span>
-              <select value={rank} onChange={(e) => setRank(e.target.value as RankKey)} aria-label="Rank countries by">
-                <option value="deg">Weighted degree</option><option value="btw">Betweenness</option><option value="hhi">Partner concentration (lowest first)</option>
+              <select value={rk} onChange={(e) => setRank(e.target.value as RankKey)} aria-label="Rank countries by">
+                {opts.includes('deg') && <option value="deg">{doc.id === 'alliances' ? 'Memberships' : p.mode === 'dependence' ? 'Dependence (edges shown)' : 'Weighted degree'}</option>}
+                {opts.includes('btw') && <option value="btw">Betweenness</option>}
+                {opts.includes('hhi') && <option value="hhi">Partner concentration (lowest first)</option>}
               </select>
               <Info label="network metrics" sourceId="networks">
                 <p><b>Weighted degree</b>: the sum of a node&apos;s edge weights (in + out): total volume through the country.</p>
@@ -134,13 +148,13 @@ export default function NetworkPanel(p: Props) {
                 <p>All metrics use the full network ({doc.edges_total.toLocaleString('en-US')} edges), not only the edges drawn.</p></Info>
             </div>
             <ol>
-              {ranked.map(([id, m], i) => (
+              {ranked.map(([id, v], i) => (
                 <li key={id}><button type="button" className={`cm-row ${p.ego === id ? 'on' : ''}`} onClick={() => p.setEgo(p.ego === id ? null : id)} aria-pressed={p.ego === id}
-                  title={`Highlight ${p.nameOf(id)} and open its panel`}><span className="cm-rank">{i + 1}</span><span className="cm-name">{p.nameOf(id)}</span><span className="cm-val wide">{fmtMetric(doc, rank, m[rank])}</span></button></li>
+                  title={`Highlight ${p.nameOf(id)} and open its panel`}><span className="cm-rank">{i + 1}</span><span className="cm-name">{p.shortOf(id)}</span><span className="cm-val wide">{fmtMetric(doc, rk, v, depRank)}</span></button></li>
               ))}
             </ol>
           </div>
-          <div className="hint">{doc.meaning}. Source: {doc.source} ({doc.year}, {doc.license}). {doc.family === 'relations' ? 'Edges are recorded relationships' : 'Edges are annual flows'}, not vessel movements.{' '}
+          <div className="hint">{doc.meaning}. Source: {doc.source} ({doc.year}, {doc.license}).{doc.id === 'alliances' ? '' : doc.family === 'relations' ? ' Edges are recorded relationships, not vessel movements.' : ' Edges are annual flows, not vessel movements.'}{' '}
             <Info label="network source" sourceId="networks"><p>{doc.label}: {doc.weight}{doc.directed ? ', directed' : ', undirected'}.</p>
               {doc.hs6 && <p className="muted">HS 6-digit codes: {Array.isArray(doc.hs6) ? doc.hs6.join(', ') : Object.entries(doc.hs6).map(([f, c]) => `${f} ${c.join(', ')}`).join('; ')}.</p>}
               <p className="muted">Shipped: the {doc.edges_shipped.toLocaleString('en-US')} strongest edges of {doc.edges_total.toLocaleString('en-US')}; metrics use all of them.</p></Info></div>

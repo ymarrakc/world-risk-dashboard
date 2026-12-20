@@ -102,9 +102,10 @@ describe('UI', () => {
   it('panel: picker, sliders, "showing K of N", width legend, ranked list (keyboard buttons), sources', () => {
     const shown = filterEdges(trade, 'absolute', 150, 0, null)
     const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: trade, pickerKey: 'trade', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
-      commodityLabels: {}, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: {}, mode: 'absolute', setMode: () => {}, settings: { kIdx: 5, minIdx: 0 }, setSettings: () => {}, shownDeg: new Map(), shortOf: (id: string) => id,
       shown, outline: false, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
     expect(html).toContain(`Showing 150 of ${trade.edges_total.toLocaleString('en-US')} edges`)
+    expect(html).toContain('<b>150 edges</b>')                                   // the unit next to the value
     for (const s of ['Absolute', 'Dependence', 'Top K edges', 'Min. strength', '$100B', 'annual flows, not vessel movements', 'About: network metrics'])
       expect(html).toContain(s)
     expect(html).toMatch(/aria-pressed="true">Trade</)
@@ -112,7 +113,7 @@ describe('UI', () => {
     expect(html).toContain('title="Highlight United States of America and open its panel"')
     expect(html).not.toContain('Globe arcs')                                     // the arcs mode is gone
     const narrow = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: trade, pickerKey: 'trade', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
-      commodityLabels: {}, mode: 'dependence', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: {}, mode: 'dependence', setMode: () => {}, settings: { kIdx: 5, minIdx: 0 }, setSettings: () => {}, shownDeg: new Map(), shortOf: (id: string) => id,
       shown, outline: false, setOutline: () => {}, ego: 'DEU', setEgo: () => {}, nameOf, narrow: true }))
     expect(narrow).toContain('<details class="net-menu">')                    // mobile: picker collapses into a menu
     expect(narrow).toContain('Clear (Esc)')
@@ -121,7 +122,7 @@ describe('UI', () => {
 
   it('a skipped commodity says why there is no network', () => {
     const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: null, pickerKey: 'commodity', setPickerKey: () => {}, commodityId: 'cobalt', setCommodityId: () => {},
-      commodityLabels: { cobalt: 'Cobalt' }, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: { cobalt: 'Cobalt' }, mode: 'absolute', setMode: () => {}, settings: { kIdx: 5, minIdx: 0 }, setSettings: () => {}, shownDeg: new Map(), shortOf: (id: string) => id,
       shown: null, outline: false, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
     expect(html).toContain('No Cobalt network')
   })
@@ -179,7 +180,7 @@ describe('graph-only Networks view', () => {
     const { default: NetworkGraph } = await import('./components/NetworkGraph')
     let back = 0
     const html = renderToStaticMarkup(createElement(NetworkGraph, { doc: trade, edges: filterEdges(trade, 'absolute', 150, 0, null).edges, mode: 'absolute',
-      nodeColor: () => '#888', nodeRadius: () => 5, labels: new Set(['USA']), outline: true, highlight: null, nameOf, nodeTooltip: (id: string) => [id],
+      nodeColor: () => '#888', nodeRadius: () => 5, labels: new Set(['USA']), outline: true, highlight: null, nameOf, shortOf: nameOf, nodeTooltip: (id: string) => [id],
       positions: new Map(), onNodeClick: () => {}, onBackgroundClick: () => {}, onBack: () => { back++ } }))
     expect(html).toContain('>← Back to globe</button>')
     for (const s of ['>Force<', '>Map position<', '>Reset layout<', 'aria-label="Graph controls"']) expect(html).toContain(s)
@@ -198,5 +199,84 @@ describe('graph-only Networks view', () => {
     expect(showArrows(net('sanctions'))).toBe(true)
     expect(showArrows(net('alliances'))).toBe(false)   // undirected
     expect(showArrows(trade)).toBe(false)              // weighted flows; direction in the tooltip
+  })
+})
+
+describe('Networks fixes', () => {
+  it('per-tab, per-mode slider state: changing one tab never moves another; each tab starts at its own default', async () => {
+    const { defaultSettings, getSettings, K_STEPS, putSettings } = await import('./network')
+    let st = {}
+    st = putSettings(st, 'trade', 'absolute', { minIdx: 3 })                 // $1B on Trade
+    expect(getSettings(st, 'trade', 'absolute').minIdx).toBe(3)
+    expect(getSettings(st, 'sanctions', 'absolute').minIdx).toBe(0)          // Sanctions untouched: EU, US, UK stay visible
+    expect(getSettings(st, 'trade', 'dependence').minIdx).toBe(0)            // the other mode has its own state
+    st = putSettings(st, 'trade', 'dependence', { kIdx: 1 })
+    expect(getSettings(st, 'trade', 'absolute')).toEqual({ kIdx: defaultSettings('trade').kIdx, minIdx: 3 })
+    expect(K_STEPS[defaultSettings('trade').kIdx]).toBe(150)
+    expect(K_STEPS[defaultSettings('alliances').kIdx]).toBe(Infinity)
+    expect(K_STEPS[defaultSettings('sanctions').kIdx]).toBe(Infinity)
+  })
+
+  it('slider values show their unit', async () => {
+    const { kLabel, minLabel } = await import('./network')
+    expect(kLabel(150, 24519)).toBe('150 edges'); expect(kLabel(Infinity, 236)).toBe('All (236)')
+    expect(minLabel(trade, 'absolute', 1e10)).toBe('≥ $10B')
+    expect(minLabel(trade, 'dependence', 0.25)).toBe('≥ 25% share')
+    expect(minLabel(net('sanctions'), 'absolute', 2)).toBe('≥ 2 severity pts')
+    expect(minLabel(trade, 'absolute', 0)).toBe('none')
+  })
+
+  it('Alliances default shows every bloc (all membership edges)', async () => {
+    const { defaultSettings, K_STEPS } = await import('./network')
+    const al = net('alliances')
+    const shown = filterEdges(al, 'absolute', K_STEPS[defaultSettings('alliances').kIdx], 0, null)
+    expect(shown.edges.length).toBe(al.edges_total)
+    const hubs = new Set(shown.edges.map((e) => e.s))
+    for (const b of ['NATO', 'EU', 'BRICS', 'ASEAN', 'OPEC', 'Arab League', 'CSTO', 'EAEU', 'SCO', 'AU', 'G7', 'G20', 'GCC']) expect(hubs, b).toContain(`bloc:${b}`)
+    const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: al, pickerKey: 'alliances', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
+      commodityLabels: {}, mode: 'absolute', setMode: () => {}, settings: defaultSettings('alliances'), setSettings: () => {}, shownDeg: new Map(), shortOf: (id: string) => id,
+      shown, outline: true, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
+    expect(html).toContain(`Showing ${al.edges_total} of ${al.edges_total} edges`)
+    expect(html).toContain('All (236)')
+    expect(html).not.toContain('Partner concentration')                    // meaningless for memberships
+    expect(html).not.toContain('vessel')
+    expect(html).toContain('square = bloc or organization')
+    expect(html).toContain('>Memberships<')
+  })
+
+  it('fitView frames every node inside the canvas with padding', async () => {
+    const { fitView } = await import('./network')
+    const pts = [{ x: -500, y: 20, r: 10 }, { x: 900, y: -300, r: 5 }, { x: 100, y: 700, r: 16 }]
+    for (const [w, h] of [[1000, 700], [600, 800], [300, 300]]) {
+      const v = fitView(pts, w, h, 40)
+      for (const p of pts) {
+        const sx = v.x + p.x * v.k, sy = v.y + p.y * v.k, r = p.r * v.k
+        expect(sx - r).toBeGreaterThanOrEqual(40 - 1e-9); expect(sx + r).toBeLessThanOrEqual(w - 40 + 1e-9)
+        expect(sy - r).toBeGreaterThanOrEqual(40 - 1e-9); expect(sy + r).toBeLessThanOrEqual(h - 40 + 1e-9)
+      }
+    }
+    expect(fitView([{ x: 0, y: 0 }, { x: 1, y: 1 }], 800, 600, 40, 4).k).toBe(4)  // zoom capped for tiny graphs
+  })
+
+  it('short names; overlapping labels are skipped in priority order', async () => {
+    const { placeLabels, shortName } = await import('./network')
+    expect(shortName('United Kingdom of Great Britain and Northern Ireland')).toBe('United Kingdom')
+    expect(shortName("China (the People's Republic of)")).toBe('China')
+    expect(shortName('Iran (Islamic Republic of)')).toBe('Iran')
+    expect(shortName('Venezuela, Bolivarian Republic of')).toBe('Venezuela')
+    expect(shortName('France')).toBe('France')
+    const placed = placeLabels([{ id: 'hub', x: 0, y: 0, w: 50, h: 14 }, { id: 'a', x: 20, y: 5, w: 50, h: 14 }, { id: 'b', x: 200, y: 0, w: 50, h: 14 }])
+    expect(placed.map((p) => p.id)).toEqual(['hub', 'b'])
+  })
+
+  it('Dependence mode ranks by the dependence shown on screen, not by dollars', () => {
+    const shown = filterEdges(trade, 'dependence', 150, 0, null)
+    const dep = shownDegree(shown.edges, 'dependence')
+    const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: trade, pickerKey: 'trade', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
+      commodityLabels: {}, mode: 'dependence', setMode: () => {}, settings: { kIdx: 5, minIdx: 0 }, setSettings: () => {}, shownDeg: dep, shortOf: (id: string) => id,
+      shown, outline: true, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
+    const top = [...dep.entries()].sort((a, b) => b[1] - a[1])[0]
+    expect(html).toContain('Dependence (edges shown)')
+    expect(html).toMatch(new RegExp(`<span class="cm-rank">1</span><span class="cm-name">${top[0]}</span><span class="cm-val wide">Σ \\d+%`))
   })
 })
