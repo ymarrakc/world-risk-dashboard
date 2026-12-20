@@ -10,6 +10,13 @@ import ComparePage from './components/ComparePage'
 import { compareHash, parseCompareHash, validPair } from './compare'
 import LayersMenu, { AllianceSelect } from './components/LayersMenu'
 import CommoditiesCard, { CommodityLegend } from './components/CommoditiesCard'
+import NetworkPanel, { type NetLayout } from './components/NetworkPanel'
+import NetworkGraph from './components/NetworkGraph'
+import { type NetArc, type NetLabel } from './components/GlobeView'
+import {
+  arcAltitude, edgeColor, edgeTooltip, edgeWidth, filterEdges, hasDependence, loadNetIndex, loadNetwork, minSteps, nodeSize,
+  resolveNetworkId, shownDegree, sphericalMean, strength, topNodes, communityColor, type NetDoc, type NetIndex, type StrengthMode,
+} from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import Info from './components/Info'
@@ -215,8 +222,113 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => cancelAnimationFrame(raf)
   }, [target])
 
+  // ---------- Networks (informational; off by default: nothing below runs or draws until switched on) ----------
+  const [networksOn, setNetworksOn] = useState(false)
+  const networksOnRef = useRef(false)
+  networksOnRef.current = networksOn
+  const [netIndex, setNetIndex] = useState<NetIndex | null>(null)
+  const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
+  const [netKey, setNetKey] = useState('trade')
+  const [netLayout, setNetLayout] = useState<NetLayout>('globe')
+  const [netModeRaw, setNetMode] = useState<StrengthMode>('absolute')
+  const [netK, setNetK] = useState(150)
+  const [netMinIdx, setNetMinIdx] = useState(0)
+  const [ego, setEgo] = useState<string | null>(null)
+  const [netOutline, setNetOutline] = useState(false)
+  useEffect(() => {
+    if (!networksOn) return
+    let live = true
+    loadNetIndex().then((i) => { if (live) setNetIndex(i) }).catch(() => {})
+    return () => { live = false }
+  }, [networksOn])
+  const netId = networksOn ? resolveNetworkId(netKey, commodityId, netIndex) : null
+  useEffect(() => {
+    setNetDoc(null); setEgo(null)
+    if (!netId) return
+    let live = true
+    loadNetwork(netId).then((d) => { if (live) setNetDoc(d) }).catch(() => {})
+    return () => { live = false }
+  }, [netId])
+  const netMode: StrengthMode = hasDependence(netDoc) ? netModeRaw : 'absolute'
+  const netShown = useMemo(() => (netDoc ? filterEdges(netDoc, netMode, netK, minSteps(netDoc, netMode)[Math.min(netMinIdx, minSteps(netDoc, netMode).length - 1)].value, ego) : null),
+    [netDoc, netMode, netK, netMinIdx, ego])
+  const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
+  const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
+  const netNodeColor = useCallback((id: string) => {
+    const c = byIso.get(id)
+    if (!c) return '#e8ecf2' // bloc / sender hubs
+    if (c.insufficient) return INSUFFICIENT
+    return colorFor(colorValueOf(overallMeasure, c, scored), overallBins, rampOf('risk'))
+  }, [byIso, overallMeasure, scored, overallBins])
+  const netDeg = useMemo(() => (netShown ? shownDegree(netShown.edges, netMode) : new Map<string, number>()), [netShown, netMode])
+  const netMaxDeg = useMemo(() => Math.max(0, ...netDeg.values()), [netDeg])
+  const netLabelSet = useMemo(() => new Set([...topNodes(netDeg, 15), ...[hovered, selected, ego].filter((x): x is string => !!x)]), [netDeg, hovered, selected, ego])
+  const netNameOf = useCallback((id: string) => netDoc?.nodes.find((n) => n.id === id && n.kind === 'hub')?.name ?? byIso.get(id)?.name ?? nameOf(id), [netDoc, byIso, nameOf])
+  const netPos = useMemo(() => {
+    const pos = new Map<string, { lat: number; lng: number }>()
+    if (!netDoc) return pos
+    for (const n of netDoc.nodes) {
+      if (n.kind === 'country') { const a = anchors.get(n.id); if (a) pos.set(n.id, { lat: a.lat, lng: a.lng }) }
+      else if (n.lat != null && n.lng != null) pos.set(n.id, { lat: n.lat, lng: n.lng })
+    }
+    for (const n of netDoc.nodes) {
+      if (n.kind !== 'hub' || pos.has(n.id)) continue // alliance hubs: mean position of their members
+      const m = sphericalMean(netDoc.edges.filter((e) => e.s === n.id).map((e) => pos.get(e.t)).filter((x): x is { lat: number; lng: number } => !!x))
+      if (m) pos.set(n.id, m)
+    }
+    return pos
+  }, [netDoc, anchors])
+  const netArcs = useMemo<NetArc[]>(() => {
+    if (!netDoc || !netShown || netLayout !== 'globe') return []
+    const focusId = ego ?? selected
+    return netShown.edges.flatMap((e, i) => {
+      const a = netPos.get(e.s), b = netPos.get(e.t)
+      if (!a || !b) return []
+      const col = edgeColor(netDoc, e)
+      const faded = !!focusId && e.s !== focusId && e.t !== focusId
+      const alpha = faded ? 0.12 : 0.9
+      const rgba = (h: string, al: number) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${al})`
+      const label = `<div class="tip">${edgeTooltip(netDoc, e, netNameOf).map((l, k) => (k ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}</div>`
+      return [{ key: `${e.s}>${e.t}>${e.cls ?? ''}>${i}`, startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng,
+        // taper toward the target shows direction: faint at the exporter / sender, full at the importer / target
+        color: [rgba(col, netDoc.directed ? alpha * 0.25 : alpha), rgba(col, alpha)] as [string, string],
+        stroke: edgeWidth(strength(e, netMode), netDoc, netMode) * 0.09, alt: arcAltitude(a, b, e.s, e.t, netDoc.directed) + (e.cls && netDoc.color_rule === 'fuel' ? ['Oil', 'Gas', 'Coal'].indexOf(e.cls) * 0.04 : 0),
+        dashed: netDoc.color_rule === 'sanction', label }]
+    })
+  }, [netDoc, netShown, netLayout, netPos, netMode, netNameOf, ego, selected])
+  const netNodes = useMemo<PointDatum[]>(() => {
+    if (!netDoc || !netShown || netLayout !== 'globe') return []
+    const ids = new Set<string>(netShown.edges.flatMap((e) => [e.s, e.t]))
+    return [...ids].flatMap((id) => {
+      const p = netPos.get(id)
+      if (!p) return []
+      const m = netDoc.metrics[id]
+      const r = nodeSize(netDeg.get(id), netMaxDeg, 0.3, 1.6)
+      const label = `<div class="tip"><b>${escapeHtml(netNameOf(id))}</b><div class="tip-muted">${m ? `Weighted degree (all edges): ${netDoc.unit === 'US$' ? '$' + (m.deg / 1e9).toFixed(1) + 'B' : m.deg} · ${netDoc.source}, ${netDoc.year}` : 'no data'}</div><div class="tip-muted">Click for the ego view</div></div>`
+      const out: PointDatum[] = []
+      const oc = netOutline ? communityColor(m?.community) : null
+      if (oc) out.push({ kind: 'node', iso3: id, lat: p.lat, lng: p.lng, color: oc, radius: r + 0.25, altitude: 0.014, label })
+      out.push({ kind: 'node', iso3: id, lat: p.lat, lng: p.lng, color: netNodeColor(id), radius: r, altitude: id === (ego ?? selected) ? 0.03 : 0.018, label })
+      return out
+    })
+  }, [netDoc, netShown, netLayout, netPos, netDeg, netMaxDeg, netNodeColor, netNameOf, netOutline, ego, selected])
+  const netLabels = useMemo<NetLabel[]>(() => (netLayout !== 'globe' || !netShown ? [] : [...netLabelSet].flatMap((id) => {
+    const p = netPos.get(id)
+    return p && netDeg.has(id) ? [{ lat: p.lat, lng: p.lng, text: netNameOf(id), size: id === (ego ?? selected) ? 0.75 : 0.55, strong: id === (ego ?? selected) }] : []
+  })), [netLayout, netShown, netLabelSet, netPos, netDeg, netNameOf, ego, selected])
+  useEffect(() => {
+    if (!networksOn) return
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (ego) setEgo(null)
+      else setNetworksOn(false)
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [networksOn, ego])
+
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
-  const colorOf = useCallback((iso3: string, unMember: boolean) => {
+  const colorOfBase = useCallback((iso3: string, unMember: boolean) => {
     // a selected commodity recolors the globe by share of world production until "Back to risk score"
     if (commodityShares) return commodityColor(commodityShares.get(iso3)?.share)
     // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
@@ -224,6 +336,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
     return focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
   }, [shown, bloc, blocStatus, greyOthers, selected, commodityShares])
+
+  const colorOf = useCallback((iso3: string, unMember: boolean) => {
+    const c = colorOfBase(iso3, unMember)
+    return networksOn ? mix(c, '#0b0f17', 0.72) : c // faded while a network is drawn
+  }, [colorOfBase, networksOn])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -304,7 +421,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setFocus({ lat: p.lat, lng: p.lng, altitude: p.altitude, key })
   }, [focusMode])
   useEffect(() => {
-    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') exitFocus() }
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape' && !networksOnRef.current) exitFocus() } // Networks handles its own Esc
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [exitFocus])
@@ -542,13 +659,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   return (
     <div className="app">
-      <GlobeView
+      {networksOn && netLayout === 'graph' && netDoc && netShown ? (
+        <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
+          nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline}
+          highlight={selected} ego={ego} nameOf={netNameOf} onNodeClick={(id) => setEgo((x) => (x === id ? null : id))} />
+      ) : <GlobeView
         features={ds.geo.features}
         focusRegions={focusRegions}
         regionColorOf={regionColorOf}
         regionLabelOf={regionLabelOf}
         markers={allMarkers}
-        stripes={commodityId ? null : stripeGeo?.batches ?? null}
+        stripes={commodityId || networksOn ? null : stripeGeo?.batches ?? null}
+        netArcs={networksOn ? netArcs : undefined}
+        netLabels={networksOn ? netLabels : undefined}
+        onNodeClick={networksOn ? (id) => setEgo((x) => (x === id ? null : id)) : undefined}
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
@@ -558,7 +682,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         colorOf={colorOf}
         altitudeOf={altitudeOf}
         labelOf={labelOf}
-        extraPoints={allPoints}
+        extraPoints={networksOn && netNodes.length ? [...allPoints, ...netNodes] : allPoints}
         onAltitude={onAltitude}
         onHover={setHovered}
         onSelect={select}
@@ -566,7 +690,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         autoRotate={autoRotate && !selected && !territory}
         onUserInteract={stopRotate}
         offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
-      />
+      />}
 
       <header className="topbar">
         <div className="brand">
@@ -593,11 +717,19 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <LayersMenu conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
             countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
+          <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
+            onClick={() => { setNetworksOn(!networksOn); setEgo(null) }} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>
       </header>
 
       <div className="sidebar">
-        {legendCard}
+        {networksOn ? (
+          <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
+            commodityId={commodityId} setCommodityId={setCommodityId}
+            commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
+            layout={netLayout} setLayout={setNetLayout} mode={netMode} setMode={setNetMode} k={netK} setK={setNetK} minIdx={netMinIdx} setMinIdx={setNetMinIdx}
+            shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={setEgo} nameOf={netNameOf} narrow={!wide} />
+        ) : legendCard}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
           labels={pillarLabels} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
@@ -609,7 +741,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {selectedCountryountry && !territory && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
+          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 

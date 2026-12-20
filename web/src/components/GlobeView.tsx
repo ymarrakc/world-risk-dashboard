@@ -16,7 +16,7 @@ import type { GeoFeature, RegionFeature, SmallState } from '../types'
 export type { MarkerDatum }
 
 export interface PointDatum {
-  kind: 'state' | 'conflict'
+  kind: 'state' | 'conflict' | 'node'
   lat: number; lng: number
   iso3: string
   color: string
@@ -36,6 +36,14 @@ const isRegion = (d: object): d is RegionDatum => '__region' in d
 const NO_MARKERS: MarkerDatum[] = []
 const NO_PATHS: OverlayPath[] = []
 const NO_STRIPES: StripeBatch[] = []
+/** Networks (informational): one arc per shown edge (only while Networks is on). */
+export interface NetArc {
+  key: string; startLat: number; startLng: number; endLat: number; endLng: number
+  color: [string, string]; stroke: number; alt: number; dashed: boolean; label: string
+}
+export interface NetLabel { lat: number; lng: number; text: string; size: number; strong: boolean }
+const NO_ARCS: NetArc[] = []
+const NO_LABELS: NetLabel[] = []
 /** relation stripes float just above the (flat) country shapes in the Relations view */
 export const STRIPE_ALT = 0.02
 const STRIPE_WIDTH_PX = 1.6
@@ -51,6 +59,10 @@ interface Props {
   onFlyEnd?: (key: number) => void
   /** disputed-areas overlay: hatch strokes + dashed closed outlines (empty when the layer is off) */
   overlayPaths?: OverlayPath[]
+  /** Networks (informational): edges as arcs, node labels, node clicks (ego view). Empty when Networks is off. */
+  netArcs?: NetArc[]
+  netLabels?: NetLabel[]
+  onNodeClick?: (id: string) => void
   /** Stage 1.4 relation stripes, batched by color (null = none) */
   stripes?: StripeBatch[] | null
   regionColorOf: (f: RegionFeature, idx: number) => string
@@ -310,7 +322,31 @@ function GlobeView(props: Props) {
         pointLabel={(d: object) => (props.transitioning ? '' : (d as PointDatum).label)}
         pointsTransitionDuration={0}
         onPointHover={(d: object | null) => props.onHover(d ? (d as PointDatum).iso3 : null)}
-        onPointClick={(d: object) => gate.click((d as PointDatum).iso3)}
+        onPointClick={(d: object) => ((d as PointDatum).kind === 'node' && props.onNodeClick ? props.onNodeClick((d as PointDatum).iso3) : gate.click((d as PointDatum).iso3))}
+        arcsData={props.netArcs ?? NO_ARCS}
+        arcStartLat="startLat"
+        arcStartLng="startLng"
+        arcEndLat="endLat"
+        arcEndLng="endLng"
+        arcColor="color"
+        arcStroke="stroke"
+        arcAltitude="alt"
+        arcCurveResolution={48}
+        arcDashLength={(d: object) => ((d as NetArc).dashed ? 0.025 : 1)}
+        arcDashGap={(d: object) => ((d as NetArc).dashed ? 0.015 : 0)}
+        arcDashAnimateTime={0}
+        arcsTransitionDuration={0}
+        arcLabel={(d: object) => (props.transitioning ? '' : (d as NetArc).label)}
+        labelsData={props.netLabels ?? NO_LABELS}
+        labelLat="lat"
+        labelLng="lng"
+        labelText="text"
+        labelSize={(d: object) => (d as NetLabel).size}
+        labelColor={(d: object) => ((d as NetLabel).strong ? 'rgba(255,255,255,0.98)' : 'rgba(232,236,242,0.85)')}
+        labelDotRadius={0}
+        labelAltitude={0.022}
+        labelResolution={2}
+        labelsTransitionDuration={0}
       />
     </div>
   )

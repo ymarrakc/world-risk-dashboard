@@ -16,6 +16,8 @@ import Info from './Info'
 import { CurrencyLine, ProfileBody, profilePreview } from './ProfileSections'
 import EnergySection from './EnergySection'
 import CommoditiesSection from './CommoditiesSection'
+import NetworkMetricsSection from './NetworkMetricsSection'
+import type { NetDoc } from '../network'
 import type { ProfilesFile } from '../commodities'
 import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
@@ -34,6 +36,8 @@ interface Props {
   trade?: TradePartnersFile | null
   /** Commodities section (informational only). Omitted = no section (the panel is exactly as before). */
   commodities?: ProfilesFile | null
+  /** Network metrics for the network shown (only while Networks is on). Omitted = no section. */
+  network?: NetDoc | null
   /** fly the globe to a country (rows in the Geopolitics tab) */
   onSelectCountry?: (iso3: string) => void
   nameOf: (code: string) => string
@@ -556,6 +560,7 @@ export default function CountryPanel(p: Props) {
                 </Section>
                 <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
                 {p.commodities !== undefined && <CommoditiesSection c={c} profiles={p.commodities} />}
+                {p.network !== undefined && <NetworkMetricsSection c={c} doc={p.network} />}
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}

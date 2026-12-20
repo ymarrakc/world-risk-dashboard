@@ -510,3 +510,33 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .cm-rents { margin: -2px 0 8px; }
 .cm-top10 li { font-size: 12px; }
 .stale { color: var(--warn); }
+/* Networks (informational) */
+.net-toggle { border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 3px 9px; }
+.net-toggle.on { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.4); }
+.net-panel { display: flex; flex-direction: column; gap: 7px; font-size: 12px; max-height: calc(100vh - 120px); overflow-y: auto; }
+.net-head { display: flex; align-items: center; gap: 6px; }
+.net-head h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-2); }
+.net-picker { flex-wrap: wrap; }
+.net-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.net-slider { display: grid; grid-template-columns: 92px 1fr 54px; align-items: center; gap: 6px; color: var(--text-2); }
+.net-slider b { color: var(--text); text-align: right; font-weight: 500; }
+.net-count { margin: 0; color: var(--text); }
+.net-ego { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; background: rgba(255,255,255,0.05); padding: 4px 6px; border-radius: 6px; }
+.net-legend { display: flex; flex-direction: column; gap: 4px; }
+.net-leg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.net-w { display: inline-flex; align-items: center; gap: 4px; }
+.net-w i { display: inline-block; width: 22px; background: #9AA3B2; border-radius: 2px; }
+.net-line { display: inline-block; width: 22px; border-top: 3px solid; margin-right: 4px; vertical-align: middle; }
+.net-line.dashed { border-top-style: dashed; }
+.net-ramp { display: inline-flex; } .net-ramp i { width: 9px; height: 9px; display: inline-block; }
+.net-rank-head { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.net-rank ol { list-style: none; margin: 4px 0 0; padding: 0; }
+.net-rank .cm-row { grid-template-columns: 18px minmax(0, 1fr) 70px; }
+.net-rank .cm-row.on .cm-name { font-weight: 600; text-decoration: underline; }
+.cm-val.wide { min-width: 60px; }
+.net-menu summary { cursor: pointer; padding: 2px 0; }
+.net-graph { position: fixed; inset: 0; background: #0b0f17; z-index: 0; }
+.net-graph canvas { display: block; cursor: grab; }
+.net-graph canvas:focus-visible { outline: 2px solid #9AA3B2; outline-offset: -2px; }
+.net-tip { position: absolute; pointer-events: none; background: #151b26; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 320px; z-index: 5; }
+.net-metrics li { font-size: 12px; padding: 1px 0; }
