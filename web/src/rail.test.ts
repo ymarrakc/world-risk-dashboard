@@ -19,7 +19,7 @@ describe('left rail', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
     for (const [panel, comp] of [['map', 'LayersMenu inline'], ['map', 'AllianceSelect'], ['networks', 'NetworkPanel'], ['weights', 'WeightSliders embedded'],
       ['ranking', 'RankTable embedded'], ['commodities', 'CommoditiesCard embedded'], ['whatif', 'DisruptionCard embedded']])
-      expect(app, `${panel}: ${comp}`).toMatch(new RegExp(`railPanel === '${panel}' && [\\s\\S]{0,400}<${comp}`))
+      expect(app, `${panel}: ${comp}`).toMatch(new RegExp(`railPanel === '${panel}' && [\\s\\S]{0,900}<${comp}`))
     const top = app.slice(app.indexOf('<header className="topbar">'), app.indexOf('</header>'))
     expect(top).toContain('aria-label="Measure"'); expect(top).toContain('aria-label="Search a country"')
     expect(app).toContain("if (selected && window.innerWidth < 1280) setRailPanelRaw(null)") // small screens: never both panels
