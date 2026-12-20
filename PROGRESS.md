@@ -91,3 +91,11 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Step 4: `fx-refresh` workflow (weekdays, FX data only, then starts the deploy). Not yet run on GitHub
 - [x] Step 5: web unit and rail tests; headless browser check at 1440 and 1024 px (30 of 30), screenshots; bundle budget
 - [x] Step 6: docs (DATA_SOURCES, METHODOLOGY §18, VALIDATION, README, AGENT_LOG, PROGRESS)
+
+## Replays (2026-12-20)
+- [x] Step 0: sources checked (PortWatch daily back to 2019, Cape of Good Hope = chokepoint7; Eurostat nrg_ti_gasm, million m³, EU27), event dates sourced and corrected
+- [x] Step 1: curated events (`data/curated/replays.json`) and `pipeline/replays.py` → `web/public/data/replays/replays.json`
+- [x] Step 2: descriptive figures defined once (baseline, event average, change, Russia's share); METHODOLOGY §19
+- [x] Step 3: Scenarios | Replays switch, replay cards and detail, chart, model vs observed, `?replay=` with Back/Forward, Copy link, one mode at a time; Tour, How it works, Sources. Gas member map cut (member data record the arrival country)
+- [x] Step 4: pipeline tests (25), web tests (15), browser check at 1440 and 1024 px (61 of 61), screenshots, bundle budget
+- [x] Step 5: docs (DATA_SOURCES, METHODOLOGY §19, VALIDATION with the model-vs-observed table, README, AGENT_LOG, PROGRESS)

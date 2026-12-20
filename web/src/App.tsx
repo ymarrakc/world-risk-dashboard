@@ -34,6 +34,7 @@ import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writeSearch } from './urlState'
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
+import { loadReplays, readReplay, replayCaption, replayScenario, scenarioMatches, withReplay, type ReplaysFile } from './replays'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
 const NetworkGraph = lazy(() => import('./components/NetworkGraph'))
@@ -44,6 +45,7 @@ const SourcesPage = lazy(() => import('./components/SourcesPage'))
 const ChokepointCard = lazy(() => import('./components/ChokepointCard'))
 const StatePanel = lazy(() => import('./components/StatePanel'))
 const CurrenciesCard = lazy(() => import('./components/CurrenciesCard'))
+const ReplaysCard = lazy(() => import('./components/ReplaysCard'))
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
@@ -139,7 +141,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Commodities (informational only): nothing changes until a commodity is selected
   // one mode at a time also for links: a scenario in the link wins over a commodity
-  const [commodityId, setCommodityIdRaw] = useState(() => (new URLSearchParams(window.location.search).get('scn') ? '' : readUrlState(window.location.search).com))
+  const [commodityId, setCommodityIdRaw] = useState(() => (new URLSearchParams(window.location.search).get('scn') || readReplay(window.location.search) ? '' : readUrlState(window.location.search).com))
   const [commodityDoc, setCommodityDoc] = useState<CommodityDoc | null>(null)
   const [profiles, setProfiles] = useState<ProfilesFile | null>(null)
   const [wantProfiles, setWantProfiles] = useState(false)
@@ -306,7 +308,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [netHeightOn, setNetHeightOn] = useState(() => readUrlState(window.location.search).height !== 'off')
   const [netNotice, setNetNotice] = useState<string | null>(null)
   // left rail: one panel at a time, remembered; a Networks link opens the Networks panel
-  const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks'
+  const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks' : readReplay(window.location.search) ? 'whatif'
     : (readPanel(window.location.search) as RailId) || initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
   const setRailPanel = useCallback((v: RailId | null) => { setRailPanelRaw(v); rememberRail(v, typeof localStorage === 'undefined' ? null : localStorage) }, [])
   // smaller screens: a country panel and a rail panel together would cover most of the globe, so opening a country
@@ -428,7 +430,75 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (cp) { const k = Date.now(); flyKey.current = k; setTransitioning(true); setFocus({ lat: cp.point.lat, lng: cp.point.lng, altitude: 1.5, key: k }) }
     else if (iso) flyToRef.current(iso, 1.6)
   }, [scenario, chokeFile, networksOn])
-  clearScenarioRef.current = () => { if (!isEmpty(scenario)) setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] }) }
+  // ---------- Replays: real past disruptions (observed data next to the model scenario); information only ----------
+  const [replayId, setReplayIdRaw] = useState(() => readReplay(window.location.search))
+  const [whatifTab, setWhatifTab] = useState<'scenarios' | 'replays'>(() => (readReplay(window.location.search) ? 'replays' : 'scenarios'))
+  const [replaysDoc, setReplaysDoc] = useState<ReplaysFile | null>(null)
+  const [replaysFailed, setReplaysFailed] = useState(false)
+  const wantReplays = !!replayId || (railPanel === 'whatif' && whatifTab === 'replays')
+  useEffect(() => {
+    if (!wantReplays || replaysDoc) return
+    let live = true
+    loadReplays(import.meta.env.BASE_URL).then((d) => { if (live) setReplaysDoc(d) }).catch(() => { if (live) setReplaysFailed(true) })
+    return () => { live = false }
+  }, [wantReplays, replaysDoc])
+  const replay = replaysDoc?.replays.find((r) => r.id === replayId) ?? null
+  const replayPrev = useRef<Scenario>({ cp: {}, nodes: [], cuts: [], sanc: [] }) // the scenario before the replay opened (restored on close)
+  const replayApplied = useRef('') // the replay whose scenario is on the map
+  /** Open a replay: its model scenario goes through the existing scenario code (one coloring mode at a time); a history entry. */
+  const openReplay = useCallback((id: string) => {
+    const r = replaysDoc?.replays.find((x) => x.id === id)
+    if (!r) return
+    if (!replayId) replayPrev.current = scenario
+    const sc = replayScenario(r)
+    replayApplied.current = id
+    setReplayIdRaw(id); setScenarioRaw(sc); exclusive('scenario'); setWhatifTab('replays')
+    if (hasMaritime(sc)) setShowMaritime(true)
+    window.history.pushState(null, '', `${window.location.pathname}${withReplay(window.location.search, id, sc)}${window.location.hash}`)
+  }, [replaysDoc, replayId, scenario, exclusive])
+  /** Close it from the card: back to the scenario that was on before (often none). */
+  const closeReplay = useCallback(() => {
+    const prev = replayPrev.current
+    replayPrev.current = { cp: {}, nodes: [], cuts: [], sanc: [] }; replayApplied.current = ''
+    setReplayIdRaw(''); setScenarioRaw(prev)
+    window.history.pushState(null, '', `${window.location.pathname}${withReplay(window.location.search, '', isEmpty(prev) ? null : prev)}${window.location.hash}`)
+  }, [])
+  /** End it without restoring (another coloring mode, the pill's ×, or a manual change of the scenario). */
+  const endReplay = useCallback(() => {
+    replayApplied.current = ''
+    setReplayIdRaw('')
+    const u = new URL(window.location.href); u.searchParams.delete('replay'); window.history.replaceState(null, '', u.toString())
+  }, [])
+  // a ?replay= link: apply the replay's scenario once the file has loaded
+  useEffect(() => {
+    if (!replay || replayApplied.current === replay.id) return
+    const sc = replayScenario(replay)
+    replayApplied.current = replay.id
+    setScenarioRaw(sc); exclusive('scenario')
+    if (hasMaritime(sc)) setShowMaritime(true)
+    window.history.replaceState(null, '', `${window.location.pathname}${withReplay(window.location.search, replay.id, sc)}${window.location.hash}`)
+  }, [replay, exclusive])
+  // changing the scenario by hand (Scenarios tab, starter card) ends the replay
+  // (only when the scenario itself changed: in the render that applies a replay the scenario state is still the old one)
+  const prevScenario = useRef(scenario)
+  useEffect(() => {
+    const changed = prevScenario.current !== scenario
+    prevScenario.current = scenario
+    if (changed && replay && replayApplied.current === replay.id && !scenarioMatches(replay, scenario)) endReplay()
+  }, [scenario, replay, endReplay])
+  // Back / Forward through replays (the address holds ?replay= and ?scn=)
+  useEffect(() => {
+    const on = () => {
+      const id = readReplay(window.location.search)
+      replayApplied.current = id
+      setReplayIdRaw(id)
+      setScenarioRaw(decodeScenario(new URLSearchParams(window.location.search).get('scn')))
+      if (id) setWhatifTab('replays')
+    }
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [])
+  clearScenarioRef.current = () => { if (!isEmpty(scenario)) setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] }); if (replayId) endReplay() }
   const toggleRemove = useCallback((iso3: string) => setScenario({ ...scenario,
     nodes: scenario.nodes.includes(iso3) ? scenario.nodes.filter((x) => x !== iso3) : [...scenario.nodes, iso3] }), [scenario, setScenario])
 
@@ -1038,6 +1108,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   })()
   const modeInput: CaptionInput = {
     networksOn, scenarioActive: disruptionOn, commodityId, blocId, measureId: measure.id,
+    replayActive: !!replay, replayTitle: replay?.title,
+    replayCaption: replay ? replayCaption(replay, !!replay.scenario && Object.keys(replayScenario(replay).cp).some((id) => !exposureFile || exposureFile.estimated.includes(id))) : undefined,
     measureLabel: measure.label, measureKind: measure.kind, measureRamp: measure.ramp, countries: meta.counts.countries - meta.counts.insufficient,
     scenarioLabel, scenarioKind: disruptMode, commodityLabel: commodityDoc?.label ?? profiles?.commodities.find((c) => c.id === commodityId)?.label,
     blocName: bloc?.name, networkLabel: netIndex?.networks.find((n) => n.id === netId)?.label ?? netKey,
@@ -1074,7 +1146,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const clearMode = () => {
     const m = activeMode(modeInput)
     if (m === 'networks') leaveNetworks()
-    else if (m === 'scenario') setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })
+    else if (m === 'scenario') { setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] }); if (replayId) endReplay() }
     else if (m === 'commodity') setCommodityIdRaw('')
     else if (m === 'alliance') setBlocId('')
     else if (m === 'measure') setMeasureId('overall')
@@ -1251,7 +1323,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
             onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />}
           {railPanel === 'fx' && <Suspense fallback={<Loading what="currencies" panel />}><CurrenciesCard doc={fxDoc} failed={fxFailed} selected={selected} nameOf={(c) => shortName(byIso.get(c)?.name ?? nameOf(c))}
             isCountry={(c) => byIso.has(c)} onPick={(iso3, wide) => { select(iso3); if (wide) flyTo(iso3, 1.9) }} /></Suspense>}
-          {railPanel === 'whatif' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
+          {railPanel === 'whatif' && <div className="seg whatif-switch" role="group" aria-label="What if: scenarios or replays">
+            {(['scenarios', 'replays'] as const).map((t) => <button key={t} type="button" className={`seg-btn ${whatifTab === t ? 'on' : ''}`} aria-pressed={whatifTab === t} onClick={() => setWhatifTab(t)}>{t === 'scenarios' ? 'Scenarios' : 'Replays'}</button>)}
+          </div>}
+          {railPanel === 'whatif' && whatifTab === 'replays' && <Suspense fallback={<Loading what="replays" panel />}><ReplaysCard doc={replaysDoc} failed={replaysFailed} activeId={replayId} onOpen={openReplay} onClose={closeReplay} /></Suspense>}
+          {railPanel === 'whatif' && whatifTab === 'scenarios' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
             exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
             countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>

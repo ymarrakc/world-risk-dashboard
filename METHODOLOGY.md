@@ -360,3 +360,30 @@ Changes are computed for both bases (USD and EUR). A change whose reference rate
 **World reserve shares (IMF COFER).** Shares of the world's *allocated* official foreign exchange reserves by currency, latest quarter. The panel shows USD, EUR, JPY, GBP, CNY and "Others" (AUD, CAD, CHF and other currencies added together). Unallocated reserves are reported by the IMF separately and kept separate. This is context for the limitation in §12 (reserve-currency status is not captured by the Fiscal & external pillar); it does not change that pillar or any score.
 
 **Staleness (flagged, never hidden).** Rates older than **7 days**, REER older than **3 months**, COFER older than **2 quarters** are marked "stale" in the panel and counted in the footer ("N of 3 currency datasets stale") once the file has loaded. The pipeline stores the same flags at build time.
+
+## 19. Replays: observed data, not a forecast
+
+A replay puts a real past disruption next to the app's what-if estimate (§16). It has two halves. **What the model says** is the existing Disruption scenario that matches the event: the same exposure math, map and table, with no new model. **What actually happened** is observed data from a named source, drawn as a dated chart. The events, their dates and their one-sentence summaries come from the cited sources in `data/curated/replays.json`; none is written from memory. Replays never enter the risk score, the pillars, the weights, the ranks or the Disruption math.
+
+**The only new numbers** are four descriptive figures, defined once in `pipeline/replays.py`:
+
+| Figure | Definition | What it measures, and why this form |
+|---|---|---|
+| Baseline | mean daily transits over the 90 days before the event start, **missing days excluded** | Normal traffic just before the event. A 90-day mean smooths out day-to-day swings (weekdays, convoys, weather) without reaching back into a different season or year. Missing days are left out, not counted as zero, because a day with no data is not a day with no ships. |
+| Event average | mean daily transits from the start to the end date; **for an ongoing event, the latest 90 days of data** (labelled "ongoing: latest 90 days") | Traffic during the disruption. An ongoing event has no end, so the most recent 90 days describe its current state, with the same length as the baseline. |
+| Change | (event average − baseline) ÷ baseline × 100, in % | How much traffic differed from just before, scaled so that a busy and a quiet chokepoint are comparable. **It describes the traffic seen, not its cause**: other things change at the same time (season, rates, other events). |
+| Russia's share of EU gas imports | imports from Russia ÷ extra-EU imports × 100, EU27, **the same month of 2021, 2022 and 2023** | How much of the gas the EU brought in from outside the EU was recorded as coming from Russia. Comparing the same month across years removes the seasonal swing in gas demand. Extra-EU imports = imports from all partners minus imports from the other EU members, because Eurostat's EU27 "TOTAL" partner also counts gas moved between members. |
+
+Each figure is shown with its period and source, e.g. "Suez transits −70% vs. the 90 days before (source: IMF PortWatch)".
+
+**Data.** IMF PortWatch `Daily_Chokepoints_Data` gives daily transits (`n_total`) and capacity (deadweight tonnes) per chokepoint, from 90 days before the start to 180 days after the end (or to the latest PortWatch day for an ongoing event). Eurostat `nrg_ti_gasm` gives monthly natural gas imports (SIEC G3000, which includes LNG) in million m³, January 2021 to December 2023. A day or month with no published value stays a gap in the chart.
+
+**Reading the gas data.** The partner is the country each member reports the gas as coming from. Large volumes are recorded from Ukraine (38 bcm in 2021) and Belarus (33 bcm). The dataset does not say where that gas was produced, so the chart shows it separately and does not add it to Russia. As a result, Russia's share in this dataset (23.8% in Q4 2021) is lower than the 33% that Eurostat reports from its trade statistics for the same quarter (Comext, a different dataset and measure). Both are shown with their sources and are not reconciled. Member-level data record the arrival country (Italy's imports come from Austria, Tunisia and Albania), so a per-member "Russia share" map would mislead and was not built.
+
+**Limits.**
+- Observed traffic has many causes. A replay shows what happened beside the model, not because of the event alone.
+- The model is static 2024 trade, and the events happened in 2021–2023 under other trade patterns.
+- The model measures trade exposed (value), and the chart counts ships, so the two are different quantities. They are shown side by side, **not as a validation of each other**, and the app does not judge which is right.
+- The Panama Canal has no country exposure estimate (§16), so its map keeps the risk colors.
+- The Panama baseline is already restricted: transits were cut from July 2023, before PortWatch's 3 November start date, so the change understates the full drop.
+- The gas replay has no model estimate, because the Disruption model has no gas-only cut.

@@ -8,6 +8,8 @@ export interface ModeInput {
   commodityId: string
   blocId: string
   measureId: string
+  /** a replay is open: it counts as the scenario mode (even the gas replay, which has no model scenario) */
+  replayActive?: boolean
 }
 
 /**
@@ -16,7 +18,7 @@ export interface ModeInput {
  */
 export function activeMode(i: ModeInput): ModeKind | null {
   if (i.networksOn) return 'networks'
-  if (i.scenarioActive) return 'scenario'
+  if (i.scenarioActive || i.replayActive) return 'scenario'
   if (i.commodityId) return 'commodity'
   if (i.blocId) return 'alliance'
   if (i.measureId && i.measureId !== 'overall') return 'measure'
@@ -36,6 +38,9 @@ export interface CaptionInput extends ModeInput {
   countries: number
   scenarioLabel?: string
   scenarioKind?: 'maritime' | 'network' | null
+  /** replay: its own caption (replays.ts replayCaption) and title for the pill */
+  replayCaption?: string
+  replayTitle?: string
   commodityLabel?: string
   blocName?: string
   networkLabel?: string
@@ -53,6 +58,7 @@ export function directionText(ramp: string): string {
 export function captionFor(c: CaptionInput): string {
   const m = activeMode(c)
   if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}, links between countries (annual flows or recorded ties)`
+  if (m === 'scenario' && c.replayActive && c.replayCaption) return c.replayCaption
   if (m === 'scenario') return `Scenario: ${c.scenarioLabel ?? 'custom'}, share of each country's trade ${c.scenarioKind === 'network' ? 'lost' : 'exposed'}`
   if (m === 'commodity') return `${c.commodityLabel ?? 'Commodity'}: share of world production by country`
   if (m === 'alliance') return `${c.blocName ?? 'Alliance'}: member countries highlighted`
@@ -65,6 +71,7 @@ export function captionFor(c: CaptionInput): string {
 export function pillFor(c: CaptionInput): string | null {
   const m = activeMode(c)
   if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}`
+  if (m === 'scenario' && c.replayActive) return `Replay: ${c.replayTitle ?? ''}`
   if (m === 'scenario') return `What if: ${c.scenarioLabel ?? 'custom'}`
   if (m === 'commodity') return `Commodity: ${c.commodityLabel ?? ''}`
   if (m === 'alliance') return `Alliance: ${c.blocName ?? ''}`

@@ -1,0 +1,144 @@
+{
+  "note": "Replays: real past disruptions, shown next to the app's what-if estimate. Information only, never scored. Every date and sentence comes from the cited sources (accessed on as_of). Summaries are quoted or closely paraphrased from the first source.",
+  "as_of": "2026-12-20",
+  "replays": [
+    {
+      "id": "ever_given",
+      "title": "Ever Given blocks the Suez Canal",
+      "start": "2021-03-23",
+      "end": "2021-03-29",
+      "summary": "The container ship Ever Given was wedged across the Suez Canal on 23 March 2021, halting traffic; it was refloated and the Suez Canal Authority let shipping resume on 29 March.",
+      "summary_source": "https://en.wikipedia.org/wiki/2021_Suez_Canal_obstruction",
+      "sources": [
+        {
+          "url": "https://www.aljazeera.com/news/2021/3/29/traffic-in-suez-canal-resumes-after-stranded-ship-refloated",
+          "title": "Al Jazeera, \"Traffic in Suez Canal resumes after stranded ship refloated\" (29 Mar 2021)",
+          "as_of": "2026-12-20"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/2021_Suez_Canal_obstruction",
+          "title": "Wikipedia, \"2021 Suez Canal obstruction\" (last resort, for the exact dates; revision 1391402883)",
+          "as_of": "2026-12-20",
+          "last_resort": true
+        }
+      ],
+      "scenario": "cp.suez.100",
+      "scenario_label": "Suez Canal closed",
+      "model_assumption": "The model assumes the Suez Canal fully closed.",
+      "observed": {
+        "kind": "portwatch",
+        "chokepoints": [
+          "suez",
+          "bab_el_mandeb",
+          "cape_of_good_hope"
+        ],
+        "headline": "suez"
+      },
+      "window_before_days": 90,
+      "window_after_days": 180
+    },
+    {
+      "id": "red_sea",
+      "title": "Attacks on shipping in the Red Sea",
+      "start": "2023-12-16",
+      "end": null,
+      "summary": "IMF PortWatch records \"trade disruptions in the Red Sea (near Bab el-Mandeb Strait) due to attacks on commercial ships\" from 16 December 2023, still open in its disruptions database.",
+      "summary_source": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/portwatch_disruptions_database/FeatureServer/0/query?where=eventid%3D1000000&outFields=*&f=json",
+      "sources": [
+        {
+          "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/portwatch_disruptions_database/FeatureServer/0/query?where=eventid%3D1000000&outFields=*&f=json",
+          "title": "IMF PortWatch disruptions database, event 1000000 \"RED SEA TENSIONS\" (from 2023-12-16, no end date)",
+          "as_of": "2026-12-20"
+        },
+        {
+          "url": "https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade",
+          "title": "IMF Blog, \"Red Sea Attacks Disrupt Global Trade\" (Kamali, Koepke, Sozzi, Verschuur, 7 Mar 2024)",
+          "as_of": "2026-12-20"
+        }
+      ],
+      "scenario": "cp.bab_el_mandeb.100~cp.suez.100",
+      "scenario_label": "Suez and Bab-el-Mandeb closed",
+      "model_assumption": "The model assumes the Suez Canal and Bab-el-Mandeb fully closed.",
+      "observed": {
+        "kind": "portwatch",
+        "chokepoints": [
+          "bab_el_mandeb",
+          "suez",
+          "cape_of_good_hope"
+        ],
+        "headline": "bab_el_mandeb"
+      },
+      "window_before_days": 90,
+      "window_after_days": 180
+    },
+    {
+      "id": "panama_drought",
+      "title": "Drought limits the Panama Canal",
+      "start": "2023-11-03",
+      "end": "2024-08-05",
+      "summary": "IMF PortWatch records \"drought restrictions imposed amid insufficient rainfall at the Gatún Lake\" at the Panama Canal from 3 November 2023 to 5 August 2024.",
+      "summary_source": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/portwatch_disruptions_database/FeatureServer/0/query?where=eventid%3D1000001&outFields=*&f=json",
+      "sources": [
+        {
+          "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/portwatch_disruptions_database/FeatureServer/0/query?where=eventid%3D1000001&outFields=*&f=json",
+          "title": "IMF PortWatch disruptions database, event 1000001 \"RESTRICTIONS PANAMA CANAL\" (2023-11-03 to 2024-08-05)",
+          "as_of": "2026-12-20"
+        },
+        {
+          "url": "https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade",
+          "title": "IMF Blog, \"Red Sea Attacks Disrupt Global Trade\" (7 Mar 2024; also covers the Panama Canal drought)",
+          "as_of": "2026-12-20"
+        },
+        {
+          "url": "https://www.seatrade-maritime.com/ship-operations/panama-canal-transits-bounce-back-after-drought",
+          "title": "Seatrade Maritime News, \"Panama Canal transits bounce back after drought\" (for the earlier cuts from July 2023)",
+          "as_of": "2026-12-20"
+        }
+      ],
+      "scenario": "cp.panama.50",
+      "scenario_label": "Panama Canal reduced 50%",
+      "model_assumption": "The model assumes Panama Canal capacity reduced by half; it has no country exposure estimate for Panama, so the map keeps the risk colors.",
+      "caveat": "Daily transits were already restricted before PortWatch's start date (Seatrade reports water-saving measures from July 2023), so the 90 days before the start are not an unrestricted baseline and the change understates the full drop.",
+      "observed": {
+        "kind": "portwatch",
+        "chokepoints": [
+          "panama"
+        ],
+        "headline": "panama"
+      },
+      "window_before_days": 90,
+      "window_after_days": 180
+    },
+    {
+      "id": "gas_2022",
+      "title": "EU natural gas imports from Russia fall",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "period_note": "The calendar year 2022 is the period compared with 2021 and 2023; it is not an event date.",
+      "summary": "Eurostat: EU trade with Russia was strongly affected by restrictions imposed following Russia's invasion of Ukraine, and Russia's share in extra-EU imports of natural gas declined from 33% in the fourth quarter of 2021 to 13% in the same quarter of 2023.",
+      "summary_source": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20240222-2",
+      "sources": [
+        {
+          "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20240222-2",
+          "title": "Eurostat news, \"Reduced levels of EU-Russia trade continue\" (22 Feb 2024)",
+          "as_of": "2026-12-20"
+        },
+        {
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php/EU_imports_of_energy_products_-_latest_developments",
+          "title": "Eurostat Statistics Explained, \"EU imports of energy products - latest developments\" (data extracted December 2026)",
+          "as_of": "2026-12-20"
+        }
+      ],
+      "scenario": null,
+      "scenario_label": null,
+      "model_assumption": "No model estimate for this replay; observed data only. The Disruption model has no gas-only cut.",
+      "observed": {
+        "kind": "eurostat_gas",
+        "from": "2021-01",
+        "to": "2023-12"
+      },
+      "window_before_days": null,
+      "window_after_days": null
+    }
+  ]
+}
