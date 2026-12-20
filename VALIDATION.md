@@ -412,3 +412,35 @@ These were found by the checks above, or by inspecting the output, while the pro
 | Fallback | no WebGL → stays in 2D with a notice; a failure of the 3D module is caught and falls back to 2D | Code path tested; not triggered in a real browser |
 | Code splitting | the 3D view is its own chunk (13 KB, 5 KB gzipped); three.js is shared with the globe; the entry chunk stays 125 KB gzipped (bundle check in CI) | Pass |
 | Headless Chrome (1440 × 900, 1024 × 768) | default, top and side views; labels decluttered; selecting Germany highlights its neighbours and opens the panel while the graph refits to the free area; Russia sanctioned shows the cut edges ghosted (red, dashed); height off; Back to globe | Pass, no console errors |
+
+## Currencies panel (information only, 2026-12-20)
+
+**Never part of the score.** `countries.json`, `meta.json`, the panel snapshots in `web/src/__snapshots__/`, `pipeline/transform/`, `pipeline/config.py`, `score.ts` and `measures.ts` are byte-identical to commit 798052b (before this feature). `test_fx_never_touches_the_score_or_the_country_file` checks that `pipeline/fx.py` imports nothing from the score code and writes only `fx/fx.json`; a web test checks that the score code never imports `fx.ts`.
+
+**Pipeline: `pipeline/tests/test_fx.py`, 23 tests, all pass.**
+
+| Check | How | Result |
+|---|---|---|
+| Cross rate | Fixture: 1 EUR = 1.25 USD = 150 JPY → 1 USD = 120 JPY and 0.8 EUR (hand-computed). In the shipped file, every `rate_usd` = `rate_eur` / EUR/USD (relative tolerance 1e-4) | Pass |
+| Sign convention | Yen per dollar 100 → 125 gives −20% (the yen weakened); 100 → 80 gives +25% | Pass |
+| Reference dates | Fixture with gaps: 1D = previous business day; 1M and 1Y = latest rate on or before the calendar offset; YTD = latest rate on or before 31 December of the previous year | Pass |
+| Missing data | No history → 1M, YTD and 1Y are null, each with a reason; no rate on the latest date → all four null; zero, None and NaN inputs → null | Pass |
+| Schema | Every currency has a code, rates > 0, `as_of`, `source`, four changes per base that are numbers or null; no `NaN` or `Infinity` in the file (`allow_nan=False` when writing) | Pass |
+| Provider list | EUR, USD, JPY, GBP, CHF, CNY present; RUB and BGN absent (no longer published by the ECB) | Pass |
+| ISO3 mapping | Only UN-member codes; a country maps to one currency; Mexico → MXN, the Philippines → PHP, South Korea → KRW, North Korea none; Zimbabwe left out; HKD has no country | Pass |
+| Euro | Maps to EU members that use the euro (21); Germany, France, Italy, Spain, the Netherlands and Ireland in; Denmark, Sweden, Poland, Czechia, Hungary and Romania out; Andorra, Monaco, Montenegro and San Marino listed as other users | Pass |
+| BIS mapping | The parser computes the value, month and 12-month change from a fixture; the unmapped codes in the shipped file are exactly the documented list {XM, HK, TW}; mapped + unmapped = 64 | Pass |
+| COFER | Fixture: world series only, latest quarter, unallocated kept apart; an empty response raises (format change → stop); shipped shares sum to 100 ± 0.5 | Pass (sum 100.0) |
+| Staleness | Rates > 7 days, REER > 3 months, COFER > 2 quarters, with the boundaries tested; the flags in the file match the rules at build time | Pass |
+
+**Web: `web/src/fx.test.ts` (16 tests) and `web/src/rail.test.ts` (2 new), all pass.** Sorting by every column with nulls last in both directions; the base toggle (EUR quote = USD quote × EUR/USD, checked against every currency in the shipped file); ▲ / ▼ / • signs, so the table reads without color; null and NaN shown as "not available" with the reason; gain and loss colors taken from the neutral context ramp (no red/green); stale badges and the footer's stale count; the ECB line only for covered currencies (not for dollar users); REER and COFER helpers; fx.json fetched once and only when asked (a failed fetch is not cached); the card is a lazy chunk. Rail: seven panels with Currencies after Commodities; one panel at a time; `?panel=fx` read and written.
+
+**Headless Chrome, 1440 × 860 and 1024 × 860 (`web/scripts/fx-browser-check.mjs`, Chrome DevTools protocol, no new dependency): 30 of 30 checks pass, no console errors.** It opens the panel (29 rows, header "ECB reference rates, end of day, as of 2026-12-18. Not live prices." with the ECB link, `?panel=fx`, one panel open), sorts by 1Y (largest first), switches to EUR (euro row gone, dollar row shown, JPY 172.87 per EUR, the same as the file), clicks JPY (the globe flies to Japan, `#/c/JPN` and its panel open, ECB line "1 USD = 161.50 JPY · 1y ▼ −3.55% (2026-12-18, end of day)"; at 1440 the REER card shows "Japan: REER 1-year change: −3.44% (2026-11)"), then opens Nigeria, which has no ECB rate (its currency line is unchanged). Screenshots: `docs/screenshots/fx-*.png`.
+
+**Bugs the screenshots caught (fixed, now asserted by the browser check):**
+1. The four change cells stacked inside one column. The table cells reused an existing class name (`.fx-ch`, the country panel's `display: inline-flex` change line). They were renamed, and the check now asserts that the cells sit side by side.
+2. In the standard 372 px panel, the 1Y column and the sparkline sat behind a horizontal scroll. The Currencies panel alone is now 460 px (440 px at 1100 px and below), and the caption and legend chip move right of it. The check asserts no horizontal scroll and no overlap at both widths.
+
+**Bundle:** the panel is its own chunk (3 KB gzipped); the entry stays at 132 KB gzipped (budget 200 KB), and `check:bundle` now requires the `CurrenciesCard` chunk.
+
+**Not verified:** the `fx-refresh` workflow has not run on GitHub yet (it runs after the next push, or by hand from the Actions tab). The 15:30 UTC schedule assumes the ECB publishes at about 16:00 CET.

@@ -82,3 +82,12 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Networks 3D view (2D/3D switch, height = risk, camera views, ghosting, fallback, tests)
 - [x] US states: pipeline, state data coloring, state panel, commodity link, tests, docs
 - [x] Calm UI pass: rail, top bar, short panel, legend chip, fewer labels, styling, responsive
+
+## Currencies panel (2026-12-20)
+- [x] Step 0: sources checked (Frankfurter v2 with `providers=ECB`, BIS WS_EER, IMF COFER), reported before building
+- [x] Step 1: pipeline (`pipeline/fx.py` → `web/public/data/fx/fx.json`; run from `build.py` and on its own)
+- [x] Step 2: pipeline tests (`pipeline/tests/test_fx.py`, 23 tests; score snapshot unchanged)
+- [x] Step 3: Currencies rail panel, country-panel ECB line, `?panel=fx`, How it works and Sources entries
+- [x] Step 4: `fx-refresh` workflow (weekdays, FX data only, then starts the deploy). Not yet run on GitHub
+- [x] Step 5: web unit and rail tests; headless browser check at 1440 and 1024 px (30 of 30), screenshots; bundle budget
+- [x] Step 6: docs (DATA_SOURCES, METHODOLOGY §18, VALIDATION, README, AGENT_LOG, PROGRESS)

@@ -329,3 +329,34 @@ Trade is exports plus imports in CEPII BACI 2024. "Sides" are curated groups in 
 ## 17. US states (information only, never scored)
 
 Open the United States and pick **State data** in the region legend to color the 50 states and DC by population, GDP, per capita personal income, unemployment rate, oil and gas extraction value added, or farm cash receipts; click a state for its panel. Values are as published (Census, BEA, BLS, USDA ERS; sources in DATA_SOURCES.md). **One common period per measure:** the map colors, ranks and US shares use the latest period that the measure is published for; a state whose latest value is older shows that value with its year but gets no rank or color. Colors: seven bins at the 50 states' quantiles (DC is colored but doesn't set the breaks). Ranks are among the 50 states (1 = largest); DC is shown but not ranked. Shares of the US are a state's value over the sum of the 50 states and DC. Oil and gas is value added in dollars, not barrels, and crops are cash receipts in dollars, not tonnes: volume data (EIA, NASS) need an API key. Nothing here enters the country risk score, its pillars or weights.
+
+## 18. Currencies (information only, never scored)
+
+The Currencies panel (left rail, coin icon) shows end-of-day exchange rates for the currencies the ECB publishes, two context cards (BIS real effective exchange rates, IMF world reserve shares) and one extra line in the country panel. **None of it enters the risk score, its pillars, the weights, the ranks or any Color by measure.** The existing "Currency change vs USD (5-year)" measure (World Bank annual averages) is unchanged; the two are different data and are never mixed.
+
+**What a rate is.** Every rate is a quote of *units of the currency per 1 unit of the base* (e.g. USD/JPY = 161.50 means 161.50 yen per US dollar). These are ECB **reference rates**, published once a working day at about 16:00 CET: not live, not real-time, not tradable. The provider and the rate date are shown with every number.
+
+**Cross rates.** The ECB publishes every rate against the euro, so a dollar rate is derived: **USD/XXX = EUR/XXX divided by EUR/USD**. In plain words: if one euro buys 172.87 yen and 1.0704 dollars, one dollar buys 172.87 / 1.0704 = 161.50 yen. The EUR base in the panel uses the ECB quotes as published. In the app, the EUR quote equals the USD quote times EUR/USD (USD per euro); a test checks that the two stored quotes agree.
+
+**Changes (defined once, in `pipeline/fx.py`):**
+
+    change (%) = (q(then) / q(now) − 1) × 100        q = units of the currency per 1 unit of the base
+
+*What it measures:* how much one unit of the currency gained or lost in value against the base. *Sign:* **positive = the currency gained** (one unit of the base buys fewer units of it); negative = it lost value. Quoting units per base and dividing *then by now* gives this sign directly: if the yen goes from 100 to 125 per dollar, the change is 100/125 − 1 = −20%, the yen's loss of value in dollar terms. (The naive "now / then − 1" would give +25% and read as a gain.)
+
+| Change | Reference rate (*then*) |
+|---|---|
+| 1D | the previous ECB business day |
+| 1M | the latest rate on or before the same day one calendar month earlier |
+| YTD | the latest rate on or before 31 December of the previous year |
+| 1Y | the latest rate on or before the same day one calendar year earlier |
+
+Changes are computed for both bases (USD and EUR). A change whose reference rate does not exist is **null, shown as "not available" with the reason** (e.g. "no ECB rate on or before 2025-12-18"); it is never filled. The base currency has no row of its own. The sparkline is the last rate of each ISO week over the last 52 weeks, ending on the latest rate.
+
+**Which countries use which currency.** From the app's own country facts (Wikidata P38 labels, `facts.currency`) through a small label → ISO 4217 table in `pipeline/fx.py`. The euro maps to its users that are EU members (the 21 euro-area members, from `alliances.json`); Andorra, Monaco, Montenegro and San Marino use the euro without being members and are listed separately. Zimbabwe lists seven currencies and is left out. The Hong Kong dollar has no UN-member country, so its row does not open a country. Clicking a row opens the issuing country (the euro: Germany, at a wider Europe view).
+
+**Real effective exchange rate (BIS).** A REER is the currency's value against a basket of its trading partners' currencies, weighted by trade and adjusted for price differences (2020 = 100). The card shows the latest month and the 12-month change, (value / value 12 months earlier − 1) × 100. A rising REER means the currency became more expensive relative to its trading partners. BIS codes that have no country in the app are listed and tested exactly: XM (euro area aggregate), HK (Hong Kong SAR) and TW (Taiwan); see §8 for Taiwan.
+
+**World reserve shares (IMF COFER).** Shares of the world's *allocated* official foreign exchange reserves by currency, latest quarter. The panel shows USD, EUR, JPY, GBP, CNY and "Others" (AUD, CAD, CHF and other currencies added together). Unallocated reserves are reported by the IMF separately and kept separate. This is context for the limitation in §12 (reserve-currency status is not captured by the Fiscal & external pillar); it does not change that pillar or any score.
+
+**Staleness (flagged, never hidden).** Rates older than **7 days**, REER older than **3 months**, COFER older than **2 quarters** are marked "stale" in the panel and counted in the footer ("N of 3 currency datasets stale") once the file has loaded. The pipeline stores the same flags at build time.
