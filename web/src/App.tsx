@@ -22,6 +22,7 @@ import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeToolt
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
 import { Loading } from './components/Loading'
+import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
 const NetworkGraph = lazy(() => import('./components/NetworkGraph'))
@@ -116,7 +117,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [routeHover, setRouteHover] = useState<string | null>(null)
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Commodities (informational only): nothing changes until a commodity is selected
-  const [commodityId, setCommodityIdRaw] = useState('')
+  const [commodityId, setCommodityIdRaw] = useState(() => readUrlState(window.location.search).com)
   const [commodityDoc, setCommodityDoc] = useState<CommodityDoc | null>(null)
   const [profiles, setProfiles] = useState<ProfilesFile | null>(null)
   const [wantProfiles, setWantProfiles] = useState(false)
@@ -243,17 +244,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [target])
 
   // ---------- Networks (informational; off by default: nothing below runs or draws until switched on) ----------
-  const [networksOn, setNetworksOn] = useState(false)
+  const [networksOn, setNetworksOn] = useState(() => !!readUrlState(window.location.search).net)
   const networksOnRef = useRef(false)
   networksOnRef.current = networksOn
   const [netIndex, setNetIndex] = useState<NetIndex | null>(null)
   const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
-  const [netKey, setNetKey] = useState('trade')
-  const [netModeRaw, setNetMode] = useState<StrengthMode>('absolute')
+  const [netKey, setNetKey] = useState(() => readUrlState(window.location.search).net || 'trade')
+  const [netModeRaw, setNetMode] = useState<StrengthMode>(() => readUrlState(window.location.search).mode)
   // slider state per tab and per strength mode; each tab starts at its own default (Alliances, Sanctions: all edges)
   const [netSettings, setNetSettings] = useState<Record<string, TabSettings>>({})
   // the Commodity tab has its own selection (starts from the Commodities card, never writes back to the globe)
-  const [netCommodity, setNetCommodity] = useState('')
+  const [netCommodity, setNetCommodity] = useState(() => readUrlState(window.location.search).ncom)
   const [ego, setEgo] = useState<string | null>(null)
   const [netOutline, setNetOutline] = useState(true) // Louvain community outlines on by default
   useEffect(() => {
@@ -397,10 +398,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   useEffect(() => {
     if (!networksOn) return
     const on = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || e.defaultPrevented) return
       if (ego || selected) { // first Esc clears the highlight and the country panel; the next one returns to the globe
         setEgo(null)
-        if (selected) { setSelected(null); window.history.replaceState(null, '', '#/') }
+        if (selected) { setSelected(null); window.history.pushState(null, '', '#/') }
       } else leaveNetworksRef.current()
     }
     window.addEventListener('keydown', on)
@@ -408,6 +409,41 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [networksOn, ego, selected])
 
   const leaveNetworksRef = useRef<() => void>(() => {})
+  // refs for the global key and history handlers
+  const selectedRef = useRef(selected); selectedRef.current = selected
+  const focusModeRef = useRef(focusMode); focusModeRef.current = focusMode
+  const chokeIdRef = useRef(chokeId); chokeIdRef.current = chokeId
+  const routeSelRef = useRef(routeSel); routeSelRef.current = routeSel
+  const closeCountry = useCallback(() => {
+    setSelected(null); setTerritory(null)
+    if (window.location.hash.startsWith('#/c/')) window.history.pushState(null, '', '#/')
+  }, [])
+  const closeCountryRef = useRef(closeCountry); closeCountryRef.current = closeCountry
+  // Back / Forward: follow the address (#/c/ISO3[/tab] selects that country, #/ closes the panel)
+  useEffect(() => {
+    const on = () => {
+      const c = parseCountryHash(window.location.hash)
+      if (c) {
+        if (c.iso3 !== selectedRef.current) selectRef.current(c.iso3, true)
+        setTab(c.tab)
+      } else if (window.location.hash === '' || window.location.hash === '#/') {
+        if (selectedRef.current) { setSelected(null); setTerritory(null) }
+      }
+    }
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [])
+  // the tab is part of the address (#/c/FRA/economy) without adding history entries
+  useEffect(() => {
+    if (selected && parseCountryHash(window.location.hash)?.iso3 === selected) window.history.replaceState(null, '', countryHash(selected, tab) + '')
+  }, [selected, tab])
+  // the view state lives in the query string, so a refresh or a shared link restores it
+  useEffect(() => {
+    const q = writeSearch(window.location.search, { measure: measureId, bloc: blocId,
+      layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])],
+      net: networksOn ? netKey : '', mode: netModeRaw, com: commodityId, ncom: netCommodity })
+    if (q !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${q}${window.location.hash}`)
+  }, [measureId, blocId, showConflict, showEnergy, showMaritime, networksOn, netKey, netModeRaw, commodityId, netCommodity])
   const [vw, setVw] = useState(window.innerWidth)
   useEffect(() => { const on = () => setVw(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   /** where the graph canvas goes: the screen minus the left sidebar, the open country panel, the header and the footer,
@@ -511,7 +547,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setFocus({ lat: a.lat, lng: a.lng, altitude: altitude ?? focusAltitude(a.span), key })
   }, [anchors])
 
-  const select = useCallback((iso3: string) => {
+  const select = useCallback((iso3: string, fromHistory = false) => {
     if (iso3 === 'ESH') { setTerritory('ESH'); return } // UN non-self-governing territory: info card only
     if (isChokeId(iso3)) { setChokeId(iso3.slice(CHOKE_PREFIX.length)); setRouteSel(null); setTerritory(null); return } // chokepoint marker
     setChokeId(null)
@@ -522,9 +558,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setFocusMode(true)
     setSelected(iso3)
     setBlocId('') // one state at a time: focusing a country resets the alliance highlight
-    window.history.replaceState(null, '', `#/c/${iso3}`)
+    // a history entry per country, so the browser Back button steps back through the countries visited
+    if (fromHistory) { /* the address already shows this country */ }
+    else if (parseCountryHash(window.location.hash)?.iso3 !== iso3) window.history.pushState(null, '', countryHash(iso3))
     if (!networksOnRef.current) flyTo(iso3) // in Networks the graph replaces the globe; Back to globe flies there
   }, [byIso, flyTo, focusMode])
+  const selectRef = useRef(select)
+  selectRef.current = select
 
   const exitFocus = useCallback(() => {
     if (!focusMode) return
@@ -537,7 +577,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setFocus({ lat: p.lat, lng: p.lng, altitude: p.altitude, key })
   }, [focusMode])
   useEffect(() => {
-    const on = (e: KeyboardEvent) => { if (e.key === 'Escape' && !networksOnRef.current) { setRouteSel(null); exitFocus() } } // Networks handles its own Esc
+    // Esc on the globe closes the innermost thing first: an info popover (handled there), the chokepoint panel, a route highlight,
+    // then focus mode, then the country panel. Networks handles its own Esc.
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || networksOnRef.current) return
+      if (chokeIdRef.current) { setChokeId(null); return }
+      if (routeSelRef.current) { setRouteSel(null); return }
+      if (focusModeRef.current) { exitFocus(); return }
+      if (selectedRef.current) closeCountryRef.current()
+    }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [exitFocus])
@@ -550,7 +598,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     exitFocus()
     setSelected(null)
     setTerritory(null)
-    window.history.replaceState(null, '', '#/')
+    window.history.pushState(null, '', '#/')
   }, [selected, exitFocus])
 
   // ---------- Networks: node focus and leaving the graph ----------
@@ -994,7 +1042,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {selectedCountryountry && !territory && !chokeId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} removedNodes={scenario.nodes} onToggleRemove={networksOn ? toggleRemove : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
-          tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
+          tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={closeCountry} />
       )}
 
       <footer className="footer">

@@ -23,7 +23,8 @@ export default function Info({ label, children, sourceId, placement = 'auto' }: 
     const onDown = (e: MouseEvent) => {
       if (!popRef.current?.contains(e.target as Node) && !ref.current?.contains(e.target as Node)) close()
     }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    // document listeners run before the app's window listeners: claim this Esc so it only closes the popover
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close() } }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }

@@ -170,7 +170,8 @@ describe('graph-only Networks view', () => {
 
   it('default view: the globe unless Networks is on; Networks off by default; outlines on by default; no arcs anywhere', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toContain('const [networksOn, setNetworksOn] = useState(false)')
+    // off unless the address says ?net=… (a shared Networks link); the default URL state has no Networks tab
+    expect(app).toContain('const [networksOn, setNetworksOn] = useState(() => !!readUrlState(window.location.search).net)')
     expect(app).toMatch(/\{networksOn \? \([\s\S]*<NetworkGraph[\s\S]*\) : <GlobeView/)  // the graph replaces the globe
     expect(app).toContain('useState(true) // Louvain community outlines on by default')
     expect(app).not.toMatch(/netArcs|arcsData|Globe arcs/)
