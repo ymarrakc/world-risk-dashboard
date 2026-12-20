@@ -162,7 +162,7 @@ export function angle(a: { lat: number; lng: number }, b: { lat: number; lng: nu
 }
 /** Arc altitude: proportional to distance; opposite flows between a pair use different heights (separate curves). */
 export function arcAltitude(a: { lat: number; lng: number }, b: { lat: number; lng: number }, s: string, t: string, directed: boolean): number {
-  const base = 0.12 + angle(a, b) * 0.32
+  const base = 0.03 + angle(a, b) * 0.13
   return directed && s > t ? base * 1.45 : base
 }
 /** Spherical mean of points (alliance hubs sit at the mean of their members). */

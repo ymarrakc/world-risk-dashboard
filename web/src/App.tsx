@@ -292,7 +292,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       return [{ key: `${e.s}>${e.t}>${e.cls ?? ''}>${i}`, startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng,
         // taper toward the target shows direction: faint at the exporter / sender, full at the importer / target
         color: [rgba(col, netDoc.directed ? alpha * 0.25 : alpha), rgba(col, alpha)] as [string, string],
-        stroke: edgeWidth(strength(e, netMode), netDoc, netMode) * 0.09, alt: arcAltitude(a, b, e.s, e.t, netDoc.directed) + (e.cls && netDoc.color_rule === 'fuel' ? ['Oil', 'Gas', 'Coal'].indexOf(e.cls) * 0.04 : 0),
+        stroke: edgeWidth(strength(e, netMode), netDoc, netMode) * 0.09, alt: arcAltitude(a, b, e.s, e.t, netDoc.directed) + (e.cls && netDoc.color_rule === 'fuel' ? ['Oil', 'Gas', 'Coal'].indexOf(e.cls) * 0.02 : 0),
         dashed: netDoc.color_rule === 'sanction', label }]
     })
   }, [netDoc, netShown, netLayout, netPos, netMode, netNameOf, ego, selected])
@@ -314,7 +314,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [netDoc, netShown, netLayout, netPos, netDeg, netMaxDeg, netNodeColor, netNameOf, netOutline, ego, selected])
   const netLabels = useMemo<NetLabel[]>(() => (netLayout !== 'globe' || !netShown ? [] : [...netLabelSet].flatMap((id) => {
     const p = netPos.get(id)
-    return p && netDeg.has(id) ? [{ lat: p.lat, lng: p.lng, text: netNameOf(id), size: id === (ego ?? selected) ? 0.75 : 0.55, strong: id === (ego ?? selected) }] : []
+    return p && netDeg.has(id) ? [{ lat: p.lat, lng: p.lng, text: netNameOf(id), size: id === (ego ?? selected) ? 1.5 : 1.05, strong: id === (ego ?? selected) }] : []
   })), [netLayout, netShown, netLabelSet, netPos, netDeg, netNameOf, ego, selected])
   useEffect(() => {
     if (!networksOn) return

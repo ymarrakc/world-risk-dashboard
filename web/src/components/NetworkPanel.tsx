@@ -147,7 +147,7 @@ export default function NetworkPanel(p: Props) {
               ))}
             </ol>
           </div>
-          <div className="hint">{doc.meaning}. Source: {doc.source} ({doc.year}, {doc.license}). Edges are annual flows, not vessel movements.{' '}
+          <div className="hint">{doc.meaning}. Source: {doc.source} ({doc.year}, {doc.license}). {doc.family === 'relations' ? 'Edges are recorded relationships' : 'Edges are annual flows'}, not vessel movements.{' '}
             <Info label="network source" sourceId="networks"><p>{doc.label}: {doc.weight}{doc.directed ? ', directed' : ', undirected'}.</p>
               {doc.hs6 && <p className="muted">HS 6-digit codes: {Array.isArray(doc.hs6) ? doc.hs6.join(', ') : Object.entries(doc.hs6).map(([f, c]) => `${f} ${c.join(', ')}`).join('; ')}.</p>}
               <p className="muted">Shipped: the {doc.edges_shipped.toLocaleString('en-US')} strongest edges of {doc.edges_total.toLocaleString('en-US')}; metrics use all of them.</p></Info></div>
