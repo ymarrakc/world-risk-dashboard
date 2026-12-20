@@ -1,4 +1,6 @@
 // First-load starter cards: one click runs an existing preset or view. Light, not boxy; dismissible; reopened with "Start here".
+import type { PersonaId } from '../personas'
+
 export const STARTER_KEY = 'wrd:starter'
 export type StarterId = 'hormuz' | 'russia' | 'crude_oil' | 'riskiest'
 export const STARTERS: { id: StarterId; title: string; sub: string }[] = [
@@ -14,7 +16,7 @@ export function setStarterDismissed(v: boolean, storage: Pick<Storage, 'setItem'
   try { if (v) storage?.setItem(STARTER_KEY, 'dismissed'); else storage?.removeItem(STARTER_KEY) } catch { /* private mode */ }
 }
 
-export default function StarterCards({ onRun, onDismiss }: { onRun: (id: StarterId) => void; onDismiss: () => void }) {
+export default function StarterCards({ onRun, onDismiss }: { onRun: (id: StarterId) => void; onDismiss: () => void; onPersona?: (id: PersonaId) => void }) {
   return (
     <div className="starters" role="group" aria-label="Start here">
       <div className="starters-head"><span>Start here</span>

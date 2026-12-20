@@ -34,6 +34,7 @@ import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writeSearch } from './urlState'
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
+import { personaById, type PersonaId } from './personas'
 import { loadReplays, readReplay, replayCaption, replayScenario, scenarioMatches, withReplay, type ReplaysFile } from './replays'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
@@ -1135,6 +1136,30 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return null
   })()
   /** Starter cards run an existing preset or view, then step aside. */
+  /** Persona presets ("Start as"): clear the current view the way "Start here" and the pill's × do, then set the preset's
+   *  settings with the same setters the user would use. The existing effects write the address (no ?persona= parameter),
+   *  with replaceState like any other view change, so the result is a normal shareable link. */
+  const runPersona = (id: PersonaId) => {
+    const p = personaById(id)
+    if (!p) return
+    const v = p.view
+    hideStarters()
+    clearMode()
+    closeCountry()
+    if (replayId) endReplay()
+    if (!isEmpty(scenario)) setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })
+    if (networksOn && !v.net) leaveNetworks()
+    setCommodityIdRaw(''); setBlocId(''); setMeasureId('overall') // nothing left from the previous mode
+    const layers = new Set<string>(v.layers ?? [])
+    setShowConflict(layers.has('conflict')); setShowEnergy(layers.has('energy')); setShowMaritime(layers.has('maritime'))
+    if (v.measure) { exclusive('measure'); setMeasureId(v.measure) }
+    if (v.bloc) chooseBloc(v.bloc)
+    if (v.com) setCommodityId(v.com)
+    if (v.net) { // the Networks rail button's path, with the view's own defaults (strength mode, 2D, height = risk)
+      setNetKey(v.net); setNetMode('absolute'); setNetDimRaw('2d'); setNetHeightOn(true)
+      setNetworksOn(true); setEgo(null); setNetCommodity(''); setRailPanel('networks')
+    } else setRailPanel(v.panel ?? null)
+  }
   const runStarter = (id: StarterId) => {
     hideStarters()
     if (id === 'hormuz' || id === 'russia') setScenario(PRESETS.find((p) => p.id === id)!.scenario)
@@ -1335,7 +1360,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
       <div className={`context-col ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`}>
         <p className="caption" role="status" aria-live="polite">{caption}</p>
-        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
+        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} onPersona={runPersona} />}
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
