@@ -1,0 +1,43 @@
+name: fx-refresh
+# Refreshes ONLY the Currencies data (web/public/data/fx/): ECB reference rates, BIS REER, IMF COFER.
+# Nothing else in the dashboard is refreshed here, and nothing here touches the risk score.
+on:
+  schedule:
+    # Assumption: the ECB publishes its reference rates at about 16:00 CET (15:00 UTC in winter, 14:00 UTC in summer),
+    # so 15:30 UTC on weekdays is after publication all year. Not verified against the ECB's calendar (TARGET holidays
+    # have no new rate; the run then changes nothing and commits nothing).
+    - cron: "30 15 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write   # commit the refreshed JSON
+  actions: write    # start the deploy workflow (a commit pushed with GITHUB_TOKEN does not trigger it)
+concurrency:
+  group: fx-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Fetch ECB, BIS and IMF currency data
+        run: python -m pipeline.fx
+      - name: FX tests (a failing check stops here, before anything is committed)
+        run: pytest -q pipeline/tests/test_fx.py
+      - name: Commit if changed, then start the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- web/public/data/fx/; then
+            echo "No change in the currency data; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/fx/
+          git commit -m "fx-refresh: ECB rates, BIS REER, IMF COFER ($(date -u +%F))"
+          git push
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
