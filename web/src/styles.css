@@ -718,3 +718,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .caption { margin: 0; font-size: var(--fs-md); color: var(--text); text-shadow: 0 1px 3px #0b0f17, 0 0 8px #0b0f17; line-height: 1.35; }
 .legend-dir { flex-basis: 100%; font-size: var(--fs-xs); color: var(--text-2); }
 @media (max-width: 800px) { .context-col, .context-col.with-panel { position: relative; top: auto; left: auto; max-width: none; margin: 6px 12px 0; } }
+
+/* ---------- active-mode pill ---------- */
+.mode-pill { display: inline-flex; align-items: center; gap: 4px; max-width: 280px; padding: 3px 4px 3px 12px; border-radius: 999px;
+  background: rgba(106,171,241,0.16); border: 1px solid rgba(106,171,241,0.55); color: var(--text); font-size: var(--fs-sm); }
+.mode-pill-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mode-pill button { background: none; border: none; color: var(--text); font-size: 15px; line-height: 1; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; }
+.mode-pill button:hover { background: rgba(255,255,255,0.12); }

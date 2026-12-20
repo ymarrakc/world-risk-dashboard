@@ -24,7 +24,7 @@ import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
 import { useSessionOpen } from './ui'
-import { captionFor, type CaptionInput } from './mode'
+import { captionFor, clearsFor, pillFor, activeMode, type CaptionInput, type ModeKind } from './mode'
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
@@ -135,7 +135,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [routeHover, setRouteHover] = useState<string | null>(null)
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Commodities (informational only): nothing changes until a commodity is selected
-  const [commodityId, setCommodityIdRaw] = useState(() => readUrlState(window.location.search).com)
+  // one mode at a time also for links: a scenario in the link wins over a commodity
+  const [commodityId, setCommodityIdRaw] = useState(() => (new URLSearchParams(window.location.search).get('scn') ? '' : readUrlState(window.location.search).com))
   const [commodityDoc, setCommodityDoc] = useState<CommodityDoc | null>(null)
   const [profiles, setProfiles] = useState<ProfilesFile | null>(null)
   const [wantProfiles, setWantProfiles] = useState(false)
@@ -193,7 +194,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => { live = false }
   }, [commodityId])
   const commodityShares = useMemo(() => (commodityId ? shareMap(commodityDoc) : null), [commodityId, commodityDoc])
-  const setCommodityId = useCallback((id: string) => { setCommodityIdRaw(id); if (id) setBlocId('') }, [])
+  const clearScenarioRef = useRef<() => void>(() => {})
+  /** One coloring mode at a time: turning `next` on clears the others (see mode.ts). */
+  const exclusive = useCallback((next: ModeKind) => {
+    const c = clearsFor(next)
+    if (c.scenario) clearScenarioRef.current()
+    if (c.commodity) setCommodityIdRaw('')
+    if (c.alliance) setBlocId('')
+    if (c.measure) setMeasureId('overall')
+  }, [])
+  const setCommodityId = useCallback((id: string) => { if (id) exclusive('commodity'); setCommodityIdRaw(id) }, [exclusive])
   const blocMembers = useMemo(() => (bloc ? new Set(bloc.members.map((m) => m.iso3)) : null), [bloc])
   const blocStatus = useMemo(() => allianceStatus(bloc), [bloc])
 
@@ -332,7 +342,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const q = encodeScenario(sc)
     if (q) u.searchParams.set('scn', q); else u.searchParams.delete('scn')
     window.history.replaceState(null, '', u.toString())
-    if (!isEmpty(sc)) { setCommodityIdRaw(''); setBlocId('') } // one coloring at a time
+    if (!isEmpty(sc)) exclusive('scenario') // one coloring at a time
     if (hasMaritime(sc)) setShowMaritime(true)
   }, [])
   useEffect(() => {
@@ -379,6 +389,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (disruptMode === 'network' && netImpact) return new Map(netImpact.nodes.map((n) => [n.id, n.removed ? 1 : n.lostShare]))
     return null
   }, [disruptMode, exposureFile, scenario, netImpact])
+  clearScenarioRef.current = () => { if (!isEmpty(scenario)) setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] }) }
   const toggleRemove = useCallback((iso3: string) => setScenario({ ...scenario,
     nodes: scenario.nodes.includes(iso3) ? scenario.nodes.filter((x) => x !== iso3) : [...scenario.nodes, iso3] }), [scenario, setScenario])
 
@@ -642,14 +653,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // one state at a time: choosing an alliance clears the focused country (and with it the relation stripes)
   const chooseBloc = useCallback((id: string) => {
+    if (id) exclusive('alliance') // one coloring at a time
     setBlocId(id)
-    if (id) setCommodityIdRaw('') // one state at a time
     if (!id || !selected) return
     exitFocus()
     setSelected(null)
     setTerritory(null)
     window.history.pushState(null, '', '#/')
-  }, [selected, exitFocus])
+  }, [selected, exitFocus, exclusive])
 
   // ---------- Networks: node focus and leaving the graph ----------
   /** Click a node: highlight its neighbours and edges; a country also opens the country panel (no globe flight). */
@@ -995,6 +1006,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
       : inFocus && hasDensity && effectiveMode === 'density' && admin1 && selectedCountry ? `Population density by region, ${shortName(selectedCountry.name)}` : null,
   }
   const caption = captionFor(modeInput)
+  const pill = pillFor(modeInput)
+  /** The pill's ×: clears the active mode; the globe goes back to the default overall risk map. */
+  const clearMode = () => {
+    const m = activeMode(modeInput)
+    if (m === 'networks') leaveNetworks()
+    else if (m === 'scenario') setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })
+    else if (m === 'commodity') setCommodityIdRaw('')
+    else if (m === 'alliance') setBlocId('')
+    else if (m === 'measure') setMeasureId('overall')
+  }
   const legendCard = disruptShares && disruptMode ? (
     <DisruptionLegend mode={disruptMode} none={NOT_SCORED} onBack={() => setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })} />
   ) : commodityId ? (
@@ -1105,7 +1126,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <div className="controls">
           <label className="ctl">
             <span>Color by</span>
-            <select value={measureId} onChange={(e) => setMeasureId(e.target.value)} aria-label="Measure">
+            <select value={measureId} onChange={(e) => { exclusive('measure'); setMeasureId(e.target.value) }} aria-label="Measure">
               {groups.map((g) => (
                 <optgroup key={g} label={g}>
                   {measures.filter((m) => m.group === g).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
@@ -1113,6 +1134,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
               ))}
             </select>
           </label>
+          {pill && (
+            <span className="mode-pill" title={caption}>
+              <span className="mode-pill-text">{pill}</span>
+              <button type="button" aria-label={`Clear: ${pill}`} title="Clear (back to the overall risk map)" onClick={clearMode}>×</button>
+            </span>
+          )}
           <form onSubmit={onSearch} className="ctl search">
             <input list="country-list" value={search} onChange={(e) => setSearch(e.target.value)}
               placeholder="Search a country…" aria-label="Search a country" />
