@@ -2,3 +2,4 @@ requests>=2.31
 pandas>=2.1,<3   # pinned below 3.0: tested on 2.3; pandas 3 changes stack()/copy semantics
 pytest>=8.0
 python-dotenv>=1.0
+networkx>=3.2,<4   # Networks feature: Louvain communities, weighted betweenness (pure Python)

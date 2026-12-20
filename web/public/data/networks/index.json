@@ -1,0 +1,220 @@
+{
+ "informational_only": true,
+ "built": "2026-12-20",
+ "note": "Networks are informational and never enter the risk score. Edges are annual flows or recorded relationships, not vessel movements.",
+ "edge_cap": 3000,
+ "networks": [
+  {
+   "id": "trade",
+   "label": "Trade (all goods)",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "neutral",
+   "family": "trade",
+   "meaning": "Goods exported from one country to another in a year",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_crude_oil",
+   "label": "Crude oil trade",
+   "commodity": "crude_oil",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Energy",
+   "family": "commodity",
+   "hs6": [
+    270900
+   ],
+   "meaning": "Crude oil exported from one country to another in a year (HS 270900)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_natural_gas",
+   "label": "Natural gas trade",
+   "commodity": "natural_gas",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Energy",
+   "family": "commodity",
+   "hs6": [
+    271111,
+    271121
+   ],
+   "meaning": "Natural gas exported from one country to another in a year (HS 271111, 271121)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_coal",
+   "label": "Coal trade",
+   "commodity": "coal",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Energy",
+   "family": "commodity",
+   "hs6": [
+    270111,
+    270112,
+    270119,
+    270120
+   ],
+   "meaning": "Coal exported from one country to another in a year (HS 270111, 270112, 270119, 270120)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_wheat",
+   "label": "Wheat trade",
+   "commodity": "wheat",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Agriculture",
+   "family": "commodity",
+   "hs6": [
+    100111,
+    100119,
+    100191,
+    100199
+   ],
+   "meaning": "Wheat exported from one country to another in a year (HS 100111, 100119, 100191, 100199)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_soybeans",
+   "label": "Soybeans trade",
+   "commodity": "soybeans",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Agriculture",
+   "family": "commodity",
+   "hs6": [
+    120110,
+    120190
+   ],
+   "meaning": "Soybeans exported from one country to another in a year (HS 120110, 120190)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "commodity_maize",
+   "label": "Maize trade",
+   "commodity": "maize",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "commodity_class",
+   "class": "Agriculture",
+   "family": "commodity",
+   "hs6": [
+    100510,
+    100590
+   ],
+   "meaning": "Maize exported from one country to another in a year (HS 100510, 100590)",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "energy",
+   "label": "Energy (oil, gas, coal)",
+   "directed": true,
+   "weight": "export value",
+   "unit": "US$",
+   "color_rule": "fuel",
+   "family": "energy",
+   "hs6": {
+    "Oil": [
+     270900
+    ],
+    "Gas": [
+     271111,
+     271121
+    ],
+    "Coal": [
+     270111,
+     270112,
+     270119,
+     270120
+    ]
+   },
+   "meaning": "Crude oil, natural gas and coal exported from one country to another in a year",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade",
+   "license": "Etalab Open Licence 2.0",
+   "year": 2024,
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+  },
+  {
+   "id": "sanctions",
+   "label": "Sanctions",
+   "directed": true,
+   "weight": "severity points (UN 2; EU, US, UK 1)",
+   "unit": "points",
+   "color_rule": "sanction",
+   "family": "relations",
+   "meaning": "Active sanctions regimes, sender to target (one edge per sender, weighted by its severity points)",
+   "source": "EU Sanctions Map (Council of the EU); UK Government (FCDO / OFSI); US Treasury, OFAC",
+   "source_url": "https://www.sanctionsmap.eu/",
+   "license": "Public sources (see Sources page)",
+   "year": 2026
+  },
+  {
+   "id": "alliances",
+   "label": "Alliances",
+   "directed": false,
+   "weight": "membership (uniform)",
+   "unit": "membership",
+   "color_rule": "neutral",
+   "family": "relations",
+   "meaning": "Bloc hubs with their member countries attached",
+   "source": "Bloc member lists (official pages; Wikipedia x Wikidata for BRICS, ASEAN, Arab League, OPEC)",
+   "source_url": "https://www.wikidata.org/wiki/Property:P463",
+   "license": "Official pages; CC BY-SA 4.0 / CC0",
+   "year": 2026
+  }
+ ],
+ "skipped_commodities": [
+  {
+   "id": "copper",
+   "reason": "ores and concentrates (HS 2603) and refined copper (7402, 7403) are different processing stages; adding them double-counts the same metal along the chain"
+  },
+  {
+   "id": "lithium",
+   "reason": "the main traded raw form, spodumene concentrate, sits in HS 253090 together with unrelated mineral substances"
+  },
+  {
+   "id": "cobalt",
+   "reason": "most cobalt is traded inside copper and nickel intermediates (mattes, hydroxides) whose HS codes are not cobalt-specific"
+  },
+  {
+   "id": "rare_earths",
+   "reason": "concentrates are traded under mixed mineral codes, and HS 2846 also covers yttrium and scandium compounds"
+  }
+ ]
+}
