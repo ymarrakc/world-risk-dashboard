@@ -222,3 +222,15 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | A selected commodity overrides map coloring (like an alliance highlight); choosing an alliance clears it and vice versa; the focused country's regions are hidden while it is on | One coloring at a time; the US kept its density-colored regions in the first version |
 | 2026-12-20 | USGS "—" read as none reported, only "W" as withheld | The dash was mis-decoded; the first build called Germany, Japan and Korea "withheld" for copper |
 | 2026-12-20 | Shares stored to 4 significant figures | Rounding to 5 decimals turned tiny real producers (Spain's coal, Cabo Verde's maize) into 0 |
+
+## Networks feature (2026-12-20, branch `networks`)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-20 | New dependencies: `networkx` (pipeline: Louvain, weighted betweenness) and `d3-force` (graph layout) | Named in the brief (d3-force) / the standard pure-Python graph library, rather than hand-written Louvain and Brandes |
+| 2026-12-20 | **Existing test changed:** "no arcs anywhere" now allows arcs only in the Networks layer (`arcsData={props.netArcs ?? NO_ARCS}`) and only while Networks is on; rings and the old relation-arc toggle stay banned | The brief explicitly asks for react-globe.gl arcs, which conflicts with the earlier no-arcs rule; narrowing the test is transparent, while drawing arcs through another layer to dodge it would not be |
+| 2026-12-20 | Nodes are UN member states (plus declared hubs: EU, UN Security Council, bloc hubs) | The map's universe; non-UN economies (Taiwan, Hong Kong SAR) are not drawn, which removes their transit flows from the metrics (documented) |
+| 2026-12-20 | Ship the 3,000 strongest edges per network; metrics on all edges | Keeps files ≤ 300 KB while "N" stays the true edge count |
+| 2026-12-20 | Ego view = top 10 out + top 10 in by the current strength | "Top partners (in and out)" with a fixed, readable size |
+| 2026-12-20 | Globe direction shown by a faint-to-solid color taper; graph by arrowheads; opposite flows on different heights / bends | react-globe.gl arcs have no arrowheads |
+| 2026-12-20 | First globe build drew arcs far above the globe; altitude lowered to 0.03 + 0.13 × angle; labels enlarged | Seen in the screenshots |

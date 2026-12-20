@@ -317,3 +317,31 @@ These were found by the checks above, or by inspecting the output, while the pro
 **Coverage:** export composition for 191 of 193 UN members (no BACI data for Liechtenstein and Monaco); 102 of 191 are commodity-dependent (> 60%); HHI labels: 81 diversified, 44 moderate, 66 concentrated; resource rents for 190 (latest year 2021 for 182). Itemized producers: oil 50, gas 49, coal 34, copper 14, lithium 9 (United States withheld, "W"), cobalt 12, rare earths 12, wheat 121, soybeans 101, maize 161. USGS itemizes only major producers, so its listed shares sum to 87–99.7% of the world total ("Other countries" are not split).
 
 **Performance (headless Chrome, production build):** selecting a commodity to legend shown: 13 ms; `profiles.json` 15 ms (153 KB transferred, gzip), a commodity file 4 ms (3 KB). Frame rate on this machine: 29 fps without a commodity and 29 fps with cobalt selected (this session's headless GPU caps near 30; earlier sessions measured 60 on the same views), so the commodity recolor costs nothing measurable. No console errors; keyboard (Enter opens the tab, the select and producer rows are native controls) and 390 px mobile width checked, no horizontal scrolling.
+
+## Networks (informational feature, 2026-12-20)
+
+**Networks are informational only and never enter the risk score, the pillars or the weights.** **Edges are annual flows (trade value in a year) or recorded relationships (sanctions, memberships), not vessel or shipment movements.**
+
+| Check | How | Result |
+|---|---|---|
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before` (all 193 countries: overall, rank, coverage, pillars, raw pillars, sub-scores) | Identical |
+| Views untouched with Networks off | `network.test.ts`: the country panel (8 countries × 6 tabs, with the Commodities section) is byte-identical to a snapshot taken before; headless Chrome: sidebar HTML identical, top bar identical apart from the new "Networks" toggle (off, `aria-pressed="false"`) | Pass |
+| Edges | weights ≥ 0, no self-loops, endpoints in the node list, countries are UN members, hubs declared; shares in 0–1 | Pass (10 networks) |
+| Provenance | every network has source, URL, licence and year; sanctions edges carry their own sources and year | Pass |
+| Metric formulas | toy tests for weighted degree, HHI, NMI (1 for identical partitions, 0 for independent ones) and Louvain on two dense triangles joined by a weak tie | Pass |
+| Reproducibility | pipeline reruns byte-identical; graph layout with a fixed seed gives identical positions | Pass |
+| Arcs | the old "no arcs anywhere" test was narrowed: arcs exist only in the Networks layer and only while it is on | Pass (existing test changed, see AGENT_LOG) |
+
+**Sanity checks (2024 BACI):**
+- Largest trade edges: MEX→USA $496B, CHN→USA $455B, CAN→USA $401B, USA→MEX $284B, USA→CAN $276B, CHN→JPN $162B. **US–China, US–Canada and US–Mexico are all in the top 5. Pass.**
+- Largest crude-oil edges: CAN→USA $100B, RUS→CHN $63B, RUS→IND $53B, SAU→CHN $48B, MYS→CHN $38B, IRQ→CHN $37B. **Saudi Arabia → China is in the top 5 (4th). Pass.** Malaysia → China ranks 5th, consistent with re-export and blending trade through Malaysia; it is reported as published.
+- EU members in the trade communities: **26 of 27** are in the same community (the European one, which also contains the UK, Switzerland, Norway, the Western Balkans, Russia, Türkiye and North Africa). **Ireland** is the exception: it falls in the Americas community with the United States, its largest export market. Reported, not adjusted.
+- Louvain finds 3 trade communities: (1) Asia, Oceania, the Middle East, sub-Saharan Africa and South America around China; (2) Europe and its neighbourhood; (3) North America, Central America, the Caribbean and Ireland.
+
+**Community recovery (NMI between the trade communities and bloc membership, member vs non-member):** EU **0.262**, NATO **0.294**, ASEAN **0.059**, BRICS **0.054**. Low, honestly: three large communities cannot reproduce a 27-member bloc (the European community is twice as large as the EU), and ASEAN and BRICS members sit inside the large China-centred community with many non-members. The EU and NATO overlap most because Europe forms its own community. NMI is the arithmetic-mean normalization, 0 = independent, 1 = identical.
+
+**Hubs (betweenness, trade):** China 0.77, United States 0.42, Germany 0.32, then India 0.08: the three hubs that most shortest (strongest) trade paths run through.
+
+**Performance (headless Chrome with GPU, production build, 1440 × 900):** baseline 60 fps with Networks off. Globe arcs: on → drawn in 90 ms (trade, K = 150), 60 fps at K = 150 and 60 fps at K = 500. Graph: 59 ms to lay out K = 500 (300 ticks, synchronous), 17 ms to re-lay out at K = 150; 60 fps at both. Network files are 25–300 KB each, loaded only when Networks is switched on.
+
+**Accessibility:** the toggle, picker, layout and strength switches are buttons with `aria-pressed`; sliders are native ranges with values; the ranked list rows are buttons that open the ego view (Enter), and Esc leaves the ego view, then Networks; at 390 px width the picker collapses into a menu and nothing scrolls horizontally (checked headless, no console errors).

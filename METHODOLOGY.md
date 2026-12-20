@@ -253,3 +253,33 @@ Nothing in this section changes the score. It only helps the reader interpret ea
 - **Production by commodity:** share of world output = the country's production / the source's world total; rank 1 = the largest producer. Crude oil, natural gas and coal from Our World in Data (Energy Institute; TWh, 2024); copper, lithium, cobalt and rare earths from USGS Mineral Commodity Summaries 2026 (mine production, 2025 estimates; "W" = withheld and "—" = none reported are both shown as no data); wheat, soybeans and maize from FAOSTAT (tonnes, 2024).
 - **Exporters, importers, net status:** BACI 2024 trade value for the commodity's HS 6-digit codes (listed in each file); net exporter when exports exceed imports. Value-based, so copper ores and refined cathodes are added by value, not metal content.
 - **Ranks in the country panel:** rank 1 = the least exposed (lowest commodity share, lowest HHI, lowest rents), consistent with "rank 1 = least risky" elsewhere.
+
+## 14. Networks (informational, never scored)
+
+**Networks are informational only and never enter the risk score, the pillars or the weights.** **Edges are annual flows (trade value in a year) or recorded relationships (sanctions, memberships), not vessel or shipment movements.** The composite score, pillars, weights and rankings are unchanged; a regression test compares them byte for byte with the pre-change snapshot.
+
+**One engine, many networks.** A network is a node set, an edge list, a weight, a direction and a meaning, declared in a small config (`web/public/data/networks/index.json`: id, label, directed, weight, unit, edge-color rule, source, year, licence). One renderer draws any of them; adding a network is adding data.
+
+| Network | Nodes | Edge (direction) | Weight | Source, year |
+|---|---|---|---|---|
+| Trade | UN member states | exporter → importer | goods export value, US$ | CEPII BACI V202601, 2024 |
+| Commodity (crude oil, natural gas, coal, wheat, soybeans, maize) | UN member states | exporter → importer | export value of the commodity's HS 6-digit codes | BACI, 2024 |
+| Energy | UN member states | exporter → importer, one edge per fuel | export value of oil, gas or coal | BACI, 2024 |
+| Sanctions | senders (EU, UN Security Council, US, UK) and targets | sender → target | the sender's severity points: UN 2; EU, US, UK 1 | EU Sanctions Map, OFAC, UK government, 2026 |
+| Alliances | bloc hubs and member countries | hub — member (undirected; never member-to-member cliques) | 1 (uniform) | bloc member lists, 2026 |
+
+**Commodity mapping (HS 2022, 6-digit):** crude oil 270900; natural gas 271111 (LNG), 271121 (gaseous); coal 270111, 270112, 270119, 270120; wheat 100111, 100119, 100191, 100199; soybeans 120110, 120190; maize 100510, 100590. **Skipped (mapping not clean):** copper (ores 2603 and refined 7402/7403 are different stages of the same metal, so adding them double-counts); lithium (spodumene concentrate sits in 253090 with unrelated minerals); cobalt (mostly traded inside copper and nickel intermediates); rare earths (concentrates under mixed codes; 2846 also covers yttrium and scandium).
+
+Taiwan, Hong Kong SAR and other non-UN economies are not nodes (the map's universe is UN members), so flows through them are not drawn and do not enter the metrics; the "dependence" shares still use each country's total exports and imports to all partners.
+
+**Edge strength.** *Absolute* (default) = the flow value. *Dependence* = the flow as a share of the exporter's total exports **and** as a share of the importer's total imports; both are in the tooltip and the width uses the larger of the two. It is asymmetric by design: the same flow can be 40% of a small exporter's sales and 1% of a large importer's purchases. Width = 8 px × √(value / reference), clamped to 0.5–8 px (reference: $100B, 100% share or 2 points), so a legend of $1B, $10B and $100B is stable across networks. **Color encodes the relationship type, never strength:** fuel colors for energy, the commodity's class for commodity networks, red dashed for sanctions, neutral grey for trade and alliances. Direction: arcs taper from faint (exporter / sender) to solid (importer / target) on the globe and carry arrowheads in the graph; opposite flows between a pair use different curve heights (globe) or opposite bends (graph).
+
+**Nodes.** Color = the overall risk score with the map's scale (unranked countries grey, hubs white); size = weighted degree over the edges shown. Labels: the top 15 nodes plus hovered, selected and ego nodes.
+
+**Declutter.** Only the strongest K edges are drawn (default 150, slider 25–500) above an optional minimum strength, with "showing K of N edges" always visible; the pipeline ships the 3,000 strongest edges per network and computes every metric on all of them. Clicking a node opens its *ego view*: its top 10 partners out and top 10 in, everything else faded (Esc or the button exits; a second Esc leaves Networks).
+
+**Metrics (computed in the pipeline on the full network):**
+- **Weighted degree (in, out, total)** = the sum of a node's edge weights. *What it measures:* the total volume passing through a country (imports in, exports out). *Why this form:* a plain sum keeps the unit (US$ or points), so it reads as "how much".
+- **Partner concentration (HHI)** = Σ (partner share)², with shares of the node's total edge weight (both directions), 0–1. *Why squares:* one dominant partner counts far more than many small ones (one partner = 1; ten equal partners = 0.1), so it measures exposure to a single counterparty. The same reasoning as the export-concentration HHI in §13.
+- **Betweenness centrality** = the share of all shortest paths between other pairs that pass through a node (normalized, networkx), on a graph where **distance = 1 / weight**, so strong ties are "short". *What it measures:* which countries sit between others as hubs or brokers. *Why 1 / weight:* betweenness follows the shortest route; inverting the weight makes the route through big flows the short one.
+- **Communities (trade, commodity and energy networks)**: Louvain modularity optimisation on the undirected projection (weights summed both ways), resolution 1, fixed seed 42. **Modularity** measures how much denser the links inside groups are than expected by chance for nodes with the same total weight (`Q = 1/2m · Σ [A_ij − k_i k_j / 2m] δ(c_i, c_j)`). *Why it suits blocs:* a trade bloc is exactly a group that trades more with itself than its members' overall size would predict; modularity rewards that and nothing else. Shown as an optional node outline.

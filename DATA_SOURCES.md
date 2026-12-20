@@ -86,3 +86,13 @@ Every source was checked with a real request on **2026-12-07/08**. Exact `as_of`
 | [FAOSTAT QCL](https://www.fao.org/faostat/en/#data/QCL) bulk file | Wheat, soybeans, maize production (t), share of world, rank | Bulk zip (FAOSTAT bulk download) | CC BY 4.0 ([FAO statistical database terms](https://www.fao.org/contact-us/terms/db-terms-of-use/en)) | 2024; 121 / 101 / 161 producers | China = "China, mainland" (M49 156) | 2026-12-20 |
 
 Not used: none of the requested commodity datasets was unavailable. UN Comtrade and WITS were passed over for export composition for the access reasons above.
+
+## Networks (informational, never scored; added 2026-12-20, files in `web/public/data/networks/`)
+
+| Network | Source | License | Year | Notes |
+|---|---|---|---|---|
+| Trade, commodity (oil, gas, coal, wheat, soybeans, maize), energy | [CEPII BACI V202601](https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), HS 2022 | Etalab Open Licence 2.0 | 2024 | Already in the project (raw zip in `data/raw/baci/`, not committed). UN members only as nodes. Copper, lithium, cobalt and rare earths skipped (no clean HS mapping; reasons in METHODOLOGY §14) |
+| Sanctions | the project's existing relations data (EU Sanctions Map, US OFAC, UK government) | public sources | 2026 | Read from `relations.json`, never edited; weight = the existing severity points |
+| Alliances | the project's existing bloc member lists | official pages; Wikipedia CC BY-SA 4.0 × Wikidata CC0 | 2026 | Read from `alliances.json`, never edited |
+
+Edges are annual flows or recorded relationships, not vessel movements. No requested network was unavailable.

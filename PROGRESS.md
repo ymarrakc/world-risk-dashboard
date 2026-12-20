@@ -63,3 +63,9 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Part 2 UI (Commodities card, globe recolor + legend + Back to risk score, top lists, country-panel section)
 - [x] Part 3 tests and validation (ranges, provenance, panel snapshot, byte-identical scores, sanity checks, load time / FPS)
 - [x] Docs (METHODOLOGY §13, VALIDATION, DATA_SOURCES, README, Sources page)
+
+## Networks feature (branch `networks`)
+- [x] Pipeline (`pipeline/networks.py` → `web/public/data/networks/`: registry + 10 networks, metrics, checks) and tests
+- [x] UI (toggle, picker, Globe arcs | Graph, strength modes, filters, legends, ego view, ranked metrics, Network metrics section)
+- [x] Validation (edges, provenance, sanity checks, NMI, regression, unchanged views, performance, accessibility)
+- [x] Docs (METHODOLOGY §14, VALIDATION, DATA_SOURCES, README, Sources page)
