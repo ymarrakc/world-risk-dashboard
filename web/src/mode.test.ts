@@ -56,7 +56,7 @@ describe('mode', () => {
     expect(app).toContain("if (!isEmpty(sc)) exclusive('scenario')")
     expect(app).toContain("if (id) exclusive('alliance')")
     expect(app).toContain("onChange={(e) => { exclusive('measure'); setMeasureId(e.target.value) }}")
-    expect(app).toMatch(/const clearMode = \(\) => \{[\s\S]{0,500}m === 'networks'\) leaveNetworks\(\)[\s\S]{0,300}m === 'scenario'\) setScenario[\s\S]{0,200}m === 'commodity'\) setCommodityIdRaw\(''\)/)
+    expect(app).toMatch(/const clearMode = \(\) => \{[\s\S]{0,500}m === 'networks'\) leaveNetworks\(\)[\s\S]{0,300}m === 'scenario'\) \{? ?setScenario[\s\S]{0,200}m === 'commodity'\) setCommodityIdRaw\(''\)/)
     expect(app).toMatch(/<button type="button" aria-label=\{`Clear: \$\{pill\}`\}[^>]*onClick=\{clearMode\}/)
   })
 })

@@ -779,3 +779,30 @@ span.fx-code { cursor: default; }
 .legend-chip.with-panel.wide-panel { left: 538px; }
 @media (max-width: 1100px) { .context-col.with-panel.wide-panel { left: 520px; } .legend-chip.with-panel.wide-panel { left: 518px; } }
 @media (max-width: 800px) { .context-col.with-panel.wide-panel, .legend-chip.with-panel.wide-panel { left: auto; } }
+
+/* ---------- Replays (What if panel; information only) ---------- */
+.whatif-switch { align-self: flex-start; margin-bottom: 2px; }
+.rp-list, .rp-detail { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.rp-small { font-size: 11px; line-height: 1.4; margin: 2px 0; }
+.rp-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(255,255,255,0.02); }
+.rp-open { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; padding: 0; color: var(--text); font: inherit; cursor: pointer; text-align: left; width: 100%; }
+.rp-open:hover .rp-card-title { text-decoration: underline; }
+.rp-card-title { font-weight: 600; font-size: 12.5px; }
+.rp-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; }
+.rp-head { display: flex; justify-content: space-between; align-items: center; }
+.rp-title { margin: 2px 0 0; font-size: 14px; }
+.rp-summary { margin: 2px 0; line-height: 1.45; }
+.rp-block { border-top: 1px solid var(--grid); padding-top: 6px; }
+.rp-block h4 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+.rp-chart { width: 100%; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10.5px; color: var(--text-2); }
+.rp-legend i { display: inline-block; width: 12px; height: 3px; margin-right: 4px; vertical-align: middle; border-radius: 1px; }
+.rp-legend i.rp-shade { height: 9px; background: rgba(248,113,113,0.35); }
+.rp-legend i.rp-dash { height: 0; border-top: 2px dashed; background: none; }
+.rp-figs { margin: 4px 0; padding-left: 16px; font-size: 11px; line-height: 1.45; }
+.rp-mvo { margin: 2px 0; line-height: 1.45; background: rgba(106,171,241,0.08); border-radius: 6px; padding: 6px 8px; }
+.rp-sources { margin: 0; padding-left: 16px; font-size: 10.5px; line-height: 1.45; }
+.rp-share { border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+.rp-share caption { text-align: left; color: var(--text-2); font-size: 10.5px; padding-bottom: 2px; }
+.rp-share th, .rp-share td { padding: 2px 8px 2px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.rp-share th:first-child, .rp-share td:first-child { text-align: left; }

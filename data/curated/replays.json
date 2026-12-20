@@ -131,7 +131,7 @@
       ],
       "scenario": null,
       "scenario_label": null,
-      "model_assumption": "No model estimate for this replay; observed data only (the Disruption model has no gas-only cut).",
+      "model_assumption": "No model estimate for this replay; observed data only. The Disruption model has no gas-only cut.",
       "observed": {
         "kind": "eurostat_gas",
         "from": "2021-01",
