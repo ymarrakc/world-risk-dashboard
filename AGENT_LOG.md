@@ -296,3 +296,4 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | **Decision:** the Networks icon switches the graph on and off (like the old top-bar button) and opens its panel; the What if panel holds the Disruption card, the maritime layer toggle stays in Map and layers | Keeps every feature reachable from one place |
 | 2026-12-20 | **Decision:** the country-panel snapshot tests were regenerated for the new Overview (six facts, then Show more); they still guard that Commodities and Networks only add their own sections | Intentional layout change |
 
+| 2026-12-20 | **Clarity pass, steps 1-4 done**: caption of what the globe shows, active-mode pill with an x (one coloring mode at a time; fixes commodity-after-scenario), starter cards, scenario headline (top 3) with a flight to the chokepoint and rotation stopped. Steps 5-10 not done (usage limit) | Partial, as reported |

@@ -16,7 +16,7 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import DisruptionCard, { DisruptionLegend, exposureColor } from './components/DisruptionCard'
-import { PRESETS, activeBypasses, affectedRoutes, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
+import { PRESETS, activeBypasses, affectedRoutes, rankExposure, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
@@ -394,6 +394,21 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (disruptMode === 'network' && netImpact) return new Map(netImpact.nodes.map((n) => [n.id, n.removed ? 1 : n.lostShare]))
     return null
   }, [disruptMode, exposureFile, scenario, netImpact])
+  // a scenario flies the globe to its chokepoint (or the sanctioned / removed country) once, and stops the rotation
+  const flownScenario = useRef('')
+  const flyToRef = useRef<(iso3: string, altitude?: number) => void>(() => {})
+  useEffect(() => {
+    const key = encodeScenario(scenario)
+    if (!key || key === flownScenario.current || networksOn) return
+    const cpId = Object.keys(scenario.cp).find((id) => scenario.cp[id] > 0)
+    const cp = cpId ? chokeFile?.chokepoints.find((c) => c.id === cpId) : null
+    const iso = scenario.sanc[0] ?? scenario.nodes.find((n) => !n.startsWith('bloc:')) ?? scenario.cuts[0]?.[0]
+    if (cpId && !cp) return // wait for the chokepoint data
+    flownScenario.current = key
+    setAutoRotate(false) // don't leave the globe spinning elsewhere
+    if (cp) { const k = Date.now(); flyKey.current = k; setTransitioning(true); setFocus({ lat: cp.point.lat, lng: cp.point.lng, altitude: 1.5, key: k }) }
+    else if (iso) flyToRef.current(iso, 1.6)
+  }, [scenario, chokeFile, networksOn])
   clearScenarioRef.current = () => { if (!isEmpty(scenario)) setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] }) }
   const toggleRemove = useCallback((iso3: string) => setScenario({ ...scenario,
     nodes: scenario.nodes.includes(iso3) ? scenario.nodes.filter((x) => x !== iso3) : [...scenario.nodes, iso3] }), [scenario, setScenario])
@@ -611,6 +626,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setTransitioning(true)
     setFocus({ lat: a.lat, lng: a.lng, altitude: altitude ?? focusAltitude(a.span), key })
   }, [anchors])
+  flyToRef.current = flyTo
 
   const select = useCallback((iso3: string, fromHistory = false) => {
     if (iso3 === 'ESH') { setTerritory('ESH'); return } // UN non-self-governing territory: info card only
@@ -1011,6 +1027,22 @@ function Dashboard({ ds }: { ds: Dataset }) {
       : inFocus && hasDensity && effectiveMode === 'density' && admin1 && selectedCountry ? `Population density by region, ${shortName(selectedCountry.name)}` : null,
   }
   const caption = captionFor(modeInput)
+  // scenario headline: the top 3 exposed countries (maritime) or the biggest losers (network), as the What if panel computes them
+  const headline = (() => {
+    if (!disruptionOn) return null
+    const usd = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : `$${m.toFixed(0)}M`)
+    if (disruptMode === 'maritime' && exposureFile) {
+      const top = rankExposure(exposureFile, scenario.cp).slice(0, 3)
+      if (!top.length) return null
+      return { title: `Most exposed: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
+    }
+    if (disruptMode === 'network' && netImpact) {
+      const top = netImpact.nodes.filter((n) => n.lost > 0 && !n.removed).slice(0, 3)
+      if (!top.length) return null
+      return { title: `Biggest losers: ${scenarioLabel}`, rows: top.map((n) => ({ iso3: n.id, name: shortName(nameOf(n.id)), pct: `${(n.lostShare * 100).toFixed(n.lostShare < 0.1 ? 1 : 0)}%`, usd: usd(n.lost / 1e3) })) }
+    }
+    return null
+  })()
   /** Starter cards run an existing preset or view, then step aside. */
   const runStarter = (id: StarterId) => {
     hideStarters()
@@ -1207,6 +1239,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div className={`context-col ${railPanel ? 'with-panel' : ''}`}>
         <p className="caption" role="status" aria-live="polite">{caption}</p>
         {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
+        {headline && !networksOn && (
+          <section className="headline" aria-label="Scenario results">
+            <div className="headline-title">{headline.title}</div>
+            <ol>{headline.rows.map((r) => (
+              <li key={r.iso3}><button type="button" className="link-btn row-link" onClick={() => select(r.iso3)}>{r.name}</button>
+                <span className="headline-val">{r.pct}</span><span className="muted">{r.usd}</span></li>))}</ol>
+            <button type="button" className="link-btn small" onClick={() => setRailPanel('whatif')}>See all</button>
+            <span className="muted small"> · exposure estimate, not a forecast</span>
+          </section>
+        )}
       </div>
 
       {!networksOn && (() => {
