@@ -10,7 +10,7 @@ describe('query string view state', () => {
     expect(writeSearch('', URL_DEFAULTS)).toBe('')
   })
   it('round-trips a full state', () => {
-    const st = { measure: 'inflation', bloc: 'NATO', layers: ['conflict', 'maritime'], net: 'sanctions', mode: 'dependence' as const, com: 'copper', ncom: 'wheat' }
+    const st = { measure: 'inflation', bloc: 'NATO', layers: ['conflict', 'maritime'], net: 'sanctions', mode: 'dependence' as const, com: 'copper', ncom: 'wheat', dim: '' as const, height: 'risk' as const }
     const q = writeSearch('', st)
     expect(q).toBe('?measure=inflation&bloc=NATO&layers=conflict,maritime&net=sanctions&mode=dependence&com=copper&ncom=wheat')
     expect(readUrlState(q)).toEqual(st)

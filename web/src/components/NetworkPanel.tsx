@@ -101,7 +101,11 @@ export default function NetworkPanel(p: Props) {
         <Info label="networks" sourceId="networks"><p>Each network is a set of nodes and edges with a weight and a direction. Edges are <b>annual flows</b>
           (or recorded relationships), not vessel or shipment movements. Networks are informational and never enter the risk score.</p>
           <p>The graph replaces the globe: drag a node to pin it, scroll to zoom, drag the background to pan, click a node to highlight it.
-            Esc clears the highlight, then returns to the globe.</p></Info></div>
+            Esc clears the highlight, then returns to the globe.</p>
+          <p><b>2D / 3D</b> (graph toolbar): the 3D view draws the same network with the same colors, sizes and filters. Height = the overall risk score
+            (low risk lower, high risk higher; unranked countries on a shelf below the floor, blocs on top); switch it off for a pure 3D layout.
+            Drag to orbit, scroll to zoom, right-drag to pan (touch works too); double-click a node to fly to it; Top view and Side view frame the layout.
+            The choice is remembered and kept in the link.</p></Info></div>
       {p.narrow ? <details className="net-menu"><summary>{PICKER.find((x) => x.key === p.pickerKey)?.label}</summary>{controls}</details> : controls}
 
       {!doc && p.pickerKey === 'commodity' && (

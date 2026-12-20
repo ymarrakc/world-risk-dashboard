@@ -23,12 +23,15 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
+import ErrorBoundary from './components/ErrorBoundary'
+import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
 import Tour, { markTourSeen, tourSeen } from './components/Tour'
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
 const NetworkGraph = lazy(() => import('./components/NetworkGraph'))
+const NetworkGraph3D = lazy(() => import('./components/NetworkGraph3D'))
 const ComparePage = lazy(() => import('./components/ComparePage'))
 const HowItWorks = lazy(() => import('./components/HowItWorks'))
 const SourcesPage = lazy(() => import('./components/SourcesPage'))
@@ -262,6 +265,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [netSettings, setNetSettings] = useState<Record<string, TabSettings>>({})
   // the Commodity tab has its own selection (starts from the Commodities card, never writes back to the globe)
   const [netCommodity, setNetCommodity] = useState(() => readUrlState(window.location.search).ncom)
+  // 2D / 3D: the address wins, then the last choice (local storage), then 2D; 3D needs WebGL and falls back to 2D with a notice
+  const [netDim, setNetDimRaw] = useState<Dim>(() => {
+    const d = initialDim(readUrlState(window.location.search).dim, typeof localStorage === 'undefined' ? null : localStorage)
+    return d === '3d' && !webglAvailable() ? '2d' : d
+  })
+  const [netHeightOn, setNetHeightOn] = useState(() => readUrlState(window.location.search).height !== 'off')
+  const [netNotice, setNetNotice] = useState<string | null>(null)
+  const setNetDim = useCallback((d: Dim) => {
+    if (d === '3d' && !webglAvailable()) { setNetNotice('3D needs WebGL, which this browser has turned off: staying in 2D.'); return }
+    setNetNotice(null); setNetDimRaw(d); rememberDim(d, typeof localStorage === 'undefined' ? null : localStorage)
+  }, [])
   const [ego, setEgo] = useState<string | null>(null)
   const [netOutline, setNetOutline] = useState(true) // Louvain community outlines on by default
   useEffect(() => {
@@ -390,6 +404,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     return pos
   }, [netDoc, anchors])
+  // 3D height: the overall score; unranked (insufficient data or not scored) -> null (own shelf below the floor)
+  const netRiskOf = useCallback((id: string) => { const c = byIso.get(id); return !c || c.insufficient ? null : scored.get(id)?.overall ?? null }, [byIso, scored])
   const netNodeTip = useCallback((id: string): string[] => {
     if (!netDoc) return [netNameOf(id)]
     const c = byIso.get(id)
@@ -448,9 +464,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   useEffect(() => {
     const q = writeSearch(window.location.search, { measure: measureId, bloc: blocId,
       layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])],
-      net: networksOn ? netKey : '', mode: netModeRaw, com: commodityId, ncom: netCommodity })
+      net: networksOn ? netKey : '', mode: netModeRaw, com: commodityId, ncom: netCommodity, dim: netDim, height: netHeightOn ? 'risk' : 'off' })
     if (q !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${q}${window.location.hash}`)
-  }, [measureId, blocId, showConflict, showEnergy, showMaritime, networksOn, netKey, netModeRaw, commodityId, netCommodity])
+  }, [measureId, blocId, showConflict, showEnergy, showMaritime, networksOn, netKey, netModeRaw, commodityId, netCommodity, netDim, netHeightOn])
   const [vw, setVw] = useState(window.innerWidth)
   useEffect(() => { const on = () => setVw(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   /** where the graph canvas goes: the screen minus the left sidebar, the open country panel, the header and the footer,
@@ -937,11 +953,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <Suspense fallback={<Loading what={networksOn ? 'network graph' : 'globe'} full />}>
       {networksOn ? (
         netDoc && netShown ? (
+          netDim === '3d' ? (
+            <ErrorBoundary onError={() => { setNetDimRaw('2d'); setNetNotice('The 3D view could not load: showing 2D.') }}>
+              <NetworkGraph3D doc={netDoc} edges={edgesFor3d(netShown.edges, (e) => !!netGhost?.edge(e.s, e.t))} mode={netMode} nodeColor={netNodeColor}
+                nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} riskOf={netRiskOf} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
+                highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
+                frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} heightOn={netHeightOn} setHeightOn={setNetHeightOn} />
+            </ErrorBoundary>
+          ) : (
           <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
             nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
             highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
             onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-            frame={netFrame} ghost={netGhost} />
+            frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} notice={netNotice} />
+          )
         ) : (
           netKey === 'commodity' && !netId ? (
             <div className="net-graph net-empty" style={netFrame}>

@@ -11,8 +11,10 @@ export interface UrlState {
   mode: NetMode        // Networks strength mode
   com: string          // Commodities card selection
   ncom: string         // Networks Commodity tab selection
+  dim: '' | '2d' | '3d' // Networks 2D / 3D ('' = not set in the address: local storage or 2D decides)
+  height: 'risk' | 'off' // 3D: height = overall risk, or a pure 3D force layout
 }
-export const URL_DEFAULTS: UrlState = { measure: 'overall', bloc: '', layers: [], net: '', mode: 'absolute', com: '', ncom: '' }
+export const URL_DEFAULTS: UrlState = { measure: 'overall', bloc: '', layers: [], net: '', mode: 'absolute', com: '', ncom: '', dim: '', height: 'risk' }
 export const LAYERS = ['conflict', 'energy', 'maritime'] as const
 const ID = /^[A-Za-z0-9_:-]{1,40}$/
 const clean = (v: string | null, fallback: string) => (v && ID.test(v) ? v : fallback)
@@ -24,7 +26,8 @@ export function readUrlState(search: string): UrlState {
   const layers = LAYERS.filter((l) => raw.includes(l) || (l === 'maritime' && raw.some((x) => x === 'chokepoints' || x === 'routes')))
   const mode = p.get('mode') === 'dependence' ? 'dependence' : 'absolute'
   return { measure: clean(p.get('measure'), 'overall'), bloc: clean(p.get('bloc'), ''), layers: [...layers], net: clean(p.get('net'), ''),
-    mode, com: clean(p.get('com'), ''), ncom: clean(p.get('ncom'), '') }
+    mode, com: clean(p.get('com'), ''), ncom: clean(p.get('ncom'), ''),
+    dim: p.get('dim') === '3d' ? '3d' : p.get('dim') === '2d' ? '2d' : '', height: p.get('height') === 'off' ? 'off' : 'risk' }
 }
 
 /** Write the view state into a query string, keeping every parameter it doesn't own (e.g. ?scn=), omitting defaults. */
@@ -38,6 +41,8 @@ export function writeSearch(search: string, st: UrlState): string {
   set('mode', st.net ? st.mode : 'absolute', 'absolute')
   set('com', st.com, '')
   set('ncom', st.net ? st.ncom : '', '')
+  set('dim', st.net && st.dim === '3d' ? '3d' : '', '')
+  set('height', st.net && st.dim === '3d' ? st.height : 'risk', 'risk')
   const q = p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%7E/g, '~')
   return q ? `?${q}` : ''
 }

@@ -2,6 +2,8 @@
 // d3-force with a seeded random source (reproducible), a short settle animation (alpha decays to rest in ~1.5 s,
 // then the simulation stops: no endless jitter), drag to pin, wheel zoom, drag-to-pan, click to highlight.
 import { reducedMotion } from '../motion'
+import type { Dim } from '../net3d'
+import DimSwitch from './DimSwitch'
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { communityColor, edgeColor, edgeTooltip, edgeWidth, fitView, placeLabels, seededRandom, showArrows, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
@@ -33,6 +35,10 @@ interface Props {
   frame?: { left: number; right: number; top: number; bottom: number }
   /** Disruption (what if): removed nodes and cut edges, drawn ghosted (faint, dashed) */
   ghost?: { nodes: Set<string>; edge: (s: string, t: string) => boolean } | null
+  /** 2D / 3D switch and a short notice (e.g. "3D needs WebGL") */
+  dim?: Dim
+  setDim?: (d: Dim) => void
+  notice?: string | null
 }
 
 /** alpha decay chosen so the layout settles in about 135 ticks (~2 s at 60 fps), then the simulation stops */
@@ -276,12 +282,14 @@ export default function NetworkGraph(p: Props) {
         onMouseLeave={() => { drag.current = null; sim.current?.alphaTarget(0); setTip(null); setHovered(null) }} />
       <div className="net-toolbar" role="toolbar" aria-label="Graph controls">
         <button type="button" className="link-btn net-back" onClick={p.onBack}>← Back to globe</button>
+        {p.setDim && <DimSwitch dim={p.dim ?? '2d'} setDim={p.setDim} />}
         <div className="seg" role="group" aria-label="Graph layout">
           <button className={layout === 'force' ? 'on' : ''} aria-pressed={layout === 'force'} onClick={() => setLayout('force')}>Force</button>
           <button className={layout === 'map' ? 'on' : ''} aria-pressed={layout === 'map'} onClick={() => setLayout('map')}>Map position</button>
         </div>
         <button type="button" className="link-btn" onClick={() => { memory.current.clear(); setResetKey((k) => k + 1) }}
           title="Unpin every node and run the layout again from the same seed">Reset layout</button>
+        {p.notice && <span className="net-notice" role="status">{p.notice}</span>}
       </div>
       {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, size.w - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
     </div>

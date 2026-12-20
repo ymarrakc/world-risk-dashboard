@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const SRC = __dirname
 const read = (f: string) => readFileSync(join(SRC, f), 'utf8')
-const LAZY = ['GlobeView', 'NetworkGraph', 'ComparePage', 'HowItWorks', 'SourcesPage', 'ChokepointCard']
+const LAZY = ['GlobeView', 'NetworkGraph', 'NetworkGraph3D', 'ComparePage', 'HowItWorks', 'SourcesPage', 'ChokepointCard']
 
 describe('code splitting', () => {
   const app = read('App.tsx')
@@ -25,10 +25,10 @@ describe('code splitting', () => {
   it('only the lazy components import three.js, react-globe.gl, recharts or d3-force', () => {
     const files = [...readdirSync(SRC).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')),
       ...readdirSync(join(SRC, 'components')).map((f) => `components/${f}`)]
-    const allowed = new Set(['components/GlobeView.tsx', 'components/NetworkGraph.tsx', 'components/TrendChart.tsx'])
+    const allowed = new Set(['components/GlobeView.tsx', 'components/NetworkGraph.tsx', 'components/NetworkGraph3D.tsx', 'components/TrendChart.tsx'])
     for (const f of files) {
       if (allowed.has(f)) continue
-      expect(read(f), f).not.toMatch(/from '(three|react-globe\.gl|recharts|d3-force)'/)
+      expect(read(f), f).not.toMatch(/from '(three|three\/examples[^']*|react-globe\.gl|recharts|d3-force)'/)
     }
   })
   it('every lazy view has a Suspense loading state', () => {
