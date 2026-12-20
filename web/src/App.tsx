@@ -63,6 +63,9 @@ import type { Admin1File, Dataset, PillarId, RegionFeature, Weights } from './ty
 
 const REPO = 'https://github.com/ymarrakc/world-risk-dashboard'
 const TWEEN_MS = 650
+/** calmer views: how many hub names the network graph shows by default, how many region names the zoomed globe shows */
+export const NET_TOP_LABELS = 8
+export const REGION_LABELS = 8
 
 type View = 'map' | 'how' | 'sources' | 'compare'
 function readView(): View {
@@ -400,7 +403,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [byIso, overallMeasure, scored, overallBins])
   const netDeg = useMemo(() => (netShown ? shownDegree(netShown.edges, netMode) : new Map<string, number>()), [netShown, netMode])
   const netMaxDeg = useMemo(() => Math.max(0, ...netDeg.values()), [netDeg])
-  const netLabelSet = useMemo(() => new Set([...topNodes(netDeg, 15), ...[hovered, selected, ego].filter((x): x is string => !!x)]), [netDeg, hovered, selected, ego])
+  const netLabelSet = useMemo(() => new Set([...topNodes(netDeg, NET_TOP_LABELS), ...[hovered, selected, ego].filter((x): x is string => !!x)]), [netDeg, hovered, selected, ego])
   const netNameOf = useCallback((id: string) => netDoc?.nodes.find((n) => n.id === id && n.kind === 'hub')?.name ?? byIso.get(id)?.name ?? nameOf(id), [netDoc, byIso, nameOf])
   const netShortOf = useCallback((id: string) => {
     const hub = netDoc?.nodes.find((n) => n.id === id && n.kind === 'hub')
@@ -432,7 +435,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const top = netDoc.edges.filter((e) => e.s === id || e.t === id).map((e) => ({ e, v: strength(e, netMode) ?? 0 }))
       .sort((x, y) => y.v - x.v).slice(0, 3)
       .map(({ e, v }) => `${netDoc.directed ? (e.s === id ? '→ ' : '← ') : ''}${netNameOf(e.s === id ? e.t : e.s)}${fmt(v) ? ` ${fmt(v)}` : ''}`)
-    return [netNameOf(id), risk, top.length ? `Top partners: ${top.join(', ')}` : 'Top partners: no data', `${netDoc.source}, ${netDoc.year}`]
+    return [netNameOf(id), risk, top.length ? `Top partners: ${top.slice(0, 2).join(', ')} · ${netDoc.year}` : `Top partners: no data · ${netDoc.year}`]
   }, [netDoc, netNameOf, byIso, scored, meta.counts, netMode])
   useEffect(() => {
     if (!networksOn) return
@@ -572,11 +575,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
     let valueLine: string
     if (measure.id === 'overall' && c.insufficient) valueLine = `<span class="tip-muted">Insufficient data (${Math.round(c.coverage * 100)}% coverage)</span>`
     else valueLine = `${escapeHtml(measure.label)}: <b>${fmtValue(v, measure.unit)}</b>${year ? ` <span class="tip-muted">(${year})</span>` : ''}`
-    return `<div class="tip"><b>${escapeHtml(shortName(c.name))}</b>
-      <div>${valueLine}</div>
-      ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
-      ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, scenario, netImpact])
+    const meta2 = [s?.rank ? `Rank #${s.rank} of ${meta.counts.countries - meta.counts.insufficient}` : '', src ? escapeHtml(src) : ''].filter(Boolean).join(' · ')
+    return `<div class="tip"><b>${escapeHtml(shortName(c.name))}</b> <span class="tip-muted">· ${valueLine}</span>
+      ${meta2 ? `<div class="tip-muted">${meta2}</div>` : ''}</div>`
+  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, scenario, netImpact, meta.counts])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -752,7 +754,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     // priority order for decluttering: cities first, then regions (largest first)
     return [
       ...focusData.cities.slice(0, 3).map((c) => ({ kind: 'city' as const, name: c.name, lat: c.lat, lng: c.lng, capital: c.capital })),
-      ...focusData.labels.filter((l) => !cityNames.has(l.name)).map((l) => ({ kind: 'region' as const, ...l })),
+      ...focusData.labels.filter((l) => !cityNames.has(l.name)).slice(0, REGION_LABELS).map((l) => ({ kind: 'region' as const, ...l })),
     ]
   }, [focusData, selected, colorMode, fade])
 

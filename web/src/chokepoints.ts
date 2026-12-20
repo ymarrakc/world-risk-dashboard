@@ -53,12 +53,11 @@ export const pctShare = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`
 /** Hover lines: name, what flows, bordering countries and their average risk. Rows without data are left out. */
 export function chokeTooltip(c: Chokepoint, nameOf: (iso: string) => string): string[] {
   const mix = vesselMix(c).slice(0, 3).map((m) => `${m.label} ${pctShare(m.share)}`).join(', ')
+  // three short lines; industries, method and the full source are in the click panel
+  const border = c.bordering.map((b) => (b.un_member ? nameOf(b.iso3) : `${b.name} (not scored)`)).join(', ')
   return [
     c.name,
-    `Flows (last 12 months, ${c.traffic.last_12_months.transits.toLocaleString('en-US')} transits): ${mix}`,
-    c.top_industries.length ? `Top industries (PortWatch estimate): ${c.top_industries.join(', ')}` : '',
-    c.bordering.length ? `Bordering: ${c.bordering.map((b) => (b.un_member ? nameOf(b.iso3) : `${b.name} (not scored)`)).join(', ')}` : '',
-    c.risk.value != null ? `Bordering countries' average risk: ${c.risk.value.toFixed(1)} (outer ring)` : '',
-    `Source: ${c.traffic.source}, to ${c.traffic.last_12_months.to}`,
+    `${c.traffic.last_12_months.transits.toLocaleString('en-US')} transits in 12 months: ${mix} · IMF PortWatch`,
+    border ? `Bordering: ${border}${c.risk.value != null ? ` · average risk: ${c.risk.value.toFixed(1)}` : ''}` : '',
   ].filter(Boolean)
 }
