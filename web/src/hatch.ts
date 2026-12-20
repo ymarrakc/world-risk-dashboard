@@ -43,7 +43,9 @@ export function inside([x, y]: Pt, rings: Pt[][]): boolean {
 }
 
 export interface OverlayPath {
-  kind: 'hatch' | 'outline'; points: [number, number, number][]; group: string
+  kind: 'hatch' | 'outline' | 'route'; points: [number, number, number][]; group: string
+  /** trade routes only: route id, ready-made tooltip lines, highlighted / dimmed, seasonal (dashed) */
+  routeId?: string; lines?: string[]; highlight?: boolean; seasonal?: boolean
   /** country (ISO3) the stroke lies on, when a locator is given (used to dim it in focus mode) */
   owner?: string | null
   /** drawn faint (focus mode, stroke not on the focused country) */

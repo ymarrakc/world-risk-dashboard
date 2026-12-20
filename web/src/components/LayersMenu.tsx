@@ -11,6 +11,8 @@ interface Props {
   countrySelected?: boolean
   showChokepoints?: boolean
   setShowChokepoints?: (v: boolean) => void
+  showRoutes?: boolean
+  setShowRoutes?: (v: boolean) => void
   showEnergy?: boolean
   setShowEnergy?: (v: boolean) => void
 }
@@ -42,7 +44,7 @@ export default function LayersMenu(p: Props) {
     document.addEventListener('mousedown', on)
     return () => document.removeEventListener('mousedown', on)
   }, [open])
-  const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showChokepoints ? 1 : 0)
+  const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showChokepoints ? 1 : 0) + (p.showRoutes ? 1 : 0)
   return (
     <div className="layers" ref={ref}>
       <button className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
@@ -57,6 +59,9 @@ export default function LayersMenu(p: Props) {
           )}
           {p.setShowChokepoints && (
             <label className="toggle"><input type="checkbox" checked={!!p.showChokepoints} onChange={(e) => p.setShowChokepoints?.(e.target.checked)} /> Maritime chokepoints</label>
+          )}
+          {p.setShowRoutes && (
+            <label className="toggle"><input type="checkbox" checked={!!p.showRoutes} onChange={(e) => p.setShowRoutes?.(e.target.checked)} /> Trade routes (stylized)</label>
           )}
           <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
         </div>

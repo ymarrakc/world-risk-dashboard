@@ -51,6 +51,8 @@ interface Props {
   onFlyEnd?: (key: number) => void
   /** disputed-areas overlay: hatch strokes + dashed closed outlines (empty when the layer is off) */
   overlayPaths?: OverlayPath[]
+  /** a trade route was clicked (stylized shipping routes layer) */
+  onRouteClick?: (id: string) => void
   /** Stage 1.4 relation stripes, batched by color (null = none) */
   stripes?: StripeBatch[] | null
   regionColorOf: (f: RegionFeature, idx: number) => string
@@ -278,13 +280,21 @@ function GlobeView(props: Props) {
         pathColor={(d: object) => {
           // Stage 1.1: subtle light-grey dotted hatching + thin dashed outline; dimmed on greyed-out countries
           const p = d as OverlayPath
+          // trade routes: purple (#A78BFA), subtle; brighter when highlighted, faint when another route is
+          if (p.kind === 'route') return `rgba(167,139,250,${p.highlight ? 1 : p.dim ? 0.22 : 0.8})`
           const a = (p.kind === 'outline' ? 0.7 : 0.5) * (p.dim ? 0.3 : 1)
           return `rgba(214,218,226,${a})`
         }}
-        pathStroke={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.3 : 0.22)}
-        pathDashLength={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.012 : 0.07)}
-        pathDashGap={(d: object) => ((d as OverlayPath).kind === 'outline' ? 0.01 : 0.07)}
-        pathLabel={(d: object) => (props.transitioning || !(d as OverlayPath).label ? '' : `<div class="tip">${escapeHtml((d as OverlayPath).label!)}</div>`)}
+        pathStroke={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.highlight ? 0.6 : 0.38) : p.kind === 'outline' ? 0.3 : 0.22 }}
+        pathDashLength={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal ? 0.012 : 1) : p.kind === 'outline' ? 0.012 : 0.07 }}
+        pathDashGap={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal ? 0.008 : 0) : p.kind === 'outline' ? 0.01 : 0.07 }}
+        pathLabel={(d: object) => {
+          const p = d as OverlayPath
+          if (props.transitioning) return ''
+          if (p.lines) return `<div class="tip">${p.lines.map((l, i) => (i ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}</div>`
+          return p.label ? `<div class="tip">${escapeHtml(p.label)}</div>` : ''
+        }}
+        onPathClick={(d: object) => { const p = d as OverlayPath; if (p.kind === 'route' && p.routeId) props.onRouteClick?.(p.routeId) }}
         pathTransitionDuration={0}
         customLayerData={stripeData}
         customThreeObject={stripeObject}
