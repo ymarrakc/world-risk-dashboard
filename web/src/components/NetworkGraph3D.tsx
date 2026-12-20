@@ -32,6 +32,8 @@ interface Props {
   onBackgroundClick: () => void
   onBack: () => void
   frame?: { left: number; right: number; top: number; bottom: number }
+  /** what you're looking at: shown under the toolbar so the two never overlap */
+  caption?: string
   ghost?: { nodes: Set<string>; edge: (s: string, t: string) => boolean } | null
   dim: Dim
   setDim: (d: Dim) => void
@@ -385,6 +387,7 @@ export default function NetworkGraph3D(p: Props) {
         setTip(l ? { x: ev.clientX - r.left, y: ev.clientY - r.top, lines: edgeTooltip(p.doc, l.e, p.nameOf) } : null)
       }}
       onPointerLeave={() => { setTip(null); setHovered(null) }}>
+      <div className="net-top">
       <div className="net-toolbar" role="toolbar" aria-label="Graph controls">
         <button type="button" className="link-btn net-back" onClick={p.onBack}>← Back to globe</button>
         <DimSwitch dim={p.dim} setDim={p.setDim} />
@@ -398,6 +401,8 @@ export default function NetworkGraph3D(p: Props) {
         <button type="button" className={`link-btn ${rotate ? 'on' : ''}`} aria-pressed={rotate} disabled={reducedMotion()}
           title={reducedMotion() ? 'Off: your system asks for reduced motion' : 'Rotate the view slowly'} onClick={() => setRotate(!rotate)}>Auto-rotate</button>
         <button type="button" className="link-btn" onClick={() => setResetKey((k) => k + 1)} title="Run the layout again from the same seed">Reset layout</button>
+      </div>
+      {p.caption && <p className="caption net-caption" role="status" aria-live="polite">{p.caption}</p>}
       </div>
       {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, (wrap.current?.clientWidth ?? 800) - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
     </div>

@@ -632,14 +632,19 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 /* Networks 3D */
 .net3d { overflow: hidden; }
 .net3d .net3d-canvas { position: absolute; inset: 0; display: block; touch-action: none; }
-.net3d .net3d-labels { position: absolute; inset: 0; pointer-events: none; }
+.net3d .net3d-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; } /* own layer: per-label depth z-indexes stay below the toolbar and caption */
 .net3d-label { font: 500 11px system-ui, sans-serif; color: #e8ecf2; text-shadow: 0 0 3px #0b0f17, 0 0 3px #0b0f17, 0 0 2px #0b0f17; white-space: nowrap; pointer-events: none; }
 .net3d-label.bold { font-weight: 600; }
 .net3d-tick { font: 10.5px system-ui, sans-serif; color: #9aa3b2; white-space: nowrap; transform: translateX(46px); pointer-events: none; }
 .net3d-axis-title { font: 600 11px system-ui, sans-serif; color: #c9d1dc; white-space: nowrap; pointer-events: none; }
 .net-toolbar .link-btn.on { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .net-notice { font-size: 11.5px; color: var(--warn); }
-.net3d .net-toolbar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+.net3d .net-toolbar { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+/* the graph toolbar and the caption share one column at the top, so the caption always sits below the toolbar */
+.net-top { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.net-top .net-toolbar { position: static; transform: none; max-width: 100%; pointer-events: auto; }
+.net-top .net-caption { align-self: flex-start; max-width: min(640px, 100%); padding: 3px 8px; border-radius: 6px; background: rgba(11,15,23,0.8); } /* stays readable over 3D labels and edges */
+@media (max-width: 800px) { .net-top { top: auto; bottom: 12px; flex-direction: column-reverse; } }
 /* US states */
 .state-select { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
 .state-select select { background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }

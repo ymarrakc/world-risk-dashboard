@@ -1122,14 +1122,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
               <NetworkGraph3D doc={netDoc} edges={edgesFor3d(netShown.edges, (e) => !!netGhost?.edge(e.s, e.t))} mode={netMode} nodeColor={netNodeColor}
                 nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} riskOf={netRiskOf} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
                 highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-                frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} heightOn={netHeightOn} setHeightOn={setNetHeightOn} />
+                frame={netFrame} caption={caption} ghost={netGhost} dim={netDim} setDim={setNetDim} heightOn={netHeightOn} setHeightOn={setNetHeightOn} />
             </ErrorBoundary>
           ) : (
           <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
             nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
             highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
             onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-            frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} notice={netNotice} />
+            frame={netFrame} caption={caption} ghost={netGhost} dim={netDim} setDim={setNetDim} notice={netNotice} />
           )
         ) : (
           netKey === 'commodity' && !netId ? (
@@ -1258,7 +1258,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
       )}
 
       <div className={`context-col ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`}>
-        <p className="caption" role="status" aria-live="polite">{caption}</p>
+        {/* with a graph on screen the caption sits under the graph toolbar instead, so the two never overlap */}
+        {!(networksOn && netDoc && netShown) && <p className="caption" role="status" aria-live="polite">{caption}</p>}
         {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">

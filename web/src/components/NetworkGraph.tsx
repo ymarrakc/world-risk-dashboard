@@ -33,6 +33,8 @@ interface Props {
   onBack: () => void
   /** the free screen area (px from each edge) left by the sidebar, country panel, header and footer: the canvas fills it */
   frame?: { left: number; right: number; top: number; bottom: number }
+  /** what you're looking at: shown under the toolbar so the two never overlap */
+  caption?: string
   /** Disruption (what if): removed nodes and cut edges, drawn ghosted (faint, dashed) */
   ghost?: { nodes: Set<string>; edge: (s: string, t: string) => boolean } | null
   /** 2D / 3D switch and a short notice (e.g. "3D needs WebGL") */
@@ -280,6 +282,7 @@ export default function NetworkGraph(p: Props) {
           if (d && !d.moved) { const [mx, my] = pos(ev); const n = nodeAt(mx, my); if (n) p.onNodeClick(n.id); else p.onBackgroundClick() }
         }}
         onMouseLeave={() => { drag.current = null; sim.current?.alphaTarget(0); setTip(null); setHovered(null) }} />
+      <div className="net-top">
       <div className="net-toolbar" role="toolbar" aria-label="Graph controls">
         <button type="button" className="link-btn net-back" onClick={p.onBack}>← Back to globe</button>
         {p.setDim && <DimSwitch dim={p.dim ?? '2d'} setDim={p.setDim} />}
@@ -290,6 +293,8 @@ export default function NetworkGraph(p: Props) {
         <button type="button" className="link-btn" onClick={() => { memory.current.clear(); setResetKey((k) => k + 1) }}
           title="Unpin every node and run the layout again from the same seed">Reset layout</button>
         {p.notice && <span className="net-notice" role="status">{p.notice}</span>}
+      </div>
+      {p.caption && <p className="caption net-caption" role="status" aria-live="polite">{p.caption}</p>}
       </div>
       {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, size.w - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
     </div>
