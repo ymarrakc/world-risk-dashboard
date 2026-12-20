@@ -17,3 +17,6 @@ data/raw/*
 
 # Secrets
 .env
+
+# Logs
+*.log
