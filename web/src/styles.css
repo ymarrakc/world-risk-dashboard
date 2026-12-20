@@ -749,16 +749,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .fx-controls { display: flex; align-items: center; gap: 10px; }
 .fx-unit, .fx-small, .fx-foot { font-size: 11px; margin: 2px 0; line-height: 1.4; }
 .fx-scroll { overflow-x: auto; }
-.fx-table { min-width: 340px; }
-.fx-table td, .fx-table th { padding: 4px 3px; }
+.fx-table td, .fx-table th { padding: 4px 2px; }
+.fx-table th { font-size: 11px; }
 .fx-th { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .fx-th.plain { cursor: default; }
 .fx-code { background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; padding: 0; cursor: pointer; display: block; text-align: left; }
 span.fx-code { cursor: default; }
-.fx-name { display: block; font-size: 10px; color: var(--text-2); white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+.fx-name { display: block; font-size: 10px; color: var(--text-2); white-space: nowrap; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
 .fx-row.static { cursor: default; }
-.fx-ch { font-size: 11px; white-space: nowrap; }
-.fx-tri { font-size: 9px; margin-right: 2px; }
+.fxp-chg { font-size: 10.5px; white-space: nowrap; letter-spacing: -0.01em; } /* not .fx-ch: that class is the country panel's inline-flex change line */
+.fx-tri { font-size: 8px; margin-right: 1px; }
 .fx-na { font-size: 10px; }
 .fx-sp { color: var(--text-2); }
 .fx-spark { display: block; margin-left: auto; }
@@ -770,3 +770,12 @@ span.fx-code { cursor: default; }
 .fx-bars li { display: grid; grid-template-columns: 44px 1fr 46px; gap: 8px; align-items: center; }
 .fx-bv { text-align: right; font-variant-numeric: tabular-nums; }
 .ecb-rate { white-space: normal; }
+/* the Currencies table has seven columns, so its panel is wider than the others (all columns visible without scrolling) */
+.sidebar.rail-panel.rail-fx { width: 460px; }
+@media (max-width: 1100px) { .sidebar.rail-panel.rail-fx { width: 440px; } }
+@media (max-width: 800px) { .sidebar.rail-panel.rail-fx { width: auto; } }
+/* the caption and the legend chip move right of the wider Currencies panel (460 px; 440 px at 1100 px and below) */
+.context-col.with-panel.wide-panel { left: 540px; }
+.legend-chip.with-panel.wide-panel { left: 538px; }
+@media (max-width: 1100px) { .context-col.with-panel.wide-panel { left: 520px; } .legend-chip.with-panel.wide-panel { left: 518px; } }
+@media (max-width: 800px) { .context-col.with-panel.wide-panel, .legend-chip.with-panel.wide-panel { left: auto; } }

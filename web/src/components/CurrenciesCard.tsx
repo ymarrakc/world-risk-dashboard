@@ -18,9 +18,9 @@ interface Props {
 }
 
 function Spark({ row, base }: { row: FxRow; base: Base }) {
-  const pts = sparkPoints(sparkInBase(row, base), 56, 18)
+  const pts = sparkPoints(sparkInBase(row, base), 48, 18)
   return pts
-    ? <svg className="fx-spark" viewBox="0 0 56 18" width="56" height="18" role="img" aria-label={`${row.code} weekly rate, last year`}><polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" /></svg>
+    ? <svg className="fx-spark" viewBox="0 0 48 18" width="48" height="18" role="img" aria-label={`${row.code} weekly rate, last year`}><polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" /></svg>
     : <span className="muted">{NOT_AVAILABLE}</span>
 }
 
@@ -85,7 +85,7 @@ export default function CurrenciesCard({ doc, failed, selected, nameOf, isCountr
                   <td className="strong">{rateText(rateInBase(r, doc.eur_usd, base))}</td>
                   {CHANGE_KEYS.map((c) => {
                     const t = changeText(ch[c.key], na[c.key])
-                    return <td key={c.key} className={`fx-ch tone-${t.tone}`} style={{ color: toneColor(t.tone) }} title={t.label}>
+                    return <td key={c.key} className={`fxp-chg tone-${t.tone}`} style={{ color: toneColor(t.tone) }} title={t.label}>
                       {t.tone === 'na' ? <span className="muted fx-na">{t.text}</span> : <><span aria-hidden="true" className="fx-tri">{t.tri}</span>{t.text}</>}
                     </td>
                   })}
