@@ -13,6 +13,8 @@ interface Props {
   onSelect: (iso3: string) => void
   /** called the first time the tab is opened (lazy data load) */
   onOpen?: () => void
+  /** shown inside a rail panel: always open, no own header */
+  embedded?: boolean
   /** US commodities: the top states and their share of the US (value-based; loaded lazily) */
   usStates?: { label: string; year: number | string | null; rows: { id: string; name: string; share: number }[] } | null
 }
@@ -64,7 +66,10 @@ export function CommodityLegend({ doc, onBack }: { doc: CommodityDoc | null; onB
 }
 
 export default function CommoditiesCard(p: Props) {
-  const [open, setOpen] = useSessionOpen('commodities')
+  const embedded = p.embedded
+  const [openRaw, setOpen] = useSessionOpen('commodities')
+  // inside a rail panel the card is always open and its own header is hidden (the panel has the title)
+  const open = !!embedded || openRaw
   const doc = p.doc
   return (
     <section className={`card collapsible ${open ? 'open' : ''}`} aria-label="Commodities">

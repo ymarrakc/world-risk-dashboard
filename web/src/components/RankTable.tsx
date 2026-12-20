@@ -25,7 +25,7 @@ const COLS: { key: SortKey; label: string; title: string }[] = [
   { key: 'coverage', label: 'Cov', title: 'Share of indicators available' },
 ]
 
-export default function RankTable({ countries, scored, selected, onSelect, highlight }: Props) {
+export default function RankTable({ countries, scored, selected, onSelect, highlight, embedded }: Props & { embedded?: boolean }) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: false })
   const [q, setQ] = useState('')
 
@@ -55,7 +55,9 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'rank' && key !== 'name' }))
 
   const fmt = (v: number | null | undefined) => (v === null || v === undefined ? '–' : v.toFixed(0))
-  const [open, setOpen] = useSessionOpen('ranking')
+  const [openRaw, setOpen] = useSessionOpen('ranking')
+  // inside a rail panel the card is always open and its own header is hidden (the panel has the title)
+  const open = !!embedded || openRaw
 
   return (
     <section className={`card collapsible ${open ? 'open table-card' : ''}`} aria-label="Country ranking">

@@ -16,10 +16,12 @@ export function soloWeights(p: PillarId): Weights {
   return Object.fromEntries(PILLARS.map((q) => [q, q === p ? 1 : 0])) as Weights
 }
 
-export default function WeightSliders({ weights, defaults, labels, onChange, onAbout }: Props) {
+export default function WeightSliders({ weights, defaults, labels, onChange, onAbout, embedded }: Props & { embedded?: boolean }) {
   let norm: Weights | null = null
   try { norm = normalizeWeights(weights) } catch { norm = null }
-  const [open, setOpen] = useSessionOpen('weights')
+  const [openRaw, setOpen] = useSessionOpen('weights')
+  // inside a rail panel the card is always open and its own header is hidden (the panel has the title)
+  const open = !!embedded || openRaw
   return (
     <section className={`card collapsible ${open ? 'open' : ''}`} aria-label="Risk weights">
       <button type="button" className="coll-head" aria-expanded={open} onClick={() => setOpen(!open)}>

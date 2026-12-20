@@ -226,7 +226,7 @@ function GlobeView(props: Props) {
       if (!g) return
       // labels never sit under the UI: the sidebar cards, the open panels, the top bar and the footer block them
       const host = wrapRef.current?.getBoundingClientRect()
-      const blockers = host ? [...document.querySelectorAll('.sidebar > *, aside.panel, .topbar, .footer, .legend')]
+      const blockers = host ? [...document.querySelectorAll('.rail, .sidebar > *, aside.panel, .topbar, .footer, .legend')]
         .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
         .map((r) => ({ x0: r.left - host.left, y0: r.top - host.top, x1: r.right - host.left, y1: r.bottom - host.top })) : []
       const boxes = declutterBoxes(markers, (m) => g.getScreenCoords(m.lat, m.lng, 0.03), blockers)

@@ -27,6 +27,7 @@ import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
 import Tour, { markTourSeen, tourSeen } from './components/Tour'
+import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components/Rail'
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
@@ -278,6 +279,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
   })
   const [netHeightOn, setNetHeightOn] = useState(() => readUrlState(window.location.search).height !== 'off')
   const [netNotice, setNetNotice] = useState<string | null>(null)
+  // left rail: one panel at a time, remembered; a Networks link opens the Networks panel
+  const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks'
+    : initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
+  const setRailPanel = useCallback((v: RailId | null) => { setRailPanelRaw(v); rememberRail(v, typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  // panels that need data load it when they open
+  useEffect(() => { if (railPanel === 'commodities') setWantProfiles(true); if (railPanel === 'whatif') setWantDisruption(true) }, [railPanel])
   const setNetDim = useCallback((d: Dim) => {
     if (d === '3d' && !webglAvailable()) { setNetNotice('3D needs WebGL, which this browser has turned off: staying in 2D.'); return }
     setNetNotice(null); setNetDimRaw(d); rememberDim(d, typeof localStorage === 'undefined' ? null : localStorage)
@@ -484,7 +491,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const measure = () => {
       const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null
       const top = (r('.topbar')?.bottom ?? 56) + 6
-      const side = r('.sidebar'), panel = r('.panel'), foot = r('.footer')
+      const side = r('.rail-panel') ?? r('.rail'), panel = r('.panel'), foot = r('.footer')
       const wideNow = window.innerWidth > 800
       const f = {
         left: wideNow && side ? Math.round(side.right + 8) : 0,
@@ -642,6 +649,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   /** Back to globe (button, toggle or Esc): the globe returns, at the selected country if there is one. */
   const leaveNetworks = useCallback(() => {
     setNetworksOn(false)
+    setRailPanelRaw((p) => (p === 'networks' ? 'map' : p))
     setEgo(null)
     if (selected) flyTo(selected)
   }, [selected, flyTo])
@@ -1089,25 +1097,40 @@ function Dashboard({ ds }: { ds: Dataset }) {
         </div>
       </header>
 
-      <div className="sidebar">
-        {networksOn ? (
-          <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
-            commodityId={netCommodity} setCommodityId={setNetCommodity}
-            commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
-            mode={netMode} setMode={setNetMode} settings={tabSettings} setSettings={(patch) => setNetSettings((st) => putSettings(st, netKey, netMode, patch))}
-            shownDeg={netDeg} shortOf={netShortOf}
-            shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={(id) => (id ? focusNode(id) : setEgo(null))} nameOf={netNameOf} narrow={!wide} />
-        ) : legendCard}
-        <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
-          labels={pillarLabels} onAbout={() => setShowAbout(true)} />
-        <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
-        <CommoditiesCard profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
-          nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
-          onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />
-        <DisruptionCard scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
-          exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
-          countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />
-      </div>
+      <Rail active={railPanel} badges={{ networks: networksOn, whatif: disruptionOn, commodities: !!commodityId }}
+        onPick={(id) => {
+          if (id === 'networks') { // the Networks icon switches the graph on and off, like the old top-bar button
+            if (networksOn) { leaveNetworks(); return }
+            setNetworksOn(true); setEgo(null); setNetCommodity(commodityId); setRailPanel('networks'); return
+          }
+          setRailPanel(railPanel === id ? null : id) // clicking the open panel's icon collapses it
+        }} />
+      {railPanel && (
+        <div className={`sidebar rail-panel rail-${railPanel}`} role="region" aria-label={RAIL.find((r) => r.id === railPanel)?.label}>
+          <div className="rail-head">
+            <h2>{RAIL.find((r) => r.id === railPanel)?.label}</h2>
+            <button type="button" className="icon-btn" onClick={() => setRailPanel(null)} aria-label="Collapse the panel" title="Collapse">‹</button>
+          </div>
+          {railPanel === 'map' && legendCard}
+          {railPanel === 'networks' && (networksOn ? (
+            <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
+              commodityId={netCommodity} setCommodityId={setNetCommodity}
+              commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
+              mode={netMode} setMode={setNetMode} settings={tabSettings} setSettings={(patch) => setNetSettings((st) => putSettings(st, netKey, netMode, patch))}
+              shownDeg={netDeg} shortOf={netShortOf}
+              shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={(id) => (id ? focusNode(id) : setEgo(null))} nameOf={netNameOf} narrow={!wide} />
+          ) : <p className="muted">Networks is off. <button type="button" className="link-btn small" onClick={() => { setNetworksOn(true); setEgo(null); setNetCommodity(commodityId) }}>Show networks</button></p>)}
+          {railPanel === 'weights' && <WeightSliders embedded weights={weights} defaults={meta.default_weights} onChange={setWeights}
+            labels={pillarLabels} onAbout={() => setShowAbout(true)} />}
+          {railPanel === 'ranking' && <RankTable embedded countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />}
+          {railPanel === 'commodities' && <CommoditiesCard embedded profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
+            nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
+            onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />}
+          {railPanel === 'whatif' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
+            exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
+            countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
+        </div>
+      )}
 
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {

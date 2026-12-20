@@ -50,6 +50,8 @@ interface Props {
   countries: { iso3: string; name: string }[]
   onSelect: (iso3: string) => void
   onOpen?: () => void
+  /** shown inside a rail panel: always open, no own header */
+  embedded?: boolean
 }
 
 export const HOW_IT_WORKS = (
@@ -63,7 +65,10 @@ export const HOW_IT_WORKS = (
 )
 
 export default function DisruptionCard(p: Props) {
-  const [open, setOpen] = useSessionOpen('disruption')
+  const embedded = p.embedded
+  const [openRaw, setOpen] = useSessionOpen('disruption')
+  // inside a rail panel the card is always open and its own header is hidden (the panel has the title)
+  const open = !!embedded || openRaw
   const [all, setAll] = useState(false)
   const [cutA, setCutA] = useState(''), [cutB, setCutB] = useState('')
   const sc = p.scenario
