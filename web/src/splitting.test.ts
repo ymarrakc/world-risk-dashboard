@@ -35,3 +35,11 @@ describe('code splitting', () => {
     for (const m of LAZY) expect(app, m).toMatch(new RegExp(`<Suspense fallback=\\{<Loading[^>]*/>\\}>[\\s\\S]{0,40}<${m}|<Suspense fallback=\\{<Loading[^>]*/>\\}>\\s*\\{networksOn`))
   })
 })
+
+describe('stylesheet sanity', () => {
+  it('styles.css stays a normal size with balanced braces (guards against a scripted edit gone wrong)', () => {
+    const css = read('styles.css')
+    expect(css.length).toBeLessThan(120_000)
+    expect((css.match(/\{/g) ?? []).length).toBe((css.match(/\}/g) ?? []).length)
+  })
+})

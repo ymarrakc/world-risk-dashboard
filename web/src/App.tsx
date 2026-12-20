@@ -23,6 +23,8 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
+import Tour, { markTourSeen, tourSeen } from './components/Tour'
+import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
@@ -100,6 +102,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return m && ok.includes(m[1] as Tab) ? (m[1] as Tab) : 'overview'
   })
   const [autoRotate, setAutoRotate] = useState(() => !reducedMotion()) // off when the OS asks for reduced motion
+  // first visit: a short guided tour (dismissible, remembered); not shown on deep links into a country, compare or a page
+  const [tourOpen, setTourOpen] = useState(() => !tourSeen(typeof localStorage === 'undefined' ? null : localStorage) && !window.location.hash.startsWith('#/c/'))
+  const closeTour = useCallback(() => { setTourOpen(false); markTourSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  const staleCount = useMemo(() => staleTotal(staleByIndicator(countries)), [countries])
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
@@ -1048,13 +1054,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
       )}
 
       <footer className="footer">
-        Data as of {meta.generated_at} ·{' '}
+        Data as of <b>{meta.generated_at}</b>
+        {staleCount > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in`}>{staleCount} stale values</a></>} ·{' '}
         <a href="#/sources">Sources</a> ·{' '}
         <a href="#/how">How it works</a> ·{' '}
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
         <a href={`${REPO}/blob/main/VALIDATION.md`} target="_blank" rel="noreferrer">Validation</a> ·{' '}
-        <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
+        <a href={REPO} target="_blank" rel="noreferrer">GitHub</a> ·{' '}
+        <button type="button" className="footer-btn" onClick={() => setTourOpen(true)}>Tour</button>
       </footer>
+      <Tour open={tourOpen} onClose={closeTour} />
 
       {showAbout && <AboutScore meta={meta} onClose={() => setShowAbout(false)} />}
     </div>

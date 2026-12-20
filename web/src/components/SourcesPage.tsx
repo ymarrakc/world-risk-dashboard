@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { Dataset, IndicatorDef, Meta, SourceEntry } from '../types'
 import { NSGT_AS_OF, NSGT_URL } from './TerritoryCard'
+import { staleByIndicator } from '../staleness'
 
 export interface SourceRow {
   id: string
@@ -99,11 +100,13 @@ export default function SourcesPage({ ds, onBack }: { ds: Dataset; onBack: () =>
   useEffect(() => {
     if (target) document.getElementById(`src-${target}`)?.scrollIntoView({ block: 'center' })
   }, [target])
+  const stale = useMemo(() => staleByIndicator(ds.countries), [ds.countries])
   return (
     <div className="how sources-page">
       <button className="link-btn back" onClick={onBack}>← Back to the map</button>
       <h1>Sources</h1>
-      <p className="lede">Every number in the app comes from one of these sources; each value also carries its own source and as-of date in the data files. Generated {ds.meta.generated_at}.</p>
+      <p className="lede">Every number in the app comes from one of these sources; each value also carries its own source and as-of date in the data files. Data generated {ds.meta.generated_at}.
+        A <span className="badge warn">stale</span> badge counts the countries whose latest value is more than {ds.meta.stale_after_years} years old (shown as such in the app, never filled in).</p>
       {groups.map((g) => (
         <section key={g}>
           <h2>{g}</h2>
@@ -115,7 +118,7 @@ export default function SourcesPage({ ds, onBack }: { ds: Dataset; onBack: () =>
                   <td>{r.name}</td>
                   <td>{r.url ? <a href={r.url} target="_blank" rel="noreferrer">{r.source || r.url}</a> : r.source}</td>
                   <td>{r.license || '—'}</td>
-                  <td>{r.asOf || '—'}</td>
+                  <td>{r.asOf || '—'}{stale.get(r.id)?.stale ? <span className="badge warn" title={`Latest value more than ${ds.meta.stale_after_years} years old for ${stale.get(r.id)!.stale} of ${stale.get(r.id)!.total} countries`}>stale: {stale.get(r.id)!.stale} of {stale.get(r.id)!.total}</span> : null}</td>
                   <td className="muted">{r.notes}</td>
                 </tr>
               ))}
