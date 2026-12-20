@@ -540,3 +540,8 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .net-graph canvas:focus-visible { outline: 2px solid #9AA3B2; outline-offset: -2px; }
 .net-tip { position: absolute; pointer-events: none; background: #151b26; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 320px; z-index: 5; }
 .net-metrics li { font-size: 12px; padding: 1px 0; }
+.net-toolbar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  background: rgba(18,25,37,0.92); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 5px 10px; z-index: 3; }
+.net-back { font-weight: 600; }
+.net-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+@media (max-width: 800px) { .net-toolbar { top: auto; bottom: 12px; flex-wrap: wrap; justify-content: center; max-width: 92vw; } }

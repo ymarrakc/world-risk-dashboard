@@ -8,7 +8,6 @@ import {
 } from '../network'
 import Info from './Info'
 
-export type NetLayout = 'globe' | 'graph'
 type RankKey = 'deg' | 'btw' | 'hhi'
 
 interface Props {
@@ -19,8 +18,6 @@ interface Props {
   commodityId: string
   setCommodityId: (id: string) => void
   commodityLabels: Record<string, string>
-  layout: NetLayout
-  setLayout: (l: NetLayout) => void
   mode: StrengthMode
   setMode: (m: StrengthMode) => void
   k: number
@@ -66,10 +63,6 @@ export default function NetworkPanel(p: Props) {
         </label>
       )}
       <div className="net-row">
-        <div className="seg" role="group" aria-label="Layout">
-          <button className={p.layout === 'globe' ? 'on' : ''} aria-pressed={p.layout === 'globe'} onClick={() => p.setLayout('globe')}>Globe arcs</button>
-          <button className={p.layout === 'graph' ? 'on' : ''} aria-pressed={p.layout === 'graph'} onClick={() => p.setLayout('graph')}>Graph</button>
-        </div>
         {hasDependence(doc) && (
           <div className="seg" role="group" aria-label="Edge strength">
             <button className={p.mode === 'absolute' ? 'on' : ''} aria-pressed={p.mode === 'absolute'} onClick={() => p.setMode('absolute')}>Absolute</button>
@@ -79,7 +72,7 @@ export default function NetworkPanel(p: Props) {
       </div>
       <label className="net-slider">
         <span>Top K edges</span>
-        <input type="range" min={25} max={500} step={25} value={p.k} onChange={(e) => p.setK(Number(e.target.value))} aria-label="Top K edges" disabled={!!p.ego} />
+        <input type="range" min={25} max={500} step={25} value={p.k} onChange={(e) => p.setK(Number(e.target.value))} aria-label="Top K edges" />
         <b>{p.k}</b>
       </label>
       <label className="net-slider">
@@ -96,8 +89,9 @@ export default function NetworkPanel(p: Props) {
       <div className="net-head"><h2>Networks</h2>
         <Info label="networks" sourceId="networks"><p>Each network is a set of nodes and edges with a weight and a direction. Edges are <b>annual flows</b>
           (or recorded relationships), not vessel or shipment movements. Networks are informational and never enter the risk score.</p>
-          <p>Esc leaves the ego view, then Networks.</p></Info></div>
-      {p.narrow ? <details className="net-menu"><summary>{PICKER.find((x) => x.key === p.pickerKey)?.label} · {p.layout === 'globe' ? 'Globe arcs' : 'Graph'}</summary>{controls}</details> : controls}
+          <p>The graph replaces the globe: drag a node to pin it, scroll to zoom, drag the background to pan, click a node to highlight it.
+            Esc clears the highlight, then returns to the globe.</p></Info></div>
+      {p.narrow ? <details className="net-menu"><summary>{PICKER.find((x) => x.key === p.pickerKey)?.label}</summary>{controls}</details> : controls}
 
       {!doc && p.pickerKey === 'commodity' && (
         skipped ? <p className="muted small">No {p.commodityLabels[skipped.id] ?? skipped.id} network: {skipped.reason}.</p>
@@ -107,10 +101,9 @@ export default function NetworkPanel(p: Props) {
 
       {doc && p.shown && (
         <>
-          <p className="net-count" aria-live="polite">Showing {p.shown.edges.length} of {doc.edges_total.toLocaleString('en-US')} edges
-            {p.ego ? ` (ego view: ${p.nameOf(p.ego)})` : ''}</p>
-          {p.ego && <div className="net-ego"><span>Ego view: <b>{p.nameOf(p.ego)}</b>, top partners in and out</span>
-            <button type="button" className="link-btn small" onClick={() => p.setEgo(null)}>Exit ego view (Esc)</button></div>}
+          <p className="net-count" aria-live="polite">Showing {p.shown.edges.length} of {doc.edges_total.toLocaleString('en-US')} edges</p>
+          {p.ego && <div className="net-ego"><span>Highlighted: <b>{p.nameOf(p.ego)}</b>, its edges and neighbours</span>
+            <button type="button" className="link-btn small" onClick={() => p.setEgo(null)}>Clear (Esc)</button></div>}
           <div className="net-legend">
             {widthLegend(doc, p.mode).length > 0 && (
               <div className="net-leg-row"><span className="muted">Width{p.mode === 'dependence' ? ' (larger of the two shares)' : ''}:</span>
@@ -143,7 +136,7 @@ export default function NetworkPanel(p: Props) {
             <ol>
               {ranked.map(([id, m], i) => (
                 <li key={id}><button type="button" className={`cm-row ${p.ego === id ? 'on' : ''}`} onClick={() => p.setEgo(p.ego === id ? null : id)} aria-pressed={p.ego === id}
-                  title={`Ego view: ${p.nameOf(id)}`}><span className="cm-rank">{i + 1}</span><span className="cm-name">{p.nameOf(id)}</span><span className="cm-val wide">{fmtMetric(doc, rank, m[rank])}</span></button></li>
+                  title={`Highlight ${p.nameOf(id)} and open its panel`}><span className="cm-rank">{i + 1}</span><span className="cm-name">{p.nameOf(id)}</span><span className="cm-val wide">{fmtMetric(doc, rank, m[rank])}</span></button></li>
               ))}
             </ol>
           </div>

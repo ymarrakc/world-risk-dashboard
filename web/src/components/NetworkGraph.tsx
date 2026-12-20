@@ -1,11 +1,13 @@
-// "Graph" layout: 2D force-directed canvas (d3-force) that replaces the globe while active.
-// Fixed seed -> reproducible layout; nodes draggable; wheel zoom and drag pan; curved directed edges with arrowheads.
-import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force'
+// Networks view: a full-size 2D force-directed graph that replaces the globe while Networks is on.
+// d3-force with a seeded random source (reproducible), a short settle animation (alpha decays to rest in ~1.5 s,
+// then the simulation stops: no endless jitter), drag to pin, wheel zoom, drag-to-pan, click to highlight.
+import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { communityColor, edgeColor, edgeTooltip, edgeWidth, seededRandom, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
+import { communityColor, edgeColor, edgeTooltip, edgeWidth, seededRandom, showArrows, strength, type NetDoc, type NetEdge, type StrengthMode } from '../network'
 
-interface GNode extends SimulationNodeDatum { id: string; r: number; color: string; outline: string | null; hub: boolean }
-interface GLink extends SimulationLinkDatum<GNode> { e: NetEdge; w: number; color: string }
+export type GraphLayout = 'force' | 'map'
+interface GNode extends SimulationNodeDatum { id: string; r: number; color: string; outline: string | null; hub: boolean; pinned: boolean }
+interface GLink extends SimulationLinkDatum<GNode> { e: NetEdge; w: number; color: string; width: number }
 
 interface Props {
   doc: NetDoc
@@ -13,24 +15,38 @@ interface Props {
   mode: StrengthMode
   nodeColor: (id: string) => string
   nodeRadius: (id: string) => number
+  /** labelled by default (top N by weighted degree); hovered and highlighted nodes are always labelled */
   labels: Set<string>
   outline: boolean
   highlight: string | null
-  ego: string | null
   nameOf: (id: string) => string
+  nodeTooltip: (id: string) => string[]
+  /** country positions for the "Map position" layout */
+  positions: Map<string, { lat: number; lng: number }>
   onNodeClick: (id: string) => void
+  onBackgroundClick: () => void
+  onBack: () => void
+  /** screen area hidden by the sidebar / country panel / header: the layout is fitted to what stays visible */
+  insets?: { left: number; right: number; top: number; bottom: number }
 }
 
-const TICKS = 300
+/** alpha decay chosen so the layout settles in about 135 ticks (~2 s at 60 fps), then the simulation stops */
+export const SETTLE_DECAY = 0.05
+const MAP_SCALE = 4 // px per degree before fitting
 
 export default function NetworkGraph(p: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ w: 800, h: 600 })
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 })
+  const view = useRef({ x: 0, y: 0, k: 1 })
+  const [layout, setLayout] = useState<GraphLayout>('force')
+  const [resetKey, setResetKey] = useState(0)
   const [tip, setTip] = useState<{ x: number; y: number; lines: string[] } | null>(null)
-  const [, redraw] = useState(0)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const memory = useRef(new Map<string, { x: number; y: number; pinned: boolean }>()) // positions survive filter changes
   const drag = useRef<{ node: GNode | null; panX: number; panY: number; sx: number; sy: number; moved: boolean } | null>(null)
+  const sim = useRef<Simulation<GNode, GLink> | null>(null)
+  const draw = useRef<() => void>(() => {})
 
   useEffect(() => {
     const el = wrap.current
@@ -41,106 +57,154 @@ export default function NetworkGraph(p: Props) {
     return () => ro.disconnect()
   }, [])
 
-  // layout: computed synchronously for a fixed number of ticks with a seeded random source (reproducible)
   const graph = useMemo(() => {
     const ids = new Set<string>()
     for (const e of p.edges) { ids.add(e.s); ids.add(e.t) }
-    const nodes: GNode[] = [...ids].sort().map((id) => ({ id, r: p.nodeRadius(id), color: p.nodeColor(id), hub: id.startsWith('bloc:') || p.doc.nodes.find((n) => n.id === id)?.kind === 'hub',
-      outline: p.outline ? communityColor(p.doc.metrics[id]?.community) : null }))
+    const rand = seededRandom(42)
+    const nodes: GNode[] = [...ids].sort().map((id) => {
+      const m = memory.current.get(id)
+      const pos = p.positions.get(id)
+      const node: GNode = { id, r: p.nodeRadius(id), color: p.nodeColor(id), hub: p.doc.nodes.find((n) => n.id === id)?.kind === 'hub',
+        outline: p.outline ? communityColor(p.doc.metrics[id]?.community) : null, pinned: false,
+        x: m?.x ?? (rand() - 0.5) * 400, y: m?.y ?? (rand() - 0.5) * 400 }
+      if (layout === 'map' && pos) { node.fx = pos.lng * MAP_SCALE; node.fy = -pos.lat * MAP_SCALE; node.x = node.fx; node.y = node.fy }
+      else if (m?.pinned) { node.fx = m.x; node.fy = m.y; node.pinned = true }
+      return node
+    })
     const byId = new Map(nodes.map((n) => [n.id, n]))
     const ws = p.edges.map((e) => strength(e, p.mode) ?? 0)
     const wmax = Math.max(...ws, 1e-12)
-    const links: GLink[] = p.edges.map((e, i) => ({ source: byId.get(e.s)!, target: byId.get(e.t)!, e, w: ws[i] / wmax, color: edgeColor(p.doc, e) }))
-    const sim = forceSimulation<GNode>(nodes).randomSource(seededRandom(42))
-      .force('link', forceLink<GNode, GLink>(links).id((n) => n.id).distance((l) => 40 + 90 * (1 - Math.sqrt(l.w))).strength((l) => 0.05 + 0.6 * Math.sqrt(l.w)))
-      .force('charge', forceManyBody<GNode>().strength(-60))
-      .force('collide', forceCollide<GNode>((n) => n.r + 3))
-      .force('x', forceX<GNode>(0).strength(0.04)).force('y', forceY<GNode>(0).strength(0.04))
-      .force('center', forceCenter(0, 0))
-      .stop()
-    for (let i = 0; i < TICKS; i++) sim.tick()
-    return { nodes, links, sim }
+    const links: GLink[] = p.edges.map((e, i) => ({ source: byId.get(e.s)!, target: byId.get(e.t)!, e, w: ws[i] / wmax, color: edgeColor(p.doc, e),
+      width: edgeWidth(ws[i], p.doc, p.mode) }))
+    return { nodes, links }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.doc, p.edges, p.mode, p.outline])
+  }, [p.doc, p.edges, p.mode, p.outline, layout, resetKey])
 
-  // fit to view when the network changes
-  useEffect(() => {
+  // the simulation's callbacks outlive a render: they read the current size and insets through refs
+  const sizeRef = useRef(size)
+  sizeRef.current = size
+  const insetsRef = useRef(p.insets)
+  insetsRef.current = p.insets
+  const fit = () => {
+    const size = sizeRef.current
     const xs = graph.nodes.map((n) => n.x ?? 0), ys = graph.nodes.map((n) => n.y ?? 0)
     if (!xs.length) return
+    const ins = insetsRef.current ?? { left: 0, right: 0, top: 0, bottom: 0 }
+    const vw = Math.max(200, size.w - ins.left - ins.right), vh = Math.max(200, size.h - ins.top - ins.bottom)
     const w = Math.max(...xs) - Math.min(...xs) + 80, h = Math.max(...ys) - Math.min(...ys) + 80
-    const k = Math.min(size.w / w, size.h / h, 2)
-    setView({ k, x: size.w / 2 - k * (Math.min(...xs) + Math.max(...xs)) / 2, y: size.h / 2 - k * (Math.min(...ys) + Math.max(...ys)) / 2 })
-  }, [graph, size.w, size.h])
+    const k = Math.min(vw / w, vh / h, 4)
+    view.current = { k, x: ins.left + vw / 2 - k * (Math.min(...xs) + Math.max(...xs)) / 2, y: ins.top + vh / 2 - k * (Math.min(...ys) + Math.max(...ys)) / 2 }
+  }
 
-  const toScreen = (x: number, y: number) => [view.x + x * view.k, view.y + y * view.k] as const
+  // simulation: a short settle animation, then it stops (no endless jitter)
+  useEffect(() => {
+    sim.current?.stop()
+    const s = forceSimulation<GNode>(graph.nodes).randomSource(seededRandom(42)).alphaDecay(SETTLE_DECAY)
+      .force('link', forceLink<GNode, GLink>(graph.links).distance((l) => 60 + 120 * (1 - Math.sqrt(l.w))).strength((l) => 0.05 + 0.6 * Math.sqrt(l.w)))
+      .force('charge', forceManyBody<GNode>().strength(-150))
+      .force('collide', forceCollide<GNode>((n) => n.r + 3))
+      .force('x', forceX<GNode>(0).strength(0.05)).force('y', forceY<GNode>(0).strength(0.05))
+    if (layout === 'map') s.alpha(0)
+    let fitted = false
+    s.on('tick', () => {
+      if (!fitted && s.alpha() < 0.3) { fit(); fitted = true }
+      draw.current()
+    })
+    s.on('end', () => {
+      for (const n of graph.nodes) memory.current.set(n.id, { x: n.x ?? 0, y: n.y ?? 0, pinned: n.pinned })
+      fit() // the settled layout is framed in the visible area
+      draw.current()
+    })
+    sim.current = s
+    fit()
+    if (layout === 'map') { s.stop(); draw.current() }
+    return () => { s.stop() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph])
+
+  useEffect(() => { fit(); draw.current() }, [size.w, size.h, p.insets?.left, p.insets?.right]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toScreen = (x: number, y: number) => [view.current.x + x * view.current.k, view.current.y + y * view.current.k] as const
   const curve = (l: GLink) => {
     const s = l.source as GNode, t = l.target as GNode
     const [x1, y1] = toScreen(s.x ?? 0, s.y ?? 0), [x2, y2] = toScreen(t.x ?? 0, t.y ?? 0)
     const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1
-    const side = p.doc.directed ? 1 : 0.4 // opposite flows bend to opposite sides (the control point is mirrored)
-    const cx = (x1 + x2) / 2 - (dy / len) * len * 0.18 * side, cy = (y1 + y2) / 2 + (dx / len) * len * 0.18 * side
-    return { x1, y1, x2, y2, cx, cy }
+    const bend = p.doc.directed ? 0.16 : 0.06 // opposite flows bend to opposite sides (the control point is mirrored)
+    return { x1, y1, x2, y2, cx: (x1 + x2) / 2 - (dy / len) * len * bend, cy: (y1 + y2) / 2 + (dx / len) * len * bend }
   }
+  const focus = p.highlight
+  const neighbors = useMemo(() => {
+    const s = new Set<string>()
+    if (focus) for (const l of graph.links) { if (l.e.s === focus) s.add(l.e.t); if (l.e.t === focus) s.add(l.e.s) }
+    return s
+  }, [focus, graph])
 
-  useEffect(() => {
+  draw.current = () => {
     const c = canvas.current
     if (!c) return
     const dpr = window.devicePixelRatio || 1
-    c.width = size.w * dpr; c.height = size.h * dpr
+    if (c.width !== size.w * dpr) { c.width = size.w * dpr; c.height = size.h * dpr }
     const g = c.getContext('2d')!
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.clearRect(0, 0, size.w, size.h)
-    const focus = p.ego ?? p.highlight
+    const arrows = showArrows(p.doc)
     for (const l of graph.links) {
       const { x1, y1, x2, y2, cx, cy } = curve(l)
-      const touches = !focus || l.e.s === focus || l.e.t === focus
-      g.globalAlpha = touches ? 0.85 : 0.12
+      const on = !focus || l.e.s === focus || l.e.t === focus
+      g.globalAlpha = on ? (focus ? 0.95 : 0.55) : 0.06
       g.strokeStyle = l.color
-      g.lineWidth = edgeWidth(strength(l.e, p.mode), p.doc, p.mode)
+      g.lineWidth = l.width
       g.setLineDash(p.doc.color_rule === 'sanction' ? [6, 4] : [])
       g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke()
-      if (p.doc.directed) { // arrowhead at the target, along the curve's end tangent, outside the node
+      if (arrows) {
         const t = l.target as GNode
-        const ang = Math.atan2(y2 - cy, x2 - cx), back = t.r * view.k + 2
-        const ax = x2 - Math.cos(ang) * back, ay = y2 - Math.sin(ang) * back, hs = 4 + g.lineWidth
+        const ang = Math.atan2(y2 - cy, x2 - cx), back = t.r * view.current.k + 2
+        const ax = x2 - Math.cos(ang) * back, ay = y2 - Math.sin(ang) * back, hs = 5 + l.width
         g.setLineDash([]); g.fillStyle = l.color; g.beginPath()
         g.moveTo(ax, ay); g.lineTo(ax - Math.cos(ang - 0.45) * hs, ay - Math.sin(ang - 0.45) * hs); g.lineTo(ax - Math.cos(ang + 0.45) * hs, ay - Math.sin(ang + 0.45) * hs)
         g.closePath(); g.fill()
       }
     }
-    g.setLineDash([]); g.globalAlpha = 1
+    g.setLineDash([])
     for (const n of graph.nodes) {
       const [x, y] = toScreen(n.x ?? 0, n.y ?? 0)
-      const dim = focus && n.id !== focus && !graph.links.some((l) => (l.e.s === focus && l.e.t === n.id) || (l.e.t === focus && l.e.s === n.id))
-      g.globalAlpha = dim ? 0.25 : 1
+      const r = n.r * view.current.k
+      const dim = !!focus && n.id !== focus && !neighbors.has(n.id)
+      g.globalAlpha = dim ? 0.18 : 1
       g.fillStyle = n.color
       g.beginPath()
-      if (n.hub) g.rect(x - n.r * view.k, y - n.r * view.k, 2 * n.r * view.k, 2 * n.r * view.k)
-      else g.arc(x, y, n.r * view.k, 0, Math.PI * 2)
+      if (n.hub) g.rect(x - r, y - r, 2 * r, 2 * r); else g.arc(x, y, r, 0, Math.PI * 2)
       g.fill()
-      g.lineWidth = n.id === focus ? 2.5 : n.outline ? 2 : 0.8
+      g.lineWidth = n.id === focus ? 3 : n.outline ? 2.2 : 0.8
       g.strokeStyle = n.id === focus ? '#ffffff' : n.outline ?? '#0b0f17'
       g.stroke()
-      if (p.labels.has(n.id) || n.id === focus) {
-        g.font = `${n.id === focus ? 600 : 500} 11px system-ui, sans-serif`
+      if (n.pinned && layout === 'force') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + r * 0.7, y - r * 0.7, 2, 0, Math.PI * 2); g.fill() }
+      if (p.labels.has(n.id) || n.id === focus || n.id === hovered || (focus && neighbors.has(n.id))) {
+        g.font = `${n.id === focus || n.id === hovered ? 600 : 500} 11px system-ui, sans-serif`
         g.fillStyle = '#e8ecf2'; g.strokeStyle = '#0b0f17'; g.lineWidth = 3
         const label = p.nameOf(n.id)
-        g.strokeText(label, x + n.r * view.k + 3, y + 4); g.fillText(label, x + n.r * view.k + 3, y + 4)
+        g.strokeText(label, x + r + 3, y + 4); g.fillText(label, x + r + 3, y + 4)
       }
     }
     g.globalAlpha = 1
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  })
+  }
+  useEffect(() => { draw.current() })
 
-  const nodeAt = (mx: number, my: number) => graph.nodes.find((n) => { const [x, y] = toScreen(n.x ?? 0, n.y ?? 0); return Math.hypot(mx - x, my - y) <= n.r * view.k + 3 }) ?? null
+  const nodeAt = (mx: number, my: number) => {
+    for (let i = graph.nodes.length - 1; i >= 0; i--) {
+      const n = graph.nodes[i]
+      const [x, y] = toScreen(n.x ?? 0, n.y ?? 0)
+      if (Math.hypot(mx - x, my - y) <= n.r * view.current.k + 3) return n
+    }
+    return null
+  }
   const edgeAt = (mx: number, my: number) => {
     let best: GLink | null = null, bd = 6
     for (const l of graph.links) {
       const { x1, y1, x2, y2, cx, cy } = curve(l)
       for (let i = 1; i < 20; i++) {
         const t = i / 20, u = 1 - t
-        const x = u * u * x1 + 2 * u * t * cx + t * t * x2, y = u * u * y1 + 2 * u * t * cy + t * t * y2
-        const d = Math.hypot(mx - x, my - y)
+        const d = Math.hypot(mx - (u * u * x1 + 2 * u * t * cx + t * t * x2), my - (u * u * y1 + 2 * u * t * cy + t * t * y2))
         if (d < bd) { bd = d; best = l }
       }
     }
@@ -151,34 +215,55 @@ export default function NetworkGraph(p: Props) {
   return (
     <div className="net-graph" ref={wrap}>
       <canvas ref={canvas} style={{ width: size.w, height: size.h }} tabIndex={0} role="img"
-        aria-label={`${p.doc.label} network graph: ${graph.nodes.length} nodes, ${graph.links.length} edges. Use the ranked list in the Networks panel to open a country's ego view.`}
+        aria-label={`${p.doc.label} network graph: ${graph.nodes.length} nodes and ${graph.links.length} edges. The ranked list in the Networks panel highlights a country from the keyboard.`}
         onWheel={(ev) => {
           const [mx, my] = pos(ev)
-          const k = Math.max(0.2, Math.min(8, view.k * (ev.deltaY < 0 ? 1.15 : 1 / 1.15)))
-          setView({ k, x: mx - ((mx - view.x) * k) / view.k, y: my - ((my - view.y) * k) / view.k })
+          const v = view.current
+          const k = Math.max(0.15, Math.min(10, v.k * (ev.deltaY < 0 ? 1.15 : 1 / 1.15)))
+          view.current = { k, x: mx - ((mx - v.x) * k) / v.k, y: my - ((my - v.y) * k) / v.k }
+          draw.current()
         }}
-        onMouseDown={(ev) => { const [mx, my] = pos(ev); drag.current = { node: nodeAt(mx, my), panX: view.x, panY: view.y, sx: mx, sy: my, moved: false } }}
+        onMouseDown={(ev) => {
+          const [mx, my] = pos(ev)
+          drag.current = { node: layout === 'force' ? nodeAt(mx, my) : null, panX: view.current.x, panY: view.current.y, sx: mx, sy: my, moved: false }
+        }}
         onMouseMove={(ev) => {
           const [mx, my] = pos(ev)
           const d = drag.current
           if (d) {
             if (Math.hypot(mx - d.sx, my - d.sy) > 3) d.moved = true
-            if (d.node) { d.node.x = (mx - view.x) / view.k; d.node.y = (my - view.y) / view.k; redraw((n) => n + 1) }
-            else setView({ ...view, x: d.panX + mx - d.sx, y: d.panY + my - d.sy })
+            if (d.node && d.moved) { // drag pins the node where it is dropped
+              d.node.fx = (mx - view.current.x) / view.current.k; d.node.fy = (my - view.current.y) / view.current.k; d.node.pinned = true
+              d.node.x = d.node.fx; d.node.y = d.node.fy
+              sim.current?.alphaTarget(0.08).restart()
+            } else if (!d.node) { view.current = { ...view.current, x: d.panX + mx - d.sx, y: d.panY + my - d.sy }; draw.current() }
+            setTip(null)
             return
           }
           const n = nodeAt(mx, my)
-          if (n) { const m = p.doc.metrics[n.id]; setTip({ x: mx, y: my, lines: [p.nameOf(n.id), m ? `Weighted degree in this network: ${p.doc.unit === 'US$' ? `$${(m.deg / 1e9).toFixed(1)}B` : m.deg}` : 'no data'] }); return }
+          setHovered(n?.id ?? null)
+          if (n) { setTip({ x: mx, y: my, lines: p.nodeTooltip(n.id) }); return }
           const l = edgeAt(mx, my)
           setTip(l ? { x: mx, y: my, lines: edgeTooltip(p.doc, l.e, p.nameOf) } : null)
         }}
         onMouseUp={(ev) => {
           const d = drag.current
           drag.current = null
-          if (d && !d.moved) { const [mx, my] = pos(ev); const n = nodeAt(mx, my); if (n) p.onNodeClick(n.id) }
+          sim.current?.alphaTarget(0)
+          if (d?.node && d.moved) { memory.current.set(d.node.id, { x: d.node.x ?? 0, y: d.node.y ?? 0, pinned: true }); return }
+          if (d && !d.moved) { const [mx, my] = pos(ev); const n = nodeAt(mx, my); if (n) p.onNodeClick(n.id); else p.onBackgroundClick() }
         }}
-        onMouseLeave={() => { drag.current = null; setTip(null) }} />
-      {tip && <div className="net-tip" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
+        onMouseLeave={() => { drag.current = null; sim.current?.alphaTarget(0); setTip(null); setHovered(null) }} />
+      <div className="net-toolbar" role="toolbar" aria-label="Graph controls">
+        <button type="button" className="link-btn net-back" onClick={p.onBack}>← Back to globe</button>
+        <div className="seg" role="group" aria-label="Graph layout">
+          <button className={layout === 'force' ? 'on' : ''} aria-pressed={layout === 'force'} onClick={() => setLayout('force')}>Force</button>
+          <button className={layout === 'map' ? 'on' : ''} aria-pressed={layout === 'map'} onClick={() => setLayout('map')}>Map position</button>
+        </div>
+        <button type="button" className="link-btn" onClick={() => { memory.current.clear(); setResetKey((k) => k + 1) }}
+          title="Unpin every node and run the layout again from the same seed">Reset layout</button>
+      </div>
+      {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, size.w - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
     </div>
   )
 }

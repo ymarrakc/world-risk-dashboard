@@ -44,6 +44,9 @@ export function resolveNetworkId(key: string, commodityId: string, index: NetInd
 // ---------------- strength, filtering ----------------
 export type StrengthMode = 'absolute' | 'dependence'
 export const hasDependence = (n: NetConfig | null) => !!n && n.family !== 'relations'
+/** Arrowheads only for directed relationship networks (sanctions: sender → target). Flow networks are weighted;
+ *  their direction is in the tooltip and opposite flows bend to opposite sides. */
+export const showArrows = (n: NetConfig | null) => !!n && n.directed && n.family === 'relations'
 /** Absolute = the flow value. Dependence = the larger of the flow's share of the exporter's total exports and of the
  *  importer's total imports (asymmetric by design; both shares are in the tooltip). */
 export function strength(e: NetEdge, mode: StrengthMode): number | null {
@@ -74,14 +77,17 @@ export function filterEdges(doc: NetDoc, mode: StrengthMode, k: number, min: num
   return { edges: scored.slice(0, k).map((x) => x.e), total: doc.edges_total, candidates: scored.length }
 }
 
-// ---------------- widths (sqrt scale, 0.5–8 px) ----------------
-export const W_MIN = 0.5, W_MAX = 8
-/** Fixed sqrt scale so the legend is stable: $100B (or 100% share, or 2 points) = 8 px. */
+// ---------------- widths (log scale, 0.5–8 px) ----------------
+export const W_MIN = 0.5, W_MAX = 6
+/** Fixed log scale so the legend is stable across networks: each ×10 in value adds 2 px. $1B → 0.5 px, $10B → 2.5,
+ *  $100B → 4.5 (max 6); dependence 1% → 0.5 … 100% → 4.5; sanctions 1 point → 2 px, 2 points → 3.5 px; alliances uniform. */
 export function edgeWidth(s: number | null, n: NetConfig | null, mode: StrengthMode): number {
-  if (s == null) return W_MIN
-  if (n?.family === 'relations' && n.unit === 'membership') return 1.5
-  const ref = mode === 'dependence' ? 1 : n?.unit === 'US$' ? 1e11 : 2
-  return Math.max(W_MIN, Math.min(W_MAX, W_MAX * Math.sqrt(Math.max(0, s) / ref)))
+  if (s == null || !(s > 0)) return W_MIN
+  if (n?.unit === 'membership') return 1.2
+  const clamp = (x: number) => Math.max(W_MIN, Math.min(W_MAX, x))
+  if (mode === 'dependence') return clamp(W_MIN + 2 * (Math.log10(s) + 2))
+  if (n?.unit === 'US$') return clamp(W_MIN + 2 * (Math.log10(s) - 9))
+  return clamp(2 + 1.5 * Math.log2(s))
 }
 export function widthLegend(n: NetConfig | null, mode: StrengthMode): { label: string; px: number }[] {
   const vals = mode === 'dependence' ? [0.01, 0.1, 1] : n?.unit === 'US$' ? [1e9, 1e10, 1e11] : n?.unit === 'points' ? [1, 2] : []
@@ -153,18 +159,7 @@ export function edgeTooltip(n: NetConfig, e: NetEdge, nameOf: (id: string) => st
     `${pct(e.exp_share)} of ${from}'s exports · ${pct(e.imp_share)} of ${to}'s imports`, `Source: ${n.source} (${n.license})`]
 }
 
-// ---------------- geometry (globe arcs) ----------------
-/** Great-circle angle (radians) between two points. */
-export function angle(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const r = Math.PI / 180
-  const c = Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos((a.lng - b.lng) * r)
-  return Math.acos(Math.max(-1, Math.min(1, c)))
-}
-/** Arc altitude: proportional to distance; opposite flows between a pair use different heights (separate curves). */
-export function arcAltitude(a: { lat: number; lng: number }, b: { lat: number; lng: number }, s: string, t: string, directed: boolean): number {
-  const base = 0.03 + angle(a, b) * 0.13
-  return directed && s > t ? base * 1.45 : base
-}
+// ---------------- geometry ----------------
 /** Spherical mean of points (alliance hubs sit at the mean of their members). */
 export function sphericalMean(pts: { lat: number; lng: number }[]): { lat: number; lng: number } | null {
   if (!pts.length) return null

@@ -234,3 +234,13 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | Ego view = top 10 out + top 10 in by the current strength | "Top partners (in and out)" with a fixed, readable size |
 | 2026-12-20 | Globe direction shown by a faint-to-solid color taper; graph by arrowheads; opposite flows on different heights / bends | react-globe.gl arcs have no arrowheads |
 | 2026-12-20 | First globe build drew arcs far above the globe; altitude lowered to 0.03 + 0.13 × angle; labels enlarged | Seen in the screenshots |
+
+## Networks: graph only (2026-12-20, branch `networks-graph`)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-20 | Globe-arcs mode removed (toggle, `GlobeView` arc/label props, App arc/node/label code, `arcAltitude`/`angle`); `GlobeView.tsx` and the original strict "no arcs anywhere" test restored from before Networks | As asked; no other feature used arcs (relations use stripes). No new dependency: d3-force was already in the repo |
+| 2026-12-20 | The existing `NetworkGraph` was upgraded, not replaced: settle animation (alpha decay 0.05, stops), drag-to-pin, Reset layout, Force / Map position, hover tooltip (risk score, top partners), click = highlight neighbours + open the country panel, background click clears, Back to globe | Smallest change |
+| 2026-12-20 | Selecting a country while the graph is shown skips the globe flight (the globe is unmounted); Back to globe flies to it | Otherwise the panel waited forever for a flight that never ended |
+| 2026-12-20 | Edge width now log-scaled (×10 = +2 px, $1B 0.5 px … max 6 px); Louvain outlines on by default; arrowheads only for sanctions | As asked; tests updated |
+| 2026-12-20 | Fit the layout into the visible area between the sidebar and the country panel; the fit reads size and insets through refs | Screenshots showed the graph hidden behind the panels, then framed for the first render's default size |

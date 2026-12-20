@@ -330,7 +330,8 @@ These were found by the checks above, or by inspecting the output, while the pro
 | Provenance | every network has source, URL, licence and year; sanctions edges carry their own sources and year | Pass |
 | Metric formulas | toy tests for weighted degree, HHI, NMI (1 for identical partitions, 0 for independent ones) and Louvain on two dense triangles joined by a weak tie | Pass |
 | Reproducibility | pipeline reruns byte-identical; graph layout with a fixed seed gives identical positions | Pass |
-| Arcs | the old "no arcs anywhere" test was narrowed: arcs exist only in the Networks layer and only while it is on | Pass (existing test changed, see AGENT_LOG) |
+| Arcs | the globe-arcs mode was removed (2026-12-20) and the original strict "no arcs anywhere" test restored | Pass |
+| Graph-only view | tests: Networks off by default and the globe shown unless it is on; "Back to globe", Force / Map position and Reset layout present; edge cap = Top K (25–500) above the minimum strength, never more than shipped; the layout settles and stops within ~150 ticks; arrowheads only for sanctions | Pass |
 
 **Sanity checks (2024 BACI):**
 - Largest trade edges: MEX→USA $496B, CHN→USA $455B, CAN→USA $401B, USA→MEX $284B, USA→CAN $276B, CHN→JPN $162B. **US–China, US–Canada and US–Mexico are all in the top 5. Pass.**
@@ -342,6 +343,6 @@ These were found by the checks above, or by inspecting the output, while the pro
 
 **Hubs (betweenness, trade):** China 0.77, United States 0.42, Germany 0.32, then India 0.08: the three hubs that most shortest (strongest) trade paths run through.
 
-**Performance (headless Chrome with GPU, production build, 1440 × 900):** baseline 60 fps with Networks off. Globe arcs: on → drawn in 90 ms (trade, K = 150), 60 fps at K = 150 and 60 fps at K = 500. Graph: 59 ms to lay out K = 500 (300 ticks, synchronous), 17 ms to re-lay out at K = 150; 60 fps at both. Network files are 25–300 KB each, loaded only when Networks is switched on.
+**Performance (headless Chrome with GPU, production build, 1440 × 900):** baseline 60 fps with Networks off. Graph-only view (2026-12-20, the globe-arcs mode was removed): the graph replaces the globe 33 ms after the toggle; 61 fps during the ~2 s settle animation and 61 fps once settled, at K = 150 and at K = 500 (the simulation stops when alpha reaches its minimum, so there is no idle jitter). "Back to globe" restores the globe at the selected country with its panel loaded. Network files are 25–300 KB each, loaded only when Networks is switched on.
 
 **Accessibility:** the toggle, picker, layout and strength switches are buttons with `aria-pressed`; sliders are native ranges with values; the ranked list rows are buttons that open the ego view (Enter), and Esc leaves the ego view, then Networks; at 390 px width the picker collapses into a menu and nothing scrolls horizontally (checked headless, no console errors).

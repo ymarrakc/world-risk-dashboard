@@ -43,12 +43,14 @@ describe('engine', () => {
     expect(strength({ s: 'A', t: 'B', w: 1 }, 'dependence')).toBeNull()
   })
 
-  it('widths: sqrt scale clamped to 0.5–8 px; legend $1B / $10B / $100B', () => {
+  it('widths: log scale clamped to 0.5–6 px (each ×10 adds 2 px); legend $1B / $10B / $100B', () => {
     expect(widthLegend(trade, 'absolute').map((x) => x.label)).toEqual(['$1.0B', '$10B', '$100B'])
     const px = widthLegend(trade, 'absolute').map((x) => x.px)
-    expect(px[2]).toBeCloseTo(8, 6); expect(px[1]).toBeCloseTo(8 * Math.sqrt(0.1), 6); expect(px[0]).toBeCloseTo(0.8, 6)
+    expect(px[2]).toBeCloseTo(4.5, 6); expect(px[1]).toBeCloseTo(2.5, 6); expect(px[0]).toBeCloseTo(0.5, 6)
+    expect(px[1] - px[0]).toBeCloseTo(px[2] - px[1], 9)                  // equal steps per ×10: log-scaled
+    expect(edgeWidth(1e8, trade, 'absolute')).toBe(0.5)
     expect(edgeWidth(1, trade, 'absolute')).toBe(0.5)
-    expect(edgeWidth(1e13, trade, 'absolute')).toBe(8)
+    expect(edgeWidth(1e13, trade, 'absolute')).toBe(6)
     expect(widthLegend(trade, 'dependence').map((x) => x.label)).toEqual(['1%', '10%', '100%'])
   })
 
@@ -100,25 +102,26 @@ describe('UI', () => {
   it('panel: picker, sliders, "showing K of N", width legend, ranked list (keyboard buttons), sources', () => {
     const shown = filterEdges(trade, 'absolute', 150, 0, null)
     const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: trade, pickerKey: 'trade', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
-      commodityLabels: {}, layout: 'globe', setLayout: () => {}, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: {}, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
       shown, outline: false, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
     expect(html).toContain(`Showing 150 of ${trade.edges_total.toLocaleString('en-US')} edges`)
-    for (const s of ['Globe arcs', 'Graph', 'Absolute', 'Dependence', 'Top K edges', 'Min. strength', '$100B', 'annual flows, not vessel movements', 'About: network metrics'])
+    for (const s of ['Absolute', 'Dependence', 'Top K edges', 'Min. strength', '$100B', 'annual flows, not vessel movements', 'About: network metrics'])
       expect(html).toContain(s)
     expect(html).toMatch(/aria-pressed="true">Trade</)
     expect((html.match(/type="range"/g) ?? []).length).toBe(2)
-    expect(html).toContain('title="Ego view: United States of America"')
+    expect(html).toContain('title="Highlight United States of America and open its panel"')
+    expect(html).not.toContain('Globe arcs')                                     // the arcs mode is gone
     const narrow = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: trade, pickerKey: 'trade', setPickerKey: () => {}, commodityId: '', setCommodityId: () => {},
-      commodityLabels: {}, layout: 'globe', setLayout: () => {}, mode: 'dependence', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: {}, mode: 'dependence', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
       shown, outline: false, setOutline: () => {}, ego: 'DEU', setEgo: () => {}, nameOf, narrow: true }))
     expect(narrow).toContain('<details class="net-menu">')                    // mobile: picker collapses into a menu
-    expect(narrow).toContain('Exit ego view (Esc)')
+    expect(narrow).toContain('Clear (Esc)')
     expect(narrow).toContain('larger of the two shares')
   })
 
   it('a skipped commodity says why there is no network', () => {
     const html = renderToStaticMarkup(createElement(NetworkPanel, { index, doc: null, pickerKey: 'commodity', setPickerKey: () => {}, commodityId: 'cobalt', setCommodityId: () => {},
-      commodityLabels: { cobalt: 'Cobalt' }, layout: 'globe', setLayout: () => {}, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
+      commodityLabels: { cobalt: 'Cobalt' }, mode: 'absolute', setMode: () => {}, k: 150, setK: () => {}, minIdx: 0, setMinIdx: () => {},
       shown: null, outline: false, setOutline: () => {}, ego: null, setEgo: () => {}, nameOf, narrow: false }))
     expect(html).toContain('No Cobalt network')
   })
@@ -143,5 +146,57 @@ describe('UI', () => {
         nameOf: (x: string) => x, tab: tab as never, setTab: () => {}, onClose: () => {}, onCompare: () => {}, onSelectCountry: () => {} }))
       expect(html, key).toBe(snap[key])
     }
+  })
+})
+
+describe('graph-only Networks view', () => {
+  it('edge cap: at most Top K edges (25–500) above the minimum strength, never more than shipped; "of N" = all edges', async () => {
+    const { minSteps } = await import('./network')
+    for (const k of [25, 150, 500]) {
+      const s = filterEdges(trade, 'absolute', k, 0, null)
+      expect(s.edges.length).toBe(Math.min(k, trade.edges.length))
+      expect(s.total).toBe(trade.edges_total)
+    }
+    const min = minSteps(trade, 'absolute')[3].value                                     // $1B
+    const capped = filterEdges(trade, 'absolute', 500, min, null)
+    expect(capped.edges.every((e) => e.w >= min)).toBe(true)
+    expect(capped.edges.length).toBeLessThanOrEqual(500)
+    const sanc = net('sanctions')
+    expect(filterEdges(sanc, 'absolute', 500, 0, null).edges.length).toBe(sanc.edges_total) // fewer edges than K: all shown
+    const dep = filterEdges(trade, 'dependence', 150, 0.25, null)
+    expect(dep.edges.every((e) => Math.max(e.exp_share ?? 0, e.imp_share ?? 0) >= 0.25)).toBe(true)
+  })
+
+  it('default view: the globe unless Networks is on; Networks off by default; outlines on by default; no arcs anywhere', () => {
+    const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
+    expect(app).toContain('const [networksOn, setNetworksOn] = useState(false)')
+    expect(app).toMatch(/\{networksOn \? \([\s\S]*<NetworkGraph[\s\S]*\) : <GlobeView/)  // the graph replaces the globe
+    expect(app).toContain('useState(true) // Louvain community outlines on by default')
+    expect(app).not.toMatch(/netArcs|arcsData|Globe arcs/)
+  })
+
+  it('the graph has a "Back to globe" button, a Force / Map position switch and Reset layout', async () => {
+    const { default: NetworkGraph } = await import('./components/NetworkGraph')
+    let back = 0
+    const html = renderToStaticMarkup(createElement(NetworkGraph, { doc: trade, edges: filterEdges(trade, 'absolute', 150, 0, null).edges, mode: 'absolute',
+      nodeColor: () => '#888', nodeRadius: () => 5, labels: new Set(['USA']), outline: true, highlight: null, nameOf, nodeTooltip: (id: string) => [id],
+      positions: new Map(), onNodeClick: () => {}, onBackgroundClick: () => {}, onBack: () => { back++ } }))
+    expect(html).toContain('>← Back to globe</button>')
+    for (const s of ['>Force<', '>Map position<', '>Reset layout<', 'aria-label="Graph controls"']) expect(html).toContain(s)
+    expect(html).toMatch(/aria-pressed="true">Force</)
+    expect(html).toMatch(/network graph: \d+ nodes and 150 edges/)
+  })
+
+  it('the layout settles and stops (no endless jitter): alpha reaches its minimum within ~150 ticks', async () => {
+    const { SETTLE_DECAY } = await import('./components/NetworkGraph')
+    const ticks = Math.ceil(Math.log(0.001) / Math.log(1 - SETTLE_DECAY))           // d3 alphaMin = 0.001
+    expect(ticks).toBeLessThanOrEqual(150)
+  })
+
+  it('arrowheads only where the data has a direction worth drawing (sanctions)', async () => {
+    const { showArrows } = await import('./network')
+    expect(showArrows(net('sanctions'))).toBe(true)
+    expect(showArrows(net('alliances'))).toBe(false)   // undirected
+    expect(showArrows(trade)).toBe(false)              // weighted flows; direction in the tooltip
   })
 })

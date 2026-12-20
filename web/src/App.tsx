@@ -10,12 +10,11 @@ import ComparePage from './components/ComparePage'
 import { compareHash, parseCompareHash, validPair } from './compare'
 import LayersMenu, { AllianceSelect } from './components/LayersMenu'
 import CommoditiesCard, { CommodityLegend } from './components/CommoditiesCard'
-import NetworkPanel, { type NetLayout } from './components/NetworkPanel'
+import NetworkPanel from './components/NetworkPanel'
 import NetworkGraph from './components/NetworkGraph'
-import { type NetArc, type NetLabel } from './components/GlobeView'
 import {
-  arcAltitude, edgeColor, edgeTooltip, edgeWidth, filterEdges, hasDependence, loadNetIndex, loadNetwork, minSteps, nodeSize,
-  resolveNetworkId, shownDegree, sphericalMean, strength, topNodes, communityColor, type NetDoc, type NetIndex, type StrengthMode,
+  filterEdges, fmtUsd, hasDependence, loadNetIndex, loadNetwork, minSteps, nodeSize,
+  resolveNetworkId, shownDegree, sphericalMean, strength, topNodes, type NetDoc, type NetIndex, type StrengthMode,
 } from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
@@ -229,12 +228,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [netIndex, setNetIndex] = useState<NetIndex | null>(null)
   const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
   const [netKey, setNetKey] = useState('trade')
-  const [netLayout, setNetLayout] = useState<NetLayout>('globe')
   const [netModeRaw, setNetMode] = useState<StrengthMode>('absolute')
   const [netK, setNetK] = useState(150)
   const [netMinIdx, setNetMinIdx] = useState(0)
   const [ego, setEgo] = useState<string | null>(null)
-  const [netOutline, setNetOutline] = useState(false)
+  const [netOutline, setNetOutline] = useState(true) // Louvain community outlines on by default
   useEffect(() => {
     if (!networksOn) return
     let live = true
@@ -250,8 +248,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => { live = false }
   }, [netId])
   const netMode: StrengthMode = hasDependence(netDoc) ? netModeRaw : 'absolute'
-  const netShown = useMemo(() => (netDoc ? filterEdges(netDoc, netMode, netK, minSteps(netDoc, netMode)[Math.min(netMinIdx, minSteps(netDoc, netMode).length - 1)].value, ego) : null),
-    [netDoc, netMode, netK, netMinIdx, ego])
+  const netShown = useMemo(() => (netDoc ? filterEdges(netDoc, netMode, netK, minSteps(netDoc, netMode)[Math.min(netMinIdx, minSteps(netDoc, netMode).length - 1)].value, null) : null),
+    [netDoc, netMode, netK, netMinIdx])
   const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
   const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
   const netNodeColor = useCallback((id: string) => {
@@ -278,57 +276,33 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     return pos
   }, [netDoc, anchors])
-  const netArcs = useMemo<NetArc[]>(() => {
-    if (!netDoc || !netShown || netLayout !== 'globe') return []
-    const focusId = ego ?? selected
-    return netShown.edges.flatMap((e, i) => {
-      const a = netPos.get(e.s), b = netPos.get(e.t)
-      if (!a || !b) return []
-      const col = edgeColor(netDoc, e)
-      const faded = !!focusId && e.s !== focusId && e.t !== focusId
-      const alpha = faded ? 0.12 : 0.9
-      const rgba = (h: string, al: number) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${al})`
-      const label = `<div class="tip">${edgeTooltip(netDoc, e, netNameOf).map((l, k) => (k ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}</div>`
-      return [{ key: `${e.s}>${e.t}>${e.cls ?? ''}>${i}`, startLat: a.lat, startLng: a.lng, endLat: b.lat, endLng: b.lng,
-        // taper toward the target shows direction: faint at the exporter / sender, full at the importer / target
-        color: [rgba(col, netDoc.directed ? alpha * 0.25 : alpha), rgba(col, alpha)] as [string, string],
-        stroke: edgeWidth(strength(e, netMode), netDoc, netMode) * 0.09, alt: arcAltitude(a, b, e.s, e.t, netDoc.directed) + (e.cls && netDoc.color_rule === 'fuel' ? ['Oil', 'Gas', 'Coal'].indexOf(e.cls) * 0.02 : 0),
-        dashed: netDoc.color_rule === 'sanction', label }]
-    })
-  }, [netDoc, netShown, netLayout, netPos, netMode, netNameOf, ego, selected])
-  const netNodes = useMemo<PointDatum[]>(() => {
-    if (!netDoc || !netShown || netLayout !== 'globe') return []
-    const ids = new Set<string>(netShown.edges.flatMap((e) => [e.s, e.t]))
-    return [...ids].flatMap((id) => {
-      const p = netPos.get(id)
-      if (!p) return []
-      const m = netDoc.metrics[id]
-      const r = nodeSize(netDeg.get(id), netMaxDeg, 0.3, 1.6)
-      const label = `<div class="tip"><b>${escapeHtml(netNameOf(id))}</b><div class="tip-muted">${m ? `Weighted degree (all edges): ${netDoc.unit === 'US$' ? '$' + (m.deg / 1e9).toFixed(1) + 'B' : m.deg} · ${netDoc.source}, ${netDoc.year}` : 'no data'}</div><div class="tip-muted">Click for the ego view</div></div>`
-      const out: PointDatum[] = []
-      const oc = netOutline ? communityColor(m?.community) : null
-      if (oc) out.push({ kind: 'node', iso3: id, lat: p.lat, lng: p.lng, color: oc, radius: r + 0.25, altitude: 0.014, label })
-      out.push({ kind: 'node', iso3: id, lat: p.lat, lng: p.lng, color: netNodeColor(id), radius: r, altitude: id === (ego ?? selected) ? 0.03 : 0.018, label })
-      return out
-    })
-  }, [netDoc, netShown, netLayout, netPos, netDeg, netMaxDeg, netNodeColor, netNameOf, netOutline, ego, selected])
-  const netLabels = useMemo<NetLabel[]>(() => (netLayout !== 'globe' || !netShown ? [] : [...netLabelSet].flatMap((id) => {
-    const p = netPos.get(id)
-    return p && netDeg.has(id) ? [{ lat: p.lat, lng: p.lng, text: netNameOf(id), size: id === (ego ?? selected) ? 1.5 : 1.05, strong: id === (ego ?? selected) }] : []
-  })), [netLayout, netShown, netLabelSet, netPos, netDeg, netNameOf, ego, selected])
+  const netNodeTip = useCallback((id: string): string[] => {
+    if (!netDoc) return [netNameOf(id)]
+    const c = byIso.get(id)
+    const sc = scored.get(id)
+    const risk = !c ? 'Hub (not a country)' : c.insufficient || sc?.overall == null ? 'Risk score: not ranked (insufficient data)'
+      : `Risk score ${sc.overall.toFixed(1)} · rank #${sc.rank} of ${meta.counts.countries - meta.counts.insufficient}`
+    const fmt = (v: number) => (netMode === 'dependence' ? `${(v * 100).toFixed(1)}%` : netDoc.unit === 'US$' ? fmtUsd(v) : netDoc.unit === 'points' ? `${v} pt` : '')
+    const top = netDoc.edges.filter((e) => e.s === id || e.t === id).map((e) => ({ e, v: strength(e, netMode) ?? 0 }))
+      .sort((x, y) => y.v - x.v).slice(0, 3)
+      .map(({ e, v }) => `${netDoc.directed ? (e.s === id ? '→ ' : '← ') : ''}${netNameOf(e.s === id ? e.t : e.s)}${fmt(v) ? ` ${fmt(v)}` : ''}`)
+    return [netNameOf(id), risk, top.length ? `Top partners: ${top.join(', ')}` : 'Top partners: no data', `${netDoc.source}, ${netDoc.year}`]
+  }, [netDoc, netNameOf, byIso, scored, meta.counts, netMode])
   useEffect(() => {
     if (!networksOn) return
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (ego) setEgo(null)
-      else setNetworksOn(false)
+      else leaveNetworksRef.current()
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [networksOn, ego])
 
+  const leaveNetworksRef = useRef<() => void>(() => {})
+
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
-  const colorOfBase = useCallback((iso3: string, unMember: boolean) => {
+  const colorOf = useCallback((iso3: string, unMember: boolean) => {
     // a selected commodity recolors the globe by share of world production until "Back to risk score"
     if (commodityShares) return commodityColor(commodityShares.get(iso3)?.share)
     // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
@@ -336,11 +310,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
     return focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
   }, [shown, bloc, blocStatus, greyOthers, selected, commodityShares])
-
-  const colorOf = useCallback((iso3: string, unMember: boolean) => {
-    const c = colorOfBase(iso3, unMember)
-    return networksOn ? mix(c, '#0b0f17', 0.72) : c // faded while a network is drawn
-  }, [colorOfBase, networksOn])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -407,7 +376,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setSelected(iso3)
     setBlocId('') // one state at a time: focusing a country resets the alliance highlight
     window.history.replaceState(null, '', `#/c/${iso3}`)
-    flyTo(iso3)
+    if (!networksOnRef.current) flyTo(iso3) // in Networks the graph replaces the globe; Back to globe flies there
   }, [byIso, flyTo, focusMode])
 
   const exitFocus = useCallback(() => {
@@ -436,6 +405,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setTerritory(null)
     window.history.replaceState(null, '', '#/')
   }, [selected, exitFocus])
+
+  // ---------- Networks: node focus and leaving the graph ----------
+  /** Click a node: highlight its neighbours and edges; a country also opens the country panel (no globe flight). */
+  const focusNode = useCallback((id: string) => {
+    setEgo(id)
+    if (byIso.has(id)) select(id)
+  }, [byIso, select])
+  /** Back to globe (button, toggle or Esc): the globe returns, at the selected country if there is one. */
+  const leaveNetworks = useCallback(() => {
+    setNetworksOn(false)
+    setEgo(null)
+    if (selected) flyTo(selected)
+  }, [selected, flyTo])
+  leaveNetworksRef.current = leaveNetworks
 
   const onFlyEnd = useCallback((key: number) => {
     if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
@@ -659,10 +642,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   return (
     <div className="app">
-      {networksOn && netLayout === 'graph' && netDoc && netShown ? (
-        <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
-          nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline}
-          highlight={selected} ego={ego} nameOf={netNameOf} onNodeClick={(id) => setEgo((x) => (x === id ? null : id))} />
+      {networksOn ? (
+        netDoc && netShown ? (
+          <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
+            nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline}
+            highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
+            onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
+            insets={wide ? { left: 400, right: selected && !territory ? 430 : 16, top: 110, bottom: 30 } : { left: 0, right: 0, top: 60, bottom: 70 }} />
+        ) : (
+          <div className="net-graph net-loading"><button type="button" className="link-btn net-back" onClick={leaveNetworks}>← Back to globe</button>
+            <p className="muted">{netKey === 'commodity' && !netId ? 'Pick a commodity in the Networks panel.' : 'Loading network…'}</p></div>
+        )
       ) : <GlobeView
         features={ds.geo.features}
         focusRegions={focusRegions}
@@ -670,9 +660,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
         regionLabelOf={regionLabelOf}
         markers={allMarkers}
         stripes={commodityId || networksOn ? null : stripeGeo?.batches ?? null}
-        netArcs={networksOn ? netArcs : undefined}
-        netLabels={networksOn ? netLabels : undefined}
-        onNodeClick={networksOn ? (id) => setEgo((x) => (x === id ? null : id)) : undefined}
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
@@ -682,7 +669,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         colorOf={colorOf}
         altitudeOf={altitudeOf}
         labelOf={labelOf}
-        extraPoints={networksOn && netNodes.length ? [...allPoints, ...netNodes] : allPoints}
+        extraPoints={allPoints}
         onAltitude={onAltitude}
         onHover={setHovered}
         onSelect={select}
@@ -718,7 +705,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
             countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
           <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
-            onClick={() => { setNetworksOn(!networksOn); setEgo(null) }} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
+            onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>
       </header>
 
@@ -727,8 +714,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
             commodityId={commodityId} setCommodityId={setCommodityId}
             commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
-            layout={netLayout} setLayout={setNetLayout} mode={netMode} setMode={setNetMode} k={netK} setK={setNetK} minIdx={netMinIdx} setMinIdx={setNetMinIdx}
-            shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={setEgo} nameOf={netNameOf} narrow={!wide} />
+            mode={netMode} setMode={setNetMode} k={netK} setK={setNetK} minIdx={netMinIdx} setMinIdx={setNetMinIdx}
+            shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={(id) => (id ? focusNode(id) : setEgo(null))} nameOf={netNameOf} narrow={!wide} />
         ) : legendCard}
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
           labels={pillarLabels} onAbout={() => setShowAbout(true)} />

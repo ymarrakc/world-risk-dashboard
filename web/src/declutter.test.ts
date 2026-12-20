@@ -13,20 +13,12 @@ const meta = JSON.parse(readFileSync(join(SRC, '..', 'public', 'data', 'meta.jso
 const tsx = [...readdirSync(SRC).filter((f) => f.endsWith('.tsx')).map((f) => f),
   ...readdirSync(join(SRC, 'components')).map((f) => `components/${f}`)].filter((f) => !f.includes('.test.'))
 
-describe('no arcs anywhere (except the opt-in Networks layer)', () => {
-  // Changed for the Networks feature (2026-12-20): the brief asks for react-globe.gl arcs for network edges, so arcs
-  // are allowed in exactly one place, fed only by the Networks layer and only while Networks is on. Rings and the old
-  // "Relation arcs" toggle stay banned everywhere.
+describe('no arcs anywhere', () => {
   it('no arc, ring or path layer and no arc toggle exist in the front end', () => {
     for (const f of tsx) {
       const s = read(f)
-      for (const banned of ['ringsData', 'Relation arcs']) expect(s, `${f}: ${banned}`).not.toContain(banned)
-      if (f !== 'components/GlobeView.tsx') for (const banned of ['arcsData', 'arcColor=']) expect(s, `${f}: ${banned}`).not.toContain(banned)
+      for (const banned of ['arcsData', 'ringsData', 'arcColor', 'Relation arcs']) expect(s, `${f}: ${banned}`).not.toContain(banned)
     }
-    const globe = read('components/GlobeView.tsx')
-    expect((globe.match(/arcsData=/g) ?? []).length).toBe(1)
-    expect(globe).toContain('arcsData={props.netArcs ?? NO_ARCS}')
-    expect(read('App.tsx')).toContain('netArcs={networksOn ? netArcs : undefined}') // off = no arcs at all
   })
 })
 
