@@ -414,6 +414,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
                                                "blocs": conflict["alliances"]["blocs"],
                                                "report": conflict["alliances"]["report"]})
     print(f"Wrote {len(countries)} countries to {output_dir} :: {meta['counts']}")
+    # Currencies panel (information only, separate file; nothing here touches the score)
+    from pipeline import fx
+    if output_dir == config.OUTPUT_DIR:
+        fx.main()
     return meta
 
 
