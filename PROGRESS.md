@@ -78,3 +78,4 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Chokepoints: cyan markers + risk ring, Trade routes layer, routes tests, docs
 - [x] Maritime layers merged into one toggle; routes thicker with halo and hit area
 - [x] Disruption (what if): pipeline, exposure + network removal, presets, URL, CSV, alternatives, ghosted graph, docs
+- [x] Polish pass: speed, URL state, clarity, accessibility, tour, freshness, README, repo hygiene

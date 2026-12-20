@@ -49,11 +49,29 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
 |---|---|
 | ![](docs/screenshots/02-country-economy.png) | ![](docs/screenshots/07-overview-facts.png) |
 
+| Networks (trade graph) | Disruption: Suez and Bab-el-Mandeb closed |
+|---|---|
+| ![](docs/screenshots/08-networks.png) | ![](docs/screenshots/09-disruption.png) |
+
+| Compare (Japan and Tunisia, true scale) | Commodities (cobalt) | Maritime chokepoints and routes |
+|---|---|---|
+| ![](docs/screenshots/10-compare.png) | ![](docs/screenshots/11-commodities.png) | ![](docs/screenshots/12-maritime.png) |
+
+**Links, navigation and performance:**
+- The address keeps the whole view, so a link or a refresh restores it: Color by (`?measure=`), alliance (`?bloc=`), layers (`?layers=conflict,energy,maritime`), Networks tab and mode (`?net=sanctions&mode=dependence`), commodity (`?com=cobalt`), disruption scenario (`?scn=`), country and tab (`#/c/FRA/economy`), and compare pair (`#/compare/JPN/TUN`).
+- Back and Forward step through the countries you opened. Esc closes the innermost thing first: popup, chokepoint panel, route highlight, zoomed country, then the country panel.
+- A five-step tour opens on the first visit (remembered; reopen it from "Tour" in the footer). The footer shows the data date and how many values are stale, linked to the Sources page.
+- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 124 KB gzipped instead of 831 KB. `npm run check:bundle` enforces the budget in CI.
+- Keyboard: every control is reachable, focus is always visible, ranking rows open with Enter. With "reduce motion" on in the operating system, the globe doesn't rotate or fly and the graph doesn't animate.
+
 **Demo deep links:**
 - [Ukraine](https://ymarrakc.github.io/world-risk-dashboard/#/c/UKR)
 - [Russia, Geopolitics](https://ymarrakc.github.io/world-risk-dashboard/#/c/RUS/geopolitics) (press "World view")
 - [USA, Economy](https://ymarrakc.github.io/world-risk-dashboard/#/c/USA/economy)
 - [Geopolitical exposure map](https://ymarrakc.github.io/world-risk-dashboard/?measure=pillar_geopolitical)
+- [Sanctions network](https://ymarrakc.github.io/world-risk-dashboard/?net=sanctions)
+- [Strait of Hormuz closed](https://ymarrakc.github.io/world-risk-dashboard/?scn=cp.hormuz.100)
+- [Japan and Tunisia compared](https://ymarrakc.github.io/world-risk-dashboard/#/compare/JPN/TUN)
 - [Sources](https://ymarrakc.github.io/world-risk-dashboard/#/sources)
 
 ## How the risk score works
