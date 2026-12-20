@@ -15,6 +15,8 @@ import { alliesOf, topPartners } from '../trade'
 import Info from './Info'
 import { CurrencyLine, ProfileBody, profilePreview } from './ProfileSections'
 import EnergySection from './EnergySection'
+import CommoditiesSection from './CommoditiesSection'
+import type { ProfilesFile } from '../commodities'
 import PositionBar from './PositionBar'
 import TrendChart from './TrendChart'
 
@@ -30,6 +32,8 @@ interface Props {
   treaties?: TreatiesFile | null
   /** Stage 3.3: IMF IMTS trading partners */
   trade?: TradePartnersFile | null
+  /** Commodities section (informational only). Omitted = no section (the panel is exactly as before). */
+  commodities?: ProfilesFile | null
   /** fly the globe to a country (rows in the Geopolitics tab) */
   onSelectCountry?: (iso3: string) => void
   nameOf: (code: string) => string
@@ -551,6 +555,7 @@ export default function CountryPanel(p: Props) {
                   <ProfileBody c={c} defs={factDefs} />
                 </Section>
                 <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
+                {p.commodities !== undefined && <CommoditiesSection c={c} profiles={p.commodities} />}
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}

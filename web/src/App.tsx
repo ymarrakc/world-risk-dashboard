@@ -9,6 +9,8 @@ import SourcesPage from './components/SourcesPage'
 import ComparePage from './components/ComparePage'
 import { compareHash, parseCompareHash, validPair } from './compare'
 import LayersMenu, { AllianceSelect } from './components/LayersMenu'
+import CommoditiesCard, { CommodityLegend } from './components/CommoditiesCard'
+import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import Info from './components/Info'
 import Legend from './components/Legend'
@@ -86,6 +88,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
+  // Commodities (informational only): nothing changes until a commodity is selected
+  const [commodityId, setCommodityIdRaw] = useState('')
+  const [commodityDoc, setCommodityDoc] = useState<CommodityDoc | null>(null)
+  const [profiles, setProfiles] = useState<ProfilesFile | null>(null)
+  const [wantProfiles, setWantProfiles] = useState(false)
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
   const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
   const manualMode = useRef(false)
@@ -118,6 +125,21 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const bins = useMemo(() => binsFor(measure, countries, scored), [measure, countries, scored])
 
   const bloc = useMemo(() => ds.alliances?.blocs.find((x) => x.id === blocId) ?? null, [ds.alliances, blocId])
+  useEffect(() => {
+    if (!wantProfiles && !selected) return
+    let live = true
+    loadProfiles().then((p) => { if (live) setProfiles(p) }).catch(() => {})
+    return () => { live = false }
+  }, [wantProfiles, selected])
+  useEffect(() => {
+    setCommodityDoc(null)
+    if (!commodityId) return
+    let live = true
+    loadCommodity(commodityId).then((d) => { if (live) setCommodityDoc(d) }).catch(() => {})
+    return () => { live = false }
+  }, [commodityId])
+  const commodityShares = useMemo(() => (commodityId ? shareMap(commodityDoc) : null), [commodityId, commodityDoc])
+  const setCommodityId = useCallback((id: string) => { setCommodityIdRaw(id); if (id) setBlocId('') }, [])
   const blocMembers = useMemo(() => (bloc ? new Set(bloc.members.map((m) => m.iso3)) : null), [bloc])
   const blocStatus = useMemo(() => allianceStatus(bloc), [bloc])
 
@@ -195,11 +217,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
+    // a selected commodity recolors the globe by share of world production until "Back to risk score"
+    if (commodityShares) return commodityColor(commodityShares.get(iso3)?.share)
     // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
     if (bloc) return allianceColor(blocStatus.get(iso3))
     if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
     return focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
-  }, [shown, bloc, blocStatus, greyOthers, selected])
+  }, [shown, bloc, blocStatus, greyOthers, selected, commodityShares])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -211,6 +235,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [hovered, selected, blocMembers, relationsOn])
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
+    if (commodityShares && commodityDoc) {
+      const r = commodityShares.get(iso3)
+      const net = commodityDoc.trade.net_status[iso3]
+      const nm = byIso.get(iso3)?.name ?? name
+      return `<div class="tip"><b>${escapeHtml(nm)}</b> <span class="tip-muted">· ${r ? `${pctText(r.share)} of world ${escapeHtml(commodityDoc.label.toLowerCase())} production (#${r.rank}, ${commodityDoc.production.year})` : 'no data'}${net ? ` · ${net} (${commodityDoc.trade.year})` : ''}</span><div class="tip-muted">Source: ${escapeHtml(commodityDoc.production.source)}</div></div>`
+    }
     if (!unMember) {
       const note = iso3 === 'ESH'
         ? 'Non-self-governing territory (UN list); drawn separately from Morocco. Not scored.'
@@ -238,7 +268,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf])
+  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -282,6 +312,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // one state at a time: choosing an alliance clears the focused country (and with it the relation stripes)
   const chooseBloc = useCallback((id: string) => {
     setBlocId(id)
+    if (id) setCommodityIdRaw('') // one state at a time
     if (!id || !selected) return
     exitFocus()
     setSelected(null)
@@ -342,9 +373,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
-    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk'
+    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk' && !commodityId // a commodity colors whole countries
       ? { iso3: focusData.iso3, features: focusData.regions.features } : null),
-    [focusData, colorMode],
+    [focusData, colorMode, commodityId],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
     const c = effectiveMode === 'density' ? densityColor(f.properties.density?.value)
@@ -493,7 +524,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
-  const legendCard = relationsOn && relView && stripes && selectedCountry ? (
+  const legendCard = commodityId ? (
+    <CommodityLegend doc={commodityDoc} onBack={() => setCommodityId('')} />
+  ) : relationsOn && relView && stripes && selectedCountry ? (
     <RelationsLegend country={selectedCountry} legend={stripeLegend(selectedCountry.iso3, stripes, ds.alliances?.blocs ?? [])}
       unRegimes={relView.unRegimes.length} relations={ds.relations!} trade={ds.trade ?? null}>{allianceRow}{modeRow}{disputedRow}</RelationsLegend>
   ) : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? (
@@ -515,7 +548,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         regionColorOf={regionColorOf}
         regionLabelOf={regionLabelOf}
         markers={allMarkers}
-        stripes={stripeGeo?.batches ?? null}
+        stripes={commodityId ? null : stripeGeo?.batches ?? null}
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
@@ -568,12 +601,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <WeightSliders weights={weights} defaults={meta.default_weights} onChange={setWeights}
           labels={pillarLabels} onAbout={() => setShowAbout(true)} />
         <RankTable countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />
+        <CommoditiesCard profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
+          nameOf={(c) => byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c)} isCountry={(c) => byIso.has(c)} onSelect={select}
+          onOpen={() => setWantProfiles(true)} />
       </div>
 
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {selectedCountryountry && !territory && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
+          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 
