@@ -742,3 +742,31 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .headline li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: baseline; }
 .headline .row-link { border: none; background: none; padding: 0; text-align: left; }
 .headline-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Currencies panel (information only) ---------- */
+.fx-panel { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.fx-head { margin: 0; line-height: 1.45; }
+.fx-controls { display: flex; align-items: center; gap: 10px; }
+.fx-unit, .fx-small, .fx-foot { font-size: 11px; margin: 2px 0; line-height: 1.4; }
+.fx-scroll { overflow-x: auto; }
+.fx-table { min-width: 340px; }
+.fx-table td, .fx-table th { padding: 4px 3px; }
+.fx-th { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.fx-th.plain { cursor: default; }
+.fx-code { background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; padding: 0; cursor: pointer; display: block; text-align: left; }
+span.fx-code { cursor: default; }
+.fx-name { display: block; font-size: 10px; color: var(--text-2); white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+.fx-row.static { cursor: default; }
+.fx-ch { font-size: 11px; white-space: nowrap; }
+.fx-tri { font-size: 9px; margin-right: 2px; }
+.fx-na { font-size: 10px; }
+.fx-sp { color: var(--text-2); }
+.fx-spark { display: block; margin-left: auto; }
+.fx-stale { margin-left: 6px; padding: 0 5px; border: 1px solid var(--border); border-radius: 8px; font-size: 10px; color: var(--text-2); }
+.fx-card { border-top: 1px solid var(--grid); padding-top: 8px; }
+.fx-card h3 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; }
+.fx-reer { margin: 4px 0; }
+.fx-bars { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fx-bars li { display: grid; grid-template-columns: 44px 1fr 46px; gap: 8px; align-items: center; }
+.fx-bv { text-align: right; font-variant-numeric: tabular-nums; }
+.ecb-rate { white-space: normal; }

@@ -47,6 +47,16 @@ export function writeSearch(search: string, st: UrlState): string {
   return q ? `?${q}` : ''
 }
 
+/** The open rail panel in the address (?panel=fx), so a panel can be linked. Networks has its own ?net=. Unknown values are ignored. */
+export const PANEL_IDS = ['map', 'whatif', 'commodities', 'fx', 'ranking', 'weights'] as const
+export const readPanel = (search: string): string => { const v = new URLSearchParams(search).get('panel') ?? ''; return (PANEL_IDS as readonly string[]).includes(v) ? v : '' }
+export function withPanel(search: string, panel: string): string {
+  const p = new URLSearchParams(search)
+  if (panel && (PANEL_IDS as readonly string[]).includes(panel)) p.set('panel', panel); else p.delete('panel')
+  const q = p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%7E/g, '~')
+  return q ? `?${q}` : ''
+}
+
 export const TABS = ['overview', 'economy', 'governance', 'conflict', 'geopolitics', 'alliances'] as const
 export type UrlTab = (typeof TABS)[number]
 /** #/c/FRA (overview) or #/c/FRA/economy */

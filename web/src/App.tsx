@@ -32,7 +32,8 @@ import Tour, { markTourSeen, tourSeen } from './components/Tour'
 import StarterCards, { setStarterDismissed, starterDismissed, type StarterId } from './components/StarterCards'
 import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components/Rail'
 import { staleByIndicator, staleTotal } from './staleness'
-import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
+import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writeSearch } from './urlState'
+import { FxContext, fxStale, loadFx, type FxFile } from './fx'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
 const NetworkGraph = lazy(() => import('./components/NetworkGraph'))
@@ -42,6 +43,7 @@ const HowItWorks = lazy(() => import('./components/HowItWorks'))
 const SourcesPage = lazy(() => import('./components/SourcesPage'))
 const ChokepointCard = lazy(() => import('./components/ChokepointCard'))
 const StatePanel = lazy(() => import('./components/StatePanel'))
+const CurrenciesCard = lazy(() => import('./components/CurrenciesCard'))
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
@@ -305,13 +307,30 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [netNotice, setNetNotice] = useState<string | null>(null)
   // left rail: one panel at a time, remembered; a Networks link opens the Networks panel
   const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks'
-    : initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
+    : (readPanel(window.location.search) as RailId) || initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
   const setRailPanel = useCallback((v: RailId | null) => { setRailPanelRaw(v); rememberRail(v, typeof localStorage === 'undefined' ? null : localStorage) }, [])
   // smaller screens: a country panel and a rail panel together would cover most of the globe, so opening a country
   // collapses the rail panel (only for now: the remembered choice is not changed)
   useEffect(() => { if (selected && window.innerWidth < 1280) setRailPanelRaw(null) }, [selected])
   // panels that need data load it when they open
-  useEffect(() => { if (railPanel === 'commodities') setWantProfiles(true); if (railPanel === 'whatif') setWantDisruption(true) }, [railPanel])
+  useEffect(() => { if (railPanel === 'commodities') setWantProfiles(true); if (railPanel === 'whatif') setWantDisruption(true); if (railPanel === 'fx') setWantFx(true) }, [railPanel])
+  // Currencies (information only): fx.json loads when the panel opens or a country opens (its one-line ECB rate); never at start-up
+  const [wantFx, setWantFx] = useState(false)
+  const [fxDoc, setFxDoc] = useState<FxFile | null>(null)
+  const [fxFailed, setFxFailed] = useState(false)
+  useEffect(() => {
+    if (!wantFx || fxDoc) return
+    let live = true
+    loadFx(import.meta.env.BASE_URL).then((d) => { if (live) setFxDoc(d) }).catch(() => { if (live) setFxFailed(true) })
+    return () => { live = false }
+  }, [wantFx, fxDoc])
+  const fxStaleCount = useMemo(() => fxStale(fxDoc), [fxDoc])
+  // the open panel is part of the address (?panel=fx), so a panel can be linked; Networks has its own ?net=
+  useEffect(() => {
+    const q = withPanel(window.location.search, railPanel && railPanel !== 'networks' ? railPanel : '')
+    if (q !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${q}${window.location.hash}`)
+  }, [railPanel])
+  useEffect(() => { if (selected) setWantFx(true) }, [selected])
   const setNetDim = useCallback((d: Dim) => {
     if (d === '3d' && !webglAvailable()) { setNetNotice('3D needs WebGL, which this browser has turned off: staying in 2D.'); return }
     setNetNotice(null); setNetDimRaw(d); rememberDim(d, typeof localStorage === 'undefined' ? null : localStorage)
@@ -1230,6 +1249,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           {railPanel === 'commodities' && <CommoditiesCard embedded profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
             nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
             onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />}
+          {railPanel === 'fx' && <Suspense fallback={<Loading what="currencies" panel />}><CurrenciesCard doc={fxDoc} failed={fxFailed} selected={selected} nameOf={(c) => shortName(byIso.get(c)?.name ?? nameOf(c))}
+            isCountry={(c) => byIso.has(c)} onPick={(iso3, wide) => { select(iso3); if (wide) flyTo(iso3, 1.9) }} /></Suspense>}
           {railPanel === 'whatif' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
             exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
             countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
@@ -1289,14 +1310,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <Suspense fallback={<Loading what="state data" panel />}><StatePanel file={usStates} id={stateId} onClose={() => setStateId(null)} /></Suspense>
       )}
       {selectedCountryountry && !territory && !chokeId && !stateId && (
-        <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
+        <FxContext.Provider value={fxDoc}><CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} removedNodes={scenario.nodes} onToggleRemove={networksOn ? toggleRemove : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
-          tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={closeCountry} />
+          tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={closeCountry} /></FxContext.Provider>
       )}
 
       <footer className="footer">
         Data as of <b>{meta.generated_at}</b>
-        {staleCount.stale > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in. Per-indicator counts on the Sources page.`}>{staleCount.stale.toLocaleString('en-US')} of {staleCount.total.toLocaleString('en-US')} values stale</a></>} ·{' '}
+        {staleCount.stale > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in. Per-indicator counts on the Sources page.`}>{staleCount.stale.toLocaleString('en-US')} of {staleCount.total.toLocaleString('en-US')} values stale</a></>}
+        {fxStaleCount.stale > 0 && <> · <a href="#/sources/fx_ecb" className="stale-link" title={`Currency data older than its limit (rates 7 days, REER 3 months, COFER 2 quarters): ${fxStaleCount.which.join(', ')}. Shown as stale, never filled in.`}>{fxStaleCount.stale} of {fxStaleCount.total} currency datasets stale</a></>} ·{' '}
         <a href="#/sources">Sources</a> ·{' '}
         <a href="#/how">How it works</a> ·{' '}
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
