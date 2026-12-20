@@ -23,6 +23,7 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
+import { useSessionOpen } from './ui'
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
@@ -158,6 +159,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [usStates, setUsStates] = useState<UsStatesFile | null>(null)
   const [stateMeasure, setStateMeasure] = useState('')
   const [stateId, setStateId] = useState<string | null>(null)
+  // one compact legend chip (bottom left); click it for the full legend; remembered for the session
+  const [legendOpen, setLegendOpen] = useSessionOpen('legend-chip', false)
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
@@ -1113,7 +1116,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
                 <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} /></div>}
             </section>
           )}
-          {railPanel === 'map' && legendCard}
           {railPanel === 'networks' && (networksOn ? (
             <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
               commodityId={netCommodity} setCommodityId={setNetCommodity}
@@ -1133,6 +1135,35 @@ function Dashboard({ ds }: { ds: Dataset }) {
             countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>
       )}
+
+      {!networksOn && (() => {
+        // the legend chip shows only what is active: the coloring, a small ramp, active layers; the full legend opens on click
+        const title = disruptShares && disruptMode ? (disruptMode === 'maritime' ? 'Trade exposed to the disruption' : 'Trade lost in the scenario')
+          : commodityId ? `${commodityDoc?.label ?? 'Commodity'}: share of world production`
+          : bloc ? `${bloc.name} members` // an alliance highlight colors the map
+          : relationsOn && relView && stripes && selectedCountry ? `Relations of ${shortName(selectedCountry.name)}`
+          : inFocus && usActive ? `${usStates!.measures.find((m) => m.id === stateMeasure)?.label ?? 'State data'} (US states)`
+          : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? 'Population density'
+          : measure.label
+        const plain = !(disruptShares || commodityId || bloc || (relationsOn && stripes) || (inFocus && (usActive || (hasDensity && effectiveMode === 'density'))))
+        const extras = [showConflict && ds.conflict ? 'Conflict events' : null, showMaritime ? 'Chokepoints & routes' : null,
+          showEnergy && selected ? 'Energy sites' : null].filter((x): x is string => !!x)
+        return (
+          <div className={`legend-chip ${railPanel ? 'with-panel' : ''} ${legendOpen ? 'open' : ''}`}>
+            {legendOpen && <div className="chip-body">{legendCard}</div>}
+            <div className="chip-head">
+              <button type="button" className="chip-toggle" aria-expanded={legendOpen} onClick={() => setLegendOpen(!legendOpen)}
+                title={legendOpen ? 'Hide the legend' : 'Show the full legend'}>
+                <span className="chip-title">{title}</span>
+                {plain && <span className="chip-ramp" aria-hidden="true">{rampOf(measure.ramp).map((c) => <i key={c} style={{ background: c }} />)}</span>}
+                {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
+                <svg className="chip-caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d={legendOpen ? 'M2 4l4 4 4-4' : 'M2 8l4-4 4 4'} fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+              </button>
+              {!legendOpen && modeRow}
+            </div>
+          </div>
+        )
+      })()}
 
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {

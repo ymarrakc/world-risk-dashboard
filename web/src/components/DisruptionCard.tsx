@@ -107,8 +107,8 @@ export default function DisruptionCard(p: Props) {
       </button>
       {open && (
         <div className="coll-body dis-body">
-          <div className="hint">Break something and see who is exposed. An exposure estimate, not a forecast; never part of the score.{' '}
-            <Info label="how disruption works" sourceId="disruption">{HOW_IT_WORKS}</Info></div>
+          <div className="hint">Exposure estimate, not a forecast{' '}
+            <Info label="how disruption works" sourceId="disruption"><p>Break something (close a chokepoint, cut trade) and see who is exposed. Never part of the score.</p>{HOW_IT_WORKS}</Info></div>
           <div className="dis-presets" role="group" aria-label="Scenario presets">
             {PRESETS.map((x) => (
               <button key={x.id} type="button" className={`link-btn small ${presetId === x.id ? 'on' : ''}`} aria-pressed={presetId === x.id}
@@ -153,8 +153,8 @@ export default function DisruptionCard(p: Props) {
 
           {hasMaritime(sc) && (
             <div className="dis-results">
-              <div className="cm-list-title">Most exposed countries <span className="badge info">approximate</span></div>
-              <p className="muted small">Share of each country&apos;s 2024 goods trade assigned to the disrupted chokepoints × the reduction. {p.exposure?.source}, {p.exposure?.year}.</p>
+              <div className="cm-list-title">Most exposed countries <span className="badge info">approximate</span>{' '}
+                <Info label="exposure table" sourceId="disruption"><p>Share of each country&apos;s 2024 goods trade assigned to the disrupted chokepoints × the reduction. {p.exposure?.source}, {p.exposure?.year}.</p></Info></div>
               {ne.map((x) => <p key={x.id} className="muted small">⚠ {p.chokepoints.find((c) => c.id === x.id)?.name ?? x.id}: country exposure not estimated ({x.reason}).</p>)}
               {!p.exposure ? <p className="muted">Loading…</p> : !mar.length ? <p className="muted small">No country exposure estimated for this scenario.</p> : (
                 <>
