@@ -119,6 +119,6 @@ describe('small fixes and labels', () => {
     expect(app).toMatch(/setBlocId\(''\) \/\/ one state at a time/)
     expect(app).toMatch(/const chooseBloc[\s\S]{0,200}setSelected\(null\)/)
     // auto-rotate pauses while a country is selected or a panel is open
-    expect(app).toContain('autoRotate={autoRotate && !selected && !territory}')
+    expect(app).toContain('autoRotate={autoRotate && !selected && !territory && !chokeId}')
   })
 })

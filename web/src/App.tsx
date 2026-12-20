@@ -18,6 +18,8 @@ import {
 } from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
+import ChokepointCard from './components/ChokepointCard'
+import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
@@ -93,6 +95,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
+  // maritime chokepoints (information only; off by default)
+  const [showChokepoints, setShowChokepoints] = useState(() => (params.get('layers') ?? '').includes('chokepoints'))
+  const [chokeFile, setChokeFile] = useState<ChokepointsFile | null>(null)
+  const [chokeId, setChokeId] = useState<string | null>(null)
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Commodities (informational only): nothing changes until a commodity is selected
   const [commodityId, setCommodityIdRaw] = useState('')
@@ -403,6 +409,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const select = useCallback((iso3: string) => {
     if (iso3 === 'ESH') { setTerritory('ESH'); return } // UN non-self-governing territory: info card only
+    if (isChokeId(iso3)) { setChokeId(iso3.slice(CHOKE_PREFIX.length)); setTerritory(null); return } // chokepoint marker
+    setChokeId(null)
     if (!byIso.has(iso3)) return
     setTerritory(null)
     if (!focusMode) prevPov.current = { ...lastPov.current } // remember the view to restore on exit
@@ -586,8 +594,37 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }))
   }, [showConflict, ds.conflict, nameOf])
 
+  // ---------- maritime chokepoints (off by default; information only) ----------
+  useEffect(() => {
+    if (!showChokepoints || chokeFile) return
+    let live = true
+    fetch(`${import.meta.env.BASE_URL}data/chokepoints.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setChokeFile(d) }).catch(() => {})
+    return () => { live = false }
+  }, [showChokepoints, chokeFile])
+  useEffect(() => { if (!showChokepoints) setChokeId(null) }, [showChokepoints])
+  const chokeExposure = useMemo(() => (showChokepoints ? exposureOf(chokeFile, selected) : []), [showChokepoints, chokeFile, selected])
+  const chokePts = useMemo<PointDatum[]>(() => {
+    if (!showChokepoints || !chokeFile) return []
+    const maxCap = Math.max(...chokeFile.chokepoints.map((c) => c.traffic.last_12_months.capacity_dwt))
+    const ramp = rampOf('risk')
+    const overall = measures.find((m) => m.id === 'overall')!
+    const bins = binsFor(overall, countries, scored)
+    const exposed = new Set(chokeExposure.map((x) => x.c.id))
+    return chokeFile.chokepoints.flatMap((c) => {
+      // radius is in degrees: shrink it in focus view so a marker doesn't cover the focused country
+      const r = markerRadius(c.traffic.last_12_months.capacity_dwt, maxCap) * (focusMode ? 0.3 : 1)
+      const label = `<div class="tip">${chokeTooltip(c, (i) => byIso.get(i)?.name ?? i).map((l, k) => (k ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}${exposed.has(c.id) ? `<div>${escapeHtml(byIso.get(selected!)?.name ?? '')} depends on it (estimated)</div>` : ''}</div>`
+      const pt: PointDatum = { kind: 'conflict', iso3: `${CHOKE_PREFIX}${c.id}`, lat: c.point.lat, lng: c.point.lng, radius: r, altitude: 0.03,
+        color: c.risk.value == null ? NOT_SCORED : colorFor(c.risk.value, bins, ramp), label }
+      // a dark ring separates every marker from the same-ramp country fill; exposure view: a white halo instead,
+      // under the chokepoints the selected country depends on most (estimated)
+      const ring = (focusMode ? 0.12 : 0.35)
+      return [{ ...pt, color: exposed.has(c.id) ? '#ffffff' : '#0b1220', radius: r + ring, altitude: 0.024 }, pt]
+    })
+  }, [showChokepoints, chokeFile, chokeExposure, measures, countries, scored, byIso, selected, focusMode])
+
   const stopRotate = useCallback(() => setAutoRotate(false), [])
-  const allPoints = useMemo(() => (energyPts.length ? [...conflictPoints, ...energyPts] : conflictPoints), [conflictPoints, energyPts])
+  const allPoints = useMemo(() => (energyPts.length || chokePts.length ? [...conflictPoints, ...energyPts, ...chokePts] : conflictPoints), [conflictPoints, energyPts, chokePts])
   const onSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const q = search.trim().toLowerCase()
@@ -649,6 +686,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <p>Oil and gas fields and coal mines (Global Energy Monitor) are not shown: GEM downloads require registration.</p></Info>
     </div>
   ) : null
+  const chokeRow = showChokepoints && chokeFile ? (
+    <div className="legend-sub choke-legend">
+      <span><i className="dot" style={{ background: '#fdae3b' }} /> Chokepoints: size = capacity (last 12 months), color = average risk of bordering countries</span>
+      <Info label="chokepoints" sourceId="chokepoints"><p>Maritime chokepoints from IMF PortWatch (AIS-based transits and capacity). Chokepoint risk is the average overall risk
+        score of the bordering countries: information only, never part of any score. Click a marker for details.</p></Info>
+      {selected && byIso.get(selected) && <span className="choke-exp">{chokeExposure.length
+        ? <>{byIso.get(selected)!.name} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${pctShare(x.share)}`).join(' · ')}</>
+        : <>{byIso.get(selected)!.name}: no chokepoint dependence ≥ 5% in the estimates</>}</span>}
+    </div>
+  ) : null
   const allianceRow = bloc ? (
     <div className="legend-sub alliance-legend">
       <b>{bloc.name}</b>
@@ -669,7 +716,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
-      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}
+      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}{chokeRow}
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
@@ -725,7 +772,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onHover={setHovered}
         onSelect={select}
         focus={focus}
-        autoRotate={autoRotate && !selected && !territory}
+        autoRotate={autoRotate && !selected && !territory && !chokeId}
         onUserInteract={stopRotate}
         offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
       />}
@@ -754,7 +801,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           {(ds.alliances?.blocs.length ?? 0) > 0 && <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} />}
           <LayersMenu conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
-            countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy} />
+            countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy}
+            showChokepoints={showChokepoints} setShowChokepoints={setShowChokepoints} />
           <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
             onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null), setNetCommodity(commodityId)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>
@@ -778,7 +826,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
       </div>
 
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
-      {selectedCountryountry && !territory && (
+      {chokeId && chokeFile && !territory && (() => {
+        const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
+        return c ? <ChokepointCard c={c} nameOf={(i) => byIso.get(i)?.name ?? i} onSelectCountry={select} onClose={() => setChokeId(null)} /> : null
+      })()}
+      {selectedCountryountry && !territory && !chokeId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
