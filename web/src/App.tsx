@@ -19,6 +19,9 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import ChokepointCard from './components/ChokepointCard'
+import DisruptionCard, { DisruptionLegend, exposureColor } from './components/DisruptionCard'
+import { activeBypasses, affectedRoutes, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
+  networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
@@ -98,7 +101,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
   // maritime chokepoints (information only; off by default)
   // maritime chokepoints and stylized trade routes: ONE layer. Old links with either 'chokepoints' or 'routes' still turn it on.
-  const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')))
+  const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')) || hasMaritime(decodeScenario(params.get('scn'))))
   const showChokepoints = showMaritime
   const showRoutes = showMaritime
   const [chokeFile, setChokeFile] = useState<ChokepointsFile | null>(null)
@@ -265,11 +268,86 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [netId])
   const netMode: StrengthMode = hasDependence(netDoc) ? netModeRaw : 'absolute'
   const tabSettings = getSettings(netSettings, netKey, netMode)
+  // ---------- Disruption ("what if"): an exposure estimate, not a forecast; never scored ----------
+  const [scenario, setScenarioRaw] = useState<Scenario>(() => decodeScenario(params.get('scn')))
+  const [exposureFile, setExposureFile] = useState<ExposureFile | null>(null)
+  const [tradeEdges, setTradeEdges] = useState<Edge[] | null>(null)
+  const [sanctionEdges, setSanctionEdges] = useState<Edge[] | null>(null)
+  const [wantDisruption, setWantDisruption] = useState(false)
+  const disruptionOn = !isEmpty(scenario)
+  const setScenario = useCallback((sc: Scenario) => {
+    setScenarioRaw(sc)
+    const u = new URL(window.location.href) // the scenario lives in ?scn= so the link can be shared
+    const q = encodeScenario(sc)
+    if (q) u.searchParams.set('scn', q); else u.searchParams.delete('scn')
+    window.history.replaceState(null, '', u.toString())
+    if (!isEmpty(sc)) { setCommodityIdRaw(''); setBlocId('') } // one coloring at a time
+    if (hasMaritime(sc)) setShowMaritime(true)
+  }, [])
+  useEffect(() => {
+    if (!(disruptionOn || wantDisruption) || exposureFile) return
+    let live = true
+    fetch(`${import.meta.env.BASE_URL}data/disruption/exposure.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setExposureFile(d) }).catch(() => {})
+    return () => { live = false }
+  }, [disruptionOn, wantDisruption, exposureFile])
+  useEffect(() => {
+    if (!hasNetwork(scenario) || tradeEdges) return
+    let live = true
+    fetch(`${import.meta.env.BASE_URL}data/disruption/trade_edges.json`).then((r) => (r.ok ? r.json() : null)).then((d: { nodes: string[]; e: [number, number, number][] } | null) => {
+      if (live && d) setTradeEdges(d.e.map(([a, b, w]) => ({ s: d.nodes[a], t: d.nodes[b], w })))
+    }).catch(() => {})
+    return () => { live = false }
+  }, [scenario, tradeEdges])
+  useEffect(() => {
+    if (!scenario.sanc.length || sanctionEdges) return
+    let live = true
+    fetch(`${import.meta.env.BASE_URL}data/networks/sanctions.json`).then((r) => (r.ok ? r.json() : null)).then((d: { edges: Edge[] } | null) => {
+      if (live && d) setSanctionEdges(d.edges.map((e) => ({ s: e.s, t: e.t, w: e.w })))
+    }).catch(() => {})
+    return () => { live = false }
+  }, [scenario, sanctionEdges])
+  const blocMemberMap = useMemo(() => {
+    const m: Record<string, string[]> = {}
+    for (const b of ds.alliances?.blocs ?? []) { const ids = fullMembers(b).map((x) => x.iso3); m[b.id] = ids; m[`bloc:${b.id}`] = ids }
+    return m
+  }, [ds.alliances])
+  // removed blocs expand to their members; "sanctioned" expands to cuts with every sanction sender (EU -> members)
+  const scnNodes = useMemo(() => [...new Set(scenario.nodes.flatMap((n) => (n.startsWith('bloc:') ? blocMemberMap[n] ?? [] : [n])))], [scenario, blocMemberMap])
+  const scnCuts = useMemo<[string, string][]>(() => [...scenario.cuts,
+    ...scenario.sanc.flatMap((t) => (sanctionEdges ? sanctionCuts(t, sanctionEdges, blocMemberMap) : []))], [scenario, sanctionEdges, blocMemberMap])
+  const netImpact = useMemo(() => (hasNetwork(scenario) && tradeEdges && (!scenario.sanc.length || sanctionEdges)
+    ? networkImpact(tradeEdges, scnNodes, scnCuts) : null), [scenario, tradeEdges, sanctionEdges, scnNodes, scnCuts])
+  // the globe shows chokepoint exposure when a chokepoint is disrupted, otherwise the trade lost in the network scenario
+  const disruptMode: 'maritime' | 'network' | null = hasMaritime(scenario) ? 'maritime' : hasNetwork(scenario) ? 'network' : null
+  const disruptShares = useMemo<Map<string, number> | null>(() => {
+    if (disruptMode === 'maritime') {
+      // no estimate for any disrupted chokepoint (Panama, Taiwan Strait…): keep the risk map rather than paint "no exposure"
+      if (!exposureFile || !Object.keys(scenario.cp).some((id) => scenario.cp[id] > 0 && exposureFile.estimated.includes(id))) return null
+      return new Map(Object.entries(exposureFile.countries).map(([iso, c]) => [iso, scenarioExposure(c, scenario.cp).share]))
+    }
+    if (disruptMode === 'network' && netImpact) return new Map(netImpact.nodes.map((n) => [n.id, n.removed ? 1 : n.lostShare]))
+    return null
+  }, [disruptMode, exposureFile, scenario, netImpact])
+  const toggleRemove = useCallback((iso3: string) => setScenario({ ...scenario,
+    nodes: scenario.nodes.includes(iso3) ? scenario.nodes.filter((x) => x !== iso3) : [...scenario.nodes, iso3] }), [scenario, setScenario])
+
+  // Disruption: removed nodes and cut edges are drawn ghosted in the Networks graph
+  const netGhost = useMemo(() => {
+    if (!hasNetwork(scenario)) return null
+    const nodes = new Set([...scenario.nodes, ...scnNodes]), cuts = new Set(scnCuts.map(([a, b]) => pairKey(a, b)))
+    return { nodes, edge: (s: string, t: string) => removedEdge({ s, t, w: 0 }, nodes, cuts) }
+  }, [scenario, scnNodes, scnCuts])
+
   const netShown = useMemo(() => {
     if (!netDoc) return null
     const steps = minSteps(netDoc, netMode)
-    return filterEdges(netDoc, netMode, K_STEPS[Math.min(tabSettings.kIdx, K_STEPS.length - 1)], steps[Math.min(tabSettings.minIdx, steps.length - 1)].value, null)
-  }, [netDoc, netMode, tabSettings.kIdx, tabSettings.minIdx])
+    const shown = filterEdges(netDoc, netMode, K_STEPS[Math.min(tabSettings.kIdx, K_STEPS.length - 1)], steps[Math.min(tabSettings.minIdx, steps.length - 1)].value, null)
+    if (!netGhost) return shown
+    // Disruption: always draw the removed edges (ghosted), even below the Top K cut, so the change is visible (largest 60)
+    const have = new Set(shown.edges)
+    const extra = netDoc.edges.filter((e) => !have.has(e) && netGhost.edge(e.s, e.t)).sort((a, b) => b.w - a.w).slice(0, 60)
+    return extra.length ? { ...shown, edges: [...shown.edges, ...extra] } : shown
+  }, [netDoc, netMode, tabSettings.kIdx, tabSettings.minIdx, netGhost])
   const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
   const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
   const netNodeColor = useCallback((id: string) => {
@@ -352,13 +430,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
+    // a disruption scenario recolors the globe by exposure (or trade lost) until "Back to risk score"
+    if (disruptShares) return unMember ? exposureColor(disruptShares.get(iso3), NOT_SCORED) : NOT_SCORED
     // a selected commodity recolors the globe by share of world production until "Back to risk score"
     if (commodityShares) return commodityColor(commodityShares.get(iso3)?.share)
     // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
     if (bloc) return allianceColor(blocStatus.get(iso3))
     if (!unMember) return greyOthers ? focusColor(NOT_SCORED, iso3, selected, true) : NOT_SCORED
     return focusColor(shown.get(iso3) ?? NOT_SCORED, iso3, selected, greyOthers)
-  }, [shown, bloc, blocStatus, greyOthers, selected, commodityShares])
+  }, [shown, bloc, blocStatus, greyOthers, selected, commodityShares, disruptShares])
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
@@ -370,6 +450,18 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [hovered, selected, blocMembers, relationsOn])
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
+    if (disruptShares && unMember) {
+      const nm = escapeHtml(byIso.get(iso3)?.name ?? name)
+      if (disruptMode === 'maritime' && exposureFile) {
+        const c = exposureFile.countries[iso3]
+        const r = c ? scenarioExposure(c, scenario.cp) : null
+        const line = !r ? 'no data' : r.value > 0 ? `${(r.share * 100).toFixed(1)}% of its 2024 goods trade through the disrupted chokepoints (US$ ${(r.value / 1000).toFixed(1)}B)` : 'no trade assigned to the disrupted chokepoints'
+        return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span><div class="tip-muted">Approximate route assignment · ${escapeHtml(exposureFile.source)} ${exposureFile.year}</div></div>`
+      }
+      const n = netImpact?.nodes.find((x) => x.id === iso3)
+      const line = !n ? 'no trade in the data' : n.removed ? 'removed in this scenario' : n.lost > 0 ? `loses ${(n.lostShare * 100).toFixed(1)}% of its trade (US$ ${(n.lost / 1e6).toFixed(1)}B)${n.isolated ? ' · isolated' : ''}` : 'no trade lost'
+      return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span><div class="tip-muted">CEPII BACI 2024 (from UN Comtrade)</div></div>`
+    }
     if (commodityShares && commodityDoc) {
       const r = commodityShares.get(iso3)
       const net = commodityDoc.trade.net_status[iso3]
@@ -403,7 +495,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       <div>${valueLine}</div>
       ${s?.rank ? `<div class="tip-muted">Rank #${s.rank} (1 = lowest risk) · score ${s.overall?.toFixed(1)}</div>` : ''}
       ${src ? `<div class="tip-muted">Source: ${escapeHtml(src)}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc])
+  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, scenario, netImpact])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -604,17 +696,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // ---------- maritime chokepoints and stylized trade routes (off by default; information only) ----------
   useEffect(() => {
-    if (!(showChokepoints || showRoutes) || chokeFile) return // routes need the chokepoint names for their tooltips
+    if (!(showChokepoints || showRoutes || wantDisruption || disruptionOn) || chokeFile) return // routes need the chokepoint names for their tooltips
     let live = true
     fetch(`${import.meta.env.BASE_URL}data/chokepoints.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setChokeFile(d) }).catch(() => {})
     return () => { live = false }
-  }, [showChokepoints, showRoutes, chokeFile])
+  }, [showChokepoints, showRoutes, chokeFile, wantDisruption, disruptionOn])
   useEffect(() => {
-    if (!showRoutes || routesFile) return
+    if (!(showRoutes || wantDisruption || disruptionOn) || routesFile) return
     let live = true
     fetch(`${import.meta.env.BASE_URL}data/routes.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setRoutesFile(d) }).catch(() => {})
     return () => { live = false }
-  }, [showRoutes, routesFile])
+  }, [showRoutes, routesFile, wantDisruption, disruptionOn])
   useEffect(() => { if (!showChokepoints) setChokeId(null) }, [showChokepoints])
   useEffect(() => { if (!showRoutes) { setRouteSel(null); setRouteHover(null) } }, [showRoutes])
   // highlight: a clicked route lights up its chokepoints; a hovered or clicked chokepoint lights up its routes
@@ -637,7 +729,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
       // radius is in degrees: shrink it in focus view so a marker doesn't cover the focused country
       const k = focusMode ? 0.3 : 1
       const r = markerRadius(c.traffic.last_12_months.capacity_dwt, maxCap) * k * (litChokes.has(c.id) ? 1.35 : 1)
-      const label = `<div class="tip">${chokeTooltip(c, (i) => byIso.get(i)?.name ?? i).map((l, j) => (j ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}${exposed.has(c.id) ? `<div>${escapeHtml(byIso.get(selected!)?.name ?? '')} depends on it (estimated)</div>` : ''}</div>`
+      const lvl = scenario.cp[c.id] ?? 0
+      const label = `<div class="tip">${chokeTooltip(c, (i) => byIso.get(i)?.name ?? i).map((l, j) => (j ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}${exposed.has(c.id) ? `<div>${escapeHtml(byIso.get(selected!)?.name ?? '')} depends on it (estimated)</div>` : ''}${lvl > 0 ? `<div>Disruption scenario: ${levelLabel(lvl)}</div>` : ''}</div>`
       const base = { kind: 'conflict' as const, iso3: `${CHOKE_PREFIX}${c.id}`, lat: c.point.lat, lng: c.point.lng, label }
       // cyan core (#22D3EE) with a thin white outline; a thin outer ring in the risk ramp = average risk of the bordering countries;
       // exposure view: an extra white halo outside it, on the chokepoints the selected country depends on most (estimated)
@@ -647,24 +740,32 @@ function Dashboard({ ds }: { ds: Dataset }) {
       pts.push({ ...base, color: '#0b1220', radius: r + 0.52 * k, altitude: 0.02 }) // dark edge: keeps the ring apart from a same-colored country
       pts.push({ ...base, color: riskColor, radius: r + 0.4 * k, altitude: 0.022 })
       pts.push({ ...base, color: '#ffffff', radius: r + 0.12 * k, altitude: 0.026 })
-      pts.push({ ...base, color: CHOKE_COLOR, radius: r, altitude: 0.03 })
+      pts.push({ ...base, color: (scenario.cp[c.id] ?? 0) > 0 ? '#F87171' : CHOKE_COLOR, radius: r, altitude: 0.03 }) // red = disrupted in the scenario
       return pts
     })
-  }, [showChokepoints, chokeFile, chokeExposure, measures, countries, scored, byIso, selected, focusMode, litChokes])
+  }, [showChokepoints, chokeFile, chokeExposure, measures, countries, scored, byIso, selected, focusMode, litChokes, scenario])
   const routePaths = useMemo<OverlayPath[]>(() => {
     if (!showRoutes || !routesFile) return []
     const chokeName = (id: string) => chokeFile?.chokepoints.find((c) => c.id === id)?.name ?? id
     // three strokes per route, lowest first: an invisible wide hit area (it sits lowest so its depth never hides the visible
     // strokes; layers ~0.005 apart so they never z-fight), a dark halo that keeps the line readable over orange and red countries, then the purple line itself
     const ALT = { hit: 0.01, halo: 0.015, line: 0.021 } as const
-    return routesFile.routes.flatMap((r) => {
-      const pts = smoothRoute(r.waypoints)
-      const common = { kind: 'route' as const, group: 'routes', routeId: r.id, seasonal: !!r.seasonal,
-        highlight: litRoutes.has(r.id), dim: litRoutes.size > 0 && !litRoutes.has(r.id), lines: routeTooltip(r, chokeName) }
-      return (['hit', 'halo', 'line'] as const).map((layer) => ({ ...common, layer,
-        points: pts.map(([lat, lng]) => [lat, lng, ALT[layer]] as [number, number, number]) }))
+    const hit = affectedRoutes(routesFile, scenario.cp)
+    const stack = (pts: [number, number][], common: Omit<OverlayPath, 'layer' | 'points'>) => (['hit', 'halo', 'line'] as const).map((layer) => ({ ...common, layer,
+      points: pts.map(([lat, lng]) => [lat, lng, ALT[layer]] as [number, number, number]) }))
+    const main = routesFile.routes.flatMap((r) => {
+      const a = hit.get(r.id)
+      const lines = routeTooltip(r, chokeName)
+      if (a) lines.splice(1, 0, `Disrupted: ${a.via.map((id) => `${chokeName(id)} (${levelLabel(scenario.cp[id])})`).join(', ')}`)
+      return stack(smoothRoute(r.waypoints), { kind: 'route', group: 'routes', routeId: r.id, seasonal: !!r.seasonal, tone: a ? 'affected' : undefined,
+        highlight: litRoutes.has(r.id), dim: litRoutes.size > 0 && !litRoutes.has(r.id), lines })
     })
-  }, [showRoutes, routesFile, chokeFile, litRoutes])
+    const alts = activeBypasses(routesFile as RoutesWithBypasses, scenario.cp).flatMap((b) => stack(smoothRoute(b.waypoints), {
+      kind: 'route', group: 'routes', routeId: `alt:${b.id}`, seasonal: true, tone: 'alt',
+      lines: [`Alternative: ${b.name}`, `+${Math.round(b.addedKm).toLocaleString('en-US')} km, about +${b.addedDays.toFixed(1)} days at ${(routesFile as RoutesWithBypasses).speed_knots ?? 14} knots`, b.note,
+        'Stylized alternative; distance measured on the drawn lines (not vessel tracks)'] }))
+    return [...main, ...alts]
+  }, [showRoutes, routesFile, chokeFile, litRoutes, scenario])
   const overlayAll = useMemo(() => (routePaths.length ? [...disputedPaths, ...routePaths] : disputedPaths), [disputedPaths, routePaths])
 
   const stopRotate = useCallback(() => setAutoRotate(false), [])
@@ -753,7 +854,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : null
   const inFocus = !!selectedCountry && focusData?.iso3 === selectedCountry.iso3 && !relationsOn
   // exactly one legend card on the left: relations, density (focus, US/Canada) or the measure legend
-  const legendCard = commodityId ? (
+  const legendCard = disruptShares && disruptMode ? (
+    <DisruptionLegend mode={disruptMode} none={NOT_SCORED} onBack={() => setScenario({ cp: {}, nodes: [], cuts: [], sanc: [] })} />
+  ) : commodityId ? (
     <CommodityLegend doc={commodityDoc} onBack={() => setCommodityId('')} />
   ) : relationsOn && relView && stripes && selectedCountry ? (
     <RelationsLegend country={selectedCountry} legend={stripeLegend(selectedCountry.iso3, stripes, ds.alliances?.blocs ?? [])}
@@ -777,7 +880,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
             nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
             highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
             onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-            frame={netFrame} />
+            frame={netFrame} ghost={netGhost} />
         ) : (
           netKey === 'commodity' && !netId ? (
             <div className="net-graph net-empty" style={netFrame}>
@@ -872,6 +975,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <CommoditiesCard profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
           nameOf={(c) => byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c)} isCountry={(c) => byIso.has(c)} onSelect={select}
           onOpen={() => setWantProfiles(true)} />
+        <DisruptionCard scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
+          exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
+          countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />
       </div>
 
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
@@ -881,7 +987,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       })()}
       {selectedCountryountry && !territory && !chokeId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
-          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
+          relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} removedNodes={scenario.nodes} onToggleRemove={networksOn ? toggleRemove : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={() => { setSelected(null); window.history.replaceState(null, '', '#/') }} />
       )}
 

@@ -38,6 +38,9 @@ interface Props {
   commodities?: ProfilesFile | null
   /** Network metrics for the network shown (only while Networks is on). Omitted = no section. */
   network?: NetDoc | null
+  /** Disruption mode: countries removed from the trade network, and the toggle */
+  removedNodes?: string[]
+  onToggleRemove?: (iso3: string) => void
   /** fly the globe to a country (rows in the Geopolitics tab) */
   onSelectCountry?: (iso3: string) => void
   nameOf: (code: string) => string
@@ -560,7 +563,7 @@ export default function CountryPanel(p: Props) {
                 </Section>
                 <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
                 {p.commodities !== undefined && <CommoditiesSection c={c} profiles={p.commodities} />}
-                {p.network !== undefined && <NetworkMetricsSection c={c} doc={p.network} />}
+                {p.network !== undefined && <NetworkMetricsSection c={c} doc={p.network} removed={p.removedNodes?.includes(c.iso3)} onToggleRemove={p.onToggleRemove ? () => p.onToggleRemove!(c.iso3) : undefined} />}
                 {c.migration && <MigrationSection m={c.migration} name={c.name} />}
               </>
             ) : <Skeleton rows={4} />}

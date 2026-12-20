@@ -48,6 +48,8 @@ export interface OverlayPath {
   routeId?: string; lines?: string[]; highlight?: boolean; seasonal?: boolean
   /** trade routes are drawn as three stacked strokes: a wide invisible hit area, a dark halo, the purple line */
   layer?: 'hit' | 'halo' | 'line'
+  /** disruption scenario: route through a disrupted chokepoint (red) or a drawn alternative (green, dashed) */
+  tone?: 'affected' | 'alt'
   /** country (ISO3) the stroke lies on, when a locator is given (used to dim it in focus mode) */
   owner?: string | null
   /** drawn faint (focus mode, stroke not on the focused country) */

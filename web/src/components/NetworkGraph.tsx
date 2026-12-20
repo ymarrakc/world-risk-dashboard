@@ -30,6 +30,8 @@ interface Props {
   onBack: () => void
   /** the free screen area (px from each edge) left by the sidebar, country panel, header and footer: the canvas fills it */
   frame?: { left: number; right: number; top: number; bottom: number }
+  /** Disruption (what if): removed nodes and cut edges, drawn ghosted (faint, dashed) */
+  ghost?: { nodes: Set<string>; edge: (s: string, t: string) => boolean } | null
 }
 
 /** alpha decay chosen so the layout settles in about 135 ticks (~2 s at 60 fps), then the simulation stops */
@@ -147,10 +149,11 @@ export default function NetworkGraph(p: Props) {
     for (const l of graph.links) {
       const { x1, y1, x2, y2, cx, cy } = curve(l)
       const on = !focus || l.e.s === focus || l.e.t === focus
-      g.globalAlpha = on ? (focus ? 0.95 : 0.55) : 0.06
-      g.strokeStyle = l.color
-      g.lineWidth = l.width
-      g.setLineDash(p.doc.color_rule === 'sanction' ? [6, 4] : [])
+      const ghosted = !!p.ghost?.edge(l.e.s, l.e.t)
+      g.globalAlpha = ghosted ? 0.35 : on ? (focus ? 0.95 : 0.55) : 0.06
+      g.strokeStyle = ghosted ? '#F87171' : l.color
+      g.lineWidth = ghosted ? Math.max(1, l.width) : l.width
+      g.setLineDash(ghosted ? [2, 4] : p.doc.color_rule === 'sanction' ? [6, 4] : [])
       g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke()
       if (arrows) {
         const t = l.target as GNode
@@ -166,14 +169,17 @@ export default function NetworkGraph(p: Props) {
       const [x, y] = toScreen(n.x ?? 0, n.y ?? 0)
       const r = Math.max(2.5, n.r * view.current.k) // stays visible when the frame is narrow
       const dim = !!focus && n.id !== focus && !neighbors.has(n.id)
-      g.globalAlpha = dim ? 0.18 : 1
+      const gone = !!p.ghost?.nodes.has(n.id)
+      g.globalAlpha = gone ? 0.3 : dim ? 0.18 : 1
       g.fillStyle = n.color
       g.beginPath()
       if (n.hub) g.rect(x - r, y - r, 2 * r, 2 * r); else g.arc(x, y, r, 0, Math.PI * 2)
       g.fill()
-      g.lineWidth = n.id === focus ? 3 : n.outline ? 2.2 : 0.8
-      g.strokeStyle = n.id === focus ? '#ffffff' : n.outline ?? '#0b0f17'
+      g.lineWidth = n.id === focus ? 3 : gone ? 2 : n.outline ? 2.2 : 0.8
+      g.strokeStyle = n.id === focus ? '#ffffff' : gone ? '#F87171' : n.outline ?? '#0b0f17'
+      if (gone) g.setLineDash([3, 3])
       g.stroke()
+      g.setLineDash([])
       if (n.pinned && layout === 'force') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + r * 0.7, y - r * 0.7, 2, 0, Math.PI * 2); g.fill() }
     }
     // labels: priority order, overlapping ones skipped (collision avoidance)

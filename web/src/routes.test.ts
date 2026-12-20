@@ -99,7 +99,7 @@ describe('route helpers and toggles', () => {
   })
   it('one merged layer, off by default; chokepoints and routes both follow it', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toContain("const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')))")
+    expect(app).toContain("const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')) || hasMaritime(decodeScenario(params.get('scn'))))")
     expect(app).toContain('const showChokepoints = showMaritime')
     expect(app).toContain('const showRoutes = showMaritime')
     expect(app).not.toMatch(/setShowChokepoints|setShowRoutes/)

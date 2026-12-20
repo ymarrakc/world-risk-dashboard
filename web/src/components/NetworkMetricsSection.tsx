@@ -8,7 +8,7 @@ function rankOf(values: number[], v: number, higherFirst: boolean): { rank: numb
   return { rank: 1 + values.filter((x) => (higherFirst ? x > v : x < v)).length, n: values.length }
 }
 
-export default function NetworkMetricsSection({ c, doc }: { c: Country; doc: NetDoc | null }) {
+export default function NetworkMetricsSection({ c, doc, removed, onToggleRemove }: { c: Country; doc: NetDoc | null; removed?: boolean; onToggleRemove?: () => void }) {
   const m = doc?.metrics[c.iso3]
   const all = Object.values(doc?.metrics ?? {})
   const val = (v: number) => (doc?.unit === 'US$' ? fmtUsd(v) : `${+v.toFixed(2)} ${doc?.unit ?? ''}`)
@@ -32,6 +32,8 @@ export default function NetworkMetricsSection({ c, doc }: { c: Country; doc: Net
             {m.community != null && <li><span className="muted">Community:</span> <i className="swatch" style={{ background: 'transparent', border: `2px solid ${communityColor(m.community)}` }} /> {m.community + 1}
               {' '}<span className="muted">of {new Set(all.map((x) => x.community)).size}</span></li>}
           </ul>
+          {onToggleRemove && <button type="button" className="link-btn small" onClick={onToggleRemove}
+            title="What if: remove this country from the trade network and see who loses (Disruption card)">{removed ? `Restore ${c.name} (what if)` : 'Remove from trade network (what if)'}</button>}
         </>
       )}
     </Section>

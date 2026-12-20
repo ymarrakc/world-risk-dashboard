@@ -568,3 +568,30 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .choke-dot { box-shadow: 0 0 0 1.5px #fff; }
 .route-swatch { display: inline-block; width: 16px; height: 2px; margin-right: 5px; vertical-align: middle; border-radius: 1px; }
 .maritime-legend .route-line { flex-basis: 100%; }
+
+/* Disruption (what if) card */
+.dis-body { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.dis-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.dis-presets .link-btn.on { background: rgba(248,113,113,0.18); border-color: rgba(248,113,113,0.7); color: #fecaca; }
+.dis-sub summary { cursor: pointer; color: var(--text-2); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.dis-cps { margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+.dis-cps label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dis-cps select { background: var(--panel-2, #151b26); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }
+.dis-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.dis-chips .chip { font-size: 11px; padding: 2px 8px; background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.5); }
+.dis-chips .chip button { background: none; border: none; color: inherit; cursor: pointer; padding: 0 0 0 4px; font: inherit; }
+.dis-cut { display: flex; gap: 5px; margin-top: 6px; }
+.dis-cut input { flex: 1; min-width: 0; background: var(--panel-2, #151b26); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 3px 6px; }
+.dis-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.dis-results { border-top: 1px solid var(--border); padding-top: 6px; }
+.dis-table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.dis-table th { text-align: left; font-weight: 500; color: var(--text-2); border-bottom: 1px solid var(--border); padding: 2px 4px; }
+.dis-table td { padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.dis-table td:nth-child(n+3), .dis-table th:nth-child(n+3) { text-align: right; }
+.dis-table td:last-child.muted { text-align: left; }
+.dis-alt ul { margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.dis-legend .badge { margin-left: 6px; }
+/* the open Disruption card scrolls inside the sidebar; the Networks panel and the legend keep their height */
+.sidebar > .disruption-card.open { flex: 1 1 0; min-height: 200px; overflow-y: auto; }
+.sidebar > .net-panel, .sidebar > .legend { flex-shrink: 0; }
+.sidebar > .net-panel { max-height: 46vh; }

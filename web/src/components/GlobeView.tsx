@@ -286,6 +286,9 @@ function GlobeView(props: Props) {
           if (p.kind === 'route') {
             if (p.layer === 'hit') return 'rgba(0,0,0,0)' // invisible, only catches the pointer
             if (p.layer === 'halo') return `rgba(8,12,22,${p.dim ? 0.4 : 0.85})`
+            // disruption scenario: routes through a disrupted chokepoint in red, drawn alternatives in green
+            if (p.tone === 'affected') return p.highlight ? '#FCA5A5' : p.dim ? 'rgba(248,113,113,0.4)' : '#F87171'
+            if (p.tone === 'alt') return p.highlight ? '#6EE7B7' : p.dim ? 'rgba(52,211,153,0.4)' : '#34D399'
             return p.highlight ? '#D6BCFF' : p.dim ? 'rgba(179,136,255,0.35)' : '#B388FF' // #B388FF; brighter when highlighted
           }
           const a = (p.kind === 'outline' ? 0.7 : 0.5) * (p.dim ? 0.3 : 1)
