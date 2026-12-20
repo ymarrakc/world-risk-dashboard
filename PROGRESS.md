@@ -81,3 +81,4 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Polish pass: speed, URL state, clarity, accessibility, tour, freshness, README, repo hygiene
 - [x] Networks 3D view (2D/3D switch, height = risk, camera views, ghosting, fallback, tests)
 - [x] US states: pipeline, state data coloring, state panel, commodity link, tests, docs
+- [x] Calm UI pass: rail, top bar, short panel, legend chip, fewer labels, styling, responsive

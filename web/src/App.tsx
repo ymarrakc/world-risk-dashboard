@@ -291,6 +291,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks'
     : initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
   const setRailPanel = useCallback((v: RailId | null) => { setRailPanelRaw(v); rememberRail(v, typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  // smaller screens: a country panel and a rail panel together would cover most of the globe, so opening a country
+  // collapses the rail panel (only for now: the remembered choice is not changed)
+  useEffect(() => { if (selected && window.innerWidth < 1280) setRailPanelRaw(null) }, [selected])
   // panels that need data load it when they open
   useEffect(() => { if (railPanel === 'commodities') setWantProfiles(true); if (railPanel === 'whatif') setWantDisruption(true) }, [railPanel])
   const setNetDim = useCallback((d: Dim) => {

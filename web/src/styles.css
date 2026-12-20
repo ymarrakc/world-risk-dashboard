@@ -707,3 +707,5 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .app.dragging .rail, .app.dragging .rail-panel, .app.dragging .legend-chip, .app.dragging .footer { opacity: 0.18; }
 .app.dragging aside.panel { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) { .rail, .rail-panel, .legend-chip, .footer, aside.panel { transition: none; } }
+.rail-panel .table-card { overflow-x: auto; } /* the ranking never clips its last column */
+@media (max-width: 1350px) { .panel { width: 360px; } }
