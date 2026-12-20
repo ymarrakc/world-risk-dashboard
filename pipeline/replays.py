@@ -43,6 +43,8 @@ DEFAULT_BEFORE, DEFAULT_AFTER = 90, 180
 # For an ongoing event the event average is taken over the latest 90 days (labelled so in the app).
 ONGOING_DAYS = 90
 
+# Partners shown separately in the chart (recorded imports; the dataset does not give the country of production)
+TRANSIT_REPORTED = ["UA", "BY"]
 # Eurostat geo code -> ISO3 for the 27 EU members (Eurostat uses EL for Greece)
 EU = {"AT": "AUT", "BE": "BEL", "BG": "BGR", "CY": "CYP", "CZ": "CZE", "DE": "DEU", "DK": "DNK", "EE": "EST", "EL": "GRC",
       "ES": "ESP", "FI": "FIN", "FR": "FRA", "HR": "HRV", "HU": "HUN", "IE": "IRL", "IT": "ITA", "LT": "LTU", "LU": "LUX",
@@ -97,6 +99,34 @@ def russia_share(russia: Optional[float], extra_eu: Optional[float]) -> Optional
     if russia is None or extra_eu is None or extra_eu <= 0 or russia < 0:
         return None
     return russia / extra_eu * 100
+
+
+def shipping_figures(obs: dict, start: str, end: Optional[str], before_days: int = 90) -> Dict[str, dict]:
+    """Baseline, event average and change for each chokepoint series (transits per day)."""
+    out = {}
+    for cid, s in obs["series"].items():
+        b = baseline(obs["dates"], s["n_total"], start, before_days)
+        e = event_average(obs["dates"], s["n_total"], start, end)
+        ch = change_pct(e["mean"], b["mean"])
+        out[cid] = {"baseline": {**b, "mean": None if b["mean"] is None else round(b["mean"], 3)},
+                    "event": {**e, "mean": None if e["mean"] is None else round(e["mean"], 3)},
+                    "change_pct": None if ch is None else round(ch, 2)}
+    return out
+
+
+def gas_figures(gas: dict) -> dict:
+    """Russia's share of extra-EU imports for each month of 2021, 2022 and 2023 (EU27), the same month compared across years.
+    (A per-member map was cut: member data record the country the gas arrived from, e.g. Italy from Austria, not Russia.)"""
+    by = {r["month"]: r for r in gas["eu27"]}
+    same_month = []
+    for mm in range(1, 13):
+        row = {"month": f"{mm:02d}"}
+        for y in (2021, 2022, 2023):
+            r = by.get(f"{y}-{mm:02d}")
+            sh = russia_share(r["russia"], r["extra_eu"]) if r else None
+            row[str(y)] = None if sh is None or sh > 100 else round(sh, 2)
+        same_month.append(row)
+    return {"same_month": same_month}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -200,12 +230,14 @@ def gas_tables(cells: Dict[Tuple[str, ...], float], ids: List[str], geos: List[s
         rows = []
         for m in ms:
             ru, tot = get.get((g, "RU", m)), get.get((g, "TOTAL", m))
+            uaby_vals = [get.get((g, p, m)) for p in TRANSIT_REPORTED]
+            uaby = None if all(x is None for x in uaby_vals) else sum(x for x in uaby_vals if x is not None)
             partners = [p for p in EU if p != g] if g in EU else list(EU)
             intra_vals = [get.get((g, p, m)) for p in partners]
             # a partner with no published value contributes nothing; we record how many were missing
             intra = sum(x for x in intra_vals if x is not None)
             extra = None if tot is None else tot - intra
-            rows.append({"month": m, "russia": ru, "total": tot, "intra_eu": round(intra, 3), "extra_eu": None if extra is None else round(extra, 3),
+            rows.append({"month": m, "russia": ru, "ukraine_belarus": None if uaby is None else round(uaby, 3), "total": tot, "intra_eu": round(intra, 3), "extra_eu": None if extra is None else round(extra, 3),
                          "intra_missing": sum(1 for x in intra_vals if x is None)})
         out[g] = rows
     return out
@@ -213,8 +245,8 @@ def gas_tables(cells: Dict[Tuple[str, ...], float], ids: List[str], geos: List[s
 
 def fetch_gas(r: dict, refresh: bool = False) -> dict:
     ms = months(r["observed"]["from"], r["observed"]["to"])
-    geos = ["EU27_2020"] + list(EU)
-    params = {"unit": "MIO_M3", "siec": "G3000", "freq": "M", "geo": geos, "partner": ["RU", "TOTAL"] + list(EU),
+    geos = ["EU27_2020"]
+    params = {"unit": "MIO_M3", "siec": "G3000", "freq": "M", "geo": geos, "partner": ["RU", "TOTAL"] + TRANSIT_REPORTED + list(EU),
               "sinceTimePeriod": ms[0], "untilTimePeriod": ms[-1]}
     res = fetch_json(EUROSTAT, params, refresh=refresh, timeout=120)
     doc = res.data
@@ -223,8 +255,8 @@ def fetch_gas(r: dict, refresh: bool = False) -> dict:
     cells = parse_jsonstat(doc)
     tables = gas_tables(cells, doc["id"], geos, ms)
     eu = tables.pop("EU27_2020")
-    members = {EU[g]: rows for g, rows in tables.items()}
-    return {"kind": "eurostat_gas", "months": ms, "eu27": eu, "members": members,
+    return {"kind": "eurostat_gas", "months": ms, "eu27": eu,
+            "partner_note": "Partner = the country each member reports the gas as coming from. Large volumes are recorded from Ukraine and Belarus; this dataset does not say where that gas was produced, so it is shown separately and not added to Russia.",
             "source": "Eurostat, natural gas imports - monthly data (nrg_ti_gasm), SIEC G3000 natural gas (includes LNG)",
             "source_url": EUROSTAT_PAGE, "api_url": res.url, "license": EUROSTAT_LICENSE, "fetched_at": res.fetched_at,
             "eurostat_updated": doc.get("updated"), "unit": "million cubic metres",
@@ -242,7 +274,12 @@ def build(refresh: bool = False) -> dict:
     out = []
     for r in cur["replays"]:
         rec = {k: v for k, v in r.items()}
-        rec["observed_data"] = shipping_series(r, latest, refresh) if r["observed"]["kind"] == "portwatch" else fetch_gas(r, refresh)
+        if r["observed"]["kind"] == "portwatch":
+            rec["observed_data"] = shipping_series(r, latest, refresh)
+            rec["figures"] = shipping_figures(rec["observed_data"], r["start"], r["end"], r.get("window_before_days") or DEFAULT_BEFORE)
+        else:
+            rec["observed_data"] = fetch_gas(r, refresh)
+            rec["figures"] = gas_figures(rec["observed_data"])
         out.append(rec)
     return {"informational_only": True, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "portwatch_latest": latest, "curated_as_of": cur["as_of"], "note": cur["note"], "replays": out}
@@ -254,10 +291,14 @@ def main() -> None:
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     for r in doc["replays"]:
         o = r["observed_data"]
+        f = r["figures"]
         if o["kind"] == "portwatch":
-            print(f"{r['id']}: {o['from']} to {o['to']}, " + ", ".join(f"{c} gaps={len(s['gaps'])}" for c, s in o["series"].items()))
+            print(f"{r['id']}: {o['from']} to {o['to']}, " + ", ".join(
+                f"{c} gaps={len(s['gaps'])} base={f[c]['baseline']['mean']} event={f[c]['event']['mean']} ({f[c]['event']['label']}) change={f[c]['change_pct']}%"
+                for c, s in o["series"].items()))
         else:
-            print(f"{r['id']}: {o['months'][0]} to {o['months'][-1]}, {len(o['members'])} members")
+            dec = f["same_month"][11]
+            print(f"{r['id']}: {o['months'][0]} to {o['months'][-1]}; Russia share of extra-EU imports, December: {dec}")
     print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
 
 
