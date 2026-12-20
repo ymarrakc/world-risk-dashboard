@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useSessionOpen } from '../ui'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
@@ -20,7 +20,12 @@ import NetworkMetricsSection from './NetworkMetricsSection'
 import type { NetDoc } from '../network'
 import type { ProfilesFile } from '../commodities'
 import PositionBar from './PositionBar'
-import TrendChart from './TrendChart'
+import { Loading } from './Loading'
+// recharts loads only when a chart is first shown
+const TrendChartLazy = lazy(() => import('./TrendChart'))
+function TrendChart(props: ComponentProps<typeof TrendChartLazy>) {
+  return <Suspense fallback={<Loading what="chart" inline />}><TrendChartLazy {...props} /></Suspense>
+}
 
 export type Tab = 'overview' | 'economy' | 'governance' | 'conflict' | 'geopolitics' | 'alliances'
 

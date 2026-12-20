@@ -1,30 +1,34 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AboutScore from './components/AboutScore'
 import CountryPanel, { type Tab } from './components/CountryPanel'
-import GlobeView, { type MarkerDatum, type PointDatum } from './components/GlobeView'
+import type { MarkerDatum, PointDatum } from './components/GlobeView'
 import RelationsLegend from './components/RelationsLegend'
 import RegionCard, { RegionToggle, type RegionMode } from './components/RegionCard'
-import HowItWorks from './components/HowItWorks'
-import SourcesPage from './components/SourcesPage'
-import ComparePage from './components/ComparePage'
+
 import { compareHash, parseCompareHash, validPair } from './compare'
 import LayersMenu, { AllianceSelect } from './components/LayersMenu'
 import CommoditiesCard, { CommodityLegend } from './components/CommoditiesCard'
 import NetworkPanel from './components/NetworkPanel'
-import NetworkGraph from './components/NetworkGraph'
 import {
   filterEdges, fmtUsd, getSettings, hasDependence, K_STEPS, loadNetIndex, loadNetwork, minSteps, nodeSize, putSettings, shortName, type TabSettings,
   resolveNetworkId, shownDegree, sphericalMean, strength, topNodes, type NetDoc, type NetIndex, type StrengthMode,
 } from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
-import ChokepointCard from './components/ChokepointCard'
 import DisruptionCard, { DisruptionLegend, exposureColor } from './components/DisruptionCard'
 import { activeBypasses, affectedRoutes, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
+import { Loading } from './components/Loading'
+// Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
+const GlobeView = lazy(() => import('./components/GlobeView'))
+const NetworkGraph = lazy(() => import('./components/NetworkGraph'))
+const ComparePage = lazy(() => import('./components/ComparePage'))
+const HowItWorks = lazy(() => import('./components/HowItWorks'))
+const SourcesPage = lazy(() => import('./components/SourcesPage'))
+const ChokepointCard = lazy(() => import('./components/ChokepointCard'))
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
@@ -787,16 +791,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => window.removeEventListener('resize', on)
   }, [])
 
-  if (view === 'how') return <HowItWorks ds={ds} onBack={() => setView('map')} />
-  if (view === 'sources') return <SourcesPage ds={ds} onBack={() => setView('map')} />
+  if (view === 'how') return <Suspense fallback={<Loading what="page" full />}><HowItWorks ds={ds} onBack={() => setView('map')} /></Suspense>
+  if (view === 'sources') return <Suspense fallback={<Loading what="page" full />}><SourcesPage ds={ds} onBack={() => setView('map')} /></Suspense>
   if (view === 'compare') {
     const pair = parseCompareHash(hash)
     if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
       return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
         <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
     }
-    return <ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
-      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} />
+    return <Suspense fallback={<Loading what="compare view" full />}><ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
+      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} /></Suspense>
   }
 
   const groups = [...new Set(measures.map((m) => m.group))]
@@ -874,6 +878,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   return (
     <div className="app">
+      <Suspense fallback={<Loading what={networksOn ? 'network graph' : 'globe'} full />}>
       {networksOn ? (
         netDoc && netShown ? (
           <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
@@ -928,6 +933,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onUserInteract={stopRotate}
         offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
       />}
+      </Suspense>
 
       <header className="topbar">
         <div className="brand">
@@ -983,7 +989,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {
         const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
-        return c ? <ChokepointCard c={c} nameOf={(i) => byIso.get(i)?.name ?? i} onSelectCountry={select} onClose={() => setChokeId(null)} /> : null
+        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} nameOf={(i) => byIso.get(i)?.name ?? i} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
       })()}
       {selectedCountryountry && !territory && !chokeId && (
         <CountryPanel country={selectedCountryountry} countries={countries} meta={meta} scored={scored.get(selectedCountryountry.iso3)}
