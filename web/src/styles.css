@@ -734,6 +734,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .starter:hover { border-color: rgba(106,171,241,0.45); background: rgba(18,24,35,0.8); }
 .starter-title { font-size: var(--fs-md); font-weight: 600; }
 .starter-sub { font-size: var(--fs-xs); color: var(--text-2); }
+.personas { display: flex; flex-direction: column; gap: 3px; margin-bottom: 2px; }
+.personas-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.personas-label { font-size: var(--fs-xs); color: var(--text-2); margin-right: 2px; }
+.persona { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: rgba(18,24,35,0.55); color: var(--text); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.persona:hover, .persona.persona-on { /* not .hint: a global class with a top margin */ border-color: rgba(106,171,241,0.45); background: rgba(18,24,35,0.8); }
+.persona:focus-visible, .starter:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; }
+.persona-who { margin: 0; font-size: var(--fs-xs); color: var(--text-2); line-height: 1.35; min-height: 2.7em; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- scenario headline ---------- */
 .headline { width: 280px; padding: 10px 12px; border-radius: var(--radius); background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border); font-size: var(--fs-sm); }
