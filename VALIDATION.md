@@ -444,3 +444,39 @@ These were found by the checks above, or by inspecting the output, while the pro
 **Bundle:** the panel is its own chunk (3 KB gzipped); the entry stays at 132 KB gzipped (budget 200 KB), and `check:bundle` now requires the `CurrenciesCard` chunk.
 
 **Not verified:** the `fx-refresh` workflow has not run on GitHub yet (it runs after the next push, or by hand from the Actions tab). The 15:30 UTC schedule assumes the ECB publishes at about 16:00 CET.
+
+## Replays (information only, 2026-12-20)
+
+**Nothing else changes.** `countries.json`, `meta.json`, the panel snapshots, `exposure.json`, `trade_edges.json`, `disruption.ts`, `disruption.test.ts` and `pipeline/disruption.py` are byte-identical to commit 696067e (before Replays). `test_score_and_disruption_files_byte_identical_to_before_replays` checks all nine; it skips in a shallow CI clone, where that commit is missing. `pipeline/replays.py` imports nothing from the score or Disruption code and writes only `replays/replays.json`.
+
+**Pipeline: `pipeline/tests/test_replays.py`, 25 tests, all pass.**
+- **Curated events:** every replay has an id, title, start, summary, source URLs with `as_of`, and a model assumption. Scenario strings follow the decoder's grammar exactly (no token dropped) and use known chokepoints; bad strings are rejected. The confirmed and corrected dates are pinned. A word list guards neutral wording.
+- **Observed series:** dates are continuous over the window; the window starts 90 days before the event and ends at most 180 days after it (or at the latest PortWatch day if ongoing). The gap lists equal the null days. There are no NaN values. The gas series covers 36 months.
+- **Figures:** on a fixture with a missing day, the baseline is (100 + 80 + 120) / 3 = 100, not 75, and the event average is (40 + 60) / 2 = 50, so the change is −50%. An ongoing event uses the latest 90 days. Every figure in the shipped file is recomputed from its series. Gas shares are within 0–100, Russia ≤ extra-EU ≤ total, and a share above 100 is dropped. The JSON-stat parser keeps missing cells missing.
+
+**Web: `web/src/replays.test.ts`, 15 tests, all pass.**
+- **Scenarios:** every replay scenario goes through the real `decodeScenario` and encodes back unchanged. Red Sea and Panama equal the existing presets; the gas replay has none. A manual change of the scenario ends the replay.
+- **Caption, pill and URL:** checked for all four replays. Opening writes `?replay=` and `?scn=`; closing restores the previous scenario and keeps other parameters. Copy link is a clean `?replay=` link.
+- **One mode at a time:** commodity, alliance and Color by clear a replay, and a replay clears them.
+- **Gaps:** chart rows keep a missing day as null, the lines use `connectNulls={false}`, and a missing gas month stays empty.
+- **Wording and loading:** figures carry their period and source. The model-vs-observed line contains no "right", "wrong" or "validates". The data is fetched lazily, once.
+- **Existing tests updated:** three, for the pill's × ending a replay and for ReplaysCard being a lazy component allowed to import recharts.
+
+**Headless Chrome, 1440 and 1024 px (`web/scripts/replays-browser-check.mjs`): 61 of 61 checks pass, no console errors.**
+- **Per replay:** the caption matches the map (model estimate with the exposure legend and headline card; "no country estimate" for Panama; "observed data only" for gas). Also checked: the pill, the address (`?replay=` plus the matching `?scn=`), chart lines or bars with the shaded period and dashed baseline, the model-vs-observed figure equal to the file, and the maritime layer on.
+- **List and navigation:** the list shows four cards. Back closes a replay and Forward reopens it. Closing restores the default map. A Color by choice ends a replay.
+- **Copy link** reopens the same replay in a fresh page.
+- **Screenshots:** `docs/screenshots/replays-*.png`.
+
+**Bundle:** ReplaysCard is a lazy chunk (13 KB gzipped, sharing recharts with the charts chunk); the entry is 134 KB gzipped (budget 200 KB); `check:bundle` requires the chunk.
+
+**Bug the browser check caught:** a `?replay=` link ended its own replay on load. The effect that ends a replay after a manual scenario change saw the old scenario in the same render. It now reacts only to an actual change of the scenario.
+
+**Model vs. observed (side by side, not a check on each other).** The model column is the app's maritime exposure estimate from 2024 trade (value); the observed column counts ships.
+
+| Replay | Model (existing What if scenario) | Observed (IMF PortWatch / Eurostat) |
+|---|---|---|
+| Ever Given, 23–29 Mar 2021 | Suez closed: most exposed Malta 33%, Israel 24%, Lebanon 24% of 2024 trade; 67 countries at 5% or more | Suez transits **−70%** vs. the 90 days before (54.6 → 16.4 a day); Bab-el-Mandeb −31%; Cape of Good Hope +11% |
+| Red Sea, from 16 Dec 2023 (ongoing) | Suez and Bab-el-Mandeb closed: the same top three as Suez alone (Malta 33%, Israel 24%, Lebanon 24%), because Suez and Bab-el-Mandeb share one route in the model (§16) | Latest 90 days (to 2026-12-13): Bab-el-Mandeb **−65%** (77.1 → 27.2 a day), Suez −43%, Cape of Good Hope **+56%** |
+| Panama drought, 3 Nov 2023 – 5 Aug 2024 | Panama reduced 50%: no country exposure estimate (§16), so the map keeps the risk colors | Panama transits **−23%** (30.6 → 23.6 a day). The baseline was already restricted, so this understates the full drop |
+| EU gas imports from Russia, 2022 | No model estimate (no gas-only cut) | Russia's share of extra-EU natural gas imports in December: **24.5%** (2021), **8.5%** (2022), **9.4%** (2023); in September 21.7%, 7.1%, 9.4% |
