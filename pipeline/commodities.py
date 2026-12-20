@@ -151,7 +151,7 @@ def usgs_production(c: dict, names: Dict[str, str]) -> dict:
     year = max(int(r["Year"]) for r in prod)
     num = lambda s: float(s.replace(",", "")) if s and s.replace(",", "").replace(".", "").isdigit() else None
     world = next((num(r["Value"]) for r in prod if r["Country"] == "World total" and int(r["Year"]) == year), None)
-    vals, withheld, unmatched = {}, [], []
+    vals, withheld, unmatched, none_reported = {}, [], [], []
     for r in prod:
         if int(r["Year"]) != year or r["Country"] in ("World total", "Other countries") or r["Statistics_detail"] != "Mine production":
             continue
@@ -159,12 +159,14 @@ def usgs_production(c: dict, names: Dict[str, str]) -> dict:
         v = num(r["Value"])
         if iso is None:
             unmatched.append(r["Country"])
+        elif v is None and r["Value"].strip() == "W":
+            withheld.append({"iso3": iso, "value_text": "W"})  # "W" = withheld to avoid disclosing company proprietary data
         elif v is None:
-            withheld.append({"iso3": iso, "value_text": r["Value"]})  # e.g. "W" = withheld to avoid disclosing company data
+            none_reported.append(iso)  # "—" in the USGS table (mis-decoded dash): no mine production reported
         else:
             vals[iso] = v
     return {**USGS, "year": year, "world_total": world, "rows": ranked(vals, world), "withheld": withheld,
-            "unmatched": unmatched, "note": "Mine production; USGS estimates for the latest year. 'Other countries' are not itemized."}
+            "none_reported": none_reported, "unmatched": unmatched, "note": "Mine production; USGS estimates for the latest year. 'Other countries' are not itemized."}
 
 
 def fao_production(c: dict, m49: Dict[int, str], cache: dict) -> dict:
@@ -227,7 +229,7 @@ def build() -> dict:
         prod = owid_production(c) if c["src"] == "owid" else usgs_production(c, names) if c["src"] == "usgs" else fao_production(c, m49, fao_cache)
         e = exp[exp["c"] == c["id"]].set_index("i")["v"].to_dict()
         m = imp[imp["c"] == c["id"]].set_index("j")["v"].to_dict()
-        net = {k: ("net exporter" if e.get(k, 0) > m.get(k, 0) else "net importer") for k in set(e) | set(m) if e.get(k, 0) != m.get(k, 0)}
+        net = {k: ("net exporter" if e.get(k, 0) > m.get(k, 0) else "net importer") for k in sorted(set(e) | set(m)) if e.get(k, 0) != m.get(k, 0)}
         doc = {"id": c["id"], "label": c["label"], "unit": c["unit"], "informational_only": True,
                "production": prod,
                "trade": {**BACI, "hs6": c["hs"], "basis": "export / import value, US$ thousand",

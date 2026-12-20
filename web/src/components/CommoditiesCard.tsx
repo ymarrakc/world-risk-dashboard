@@ -92,7 +92,7 @@ export default function CommoditiesCard(p: Props) {
               <div className="hint">
                 Production: {doc.production.source} ({doc.production.year}, {doc.production.license}). Trade: {doc.trade.source} ({doc.trade.year}, HS {doc.trade.hs6.join(', ')}).{' '}
                 <Info label="commodity data" sourceId="commodities"><p>Production in {doc.unit}{doc.production.note ? `; ${doc.production.note}` : ''}.
-                  {doc.production.withheld.length > 0 && ` Withheld by the source (no data): ${doc.production.withheld.map((w) => p.nameOf(w.iso3)).join(', ')}.`}</p>
+                  {doc.production.withheld.length > 0 && ` Withheld by the source ("W", shown as no data): ${doc.production.withheld.map((w) => p.nameOf(w.iso3)).join(', ')}.`}</p>
                   <p>Exporters and importers rank by trade value; a country is a net exporter when its exports of these HS codes exceed its imports.</p>
                   <p><b>Informational only.</b> Commodity metrics never enter the risk score, to avoid double-counting with the Fiscal &amp; external and Geopolitical exposure pillars.</p></Info>
               </div>
