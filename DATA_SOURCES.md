@@ -108,3 +108,9 @@ Edges are annual flows or recorded relationships, not vessel movements. No reque
 | Chokepoint risk | derived from the app's own overall scores, UCDP fatalities and sanction points | as for those sources | as for those sources | Mean of bordering UN members; information only |
 
 **Checked but not used:** the US EIA *World Oil Transit Chokepoints* page (oil flows in million barrels a day) returned HTTP 403 to automated requests, so no EIA figures are used and **share of world flow is shown as not available**. No other open source gives a per-chokepoint share of world trade. PortWatch's disruption "spillover" datasets are per event, not per chokepoint, so they were not used. No key-gated or paid source was used.
+
+### Trade routes (stylized; added 2026-12-20, file `web/public/data/routes.json`)
+
+| Data | Source | License | As of | Notes |
+|---|---|---|---|---|
+| Ten main shipping routes (waypoint lists, chokepoints passed, notes) | **Hand-drawn approximations by the project** along well-known sea lanes; no published route dataset was used | Project-made | 2026-12-20 | **Stylized, not vessel tracks and not traffic volumes.** Checked against the Natural Earth 110m land shapes by a test: no route crosses land except at chokepoints and two passages the 110m shapes draw closed (Gulf of Suez, Dardanelles). The Arctic routes are seasonal and still minor in volume. Logged in AGENT_LOG.md |

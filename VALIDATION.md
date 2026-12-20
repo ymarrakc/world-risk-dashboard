@@ -366,3 +366,16 @@ These were found by the checks above, or by inspecting the output, while the pro
 - Bosporus: Ukraine 73% and Georgia 65%, as expected for Black Sea economies.
 - **Flag:** the Danish Straits show 15,119 transits but only 0.04 bn dwt (about 2,600 dwt per vessel, mostly ferries), because PortWatch tracks the Øresund only; large ships use the Great Belt. The marker is undersized. Reported, not adjusted.
 - **Flag:** Suez and Bab-el-Mandeb use the same route rule, so their dependence lists are identical. That is the model, not a coincidence in the data.
+
+**Chokepoint colors and trade routes (2026-12-20).**
+
+| Check | How | Result |
+|---|---|---|
+| Routes schema | `routes.test.ts`: the ten requested routes; unique ids; names and notes; every waypoint a finite lat/lng in range; no duplicate consecutive waypoints; labelled stylized with a date and source | Pass |
+| Chokepoint references | every chokepoint a route lists exists in `chokepoints.json`, and the smoothed route passes within 150 km of it | Pass |
+| No land crossings | every smoothed route (0.25° steps) tested against the Natural Earth 110m country shapes; allowed only within 75 km of a chokepoint and in two named passages the 110m shapes draw closed (Gulf of Suez, Dardanelles) | Pass, 0 hits (hand-fixed: Johor, Azuero peninsula, Algerian coast, Vilkitsky and Dmitry Laptev straits, Canadian archipelago, St Lawrence Island) |
+| Smoothing | passes through every waypoint (< 1 km); no step longer than 400 km, so no antimeridian jump | Pass |
+| Toggles | both layers off by default, each with its own Layers toggle; routes drawn as waypoint paths, never arcs (the "no arcs" test still passes) | Pass |
+| Tooltip | rows without data are hidden ("share of world flow" no longer shown); average risk of the bordering countries shown when available | Pass |
+| Contrast (WCAG ratio) | cyan #22D3EE on the navy ocean 9.7:1; purple #A78BFA on the ocean 6.4:1. Against mid-orange countries cyan is only 1.0:1 in luminance (opposite hues), so the cyan core always sits inside a white outline and the risk ring has a dark edge | Pass with that mitigation |
+| Headless Chrome (1440 px) | routes visible and following the coasts; hovering Gibraltar highlights its routes; hovering a route shows its tooltip; clicking "Asia – Europe via Suez" dims the other routes and enlarges Taiwan Strait, Malacca, Bab-el-Mandeb, Suez and Gibraltar | Pass, no console errors |

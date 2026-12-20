@@ -263,3 +263,8 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | EIA chokepoint page not used (HTTP 403); share of world flow and the oil/LNG/grain cargo split shown as not available | Don't invent numbers |
 | 2026-12-20 | Optional shipping-route lines skipped | The app has a strict no-connecting-lines rule and test; lines would also look like vessel tracks |
 | 2026-12-20 | Markers get a dark ring (a white ring for the selected country's top exposures) and shrink to 30% in focus view | Same-ramp markers blended into country fills; degree-sized markers covered the focused country |
+| 2026-12-20 | Chokepoint markers: cyan core, white outline, thin outer ring in the risk scale plus a dark edge; "share of world flow" row removed from the tooltip | As asked; the dark edge keeps the ring apart from same-colored countries |
+| 2026-12-20 | **Hand-drawn:** the ten trade routes in `web/public/data/routes.json` are approximations I drew as waypoint lists; no published route dataset was used | No open route dataset with a clear licence was used; labelled stylized everywhere |
+| 2026-12-20 | **Guess:** the Northwest Passage follows Parry Channel and M'Clure Strait (the deep-water northern variant), not the southern channels | The southern channels are closed in the 110m map shapes |
+| 2026-12-20 | **Guess:** the Northern Sea Route runs north of Novaya Zemlya and through a water corridor at about 74.4°N near the New Siberian Islands | Kara Gate and Dmitry Laptev Strait are closed at 110m |
+| 2026-12-20 | Routes use the globe's paths layer (as the disputed-area hatching does), not arcs; the land test exempts the Gulf of Suez and the Dardanelles by name | Those passages are filled in by the 110m country shapes |
