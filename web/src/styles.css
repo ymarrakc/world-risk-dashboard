@@ -567,3 +567,4 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 
 .choke-dot { box-shadow: 0 0 0 1.5px #fff; }
 .route-swatch { display: inline-block; width: 16px; height: 2px; margin-right: 5px; vertical-align: middle; border-radius: 1px; }
+.maritime-legend .route-line { flex-basis: 100%; }

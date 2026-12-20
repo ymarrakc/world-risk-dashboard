@@ -53,6 +53,8 @@ interface Props {
   overlayPaths?: OverlayPath[]
   /** a trade route was clicked (stylized shipping routes layer) */
   onRouteClick?: (id: string) => void
+  /** the pointer is over a trade route (its wide invisible hit area), or left it */
+  onRouteHover?: (id: string | null) => void
   /** Stage 1.4 relation stripes, batched by color (null = none) */
   stripes?: StripeBatch[] | null
   regionColorOf: (f: RegionFeature, idx: number) => string
@@ -281,19 +283,26 @@ function GlobeView(props: Props) {
           // Stage 1.1: subtle light-grey dotted hatching + thin dashed outline; dimmed on greyed-out countries
           const p = d as OverlayPath
           // trade routes: purple (#A78BFA), subtle; brighter when highlighted, faint when another route is
-          if (p.kind === 'route') return `rgba(167,139,250,${p.highlight ? 1 : p.dim ? 0.22 : 0.8})`
+          if (p.kind === 'route') {
+            if (p.layer === 'hit') return 'rgba(0,0,0,0)' // invisible, only catches the pointer
+            if (p.layer === 'halo') return `rgba(8,12,22,${p.dim ? 0.4 : 0.85})`
+            return p.highlight ? '#D6BCFF' : p.dim ? 'rgba(179,136,255,0.35)' : '#B388FF' // #B388FF; brighter when highlighted
+          }
           const a = (p.kind === 'outline' ? 0.7 : 0.5) * (p.dim ? 0.3 : 1)
           return `rgba(214,218,226,${a})`
         }}
-        pathStroke={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.highlight ? 0.6 : 0.38) : p.kind === 'outline' ? 0.3 : 0.22 }}
-        pathDashLength={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal ? 0.012 : 1) : p.kind === 'outline' ? 0.012 : 0.07 }}
-        pathDashGap={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal ? 0.008 : 0) : p.kind === 'outline' ? 0.01 : 0.07 }}
+        pathStroke={(d: object) => { const p = d as OverlayPath; // fat lines: route widths are screen pixels
+          if (p.kind === 'route') return p.layer === 'hit' ? 14 : p.layer === 'halo' ? (p.highlight ? 7 : 5) : p.highlight ? 4 : p.dim ? 2 : 2.6
+          return p.kind === 'outline' ? 0.3 : 0.22 }}
+        pathDashLength={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal && p.layer !== 'hit' ? 0.012 : 1) : p.kind === 'outline' ? 0.012 : 0.07 }}
+        pathDashGap={(d: object) => { const p = d as OverlayPath; return p.kind === 'route' ? (p.seasonal && p.layer !== 'hit' ? 0.008 : 0) : p.kind === 'outline' ? 0.01 : 0.07 }}
         pathLabel={(d: object) => {
           const p = d as OverlayPath
           if (props.transitioning) return ''
           if (p.lines) return `<div class="tip">${p.lines.map((l, i) => (i ? `<div class="tip-muted">${escapeHtml(l)}</div>` : `<b>${escapeHtml(l)}</b>`)).join('')}</div>`
           return p.label ? `<div class="tip">${escapeHtml(p.label)}</div>` : ''
         }}
+        onPathHover={(d: object | null) => { const p = d as OverlayPath | null; props.onRouteHover?.(p && p.kind === 'route' && p.routeId ? p.routeId : null) }}
         onPathClick={(d: object) => { const p = d as OverlayPath; if (p.kind === 'route' && p.routeId) props.onRouteClick?.(p.routeId) }}
         pathTransitionDuration={0}
         customLayerData={stripeData}

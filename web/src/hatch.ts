@@ -46,6 +46,8 @@ export interface OverlayPath {
   kind: 'hatch' | 'outline' | 'route'; points: [number, number, number][]; group: string
   /** trade routes only: route id, ready-made tooltip lines, highlighted / dimmed, seasonal (dashed) */
   routeId?: string; lines?: string[]; highlight?: boolean; seasonal?: boolean
+  /** trade routes are drawn as three stacked strokes: a wide invisible hit area, a dark halo, the purple line */
+  layer?: 'hit' | 'halo' | 'line'
   /** country (ISO3) the stroke lies on, when a locator is given (used to dim it in focus mode) */
   owner?: string | null
   /** drawn faint (focus mode, stroke not on the focused country) */
