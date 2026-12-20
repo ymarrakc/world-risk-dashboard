@@ -285,4 +285,10 @@ The ReadPixels warning only appears under software rendering. It comes from thre
 | 2026-12-20 | **Assumption:** at most 600 edges in 3D (2D Top K can be "all"); removed edges of a Disruption scenario are always kept | Keeps ~200 nodes smooth |
 | 2026-12-20 | **Assumption:** the pure 3D layout (height off) adds a simple vertical force (pairwise repulsion, link springs, centering) to d3-force's horizontal layout instead of adding d3-force-3d | No new dependency |
 | 2026-12-20 | Labels are HTML (always face the camera), decluttered by priority (selected, hovered, neighbours, hubs, top 15), faded with depth; scene fog; rendering only when something changes and paused while the tab is hidden | Readability and performance |
+| 2026-12-20 | **US states** (information only): Census, BEA (GDP, oil and gas value added, per capita income), BLS (unemployment), USDA ERS (cash receipts); reuses the existing US admin-1 regions; lazy JSON (286 KB) and a lazy state panel chunk | As asked |
+| 2026-12-20 | **Not used:** EIA state production (HTTP 403 on downloads, API needs a key) and NASS QuickStats (key) | Asked for approval before any key |
+| 2026-12-20 | **Assumption:** oil and gas = BEA value added of NAICS 211 (dollars) as a stand-in for production; crops = ERS cash receipts (dollars) | No keyless volume source |
+| 2026-12-20 | **Assumption:** one common period per measure for colors, ranks and shares (a state with an older latest value shows it with its year but is not ranked); ranks among the 50 states, DC shown but not ranked | Avoids mixing years (Iowa's latest wheat value is 2018) |
+| 2026-12-20 | **Assumption:** BLS API v1 gives monthly, seasonally adjusted rates for 3 years without annual averages; the latest month is shown and months published as "-" are skipped | Keyless API limits |
+| 2026-12-20 | Globe labels are re-checked every second while shown (opening a panel doesn't move the camera) | City labels sat under a just-opened panel |
 

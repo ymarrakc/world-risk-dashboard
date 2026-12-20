@@ -80,3 +80,4 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Disruption (what if): pipeline, exposure + network removal, presets, URL, CSV, alternatives, ghosted graph, docs
 - [x] Polish pass: speed, URL state, clarity, accessibility, tour, freshness, README, repo hygiene
 - [x] Networks 3D view (2D/3D switch, height = risk, camera views, ghosting, fallback, tests)
+- [x] US states: pipeline, state data coloring, state panel, commodity link, tests, docs

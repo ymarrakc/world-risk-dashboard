@@ -125,3 +125,16 @@ Edges are annual flows or recorded relationships, not vessel movements. No reque
 | Alternative routes and added distance | hand-drawn detour lines in `routes.json` (`bypasses`), distances measured on the drawn lines; 14 knots assumed | project-made | — | Rough, for orientation; logged in AGENT_LOG.md |
 
 No paid or key-gated source was used.
+
+## US states (information only, never scored; added 2026-12-20, file `web/public/data/us_states.json`)
+
+| Data | Source | License | Year | Notes |
+|---|---|---|---|---|
+| Population (and 2020–2024 trend) | [U.S. Census Bureau, Population Estimates, Vintage 2024](https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/state/totals/NST-EST2024-ALLDATA.csv) | Public domain | 2024 | Density stays the Census 2020 figure already in the map |
+| GDP by state, current dollars (and trend) | [BEA SAGDP1](https://apps.bea.gov/regional/downloadzip.htm) | Public domain | 2025 | Bulk zip, no key |
+| Oil and gas extraction, value added (NAICS 211) | [BEA SAGDP2](https://apps.bea.gov/regional/downloadzip.htm) | Public domain | 2025 | **Dollars, not barrels**: a stand-in for production because EIA volumes were not reachable; BEA-suppressed "(D)" values stay missing |
+| Per capita personal income (and trend) | [BEA SAINC1](https://apps.bea.gov/regional/downloadzip.htm) | Public domain | 2025 | |
+| Unemployment rate, seasonally adjusted, monthly | [BLS LAUS](https://www.bls.gov/lau/) via the public API v1 (no key; 25 series per request, 3 years) | Public domain | latest month (2026-11 at build) | Months BLS publishes as "-" are skipped; the bulk files refused automated access (HTTP 403) |
+| Farm cash receipts: all commodities, corn, soybeans, wheat | [USDA ERS Farm Income and Wealth Statistics](https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/data-files-us-and-state-level-farm-income-and-wealth-statistics) (latest release zip) | Public domain | 2025 | Dollars, not tonnes |
+
+**Not available without a key:** EIA state energy production (crude oil, natural gas, coal, electricity): downloads return HTTP 403 to automated requests and the EIA API needs a (free) key; USDA NASS QuickStats crop volumes need a (free) key. Both could be added if a key is approved. There is no scheduled refresh workflow in this repo; rerun `python -m pipeline.us_states` to update.
