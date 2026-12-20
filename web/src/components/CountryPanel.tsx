@@ -211,6 +211,8 @@ function Accordion({ defs, country, countries, peer }: { defs: IndicatorDef[]; c
 /** Stage 1.3: the always-visible 3x3 grid (rows: people and land / output and debt / living conditions). */
 export const GRID_FACTS = ['population', 'area_km2', 'pop_density', 'gdp_usd', 'gdp_per_capita', 'gov_debt',
   'life_expectancy', 'unemployment', 'urban_population']
+/** The six facts shown first (calmer panel); the other three, languages and currency sit under "Show more". */
+export const KEY_FACTS = ['population', 'gdp_usd', 'gdp_per_capita', 'gov_debt', 'unemployment', 'life_expectancy']
 /** short labels for scored indicators shown in the grid */
 export const GRID_SHORT: Record<string, string> = { gov_debt: 'Gov. debt, % GDP' }
 
@@ -231,10 +233,12 @@ function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
 }
 
 /** Stage 1.3: nine key numbers (each with year and ⓘ), then official languages and a one-line currency summary. */
-export function KeyFacts({ c, context, countries }: { c: Country; context: IndicatorDef[]; countries?: Country[] }) {
+export function KeyFacts({ c, context, countries, part = 'all' }: { c: Country; context: IndicatorDef[]; countries?: Country[]; part?: 'all' | 'key' | 'rest' }) {
   const byId = new Map(context.map((d) => [d.id, d]))
-  const grid = GRID_FACTS.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d)
+  const ids = part === 'key' ? KEY_FACTS : part === 'rest' ? GRID_FACTS.filter((id) => !KEY_FACTS.includes(id)) : GRID_FACTS
+  const grid = ids.map((id) => byId.get(id)).filter((d): d is IndicatorDef => !!d)
   const f = c.facts
+  if (part === 'key') return <div className="facts-grid">{grid.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
   return (
     <>
       <div className="facts-grid">{grid.map((d) => <Fact key={d.id} d={d} c={c} />)}</div>
@@ -562,14 +566,18 @@ export default function CountryPanel(p: Props) {
             </div>
             {ready ? (
               <>
-                <KeyFacts c={c} context={factDefs} countries={p.countries} />
-                <Section title="Economic profile" persist="profile" summary={profilePreview(c)}>
-                  <ProfileBody c={c} defs={factDefs} />
-                </Section>
-                <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
-                {p.commodities !== undefined && <CommoditiesSection c={c} profiles={p.commodities} />}
+                <KeyFacts c={c} context={factDefs} countries={p.countries} part="key" />
                 {p.network !== undefined && <NetworkMetricsSection c={c} doc={p.network} removed={p.removedNodes?.includes(c.iso3)} onToggleRemove={p.onToggleRemove ? () => p.onToggleRemove!(c.iso3) : undefined} />}
-                {c.migration && <MigrationSection m={c.migration} name={c.name} />}
+                {/* everything else sits behind one "Show more" (closed by default, remembered for the session) */}
+                <Section title="Show more" persist="overview-more" summary="area, density, urban population, languages, currency, economy, energy, commodities, migration">
+                  <KeyFacts c={c} context={factDefs} countries={p.countries} part="rest" />
+                  <Section title="Economic profile" persist="profile" summary={profilePreview(c)}>
+                    <ProfileBody c={c} defs={factDefs} />
+                  </Section>
+                  <EnergySection c={c} countries={p.countries} peer={peer} importsDef={meta.scored_indicators.find((d) => d.id === 'energy_imports')} />
+                  {p.commodities !== undefined && <CommoditiesSection c={c} profiles={p.commodities} />}
+                  {c.migration && <MigrationSection m={c.migration} name={c.name} />}
+                </Section>
               </>
             ) : <Skeleton rows={4} />}
           </>

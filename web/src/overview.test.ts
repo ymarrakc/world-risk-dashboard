@@ -64,8 +64,11 @@ describe('Overview (Phase 4)', () => {
     expect(html).not.toMatch(/Wikipedia/)        // the summary paragraph was removed
     expect(html).not.toMatch(/class="source"/)   // no inline source lines on the main screens
     expect(html).not.toContain('More facts')
-    // the three sections are collapsed by default, each with a one-line preview
-    expect((html.match(/<details class="more persist">/g) ?? []).length).toBe(3)
+    // calmer panel: six key facts first, then one "Show more" holding the rest; the three sections inside it, collapsed with a preview
+    expect((html.match(/<div class="fact">/g) ?? []).length).toBe(9) // 6 visible + 3 inside "Show more"
+    expect(html.indexOf('Show more')).toBeGreaterThan(html.indexOf('pillar-row'))
+    expect(html.indexOf('Show more')).toBeLessThan(html.indexOf('Economic profile'))
+    expect((html.match(/<details class="more persist">/g) ?? []).length).toBe(4)
     expect(html).toMatch(/Economic profile<\/span><span class="muted sum-preview">· top export: /)
   })
 })
