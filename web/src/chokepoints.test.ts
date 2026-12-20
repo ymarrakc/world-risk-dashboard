@@ -69,11 +69,11 @@ describe('chokepoint card', () => {
 describe('Layers toggle', () => {
   const base = { conflictAvailable: true, showConflict: false, setShowConflict: () => {}, autoRotate: false, setAutoRotate: () => {},
     countrySelected: false, showEnergy: false, setShowEnergy: () => {} }
-  it('is off by default in the app and appears in the Layers menu', () => {
+  it('is off by default in the app and appears in the Layers menu (merged with trade routes)', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toMatch(/const \[showChokepoints, setShowChokepoints\] = useState\(\(\) => \(params\.get\('layers'\) \?\? ''\)\.includes\('chokepoints'\)\)/)
+    expect(app).toContain('const showChokepoints = showMaritime')
     const src = readFileSync(join(__dirname, 'components', 'LayersMenu.tsx'), 'utf8')
-    expect(src).toContain('Maritime chokepoints')
+    expect(src).toContain('Maritime chokepoints &amp; trade routes')
   })
   it('renders without the toggle when the prop is absent (default view unchanged)', () => {
     const html = renderToStaticMarkup(h(LayersMenu, base))

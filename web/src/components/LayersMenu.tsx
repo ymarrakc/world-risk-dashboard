@@ -9,10 +9,9 @@ interface Props {
   autoRotate: boolean
   setAutoRotate: (v: boolean) => void
   countrySelected?: boolean
-  showChokepoints?: boolean
-  setShowChokepoints?: (v: boolean) => void
-  showRoutes?: boolean
-  setShowRoutes?: (v: boolean) => void
+  /** maritime chokepoints and stylized trade routes: one layer */
+  showMaritime?: boolean
+  setShowMaritime?: (v: boolean) => void
   showEnergy?: boolean
   setShowEnergy?: (v: boolean) => void
 }
@@ -44,7 +43,7 @@ export default function LayersMenu(p: Props) {
     document.addEventListener('mousedown', on)
     return () => document.removeEventListener('mousedown', on)
   }, [open])
-  const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showChokepoints ? 1 : 0) + (p.showRoutes ? 1 : 0)
+  const active = (p.showConflict ? 1 : 0) + (p.showEnergy && p.countrySelected ? 1 : 0) + (p.showMaritime ? 1 : 0)
   return (
     <div className="layers" ref={ref}>
       <button className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>Layers{active ? ` (${active})` : ''} ▾</button>
@@ -57,11 +56,8 @@ export default function LayersMenu(p: Props) {
             <label className={`toggle ${p.countrySelected ? '' : 'muted'}`} title={p.countrySelected ? '' : 'Select a country first (country view only)'}>
               <input type="checkbox" disabled={!p.countrySelected} checked={!!p.showEnergy && !!p.countrySelected} onChange={(e) => p.setShowEnergy?.(e.target.checked)} /> Energy sites (country view)</label>
           )}
-          {p.setShowChokepoints && (
-            <label className="toggle"><input type="checkbox" checked={!!p.showChokepoints} onChange={(e) => p.setShowChokepoints?.(e.target.checked)} /> Maritime chokepoints</label>
-          )}
-          {p.setShowRoutes && (
-            <label className="toggle"><input type="checkbox" checked={!!p.showRoutes} onChange={(e) => p.setShowRoutes?.(e.target.checked)} /> Trade routes (stylized)</label>
+          {p.setShowMaritime && (
+            <label className="toggle"><input type="checkbox" checked={!!p.showMaritime} onChange={(e) => p.setShowMaritime?.(e.target.checked)} /> Maritime chokepoints &amp; trade routes</label>
           )}
           <label className="toggle"><input type="checkbox" checked={p.autoRotate} onChange={(e) => p.setAutoRotate(e.target.checked)} /> Rotate globe</label>
         </div>

@@ -19,7 +19,7 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import ChokepointCard from './components/ChokepointCard'
-import { CHOKE_COLOR, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
+import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
 import Legend from './components/Legend'
@@ -97,13 +97,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [showConflict, setShowConflict] = useState(() => (params.get('layers') ?? '').includes('conflict'))
   const [showEnergy, setShowEnergy] = useState(() => (params.get('layers') ?? '').includes('energy'))
   // maritime chokepoints (information only; off by default)
-  const [showChokepoints, setShowChokepoints] = useState(() => (params.get('layers') ?? '').includes('chokepoints'))
+  // maritime chokepoints and stylized trade routes: ONE layer. Old links with either 'chokepoints' or 'routes' still turn it on.
+  const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')))
+  const showChokepoints = showMaritime
+  const showRoutes = showMaritime
   const [chokeFile, setChokeFile] = useState<ChokepointsFile | null>(null)
   const [chokeId, setChokeId] = useState<string | null>(null)
   // stylized trade routes (hand-drawn; not vessel tracks; off by default)
-  const [showRoutes, setShowRoutes] = useState(() => (params.get('layers') ?? '').includes('routes'))
   const [routesFile, setRoutesFile] = useState<RoutesFile | null>(null)
   const [routeSel, setRouteSel] = useState<string | null>(null)
+  const [routeHover, setRouteHover] = useState<string | null>(null)
   const [energyFile, setEnergyFile] = useState<EnergySitesFile | null>(null)
   // Commodities (informational only): nothing changes until a commodity is selected
   const [commodityId, setCommodityIdRaw] = useState('')
@@ -613,11 +616,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => { live = false }
   }, [showRoutes, routesFile])
   useEffect(() => { if (!showChokepoints) setChokeId(null) }, [showChokepoints])
-  useEffect(() => { if (!showRoutes) setRouteSel(null) }, [showRoutes])
+  useEffect(() => { if (!showRoutes) { setRouteSel(null); setRouteHover(null) } }, [showRoutes])
   // highlight: a clicked route lights up its chokepoints; a hovered or clicked chokepoint lights up its routes
   const hoveredChoke = hovered && isChokeId(hovered) ? hovered.slice(CHOKE_PREFIX.length) : null
-  const litRoutes = useMemo(() => new Set(routeSel ? [routeSel] : routesThrough(routesFile, hoveredChoke ?? chokeId)), [routeSel, routesFile, hoveredChoke, chokeId])
-  const litChokes = useMemo(() => new Set(routeSel ? routesFile?.routes.find((r) => r.id === routeSel)?.chokepoints ?? [] : []), [routeSel, routesFile])
+  const litRoutes = useMemo(() => new Set(routeHover ? [routeHover] : routeSel ? [routeSel] : routesThrough(routesFile, hoveredChoke ?? chokeId)),
+    [routeHover, routeSel, routesFile, hoveredChoke, chokeId])
+  const litChokes = useMemo(() => {
+    const r = routeHover ?? routeSel
+    return new Set(r ? routesFile?.routes.find((x) => x.id === r)?.chokepoints ?? [] : [])
+  }, [routeHover, routeSel, routesFile])
   const chokeExposure = useMemo(() => (showChokepoints ? exposureOf(chokeFile, selected) : []), [showChokepoints, chokeFile, selected])
   const chokePts = useMemo<PointDatum[]>(() => {
     if (!showChokepoints || !chokeFile) return []
@@ -647,12 +654,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const routePaths = useMemo<OverlayPath[]>(() => {
     if (!showRoutes || !routesFile) return []
     const chokeName = (id: string) => chokeFile?.chokepoints.find((c) => c.id === id)?.name ?? id
-    return routesFile.routes.map((r) => ({
-      kind: 'route' as const, group: 'routes', routeId: r.id, seasonal: !!r.seasonal,
-      highlight: litRoutes.has(r.id), dim: litRoutes.size > 0 && !litRoutes.has(r.id),
-      lines: routeTooltip(r, chokeName),
-      points: smoothRoute(r.waypoints).map(([lat, lng]) => [lat, lng, 0.014] as [number, number, number]),
-    }))
+    // three strokes per route, lowest first: an invisible wide hit area (it sits lowest so its depth never hides the visible
+    // strokes; layers ~0.005 apart so they never z-fight), a dark halo that keeps the line readable over orange and red countries, then the purple line itself
+    const ALT = { hit: 0.01, halo: 0.015, line: 0.021 } as const
+    return routesFile.routes.flatMap((r) => {
+      const pts = smoothRoute(r.waypoints)
+      const common = { kind: 'route' as const, group: 'routes', routeId: r.id, seasonal: !!r.seasonal,
+        highlight: litRoutes.has(r.id), dim: litRoutes.size > 0 && !litRoutes.has(r.id), lines: routeTooltip(r, chokeName) }
+      return (['hit', 'halo', 'line'] as const).map((layer) => ({ ...common, layer,
+        points: pts.map(([lat, lng]) => [lat, lng, ALT[layer]] as [number, number, number]) }))
+    })
   }, [showRoutes, routesFile, chokeFile, litRoutes])
   const overlayAll = useMemo(() => (routePaths.length ? [...disputedPaths, ...routePaths] : disputedPaths), [disputedPaths, routePaths])
 
@@ -719,21 +730,17 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <p>Oil and gas fields and coal mines (Global Energy Monitor) are not shown: GEM downloads require registration.</p></Info>
     </div>
   ) : null
-  const chokeRow = showChokepoints && chokeFile ? (
-    <div className="legend-sub choke-legend">
+  const chokeRow = showMaritime && chokeFile ? (
+    <div className="legend-sub choke-legend maritime-legend">
       <span><i className="dot choke-dot" style={{ background: CHOKE_COLOR }} /> Chokepoints: size = capacity (last 12 months); outer ring = average risk of the bordering countries (same scale as the map)</span>
       <Info label="chokepoints" sourceId="chokepoints"><p>Maritime chokepoints from IMF PortWatch (AIS-based transits and capacity). The outer ring is the average overall risk
         score of the bordering countries: information only, never part of any score. Hover a chokepoint to highlight the trade routes through it; click it for details.</p></Info>
+      {routesFile && <span className="route-line"><i className="route-swatch" style={{ background: ROUTE_COLOR }} /> Trade routes: stylized, hand-drawn, not vessel tracks · dashed = seasonal Arctic routes (minor in volume)
+        {' '}<Info label="trade routes" sourceId="routes"><p>{routesFile.disclaimer} Hover a route for its name and chokepoints; click it to highlight its chokepoints (click again or press Esc to clear).</p></Info></span>}
+      {routeSel && <button type="button" className="link-btn small" onClick={() => setRouteSel(null)}>Clear route highlight</button>}
       {selected && byIso.get(selected) && <span className="choke-exp">{chokeExposure.length
         ? <>{byIso.get(selected)!.name} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${pctShare(x.share)}`).join(' · ')}</>
         : <>{byIso.get(selected)!.name}: no chokepoint dependence ≥ 5% in the estimates</>}</span>}
-    </div>
-  ) : null
-  const routeRow = showRoutes && routesFile ? (
-    <div className="legend-sub route-legend">
-      <span><i className="route-swatch" style={{ background: ROUTE_COLOR }} /> Trade routes: stylized, hand-drawn, not vessel tracks · dashed = seasonal Arctic routes (minor in volume)</span>
-      <Info label="trade routes" sourceId="routes"><p>{routesFile.disclaimer} Hover a route for its name and chokepoints; click it to highlight its chokepoints (click again or press Esc to clear).</p></Info>
-      {routeSel && <button type="button" className="link-btn small" onClick={() => setRouteSel(null)}>Clear route highlight</button>}
     </div>
   ) : null
   const allianceRow = bloc ? (
@@ -756,7 +763,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   ) : (
     <Legend measure={measure} bins={bins} coverageThreshold={meta.coverage_threshold}>
       {inFocus && hasDensity && <RegionToggle mode={effectiveMode} onMode={setRegionMode} />}
-      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}{chokeRow}{routeRow}
+      {allianceRow}{modeRow}{conflictRow}{disputedRow}{energyRow}{chokeRow}
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
@@ -803,6 +810,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onFlyEnd={onFlyEnd}
         overlayPaths={overlayAll}
         onRouteClick={(id) => { setRouteSel((cur) => (cur === id ? null : id)); setChokeId(null) }}
+        onRouteHover={setRouteHover}
         onDoubleClick={exitFocus}
         smallStates={ds.smallStates}
         colorOf={colorOf}
@@ -843,8 +851,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <LayersMenu conflictAvailable={!!ds.conflict} showConflict={showConflict} setShowConflict={setShowConflict}
             autoRotate={autoRotate} setAutoRotate={setAutoRotate}
             countrySelected={!!selected} showEnergy={showEnergy} setShowEnergy={setShowEnergy}
-            showChokepoints={showChokepoints} setShowChokepoints={setShowChokepoints}
-            showRoutes={showRoutes} setShowRoutes={setShowRoutes} />
+            showMaritime={showMaritime} setShowMaritime={setShowMaritime} />
           <button type="button" className={`link-btn net-toggle ${networksOn ? 'on' : ''}`} aria-pressed={networksOn}
             onClick={() => (networksOn ? leaveNetworks() : (setNetworksOn(true), setEgo(null), setNetCommodity(commodityId)))} title="Networks: trade, commodity, energy, sanctions and alliance links (Esc to exit)">Networks</button>
         </div>

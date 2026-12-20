@@ -5,8 +5,11 @@ export interface ShippingRoute {
 }
 export interface RoutesFile { stylized: true; as_of: string; disclaimer: string; source: string; routes: ShippingRoute[] }
 
-export const ROUTE_COLOR = '#A78BFA'
+export const ROUTE_COLOR = '#B388FF'
 export const CHOKE_COLOR = '#22D3EE'
+
+/** One "Maritime chokepoints & trade routes" layer. Old links (?layers=chokepoints or ?layers=routes) still turn it on. */
+export const maritimeFromLayers = (layers: string | null) => /chokepoints|routes|maritime/.test(layers ?? '')
 
 /** Unwrap longitudes so consecutive points never jump across the antimeridian. */
 function unwrap(pts: [number, number][]): [number, number][] {

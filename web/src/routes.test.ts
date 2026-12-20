@@ -5,7 +5,7 @@ import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { inside } from './hatch'
-import { CHOKE_COLOR, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
+import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
 import LayersMenu from './components/LayersMenu'
 
 const D = join(__dirname, '..', 'public', 'data')
@@ -95,16 +95,35 @@ describe('route helpers and toggles', () => {
     expect(routeTooltip(file.routes.find((r) => r.id === 'northern_sea_route')!, name).join('\n')).toMatch(/Seasonal.*minor in volume/)
   })
   it('colors: cyan chokepoints, purple routes', () => {
-    expect(CHOKE_COLOR).toBe('#22D3EE'); expect(ROUTE_COLOR).toBe('#A78BFA')
+    expect(CHOKE_COLOR).toBe('#22D3EE'); expect(ROUTE_COLOR).toBe('#B388FF')
   })
-  it('both layers are off by default and have their own Layers toggles', () => {
+  it('one merged layer, off by default; chokepoints and routes both follow it', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toMatch(/const \[showRoutes, setShowRoutes\] = useState\(\(\) => \(params\.get\('layers'\) \?\? ''\)\.includes\('routes'\)\)/)
-    expect(app).toMatch(/const \[showChokepoints, setShowChokepoints\] = useState\(\(\) => \(params\.get\('layers'\) \?\? ''\)\.includes\('chokepoints'\)\)/)
+    expect(app).toContain("const [showMaritime, setShowMaritime] = useState(() => maritimeFromLayers(params.get('layers')))")
+    expect(app).toContain('const showChokepoints = showMaritime')
+    expect(app).toContain('const showRoutes = showMaritime')
+    expect(app).not.toMatch(/setShowChokepoints|setShowRoutes/)
     const src = readFileSync(join(__dirname, 'components', 'LayersMenu.tsx'), 'utf8')
-    expect(src).toContain('Trade routes (stylized)'); expect(src).toContain('Maritime chokepoints')
+    expect(src).toContain('Maritime chokepoints &amp; trade routes')
+    expect(src).not.toMatch(/Trade routes \(stylized\)|> Maritime chokepoints</)
     const base = { conflictAvailable: true, showConflict: false, setShowConflict: () => {}, autoRotate: false, setAutoRotate: () => {} }
     expect(renderToStaticMarkup(h(LayersMenu, base))).not.toMatch(/Trade routes|chokepoints/)
+  })
+  it('old links with either previous value turn the merged layer on', () => {
+    for (const v of ['chokepoints', 'routes', 'chokepoints,routes', 'maritime', 'conflict,routes']) expect(maritimeFromLayers(v), v).toBe(true)
+    for (const v of [null, '', 'conflict', 'energy']) expect(maritimeFromLayers(v), String(v)).toBe(false)
+  })
+  it('the Layers counter counts the merged layer once', () => {
+    const src = readFileSync(join(__dirname, 'components', 'LayersMenu.tsx'), 'utf8')
+    expect(src).toContain('+ (p.showMaritime ? 1 : 0)')
+    expect(src).not.toMatch(/showChokepoints|showRoutes/)
+  })
+  it('routes are three stacked strokes: invisible hit area lowest, then a dark halo, then the line', () => {
+    const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
+    expect(app).toContain("const ALT = { hit: 0.01, halo: 0.015, line: 0.021 } as const")
+    const globe = readFileSync(join(__dirname, 'components', 'GlobeView.tsx'), 'utf8')
+    expect(globe).toContain("if (p.layer === 'hit') return 'rgba(0,0,0,0)'")
+    expect(globe).toMatch(/onPathHover=/)
   })
   it('routes are drawn as waypoint paths, never as arcs', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
