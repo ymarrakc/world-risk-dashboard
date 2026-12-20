@@ -195,8 +195,9 @@ code { background: #1d2430; padding: 1px 5px; border-radius: 4px; font-size: 12.
   .panel { width: 360px; }
 }
 @media (max-width: 800px) {
-  .topbar { position: relative; background: var(--surface); }
-  .app { overflow-y: auto; }
+  .topbar { position: relative; background: var(--surface); order: -1; }
+  .app { overflow-y: auto; display: flex; flex-direction: column; } /* phone: title and controls first, then the globe */
+  .app > * { flex-shrink: 0; }
   .globe-wrap { position: relative; height: 60vh; }
   .sidebar, .panel { position: relative; top: auto; left: auto; right: auto; bottom: auto; width: auto; margin: 10px; }
   .table-card { max-height: 420px; }
@@ -622,5 +623,5 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .tour-actions { display: flex; justify-content: space-between; align-items: center; }
 .link-btn.primary { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .tour-target { outline: 2px solid #6aabf1 !important; outline-offset: 3px; border-radius: 6px; box-shadow: 0 0 0 6px rgba(106,171,241,0.18); }
-.footer-btn { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.footer-btn { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; pointer-events: auto; }
 .stale-link { color: var(--warn); }

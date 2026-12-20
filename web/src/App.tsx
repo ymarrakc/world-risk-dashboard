@@ -105,7 +105,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // first visit: a short guided tour (dismissible, remembered); not shown on deep links into a country, compare or a page
   const [tourOpen, setTourOpen] = useState(() => !tourSeen(typeof localStorage === 'undefined' ? null : localStorage) && !window.location.hash.startsWith('#/c/'))
   const closeTour = useCallback(() => { setTourOpen(false); markTourSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
-  const staleCount = useMemo(() => staleTotal(staleByIndicator(countries)), [countries])
+  const staleCount = useMemo(() => { const m = staleByIndicator(countries); return { stale: staleTotal(m), total: [...m.values()].reduce((a, x) => a + x.total, 0) } }, [countries])
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
   const [blocId, setBlocId] = useState<string>(() => params.get('bloc') ?? '')
@@ -1055,7 +1055,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
       <footer className="footer">
         Data as of <b>{meta.generated_at}</b>
-        {staleCount > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in`}>{staleCount} stale values</a></>} ·{' '}
+        {staleCount.stale > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in. Per-indicator counts on the Sources page.`}>{staleCount.stale.toLocaleString('en-US')} of {staleCount.total.toLocaleString('en-US')} values stale</a></>} ·{' '}
         <a href="#/sources">Sources</a> ·{' '}
         <a href="#/how">How it works</a> ·{' '}
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
