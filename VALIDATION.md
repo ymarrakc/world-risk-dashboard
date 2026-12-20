@@ -346,3 +346,23 @@ These were found by the checks above, or by inspecting the output, while the pro
 **Performance (headless Chrome with GPU, production build, 1440 × 900):** baseline 60 fps with Networks off. Graph-only view (2026-12-20, the globe-arcs mode was removed): the graph replaces the globe 33 ms after the toggle; 61 fps during the ~2 s settle animation and 61 fps once settled, at K = 150 and at K = 500 (the simulation stops when alpha reaches its minimum, so there is no idle jitter). "Back to globe" restores the globe at the selected country with its panel loaded. Network files are 25–300 KB each, loaded only when Networks is switched on.
 
 **Accessibility:** the toggle, picker, layout and strength switches are buttons with `aria-pressed`; sliders are native ranges with values; the ranked list rows are buttons that open the ego view (Enter), and Esc leaves the ego view, then Networks; at 390 px width the picker collapses into a menu and nothing scrolls horizontally (checked headless, no console errors).
+
+## Maritime chokepoints (informational feature, 2026-12-20)
+
+**Chokepoints are informational only and never enter the risk score, the pillars or the weights.** The scoring pipeline was not touched; the existing byte-identical score regression test still passes.
+
+| Check | How | Result |
+|---|---|---|
+| Schema | `pipeline/tests/test_chokepoints.py`: 11 unique chokepoints; `informational_only`; every record has `as_of`, a source URL and a licence; coordinates valid; transits and capacity > 0; vessel counts ≥ 0 | Pass |
+| No invented numbers | `world_share` is null with a note on every record; the unavailable items are listed in the file | Pass |
+| Bordering and risk | every bordering country within 100 km with a UN-member flag; the risk value equals the mean of the bordering scored countries (±0.06 for rounding); Taiwan is flagged non-UN on the Taiwan Strait | Pass |
+| Dependence | every record is flagged `estimated`; shares in (0, 1], sorted; chokepoints without an estimate give a reason | Pass |
+| Front end | `chokepoints.test.ts`: marker size bounded and monotonic; vessel shares sum to 1; Qatar's top exposure is Hormuz; ids can't collide with ISO3 codes; tooltip says "not available" and "not scored"; the card shows "estimated" and the not-estimated reason; the layer is off by default and listed in Layers | Pass |
+| Headless Chrome (1440 px) | layer on: 11 markers with a dark ring; Gibraltar hover tooltip and click panel; Qatar selected: white ring on Hormuz and Malacca, legend "Strait of Hormuz 91% · Strait of Malacca 39% (estimated)" | Pass, no console errors |
+
+**Sanity checks:**
+- Busiest by transits over the last 12 months: Taiwan Strait 84,837 and Malacca 82,080, then Gibraltar 48,258 and the Cape 32,148. By capacity, Malacca leads (3.0 bn dwt). Plausible.
+- Hormuz dependence: Qatar 91%, Iraq 89%, Bahrain 88% of goods trade; the Gulf states have no sea route that avoids the strait. The estimate assumes all cross-side trade goes by sea, so it overstates dependence for any country that also ships by pipeline (METHODOLOGY §15).
+- Bosporus: Ukraine 73% and Georgia 65%, as expected for Black Sea economies.
+- **Flag:** the Danish Straits show 15,119 transits but only 0.04 bn dwt (about 2,600 dwt per vessel, mostly ferries), because PortWatch tracks the Øresund only; large ships use the Great Belt. The marker is undersized. Reported, not adjusted.
+- **Flag:** Suez and Bab-el-Mandeb use the same route rule, so their dependence lists are identical. That is the model, not a coincidence in the data.

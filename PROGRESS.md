@@ -69,3 +69,9 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] UI (toggle, picker, Globe arcs | Graph, strength modes, filters, legends, ego view, ranked metrics, Network metrics section)
 - [x] Validation (edges, provenance, sanity checks, NMI, regression, unchanged views, performance, accessibility)
 - [x] Docs (METHODOLOGY §14, VALIDATION, DATA_SOURCES, README, Sources page)
+
+## Chokepoints (2026-12-20, branch `chokepoints`)
+- [x] Data pipeline (`pipeline/chokepoints.py`, PortWatch + BACI estimates)
+- [x] Layers toggle, markers, tooltip, side panel, exposure ring
+- [x] Tests (schema, helpers, card, toggle)
+- [x] Docs (METHODOLOGY §15, VALIDATION, DATA_SOURCES, Sources page, README, AGENT_LOG)

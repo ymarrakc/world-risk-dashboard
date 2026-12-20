@@ -96,3 +96,15 @@ Not used: none of the requested commodity datasets was unavailable. UN Comtrade 
 | Alliances | the project's existing bloc member lists | official pages; Wikipedia CC BY-SA 4.0 × Wikidata CC0 | 2026 | Read from `alliances.json`, never edited |
 
 Edges are annual flows or recorded relationships, not vessel movements. No requested network was unavailable.
+
+## Maritime chokepoints (informational, never scored; added 2026-12-20, file `web/public/data/chokepoints.json`)
+
+| Data | Source | License | Year / as of | Notes |
+|---|---|---|---|---|
+| Chokepoint locations, 2019–2024 average transits, top industries | [IMF PortWatch](https://portwatch.imf.org/), `PortWatch_chokepoints_database` (ArcGIS feature service, no key) | [IMF terms of use](https://www.imf.org/external/terms.htm): free, with attribution | 2019–2024 | AIS-based IMF estimates. Danish Straits = PortWatch's "Oresund Strait" (the Great Belt is not covered, so large ships are missed) |
+| Transits and capacity, last 12 months, by vessel type | IMF PortWatch `Daily_Chokepoints_Data` | IMF terms of use | 2025-12-14 to 2026-12-13 | Summed in the service (outStatistics); vessel types, not cargo |
+| Estimated dependence | derived from CEPII BACI V202601 (already in the project) and the curated route groups in `data/curated/chokepoint_routes.json` | Etalab 2.0 | 2024 | **Estimated, not reported.** Method in METHODOLOGY §15 |
+| Bordering countries | derived from Natural Earth 110m (already in the project) | Public domain | — | Within 100 km of the chokepoint point |
+| Chokepoint risk | derived from the app's own overall scores, UCDP fatalities and sanction points | as for those sources | as for those sources | Mean of bordering UN members; information only |
+
+**Checked but not used:** the US EIA *World Oil Transit Chokepoints* page (oil flows in million barrels a day) returned HTTP 403 to automated requests, so no EIA figures are used and **share of world flow is shown as not available**. No other open source gives a per-chokepoint share of world trade. PortWatch's disruption "spillover" datasets are per event, not per chokepoint, so they were not used. No key-gated or paid source was used.
