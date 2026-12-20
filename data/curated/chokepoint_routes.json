@@ -1,0 +1,30 @@
+{
+ "_readme": "Route groups for the ESTIMATED chokepoint dependence (judgement calls, logged in AGENT_LOG.md). For each chokepoint, trade between a country in side_a and a partner in side_b is assumed to pass it. Countries with coasts on both sides of a chokepoint (e.g. Saudi Arabia, Iran, Sweden, Germany, Spain, France, Morocco, the USA) and the countries at the strait itself are left out of both sides. Pairs of land neighbours and pairs of EU members (mostly land trade) are excluded. Chokepoints where alternative routes make a simple rule unreliable are not estimated.",
+ "as_of": "2026-12-20",
+ "groups": {
+  "GULF": ["IRQ", "KWT", "BHR", "QAT", "ARE"],
+  "BLACK_SEA": ["UKR", "GEO", "BGR", "ROU"],
+  "BALTIC": ["EST", "LVA", "LTU", "FIN", "POL"],
+  "WEST_OF_SUEZ": ["GBR", "IRL", "PRT", "NLD", "BEL", "LUX", "ITA", "GRC", "MLT", "CYP", "HRV", "SVN", "ALB", "MNE", "AUT", "CHE", "CZE", "SVK", "HUN", "NOR", "ISL", "DNK", "EST", "LVA", "LTU", "FIN", "POL", "UKR", "GEO", "BGR", "ROU", "TUR", "LBN", "SYR", "ISR", "LBY", "TUN", "DZA"],
+  "EAST_OF_SUEZ": ["IRQ", "KWT", "BHR", "QAT", "ARE", "OMN", "PAK", "IND", "LKA", "BGD", "MDV", "MMR", "THA", "MYS", "SGP", "IDN", "PHL", "VNM", "KHM", "BRN", "CHN", "JPN", "KOR", "AUS", "NZL", "KEN", "TZA", "MOZ", "MDG", "MUS", "SYC"],
+  "WEST_OF_MALACCA": ["IRQ", "KWT", "BHR", "QAT", "ARE", "OMN", "PAK", "IND", "LKA", "BGD", "MDV", "KEN", "TZA", "MOZ", "MDG", "MUS", "SYC", "GBR", "IRL", "PRT", "NLD", "BEL", "ITA", "GRC", "MLT", "CYP", "HRV", "SVN", "NOR", "DNK", "POL", "FIN", "TUR", "ISR", "EGY"],
+  "EAST_OF_MALACCA": ["CHN", "JPN", "KOR", "VNM", "PHL", "KHM", "BRN"],
+  "MEDITERRANEAN": ["ITA", "GRC", "MLT", "CYP", "HRV", "SVN", "ALB", "MNE", "TUR", "LBN", "SYR", "ISR", "EGY", "LBY", "TUN", "DZA", "UKR", "GEO", "BGR", "ROU"],
+  "ATLANTIC": ["GBR", "IRL", "PRT", "NLD", "BEL", "NOR", "ISL", "DNK", "CAN", "MEX", "BRA", "ARG", "URY", "VEN", "COL", "GUY", "SUR", "CUB", "DOM", "JAM", "TTO", "BHS", "HTI", "SEN", "CIV", "GHA", "NGA", "CMR", "GAB", "AGO", "MRT", "GIN", "SLE", "LBR", "TGO", "BEN", "COG", "GNQ"]
+ },
+ "routes": {
+  "hormuz": {"side_a": "GULF", "side_b": "*", "note": "Gulf states' seaborne trade with anyone outside the Gulf"},
+  "bosporus": {"side_a": "BLACK_SEA", "side_b": "*", "note": "Black Sea states' seaborne trade with anyone outside the Black Sea"},
+  "danish_straits": {"side_a": "BALTIC", "side_b": "*", "note": "Baltic states' seaborne trade with anyone outside the Baltic (the Kiel Canal is a smaller-ship alternative)"},
+  "suez": {"side_a": "WEST_OF_SUEZ", "side_b": "EAST_OF_SUEZ", "note": "Europe and the Mediterranean with the Gulf, Asia, East Africa and Oceania"},
+  "bab_el_mandeb": {"side_a": "WEST_OF_SUEZ", "side_b": "EAST_OF_SUEZ", "note": "Same Europe-Asia corridor as Suez (ships transit both)"},
+  "malacca": {"side_a": "WEST_OF_MALACCA", "side_b": "EAST_OF_MALACCA", "note": "Indian Ocean, Middle East and Europe with East Asia"},
+  "gibraltar": {"side_a": "MEDITERRANEAN", "side_b": "ATLANTIC", "note": "Mediterranean and Black Sea with the Atlantic world"}
+ },
+ "not_estimated": {
+  "panama": "most traffic links the US East and Gulf coasts with Asia, and the US has both coasts, so a country-group rule would miss its main users",
+  "cape_of_good_hope": "an alternative to Suez whose use depends on routing choices (and on Red Sea disruptions), not on geography alone",
+  "taiwan_strait": "ships between East Asian ports can pass east or west of Taiwan",
+  "lombok": "an alternative to Malacca for the largest ships; usage depends on vessel size"
+ }
+}
