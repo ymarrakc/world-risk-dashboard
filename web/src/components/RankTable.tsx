@@ -25,8 +25,8 @@ const COLS: { key: SortKey; label: string; title: string }[] = [
   { key: 'coverage', label: 'Cov', title: 'Share of indicators available' },
 ]
 
-export default function RankTable({ countries, scored, selected, onSelect, highlight, embedded }: Props & { embedded?: boolean }) {
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: false })
+export default function RankTable({ countries, scored, selected, onSelect, highlight, embedded, riskiestFirst }: Props & { embedded?: boolean; riskiestFirst?: boolean }) {
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: !!riskiestFirst })
   const [q, setQ] = useState('')
 
   const rows = useMemo(() => {

@@ -13,13 +13,12 @@ export const RAIL: { id: RailId; label: string; icon: ReactNode }[] = [
   { id: 'weights', label: 'Pillar weights', icon: I(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>) },
 ]
 
-/** Last open panel from local storage; a stored null means the user collapsed it. Unknown values fall back to Map. */
+/** Last open panel from local storage; nothing stored (first visit) or a collapsed rail = no panel, so the starter cards and globe have room. */
 export function initialRail(storage: Pick<Storage, 'getItem'> | null): RailId | null {
   try {
     const v = storage?.getItem(RAIL_KEY)
-    if (v === 'none') return null
-    return RAIL.some((r) => r.id === v) ? (v as RailId) : 'map'
-  } catch { return 'map' }
+    return RAIL.some((r) => r.id === v) ? (v as RailId) : null
+  } catch { return null }
 }
 export function rememberRail(v: RailId | null, storage: Pick<Storage, 'setItem'> | null) {
   try { storage?.setItem(RAIL_KEY, v ?? 'none') } catch { /* private mode */ }

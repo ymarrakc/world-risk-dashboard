@@ -725,3 +725,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .mode-pill-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mode-pill button { background: none; border: none; color: var(--text); font-size: 15px; line-height: 1; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; }
 .mode-pill button:hover { background: rgba(255,255,255,0.12); }
+
+/* ---------- starter cards: light, not boxy ---------- */
+.starters { display: flex; flex-direction: column; gap: 6px; width: 260px; }
+.starters-head { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+.starter { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(18,24,35,0.55); border: 1px solid transparent; color: var(--text); cursor: pointer; font: inherit; backdrop-filter: blur(6px); }
+.starter:hover { border-color: rgba(106,171,241,0.45); background: rgba(18,24,35,0.8); }
+.starter-title { font-size: var(--fs-md); font-weight: 600; }
+.starter-sub { font-size: var(--fs-xs); color: var(--text-2); }

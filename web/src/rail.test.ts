@@ -9,11 +9,11 @@ describe('left rail', () => {
   it('has the six panels', () => expect(RAIL.map((r) => r.id)).toEqual(['map', 'networks', 'whatif', 'commodities', 'ranking', 'weights']))
   it('remembers the last open panel, and a collapsed rail', () => {
     const { m, s } = mem()
-    expect(initialRail(s)).toBe('map')
+    expect(initialRail(s)).toBeNull() // first visit: collapsed, the starter cards use the space
     rememberRail('ranking', s); expect(m.get(RAIL_KEY)).toBe('ranking'); expect(initialRail(s)).toBe('ranking')
     rememberRail(null, s); expect(initialRail(s)).toBeNull()
-    expect(initialRail({ getItem: () => 'bogus' })).toBe('map')
-    expect(initialRail({ getItem: () => { throw new Error('denied') } })).toBe('map')
+    expect(initialRail({ getItem: () => 'bogus' })).toBeNull()
+    expect(initialRail({ getItem: () => { throw new Error('denied') } })).toBeNull()
   })
   it('App: every former sidebar card and top-bar control is in a rail panel; the top bar keeps Color by and Search', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')

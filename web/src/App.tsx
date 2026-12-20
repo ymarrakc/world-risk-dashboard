@@ -29,6 +29,7 @@ import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
 import Tour, { markTourSeen, tourSeen } from './components/Tour'
+import StarterCards, { setStarterDismissed, starterDismissed, type StarterId } from './components/StarterCards'
 import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components/Rail'
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readUrlState, writeSearch } from './urlState'
@@ -168,6 +169,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [legendOpen, setLegendOpen] = useSessionOpen('legend-chip', false)
   // while the globe is dragged, non-essential controls fade (calmer, more globe)
   const [dragging, setDragging] = useState(false)
+  // starter cards on first load (and whenever nothing is selected and no mode is on), until dismissed or used
+  const [starterHidden, setStarterHidden] = useState(() => starterDismissed(typeof localStorage === 'undefined' ? null : localStorage))
+  const hideStarters = useCallback(() => { setStarterHidden(true); setStarterDismissed(true, typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  const [rankRiskiest, setRankRiskiest] = useState(false)
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
@@ -1006,6 +1011,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
       : inFocus && hasDensity && effectiveMode === 'density' && admin1 && selectedCountry ? `Population density by region, ${shortName(selectedCountry.name)}` : null,
   }
   const caption = captionFor(modeInput)
+  /** Starter cards run an existing preset or view, then step aside. */
+  const runStarter = (id: StarterId) => {
+    hideStarters()
+    if (id === 'hormuz' || id === 'russia') setScenario(PRESETS.find((p) => p.id === id)!.scenario)
+    else if (id === 'crude_oil') { setCommodityId('crude_oil'); setRailPanel('commodities') }
+    else { setRankRiskiest(true); setRailPanel('ranking') }
+  }
   const pill = pillFor(modeInput)
   /** The pill's ×: clears the active mode; the globe goes back to the default overall risk map. */
   const clearMode = () => {
@@ -1182,7 +1194,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           ) : <p className="muted">Networks is off. <button type="button" className="link-btn small" onClick={() => { setNetworksOn(true); setEgo(null); setNetCommodity(commodityId) }}>Show networks</button></p>)}
           {railPanel === 'weights' && <WeightSliders embedded weights={weights} defaults={meta.default_weights} onChange={setWeights}
             labels={pillarLabels} onAbout={() => setShowAbout(true)} />}
-          {railPanel === 'ranking' && <RankTable embedded countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />}
+          {railPanel === 'ranking' && <RankTable embedded riskiestFirst={rankRiskiest} countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />}
           {railPanel === 'commodities' && <CommoditiesCard embedded profiles={profiles} commodityId={commodityId} setCommodityId={setCommodityId} doc={commodityDoc}
             nameOf={(c) => shortName(byIso.get(c)?.name ?? ds.trade?.partner_names[c] ?? nameOf(c))} isCountry={(c) => byIso.has(c)} onSelect={select}
             onOpen={() => setWantProfiles(true)} usStates={usStates && commodityId ? commodityStates(usStates, commodityId) : null} />}
@@ -1194,6 +1206,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
       <div className={`context-col ${railPanel ? 'with-panel' : ''}`}>
         <p className="caption" role="status" aria-live="polite">{caption}</p>
+        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
       </div>
 
       {!networksOn && (() => {
@@ -1247,7 +1260,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
         <a href={`${REPO}/blob/main/VALIDATION.md`} target="_blank" rel="noreferrer">Validation</a> ·{' '}
         <a href={REPO} target="_blank" rel="noreferrer">GitHub</a> ·{' '}
-        <button type="button" className="footer-btn" onClick={() => setTourOpen(true)}>Tour</button>
+        <button type="button" className="footer-btn" onClick={() => setTourOpen(true)}>Tour</button> ·{' '}
+        <button type="button" className="footer-btn" onClick={() => { clearMode(); closeCountry(); setRailPanel(null); setStarterHidden(false); setStarterDismissed(false, typeof localStorage === 'undefined' ? null : localStorage) }}>Start here</button>
       </footer>
       <Tour open={tourOpen} onClose={closeTour} />
 
