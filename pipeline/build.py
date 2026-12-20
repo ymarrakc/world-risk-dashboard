@@ -418,6 +418,9 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     from pipeline import fx
     if output_dir == config.OUTPUT_DIR:
         fx.main()
+        # Replays (information only, separate file; observed data, no model)
+        from pipeline import replays
+        replays.main()
     return meta
 
 
