@@ -77,6 +77,8 @@ interface Props {
   focus: { lat: number; lng: number; key: number; altitude?: number } | null
   autoRotate: boolean
   onUserInteract: () => void
+  /** the user stopped dragging / zooming the globe */
+  onUserInteractEnd?: () => void
   offsetX: number
 }
 
@@ -125,6 +127,7 @@ function GlobeView(props: Props) {
     c.minDistance = 130
     c.maxDistance = 600
     c.addEventListener('start', onUserInteract)
+    c.addEventListener('end', () => props.onUserInteractEnd?.())
     if (!props.focus) g.pointOfView({ lat: 20, lng: 10, altitude: 2.4 }, 0)
     setReady(true)
   }

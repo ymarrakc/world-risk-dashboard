@@ -10,6 +10,9 @@
   --warn: #fbb315;
   --grid: #303030;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* one radius and one type scale everywhere */
+  --radius: 12px; --radius-sm: 7px;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; background: var(--surface); color: var(--text); font-family: var(--font); font-size: 14px; }
@@ -33,7 +36,7 @@ em.muted { font-style: normal; }
   pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.brand h1 { font-size: 18px; letter-spacing: 0.2px; white-space: nowrap; }
+.brand h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; }
 .tagline { color: var(--text-2); font-size: 12px; }
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ctl { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
@@ -47,7 +50,8 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
 .ctl span { white-space: nowrap; }
 .toggles { display: flex; gap: 8px; }
 .toggle { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); cursor: pointer; }
-.link-btn { background: none; border: 1px solid var(--border); color: var(--accent); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+.link-btn { background: rgba(255,255,255,0.04); border: 1px solid transparent; color: var(--accent); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; font: inherit; font-size: var(--fs-sm); }
+.link-btn:hover { border-color: rgba(106,171,241,0.35); }
 .link-btn:hover { background: rgba(106,171,241,0.1); }
 .icon-btn { background: none; border: none; color: var(--text-2); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .icon-btn:hover { color: var(--text); }
@@ -57,7 +61,7 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
   position: absolute; z-index: 4; top: 76px; left: 12px; bottom: 34px; width: 380px;
   display: flex; flex-direction: column; gap: 10px; overflow: hidden;
 }
-.card, .legend { background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.card, .legend { background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .card-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-2); }
 .row-gap { display: flex; gap: 6px; }
@@ -106,8 +110,8 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
 
 /* ---------- country panel ---------- */
 .panel {
-  position: absolute; z-index: 4; top: 76px; right: 12px; bottom: 34px; width: 420px;
-  background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 10px;
+  position: absolute; z-index: 4; top: 64px; right: 12px; bottom: auto; max-height: calc(100% - 64px - 44px); width: 400px;
+  background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius);
   display: flex; flex-direction: column; overflow: hidden;
 }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 14px 8px; }
@@ -655,12 +659,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .rail-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
 .rail-btn.on { color: var(--accent); background: rgba(106,171,241,0.14); }
 .rail-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.sidebar.rail-panel { left: 66px; top: 64px; width: 340px; overflow-y: auto; gap: 10px; }
+.sidebar.rail-panel { left: 66px; top: 64px; width: 372px; overflow-y: auto; gap: 10px; }
 .rail-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0 4px; }
 .rail-head h2 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); font-weight: 600; }
 .rail-panel .coll-head { display: none; }
 .rail-panel .card.collapsible .coll-body { margin-top: 0; }
-@media (max-width: 1100px) { .sidebar.rail-panel { width: 300px; } }
+@media (max-width: 1100px) { .sidebar.rail-panel { width: 330px; } }
 @media (max-width: 800px) {
   .rail { position: relative; top: auto; left: auto; flex-direction: row; justify-content: center; margin: 6px 10px 0; order: 0; }
   .sidebar.rail-panel { position: relative; left: auto; top: auto; width: auto; margin: 10px; }
@@ -671,8 +675,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 
 /* ---------- one compact legend chip ---------- */
 .legend-chip { position: absolute; z-index: 6; left: 70px; bottom: 40px; max-width: min(380px, calc(100vw - 90px)); display: flex; flex-direction: column; gap: 6px; }
-.legend-chip.with-panel { left: 418px; }
-@media (max-width: 1100px) { .legend-chip.with-panel { left: 378px; } }
+.legend-chip.with-panel { left: 450px; }
+@media (max-width: 1100px) { .legend-chip.with-panel { left: 408px; } }
 .chip-head { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border);
   border-radius: 999px; padding: 4px 6px; }
 .legend-chip.open .chip-head, .chip-head:has(.legend-sub) { border-radius: 12px; }
@@ -686,3 +690,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .chip-body { max-height: calc(100vh - 200px); overflow-y: auto; }
 .chip-body .legend { margin: 0; }
 @media (max-width: 800px) { .legend-chip, .legend-chip.with-panel { position: relative; left: auto; bottom: auto; margin: 0 10px; max-width: none; } }
+
+/* ---------- calmer styling ---------- */
+/* the open rail panel is one surface: the cards inside it lose their own boxes; it is as tall as its content */
+.sidebar.rail-panel { background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px 14px;
+  bottom: auto; max-height: calc(100% - 64px - 44px); gap: 14px; }
+.rail-panel .card, .rail-panel .legend { background: none; border: none; padding: 0; backdrop-filter: none; }
+.rail-panel .net-panel { max-height: none; }
+.rail-panel .net-head h2 { display: none; } /* the rail panel already has the title; the info icon stays */
+.rail { border-radius: var(--radius); }
+.legend-chip .chip-body .legend { border-radius: var(--radius); }
+.footer { background: transparent; color: rgba(156,156,156,0.85); }
+.topbar { background: linear-gradient(to bottom, rgba(11,15,23,0.85), rgba(11,15,23,0)); }
+/* while the globe is dragged: non-essential controls fade */
+.rail, .rail-panel, .legend-chip, .footer, aside.panel { transition: opacity 0.25s ease; }
+.app.dragging .rail, .app.dragging .rail-panel, .app.dragging .legend-chip, .app.dragging .footer { opacity: 0.18; }
+.app.dragging aside.panel { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .rail, .rail-panel, .legend-chip, .footer, aside.panel { transition: none; } }

@@ -164,6 +164,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [stateId, setStateId] = useState<string | null>(null)
   // one compact legend chip (bottom left); click it for the full legend; remembered for the session
   const [legendOpen, setLegendOpen] = useSessionOpen('legend-chip', false)
+  // while the globe is dragged, non-essential controls fade (calmer, more globe)
+  const [dragging, setDragging] = useState(false)
 
   const byIso = useMemo(() => new Map(countries.map((c) => [c.iso3, c])), [countries])
   const anchors = useMemo(() => buildAnchors(ds), [ds])
@@ -1003,7 +1005,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (
-    <div className="app">
+    <div className={`app ${dragging ? 'dragging' : ''}`}>
       <Suspense fallback={<Loading what={networksOn ? 'network graph' : 'globe'} full />}>
       {networksOn ? (
         netDoc && netShown ? (
@@ -1066,7 +1068,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         onSelect={select}
         focus={focus}
         autoRotate={autoRotate && !selected && !territory && !chokeId}
-        onUserInteract={stopRotate}
+        onUserInteract={() => { stopRotate(); setDragging(true) }}
+        onUserInteractEnd={() => setDragging(false)}
         offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
       />}
       </Suspense>
