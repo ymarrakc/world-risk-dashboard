@@ -73,11 +73,11 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
   useLayoutEffect(() => {
     let target: Element | null = null
     let alive = true
-    const t0 = Date.now() // phone: scroll only during the first 3 s of a step, then leave the visitor's own scrolling alone
+    let t0 = Date.now() // phone: scroll only during the first 3 s after the outlined element appears, then leave the visitor's own scrolling alone
     const measure = () => {
       if (!alive) return
       const el = [...document.querySelectorAll(st.target)].find(visible) ?? null
-      if (el !== target) { target?.classList.remove('demo-target'); el?.classList.add('demo-target'); target = el }
+      if (el !== target) { target?.classList.remove('demo-target'); el?.classList.add('demo-target'); target = el; t0 = Date.now() } // a lazy panel can appear late
       const isPhone = window.innerWidth <= 800
       setPhone(isPhone)
       const b = box.current
