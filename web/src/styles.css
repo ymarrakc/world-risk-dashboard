@@ -880,3 +880,6 @@ span.fx-code { cursor: default; }
 .tour-nav { display: flex; gap: 6px; }
 .tour-primary { min-width: 56px; text-align: center; }
 .tour-back { min-width: 44px; text-align: center; }
+/* B4: the tour box sits at the bottom right, above the View as chip, so it never covers the legend (bottom left) */
+.tour { left: auto; right: 12px; bottom: 84px; transform: none; }
+@media (max-width: 800px) { .tour { left: 12px; right: 12px; width: auto; bottom: 12px; } }

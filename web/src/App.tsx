@@ -1487,7 +1487,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
           : inFocus && usActive ? `${usStates!.measures.find((m) => m.id === stateMeasure)?.label ?? 'State data'} (US states)`
           : inFocus && hasDensity && effectiveMode === 'density' && admin1 ? 'Population density'
           : measure.label
-        const plain = !(disruptShares || commodityId || bloc || (relationsOn && stripes) || (inFocus && (usActive || (hasDensity && effectiveMode === 'density'))))
         const extras = [showConflict && ds.conflict ? 'Conflict events' : null, showMaritime ? 'Chokepoints & routes' : null,
           showEnergy && selected ? 'Energy sites' : null].filter((x): x is string => !!x)
         return (
@@ -1495,7 +1494,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
             <div className="chip-body">{legendCard}</div>
             <div className="chip-head" aria-label={`Map colored by: ${title}`}>
               <span className="chip-title">{title}</span>
-              {plain && <span className="chip-ramp" aria-hidden="true">{rampOf(measure.ramp).map((c) => <i key={c} style={{ background: c }} />)}</span>}
               {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
             </div>
           </div>
