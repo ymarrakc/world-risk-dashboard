@@ -576,3 +576,18 @@ Contagion is a stylized exposure model, not a forecast (METHODOLOGY §20). It ne
 | Headless browser at 1440, 1024 and 390 px: tour to Done, legend once (one key, one title), no teal in the fly-in caption, Naoero found by "Nauru", no clipped tile label, Alliances tab visible, close zooms out | Chrome DevTools script, screenshots in `docs/screenshots/numbers-layout-fixes/` | Pass at all three widths, no page errors |
 
 **Still open:** A1 (Hormuz coast split) waits for IMF PortWatch, which keeps refusing with a rate-limit error; A4.3 waits for the owner's pick of options.
+
+## Live demo (2026-12-21)
+
+| Check | How | Result |
+|---|---|---|
+| Steps are valid data | `web/src/demo.test.ts`: 13 unique steps, short texts, no typed numbers (only 30, 2021, 3D), every measure, country, commodity, network, replay, chokepoint and panel exists, one coloring mode per step, "estimate, not a forecast" on the scenario, replay and contagion steps, no Hormuz | Pass |
+| Welcome card only on a clean first visit | `shouldWelcome` unit cases (key set, any query, any hash, storage errors); browser: clean visit, Skip, reload, Start demo then reload, `?panel=fx`, `#/c/FRA`, `?scn=` | Pass |
+| Each step shows its view, the box covers nothing it should not | `web/scripts/demo-browser-check.mjs`: pill, caption, open panel and country on all 13 steps; the outlined element on screen and clear of the box, the legend, the country panel and the rail panel | Pass at 1440, 1024, 390 px |
+| Next and Back give the same state; fast clicking | Back through all steps compared with the way forward; 12 quick Next presses end on step 13's view | Pass |
+| Restore | Busy view (France on its Economy tab, conflict layer, changed weights, Ranking panel), exit at steps 3 (Skip), 8 (Exit demo), 13 (Done) and with the browser Back button at step 4: same view, address, weights, local and session storage, history length | Pass at all widths |
+| Stay on this view | At step 5: the view stays, one history entry, and the address opened in a new page shows the same view | Pass |
+| Keys, focus, reduced motion | Arrows move steps (not inside a slider), Esc exits, focus stays in the box and returns to the Demo button; with reduced motion no rotation and no camera flight | Pass |
+| No errors; score untouched | No console or page errors; `git diff --stat 94e22b1 -- web/src/score.ts web/src/disruption.ts pipeline/ data/` is empty | Pass |
+
+Totals: 182 of 182 browser checks (61 + 61 + 60), 372 unit tests, 315 pytest. The five older browser checks were re-run with the new key: 352 of 352.

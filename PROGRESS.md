@@ -134,3 +134,12 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Final browser check at 1440, 1024 and 390 px, screenshots
 - [ ] A1: Hormuz coast split; blocked, IMF PortWatch keeps returning a rate-limit error (code 429)
 - [ ] A4.3: after the owner's OK
+
+## Live demo (2026-12-21)
+- [x] Step 0: sync, the 7 findings checked, the 13 addresses checked, plan
+- [x] Step 1: steps as data (`web/src/demo.ts`), seen key `wrd:demo:v1`, `shouldWelcome`
+- [x] Step 2: one apply function for steps and restore; address, history and storage frozen during the demo
+- [x] Step 3: welcome card, Demo button, demo box, keyboard and focus, placement; old tour removed
+- [x] Step 4: unit tests, browser check at 1440/1024/390 px (182 of 182), older checks moved to the new key
+- [x] Step 5: docs (How it works, README with a screenshot, VALIDATION, AGENT_LOG, PROGRESS)
+- [ ] Skipped (cut list, first item): loading the next step's file early

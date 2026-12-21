@@ -83,7 +83,10 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
 **Links, navigation and performance:**
 - The address keeps the whole view, so a link or a refresh restores it: Color by (`?measure=`), alliance (`?bloc=`), layers (`?layers=conflict,energy,maritime`), Networks tab and mode (`?net=sanctions&mode=dependence`), commodity (`?com=cobalt`), open rail panel (`?panel=fx`), disruption scenario (`?scn=`), replay (`?replay=ever_given`), country and tab (`#/c/FRA/economy`), and compare pair (`#/compare/JPN/TUN`).
 - Back and Forward step through the countries you opened. Esc closes the innermost thing first: popup, chokepoint panel, route highlight, zoomed country, then the country panel.
-- A five-step tour opens on the first visit (remembered; reopen it from "Tour" in the footer). The footer shows the data date and how many values are stale, linked to the Sources page.
+- **Live demo:** the "Demo" button in the top bar runs 13 steps that change the real app (a country, its ties, layers, a what-if scenario, a replay, networks, contagion, commodities, currencies, the ranking and the weights), with Egypt and the Suez Canal as the story; when it ends, the view you had comes back. A first visit shows a small card that offers it.
+
+  ![Live demo, step 5 of 13: the What if panel with the Suez Canal and Bab-el-Mandeb closed](docs/screenshots/live-demo/1440-step05.png)
+- The footer shows the data date and how many values are stale, linked to the Sources page.
 - The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 124 KB gzipped instead of 831 KB. `npm run check:bundle` enforces the budget in CI.
 - Keyboard: every control is reachable, focus is always visible, ranking rows open with Enter. With "reduce motion" on in the operating system, the globe doesn't rotate or fly and the graph doesn't animate.
 
