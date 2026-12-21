@@ -626,13 +626,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-/* first-visit tour */
-.tour { position: fixed; z-index: 60; left: 50%; bottom: 44px; transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); background: var(--card-solid); border: 1px solid rgba(106,171,241,0.5); border-radius: 10px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
-.tour h3 { margin: 4px 0 6px; font-size: 14px; }
-.tour p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--text); }
-.tour-actions { display: flex; justify-content: space-between; align-items: center; }
 .link-btn.primary { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
-.tour-target { outline: 2px solid #6aabf1 !important; outline-offset: 3px; border-radius: 6px; box-shadow: 0 0 0 6px rgba(106,171,241,0.18); }
 .footer-btn { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; pointer-events: auto; }
 .stale-link { color: var(--warn); }
 /* Networks 3D */
@@ -883,9 +877,32 @@ span.fx-code { cursor: default; }
 .hero-value.provisional { font-style: italic; opacity: 0.85; }
 .pillar-value.provisional { font-style: italic; color: var(--text-2); }
 .pillar-explain { margin: 1px 0 6px; font-size: 11px; color: var(--text-2); line-height: 1.35; }
-.tour-nav { display: flex; gap: 6px; }
-.tour-primary { min-width: 56px; text-align: center; }
-.tour-back { min-width: 44px; text-align: center; }
-/* B4: the tour box sits at the bottom right, above the View as chip, so it never covers the legend (bottom left) */
-.tour { left: auto; right: 12px; bottom: 84px; transform: none; }
-@media (max-width: 800px) { .tour { left: 12px; right: 12px; width: auto; bottom: 12px; } }
+
+/* ---------- live demo (replaces the 5-step tour) ---------- */
+.demo-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid rgba(106,171,241,0.6); background: rgba(51,140,237,0.14); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.demo-btn:hover { background: rgba(51,140,237,0.26); }
+.demo-btn.on { background: #338ced; border-color: #338ced; color: #fff; }
+.demo-box, .welcome-card { position: fixed; z-index: 60; width: min(360px, calc(100vw - 24px)); box-sizing: border-box; background: var(--card-solid); border: 1px solid rgba(106,171,241,0.5); border-radius: 10px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
+.demo-box { right: 12px; bottom: 84px; }
+.welcome-card { right: 12px; bottom: 84px; }
+.demo-progress { height: 3px; background: #1d2430; border-radius: 2px; margin: 5px 0 6px; overflow: hidden; }
+.demo-progress i { display: block; height: 100%; background: #6aabf1; transition: width 0.25s; }
+.demo-box h3, .welcome-card h3 { margin: 4px 0 6px; font-size: 14px; }
+.welcome-card h3 { padding-right: 22px; }
+.demo-box p, .welcome-card p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text); }
+.demo-stay { display: block; margin: 0 0 8px; padding: 0; }
+.demo-actions { display: flex; justify-content: space-between; align-items: center; }
+.demo-nav, .welcome-actions { display: flex; gap: 8px; }
+.demo-primary, .demo-secondary { height: 30px; min-width: 64px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.demo-primary { background: #338ced; border: 1px solid #338ced; color: #fff; }
+.demo-secondary { background: none; border: 1px solid rgba(255,255,255,0.22); color: var(--text); }
+.demo-primary:focus-visible, .demo-secondary:focus-visible, .demo-btn:focus-visible { outline: 2px solid #9ccbff; outline-offset: 2px; }
+.welcome-x { position: absolute; top: 6px; right: 8px; font-size: 18px; }
+.demo-target { outline: 2px solid #6aabf1 !important; outline-offset: 3px; border-radius: 6px; box-shadow: 0 0 0 6px rgba(106,171,241,0.18); }
+@media (prefers-reduced-motion: reduce) { .demo-progress i { transition: none; } }
+@media (max-width: 800px) {
+  /* phone: fixed to the bottom, under ~40% of the height; the outlined element is scrolled into the space above */
+  .demo-box, .welcome-card { left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: 40vh; overflow-y: auto; }
+  .app.demo-on { padding-bottom: 42vh; }
+  .demo-box.phone.top { top: 8px; bottom: auto; }
+}

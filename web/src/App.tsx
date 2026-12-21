@@ -27,7 +27,7 @@ import { captionFor, clearsFor, pillFor, activeMode, altitudeMode, type CaptionI
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
-import Tour from './components/Tour'
+import { DemoBox, WelcomeCard } from './components/Demo'
 import { clampStep, DEMO_KEY, DEMO_STEPS, EMPTY_SCENARIO, fullView, markDemoSeen, shouldWelcome, SUEZ_VIEW, type DemoView, type Pov } from './demo'
 import { pushUrl, replaceUrl, setNavFrozen } from './nav'
 import StarterCards, { setStarterDismissed, starterDismissed, type StarterId } from './components/StarterCards'
@@ -126,9 +126,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return m && ok.includes(m[1] as Tab) ? (m[1] as Tab) : 'overview'
   })
   const [autoRotate, setAutoRotate] = useState(() => !reducedMotion()) // off when the OS asks for reduced motion
-  // first visit: a short guided tour (dismissible, remembered); not shown on deep links into a country, compare or a page
-  const [tourOpen, setTourOpen] = useState(() => shouldWelcome(typeof localStorage === 'undefined' ? null : localStorage, window.location.search, window.location.hash))
-  const closeTour = useCallback(() => { setTourOpen(false); markDemoSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  // first visit: a small card offers the live demo (never on a shared link: any query or hash); closing it is remembered
+  const [welcomeOpen, setWelcomeOpen] = useState(() => shouldWelcome(typeof localStorage === 'undefined' ? null : localStorage, window.location.search, window.location.hash))
+  const closeWelcome = useCallback(() => { setWelcomeOpen(false); markDemoSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
   const staleCount = useMemo(() => { const m = staleByIndicator(countries); return { stale: staleTotal(m), total: [...m.values()].reduce((a, x) => a + x.total, 0) } }, [countries])
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
@@ -1415,7 +1415,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const demoSnap = useRef<DemoSnapshot | null>(null)
   const demoOnRef = useRef(false); demoOnRef.current = demoOn
   const goStep = (i: number) => { const k = clampStep(i); setDemoStep(k); applyView(fullView(DEMO_STEPS[k])) }
+  const demoBtn = useRef<HTMLButtonElement>(null)
   const startDemo = () => {
+    setWelcomeOpen(false)
     if (demoOnRef.current) { goStep(0); return }
     demoSnap.current = takeSnapshot()
     markDemoSeen(typeof localStorage === 'undefined' ? null : localStorage)
@@ -1432,6 +1434,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     demoOnRef.current = false
     setDemoOn(false)
     demoSnap.current = null
+    window.setTimeout(() => demoBtn.current?.focus({ preventScroll: true }), 0) // after the demo, focus goes to the Demo button
     if (how === 'stay') {
       demoGen.current++ // a late step result can no longer land
       setNavFrozen(false)
@@ -1467,7 +1470,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (
-    <div className={`app ${dragging ? 'dragging' : ''}`}>
+    <div className={`app ${dragging ? 'dragging' : ''} ${demoOn ? 'demo-on' : ''}`}>
       <Suspense fallback={<Loading what={networksOn ? 'network graph' : 'globe'} full />}>
       {networksOn ? (
         netDoc && netShown ? (
@@ -1564,6 +1567,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}
               {countries.filter((c) => c.former_name).map((c) => <option key={`${c.iso3}-former`} value={c.former_name}>{`${c.former_name} (now ${c.name})`}</option>)}</datalist>
           </form>
+          <button ref={demoBtn} type="button" className={`demo-btn ${demoOn ? 'on' : ''}`} aria-pressed={demoOn} onClick={() => (demoOn ? endDemo('restore') : startDemo())}
+            title={demoOn ? 'End the demo and go back to your view' : 'A short live demo of what this site can do'}>
+            {!demoOn && <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>}
+            {demoOn ? 'Exit demo' : 'Demo'}
+          </button>
         </div>
       </header>
 
@@ -1631,7 +1639,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
       <div className={`context-col ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`}>
         <p className="caption" role="status" aria-live="polite">{caption}</p>
-        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
+        {!starterHidden && !selected && !pill && !railPanel && !welcomeOpen && !demoOn && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
@@ -1695,10 +1703,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
         <a href={`${REPO}/blob/main/METHODOLOGY.md`} target="_blank" rel="noreferrer">Methodology</a> ·{' '}
         <a href={`${REPO}/blob/main/VALIDATION.md`} target="_blank" rel="noreferrer">Validation</a> ·{' '}
         <a href={REPO} target="_blank" rel="noreferrer">GitHub</a> ·{' '}
-        <button type="button" className="footer-btn" onClick={() => setTourOpen(true)}>Tour</button> ·{' '}
         <button type="button" className="footer-btn" onClick={() => { clearMode(); closeCountry(); setRailPanel(null); setStarterHidden(false); setStarterDismissed(false, typeof localStorage === 'undefined' ? null : localStorage) }}>Start here</button>
       </footer>
-      <Tour open={tourOpen} onClose={closeTour} />
+      {welcomeOpen && !demoOn && <WelcomeCard onStart={startDemo} onClose={closeWelcome} />}
+      {demoOn && <DemoBox step={demoStep} onBack={() => goStep(demoStep - 1)} onNext={() => goStep(demoStep + 1)} onExit={() => endDemo('restore')} onStay={() => endDemo('stay')} />}
 
       {showAbout && <AboutScore meta={meta} onClose={() => setShowAbout(false)} />}
     </div>

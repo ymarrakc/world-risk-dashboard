@@ -19,7 +19,7 @@ describe('starter cards', () => {
   })
   it('App: cards only when nothing is selected, no mode is on and no panel is open; a click hides them', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toContain('{!starterHidden && !selected && !pill && !railPanel && <StarterCards')
+    expect(app).toContain('{!starterHidden && !selected && !pill && !railPanel && !welcomeOpen && !demoOn && <StarterCards') // live demo: also hidden while the welcome card or the demo is open
     expect(app).toContain('<StarterCards onDismiss={hideStarters} onRun={runStarter} />')
     expect(app).toMatch(/const runPersona = \(id: PersonaId\) => \{[\s\S]{0,200}hideStarters\(\)[\s\S]{0,60}clearMode\(\)/)
     expect(app).toMatch(/const runStarter = \(id: StarterId\) => \{\s*hideStarters\(\)/)
