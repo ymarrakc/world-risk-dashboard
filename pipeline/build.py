@@ -421,6 +421,10 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
         # Replays (information only, separate file; observed data, no model)
         from pipeline import replays
         replays.main()
+        # Contagion exposure matrices (information only; needs the BACI zip, like the networks)
+        from pipeline import contagion
+        if contagion.BACI_ZIP.exists():
+            contagion.main()
     return meta
 
 

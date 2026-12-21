@@ -1,0 +1,288 @@
+{
+ "informational_only": true,
+ "year": 2024,
+ "default_normalization": "import",
+ "networks": [
+  {
+   "network": "trade",
+   "label": "Trade (all goods)",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_trade_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.7814,
+    "median": 0.993276,
+    "max": 0.999986
+   },
+   "rows": 191,
+   "no_data": 2,
+   "dropped_entries": 3592,
+   "dropped_max_row_weight": 1.5053e-05,
+   "bytes": 289008
+  },
+  {
+   "network": "trade",
+   "label": "Trade (all goods)",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_trade_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.810805,
+    "median": 0.993067,
+    "max": 0.999976
+   },
+   "rows": 191,
+   "no_data": 2,
+   "dropped_entries": 2088,
+   "dropped_max_row_weight": 1.1145e-05,
+   "bytes": 309255
+  },
+  {
+   "network": "commodity_crude_oil",
+   "label": "Crude oil trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_crude_oil_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.857538,
+    "median": 0.999998,
+    "max": 1.0
+   },
+   "rows": 131,
+   "no_data": 62,
+   "dropped_entries": 247,
+   "dropped_max_row_weight": 1.43e-06,
+   "bytes": 16361
+  },
+  {
+   "network": "commodity_crude_oil",
+   "label": "Crude oil trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_crude_oil_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.757558,
+    "median": 0.999998,
+    "max": 1.0
+   },
+   "rows": 127,
+   "no_data": 65,
+   "dropped_entries": 204,
+   "dropped_max_row_weight": 2.684e-06,
+   "bytes": 16906
+  },
+  {
+   "network": "commodity_natural_gas",
+   "label": "Natural gas trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_natural_gas_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.999985,
+    "median": 0.999998,
+    "max": 1.0
+   },
+   "rows": 134,
+   "no_data": 59,
+   "dropped_entries": 86,
+   "dropped_max_row_weight": 2.713e-06,
+   "bytes": 13193
+  },
+  {
+   "network": "commodity_natural_gas",
+   "label": "Natural gas trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_natural_gas_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.213649,
+    "median": 0.999997,
+    "max": 1.0
+   },
+   "rows": 94,
+   "no_data": 98,
+   "dropped_entries": 82,
+   "dropped_max_row_weight": 3.235e-06,
+   "bytes": 13132
+  },
+  {
+   "network": "commodity_coal",
+   "label": "Coal trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_coal_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.914282,
+    "median": 0.999997,
+    "max": 1.0
+   },
+   "rows": 163,
+   "no_data": 30,
+   "dropped_entries": 225,
+   "dropped_max_row_weight": 4.78e-06,
+   "bytes": 23126
+  },
+  {
+   "network": "commodity_coal",
+   "label": "Coal trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_coal_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.914728,
+    "median": 0.999997,
+    "max": 1.0
+   },
+   "rows": 118,
+   "no_data": 74,
+   "dropped_entries": 121,
+   "dropped_max_row_weight": 3.202e-06,
+   "bytes": 24307
+  },
+  {
+   "network": "commodity_wheat",
+   "label": "Wheat trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_wheat_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.900913,
+    "median": 0.999996,
+    "max": 1.0
+   },
+   "rows": 175,
+   "no_data": 18,
+   "dropped_entries": 284,
+   "dropped_max_row_weight": 4.007e-06,
+   "bytes": 27898
+  },
+  {
+   "network": "commodity_wheat",
+   "label": "Wheat trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_wheat_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.013838,
+    "median": 0.999997,
+    "max": 1.0
+   },
+   "rows": 128,
+   "no_data": 64,
+   "dropped_entries": 251,
+   "dropped_max_row_weight": 6.015e-06,
+   "bytes": 28304
+  },
+  {
+   "network": "commodity_soybeans",
+   "label": "Soybeans trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_soybeans_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.405534,
+    "median": 0.999997,
+    "max": 1.0
+   },
+   "rows": 173,
+   "no_data": 17,
+   "dropped_entries": 217,
+   "dropped_max_row_weight": 4.429e-06,
+   "bytes": 25447
+  },
+  {
+   "network": "commodity_soybeans",
+   "label": "Soybeans trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_soybeans_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.10608,
+    "median": 0.999996,
+    "max": 1.0
+   },
+   "rows": 130,
+   "no_data": 63,
+   "dropped_entries": 161,
+   "dropped_max_row_weight": 4.761e-06,
+   "bytes": 26287
+  },
+  {
+   "network": "commodity_maize",
+   "label": "Maize trade",
+   "year": 2024,
+   "normalization": "import",
+   "file": "W_commodity_maize_import.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.975913,
+    "median": 0.999993,
+    "max": 1.0
+   },
+   "rows": 187,
+   "no_data": 5,
+   "dropped_entries": 312,
+   "dropped_max_row_weight": 5.878e-06,
+   "bytes": 40383
+  },
+  {
+   "network": "commodity_maize",
+   "label": "Maize trade",
+   "year": 2024,
+   "normalization": "export",
+   "file": "W_commodity_maize_export.json",
+   "source": "CEPII BACI V202601 (HS 2022), from UN Comtrade (2024)",
+   "source_url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+   "license": "Etalab Open Licence 2.0",
+   "row_sum": {
+    "min": 0.721548,
+    "median": 0.999995,
+    "max": 1.0
+   },
+   "rows": 150,
+   "no_data": 43,
+   "dropped_entries": 240,
+   "dropped_max_row_weight": 5.871e-06,
+   "bytes": 41282
+  }
+ ],
+ "note": "Stylized exposure model, not a forecast. Never part of the risk score."
+}
