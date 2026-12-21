@@ -23,7 +23,6 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
-import { useSessionOpen } from './ui'
 import { captionFor, clearsFor, pillFor, activeMode, type CaptionInput, type ModeKind } from './mode'
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -175,7 +174,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [stateMeasure, setStateMeasure] = useState('')
   const [stateId, setStateId] = useState<string | null>(null)
   // one compact legend chip (bottom left); click it for the full legend; remembered for the session
-  const [legendOpen, setLegendOpen] = useSessionOpen('legend-chip', false)
   // while the globe is dragged, non-essential controls fade (calmer, more globe)
   const [dragging, setDragging] = useState(false)
   // starter cards on first load (and whenever nothing is selected and no mode is on), until dismissed or used
@@ -1455,7 +1453,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       </div>
 
       {!networksOn && (() => {
-        // the legend chip shows only what is active: the coloring, a small ramp, active layers; the full legend opens on click
+        // the legend block (bottom left): the full legend is always shown, with a plain label under it naming the coloring
         const title = disruptShares && disruptMode ? (disruptMode === 'maritime' ? 'Trade exposed to the disruption' : 'Trade lost in the scenario')
           : commodityId ? `${commodityDoc?.label ?? 'Commodity'}: share of world production`
           : bloc ? `${bloc.name} members` // an alliance highlight colors the map
@@ -1467,17 +1465,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
         const extras = [showConflict && ds.conflict ? 'Conflict events' : null, showMaritime ? 'Chokepoints & routes' : null,
           showEnergy && selected ? 'Energy sites' : null].filter((x): x is string => !!x)
         return (
-          <div className={`legend-chip ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''} ${legendOpen ? 'open' : ''}`}>
-            {legendOpen && <div className="chip-body">{legendCard}</div>}
-            <div className="chip-head">
-              <button type="button" className="chip-toggle" aria-expanded={legendOpen} onClick={() => setLegendOpen(!legendOpen)}
-                title={legendOpen ? 'Hide the legend' : 'Show the full legend'}>
-                <span className="chip-title">{title}</span>
-                {plain && <span className="chip-ramp" aria-hidden="true">{rampOf(measure.ramp).map((c) => <i key={c} style={{ background: c }} />)}</span>}
-                {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
-                <svg className="chip-caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d={legendOpen ? 'M2 4l4 4 4-4' : 'M2 8l4-4 4 4'} fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-              </button>
-              {!legendOpen && modeRow}
+          <div className={`legend-chip ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`} role="group" aria-label="Map legend">
+            <div className="chip-body">{legendCard}</div>
+            <div className="chip-head" aria-label={`Map colored by: ${title}`}>
+              <span className="chip-title">{title}</span>
+              {plain && <span className="chip-ramp" aria-hidden="true">{rampOf(measure.ramp).map((c) => <i key={c} style={{ background: c }} />)}</span>}
+              {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
             </div>
           </div>
         )
