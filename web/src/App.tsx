@@ -34,6 +34,7 @@ import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writeSearch } from './urlState'
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
 import { matchPersona, personaById, type PersonaId } from './personas'
+import { globeOffsetX } from './globeFrame'
 import PersonaDock from './components/PersonaDock'
 import { CONTAGION_NETWORKS, contagionAvailable, CTG_ALPHA_DEFAULT, decodeCtg, encodeCtg, impactColor, type ContagionCaption, type ContagionView } from './contagionView'
 import type { Origin } from './contagion'
@@ -854,9 +855,25 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [selected, flyTo])
   leaveNetworksRef.current = leaveNetworks
 
+  const rotateAfterFly = useRef<number | null>(null)
   const onFlyEnd = useCallback((key: number) => {
     if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
+    if (key === rotateAfterFly.current) { rotateAfterFly.current = null; setAutoRotate(!reducedMotion()) } // B1: spin again once zoomed out
   }, [])
+  // B1: closing a country zooms back out to the start altitude (2.4), keeping the current latitude and longitude so the
+  // view does not jump; rotation starts again when the flight ends (reduced motion: no flight, no rotation)
+  const prevSelected = useRef(selected)
+  useEffect(() => {
+    const was = prevSelected.current
+    prevSelected.current = selected
+    if (!was || selected || networksOn) return
+    setFocusMode(false)
+    const p = lastPov.current, key = Date.now()
+    flyKey.current = key
+    rotateAfterFly.current = key
+    setTransitioning(true)
+    setFocus({ lat: p.lat, lng: p.lng, altitude: 2.4, key })
+  }, [selected, networksOn])
 
   // test/benchmark hook (used by the headless transition and performance checks)
   useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId } }, [select])
@@ -1351,7 +1368,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         autoRotate={autoRotate && !selected && !territory && !chokeId}
         onUserInteract={() => { stopRotate(); setDragging(true) }}
         onUserInteractEnd={() => setDragging(false)}
-        offsetX={wide ? (selectedCountryountry ? -30 : 190) : 0}
+        offsetX={globeOffsetX(vw, !!selectedCountryountry, railPanel)}
       />}
       </Suspense>
 
