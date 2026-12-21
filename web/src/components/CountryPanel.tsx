@@ -226,7 +226,7 @@ function Fact({ d, c }: { d: IndicatorDef; c: Country }) {
   const v = c.indicators[d.id]
   return (
     <div className="fact">
-      <div className="fact-label">{GRID_SHORT[d.id] ?? d.short ?? d.label} <Info label={d.label} sourceId={d.id}><p><b>{d.label}.</b> {d.help?.measures}</p>
+      <div className="fact-label" title={d.label}>{GRID_SHORT[d.id] ?? d.short ?? d.label} <Info label={d.label} sourceId={d.id}><p><b>{d.label}.</b> {d.help?.measures}</p>
         {d.help && <p><b>Scale.</b> {d.help.scale}.</p>}<SrcNote source={v?.source ?? d.source} asOf={v?.as_of} /></Info></div>
       <div className="fact-value">{v ? fmtValue(v.value, d.unit) : <em className="muted">no data</em>}
         {v && <span className={`fact-year ${v.stale ? 'stale' : ''}`} title={v.stale ? 'More than 2 years old' : undefined}> {v.year}</span>}</div>

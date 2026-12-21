@@ -563,3 +563,16 @@ Contagion is a stylized exposure model, not a forecast (METHODOLOGY §20). It ne
 
 **Cascade mode (Step 7).** Tests in `contagion.test.ts`: a chain fixture equals the hand calculation (1, 0.5, 0.2, then stop); stress never exceeds 1; a zero shock gives zero; each country passes stress on at most once (real wheat); a two-country loop goes round once. Side by side, Russia full shock on wheat (2024): linear α 0.9 and cascade share 9 of their top 10 (Spearman 0.96; `data/validation/contagion_cascade_vs_linear.json`). No claim about which is right. Browser check with Cascade: 45 of 45.
 
+
+## Numbers and layout fixes (2026-12-21)
+
+| Check | How | Result |
+|---|---|---|
+| Official scores and ranks unchanged (A2, A3, B6) | `test_provisional.py`, `test_replays.py`, `test_contagion.py`: every score field of `countries.json` equal to the earlier commit; only `provisional`, `name` and `former_name` may differ | Pass |
+| Thin-data countries get a provisional score, never an official rank | `test_provisional.py`, `web/src/thin.test.ts` | Pass (17 countries) |
+| Ranking review rebuilds the published score exactly before testing options | `pipeline/validation/ranking_review.py` asserts equality with every official score and rank | Pass |
+| Names = UN M49 English list for all 193 members, with source and date; no old page name left in any output | `test_names.py`, `web/src/names.test.ts` | Pass |
+| No teal flash: risk-view fill never returns a trade or context color; the zoom rule is skipped during a flight | `web/src/tealFlash.test.ts`, and frames at 0–4 s for France, the US and Brazil | Pass |
+| Headless browser at 1440, 1024 and 390 px: tour to Done, legend once (one key, one title), no teal in the fly-in caption, Naoero found by "Nauru", no clipped tile label, Alliances tab visible, close zooms out | Chrome DevTools script, screenshots in `docs/screenshots/numbers-layout-fixes/` | Pass at all three widths, no page errors |
+
+**Still open:** A1 (Hormuz coast split) waits for IMF PortWatch, which keeps refusing with a rate-limit error; A4.3 waits for the owner's pick of options.

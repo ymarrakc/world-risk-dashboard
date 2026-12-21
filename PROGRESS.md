@@ -120,3 +120,17 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Step 7: Cascade mode (DebtRank-style)
 - [x] Step 8: docs (METHODOLOGY §20, DATA_SOURCES, VALIDATION, README, AGENT_LOG, PROGRESS)
 
+
+## Numbers and layout fixes (2026-12-21)
+- [x] Step 0: plan and decisions (Suez/Malacca gap inside A1, Part B while A4 is decided, Monaco provisional)
+- [x] A2: provisional scores for thin-data countries (official scores and ranks unchanged)
+- [x] A3: one-line pillar explanation
+- [x] A4.1–A4.2: ranking review report and options (`docs/ranking-review.md`); **waiting for the owner's pick before A4.3**
+- [x] B1–B2: closing zooms out; an open country sits clear of the panel
+- [x] B3: tour Done button in Next's place
+- [x] B4: legend shown once; tour box never covers it
+- [x] B5: no teal flash on fly-in
+- [x] B6: UN M49 names (Naoero kept, "formerly Nauru"), tile labels wrap, tabs wrap on a phone
+- [x] Final browser check at 1440, 1024 and 390 px, screenshots
+- [ ] A1: Hormuz coast split; blocked, IMF PortWatch keeps returning a rate-limit error (code 429)
+- [ ] A4.3: after the owner's OK

@@ -38,12 +38,13 @@ describe('tour buttons (B3)', () => {
 })
 
 describe('legend and tour box (B4)', () => {
-  it('one color key: the label box under the legend has the measure name and layer tags, no second color bar', async () => {
+  it('one color key and one title: the row under the legend only appears for extra layers, with no second color bar', async () => {
     const { readFileSync } = await import('node:fs')
     const { join } = await import('node:path')
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
     const head = app.slice(app.indexOf('<div className="chip-head"'), app.indexOf('</div>', app.indexOf('<div className="chip-head"')))
-    expect(head).toContain('chip-title'); expect(head).toContain('chip-tag'); expect(head).not.toContain('chip-ramp')
+    expect(head).toContain('chip-tag'); expect(head).not.toContain('chip-ramp'); expect(head).not.toContain('{title}')
+    expect(app).toMatch(/\{extras\.length > 0 && \(\s*<div className="chip-head"/)
     const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
     expect(css).toMatch(/\.tour \{ left: auto; right: 12px; bottom: 84px; transform: none; \}/) // bottom right, above View as: never over the legend
   })

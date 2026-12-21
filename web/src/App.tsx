@@ -1498,12 +1498,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
         const extras = [showConflict && ds.conflict ? 'Conflict events' : null, showMaritime ? 'Chokepoints & routes' : null,
           showEnergy && selected ? 'Energy sites' : null].filter((x): x is string => !!x)
         return (
-          <div className={`legend-chip ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`} role="group" aria-label="Map legend">
+          <div className={`legend-chip ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`} role="group" aria-label={`Map legend: ${title}`}>
             <div className="chip-body">{legendCard}</div>
-            <div className="chip-head" aria-label={`Map colored by: ${title}`}>
-              <span className="chip-title">{title}</span>
-              {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
-            </div>
+            {/* B4 (final check): the legend card already names the measure, so this row only lists the extra layers that are on */}
+            {extras.length > 0 && (
+              <div className="chip-head" aria-label="Layers on">
+                <span className="chip-title">Layers</span>
+                {extras.map((x) => <span key={x} className="chip-tag">{x}</span>)}
+              </div>
+            )}
           </div>
         )
       })()}
