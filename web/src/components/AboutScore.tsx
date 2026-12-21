@@ -42,7 +42,9 @@ export function ScoreExplainer({ meta }: { meta: Meta }) {
           pillar toward the middle, more so with more indicators; turning pillars into percentiles first makes a 25%
           slider really mean 25%. Defaults: {meta.pillars.map((p) => `${L[p] ?? p} ${Math.round(w[p] * 100)}%`).join(', ')}.
           A country needs at least {meta.min_pillars ?? 3} of the 4 pillars and {Math.round((meta.coverage_threshold ?? 0.8) * 100)}% coverage,
-          otherwise &quot;insufficient data&quot; ({meta.counts.insufficient} of {meta.counts.countries} countries: shown grey, values kept, not ranked).
+          otherwise it has thin data ({meta.counts.insufficient} of {meta.counts.countries} countries): no official score or rank. Those with at least 2 pillars get a
+          provisional score from the pillars they have (the Geopolitical pillar may use the security sub-score alone), placed against the official
+          scores without changing any of them; it is hatched on the map and marked &quot;Thin data&quot; in the ranking.
         </li>
       </ol>
       <p>

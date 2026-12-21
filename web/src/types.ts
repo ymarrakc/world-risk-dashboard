@@ -45,6 +45,11 @@ export interface Country {
   coverage: number
   insufficient: boolean
   rank: number | null
+  /** thin-data countries only (METHODOLOGY §5): a provisional score from the pillars available; never an official score */
+  provisional?: {
+    score: number | null; pillars: Record<PillarId, number | null>; n_pillars: number; geopolitical_security_only: boolean
+    coverage: number; reasons: string[]; missing: string[]; note: string
+  }
   regime: ({ regime: string; year: number } & Provenance) | null
   conflict?: ConflictSummary | null
   leaders?: { role: string; name: string; since: string | null; source_url: string; as_of: string }[] | null

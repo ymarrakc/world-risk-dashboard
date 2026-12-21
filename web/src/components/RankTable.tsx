@@ -25,20 +25,29 @@ const COLS: { key: SortKey; label: string; title: string }[] = [
   { key: 'coverage', label: 'Cov', title: 'Share of indicators available' },
 ]
 
+/** Which countries the ranking lists: everyone with an official or provisional score; thin-data ones unless hidden.
+ *  Countries with neither (fewer than 2 pillars) are listed below the table instead. */
+export function listed(countries: Country[], scored: Map<string, Scored>, hideThin: boolean): Country[] {
+  return countries.filter((c) => !(c.insufficient && !scored.get(c.iso3)?.thin) && !(hideThin && scored.get(c.iso3)?.thin))
+}
+
 export default function RankTable({ countries, scored, selected, onSelect, highlight, embedded, riskiestFirst }: Props & { embedded?: boolean; riskiestFirst?: boolean }) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: !!riskiestFirst })
   const [q, setQ] = useState('')
+  const [hideThin, setHideThin] = useState(false) // thin-data countries are shown by default (with a badge)
 
   const rows = useMemo(() => {
     const val = (c: Country, k: SortKey): number | string | null => {
       if (k === 'name') return c.name
-      if (k === 'rank') return scored.get(c.iso3)?.rank ?? null
-      if (k === 'overall') return c.insufficient ? null : scored.get(c.iso3)?.overall ?? null
+      const s = scored.get(c.iso3)
+      // a thin-data country sorts just before the official country whose rank number it is placed at
+      if (k === 'rank') return s?.rank ?? (s?.thin && s.placedRank != null ? s.placedRank - 0.5 : null)
+      if (k === 'overall') return c.insufficient && !s?.thin ? null : s?.overall ?? null
       if (k === 'coverage') return c.coverage
       return c.pillars[k]
     }
     const needle = q.trim().toLowerCase()
-    const filtered = countries.filter(
+    const filtered = listed(countries, scored, hideThin).filter(
       (c) => !needle || c.name.toLowerCase().includes(needle) || c.iso3.toLowerCase() === needle,
     )
     return filtered.sort((a, b) => {
@@ -49,7 +58,11 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
       const cmp = typeof va === 'string' ? va.localeCompare(vb as string) : (va as number) - (vb as number)
       return sort.desc ? -cmp : cmp
     })
-  }, [countries, scored, sort, q])
+  }, [countries, scored, sort, q, hideThin])
+  const nRanked = countries.filter((c) => scored.get(c.iso3)?.rank != null).length
+  const nThin = countries.filter((c) => scored.get(c.iso3)?.thin).length
+  const unranked = countries.filter((c) => c.insufficient && !scored.get(c.iso3)?.thin)
+  const thinTip = (c: Country) => `Thin data: provisional score, not official. ${(c.provisional?.reasons ?? []).join('; ')}.${c.provisional?.geopolitical_security_only ? ' Geopolitical uses the security sub-score alone (no dependency data).' : ''} Missing: ${(c.provisional?.missing ?? []).slice(0, 8).join(', ')}${(c.provisional?.missing.length ?? 0) > 8 ? ', …' : ''}. Coverage ${Math.round(c.coverage * 100)}%.`
 
   const click = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'rank' && key !== 'name' }))
@@ -72,6 +85,12 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
         {open && <input className="table-search" placeholder="Filter countries…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Filter ranking" />}
       </div>
+      {open && (
+        <div className="rank-meta">
+          <span className="muted">{nRanked} countries ranked, {nThin} with thin data</span>
+          <label className="rank-thin-toggle"><input type="checkbox" checked={hideThin} onChange={(e) => setHideThin(e.target.checked)} /> Hide thin-data countries</label>
+        </div>
+      )}
       {open && <div className="table-scroll">
         <table className="rank-table">
           <thead>
@@ -94,21 +113,27 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(c.iso3) } }}
                   aria-current={selected === c.iso3 ? 'true' : undefined}
                   className={`${selected === c.iso3 ? 'selected' : ''} ${dim ? 'dim' : ''}`}>
-                  <td className="num">{s?.rank ?? '–'}</td>
+                  <td className={`num ${s?.thin ? 'thin' : ''}`} title={s?.thin ? 'Placed against the official ranks; not an official rank' : undefined}>{s?.rank ?? (s?.thin ? `≈${s.placedRank}` : '–')}</td>
                   <td className="left name-cell" title={c.name}>
-                    {shortName(c.name)}{c.insufficient && <span className="badge warn" title="Fewer than 3 of the 4 pillars: not ranked">insufficient</span>}
+                    {shortName(c.name)}{s?.thin && <span className="badge warn" title={thinTip(c)}>Thin data</span>}
                   </td>
-                  <td className="num strong">{c.insufficient ? '–' : fmt(s?.overall)}</td>
+                  <td className={`num strong ${s?.thin ? 'thin' : ''}`}>{c.insufficient && !s?.thin ? '–' : fmt(s?.overall)}</td>
                   <td className="num">{fmt(c.pillars.economic)}</td>
                   <td className="num">{fmt(c.pillars.fiscal)}</td>
                   <td className="num">{fmt(c.pillars.governance)}</td>
-                  <td className="num">{fmt(c.pillars.geopolitical)}</td>
+                  <td className={`num ${s?.thin && c.pillars.geopolitical == null ? 'thin' : ''}`} title={s?.thin && c.pillars.geopolitical == null && c.provisional?.geopolitical_security_only ? 'Provisional: security sub-score alone' : undefined}>{fmt(c.pillars.geopolitical ?? (s?.thin ? c.provisional?.pillars.geopolitical : null))}</td>
                   <td className="num">{Math.round(c.coverage * 100)}%</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
+        {unranked.length > 0 && (
+          <div className="rank-unranked">
+            <h3>Not enough data to rank</h3>
+            <p className="muted">{unranked.map((c) => shortName(c.name)).join(', ')} (fewer than 2 pillars).</p>
+          </div>
+        )}
       </div>}
     </section>
   )

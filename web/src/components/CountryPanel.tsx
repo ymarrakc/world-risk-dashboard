@@ -517,9 +517,9 @@ export default function CountryPanel(p: Props) {
                     which the fiscal pillar counts, even though as issuer of the main reserve currency it borrows in its own currency,
                     a buffer these indicators do not capture.</p>
                   <p>&quot;Better than&quot; = share of the other ranked countries with a higher risk score.</p></Info></div>
-                <div className="hero-value">{c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
+                <div className={scored?.thin ? 'hero-value provisional' : 'hero-value'}>{scored?.thin ? scored.overall!.toFixed(1) : c.insufficient || scored?.overall == null ? '—' : scored.overall.toFixed(1)}</div>
                 <div className="muted">
-                  {c.insufficient ? 'Insufficient data: not ranked' : scored?.rank ? rankText(rankInfo(scored.rank, meta.counts.countries - meta.counts.insufficient)) : ''}
+                  {scored?.thin ? <><span className="badge warn">Thin data</span> Provisional score, placed at #{scored.placedRank} (not an official rank)</> : c.insufficient ? 'Not enough data to rank' : scored?.rank ? rankText(rankInfo(scored.rank, meta.counts.countries - meta.counts.insufficient)) : ''}
                 </div>
               </div>
               <div className="coverage">
@@ -529,7 +529,7 @@ export default function CountryPanel(p: Props) {
             </div>
             {c.insufficient && (
               <p className="callout">Limited coverage: {pct(c.coverage)} of the scored indicators{(c.n_pillars ?? 4) < (meta.min_pillars ?? 3) ? ` and ${c.n_pillars} of 4 pillars` : ''} are available
-                (at least {pct(meta.coverage_threshold)} needed). The values below are shown, but the country is not ranked or colored on the map.</p>
+                (at least {pct(meta.coverage_threshold)} needed), so it has no official score or rank.{c.provisional?.score != null ? ` The provisional score uses the ${c.provisional.n_pillars} pillars it has${c.provisional.geopolitical_security_only ? ' (Geopolitical: the security sub-score alone, because dependency data is missing)' : ''}; it is hatched on the map.` : ' It has fewer than 2 pillars: not enough data to rank.'}</p>
             )}
             <div className="pillars">
               {meta.pillars.map((pl) => {
@@ -537,7 +537,9 @@ export default function CountryPanel(p: Props) {
                   <div className="pillar-row">
                     <span className="pillar-label">{label(pl)}</span>
                     <Bar value={c.pillars[pl]} />
-                    <span className="pillar-value">{c.pillars[pl] == null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>
+                    {c.pillars[pl] == null && pl === 'geopolitical' && c.provisional?.geopolitical_security_only && c.provisional.pillars.geopolitical != null
+                      ? <span className="pillar-value provisional" title="Provisional: the security sub-score alone (no dependency data), placed against the official pillar; used only for the provisional score">{c.provisional.pillars.geopolitical.toFixed(0)}*</span>
+                      : <span className="pillar-value">{c.pillars[pl] == null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>}
                   </div>
                 )
                 if (pl !== 'geopolitical' || !c.subscores) return <div key={pl}>{row}</div>

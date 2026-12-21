@@ -209,4 +209,9 @@ def test_score_and_disruption_files_byte_identical_to_before_replays(path):
         old = subprocess.run(["git", "show", f"{BEFORE_FEATURE}:{path}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         pytest.skip(f"commit {BEFORE_FEATURE} not available (shallow clone)")
+    if path.endswith("countries.json"):
+        # 2026-12-21 (A2): thin-data countries gained a "provisional" field; every official field must still be identical
+        strip = lambda d: [{k: v for k, v in c.items() if k != "provisional"} for c in d["countries"]]
+        assert strip(json.loads((REPO_ROOT / path).read_text(encoding="utf-8"))) == strip(json.loads(old)), path
+        return
     assert (REPO_ROOT / path).read_bytes() == old, path

@@ -266,7 +266,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
     }
     const ramp = rampOf(measure.ramp)
     for (const c of countries) {
-      if (measure.kind === 'score' && c.insufficient) m.set(c.iso3, INSUFFICIENT) // < 80% coverage or < 3 pillars
+      // thin data: grey, except the overall score, which shows the provisional score (hatched by the overlay below)
+      if (measure.kind === 'score' && c.insufficient && !(measure.id === 'overall' && scored.get(c.iso3)?.thin)) m.set(c.iso3, INSUFFICIENT)
       else m.set(c.iso3, colorFor(colorValueOf(measure, c, scored), bins, ramp))
     }
     return m
@@ -725,9 +726,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const src = measure.source?.(c)
     const s = scored.get(iso3)
     let valueLine: string
-    if (measure.id === 'overall' && c.insufficient) valueLine = `<span class="tip-muted">Insufficient data (${Math.round(c.coverage * 100)}% coverage)</span>`
+    if (measure.id === 'overall' && c.insufficient) valueLine = s?.thin ? `Provisional score: <b>${s.overall!.toFixed(1)}</b> <span class="tip-muted">(thin data: ${escapeHtml((c.provisional?.reasons ?? []).join('; '))})</span>` : `<span class="tip-muted">Insufficient data (${Math.round(c.coverage * 100)}% coverage)</span>`
     else valueLine = `${escapeHtml(measure.label)}: <b>${fmtValue(v, measure.unit)}</b>${year ? ` <span class="tip-muted">(${year})</span>` : ''}`
-    const meta2 = [s?.rank ? `Rank #${s.rank} of ${meta.counts.countries - meta.counts.insufficient}` : '', src ? escapeHtml(src) : ''].filter(Boolean).join(' · ')
+    const meta2 = [s?.rank ? `Rank #${s.rank} of ${meta.counts.countries - meta.counts.insufficient}` : s?.thin && measure.id === 'overall' ? `Placed at #${s.placedRank} (thin data, not an official rank)` : '', src ? escapeHtml(src) : ''].filter(Boolean).join(' · ')
     return `<div class="tip"><b>${escapeHtml(shortName(c.name))}</b> <span class="tip-muted">· ${valueLine}</span>
       ${meta2 ? `<div class="tip-muted">${meta2}</div>` : ''}</div>`
   }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, scenario, netImpact, meta.counts])
@@ -1074,7 +1075,15 @@ function Dashboard({ ds }: { ds: Dataset }) {
         'Stylized alternative; distance measured on the drawn lines (not vessel tracks)'] }))
     return [...main, ...alts]
   }, [showRoutes, routesFile, chokeFile, litRoutes, scenario])
-  const overlayAll = useMemo(() => (routePaths.length ? [...disputedPaths, ...routePaths] : disputedPaths), [disputedPaths, routePaths])
+  // thin-data countries colored by their provisional score get a dark hatch (overall score view only)
+  const thinView = measure.id === 'overall' && !disruptShares && !commodityId && !blocId && !relationsOn
+  const thinPaths = useMemo<OverlayPath[]>(() => {
+    if (!thinView) return []
+    const feats = ds.geo.features.filter((f) => { const iso = (f.properties as { iso3?: string }).iso3; return !!iso && !!scored.get(iso)?.thin })
+      .map((f) => ({ ...f, properties: { ...f.properties, group: 'thin', name: `${(f.properties as { name?: string }).name ?? ''}: thin data, provisional score` } }))
+    return overlayPaths(feats as unknown as Parameters<typeof overlayPaths>[0], 0.012).filter((p) => p.kind === 'hatch')
+  }, [thinView, ds.geo.features, scored])
+  const overlayAll = useMemo(() => [...disputedPaths, ...thinPaths, ...routePaths], [disputedPaths, thinPaths, routePaths])
 
   const stopRotate = useCallback(() => setAutoRotate(false), [])
   const allPoints = useMemo(() => (energyPts.length || chokePts.length ? [...conflictPoints, ...energyPts, ...chokePts] : conflictPoints), [conflictPoints, energyPts, chokePts])

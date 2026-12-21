@@ -305,6 +305,7 @@ function GlobeView(props: Props) {
             if (p.tone === 'alt') return p.highlight ? '#6EE7B7' : p.dim ? 'rgba(52,211,153,0.4)' : '#34D399'
             return p.highlight ? '#D6BCFF' : p.dim ? 'rgba(179,136,255,0.35)' : '#B388FF' // #B388FF; brighter when highlighted
           }
+          if (p.group === 'thin') return 'rgba(11,15,23,0.55)' // thin data (provisional score): a dark hatch, unlike the light disputed-area hatch
           const a = (p.kind === 'outline' ? 0.7 : 0.5) * (p.dim ? 0.3 : 1)
           return `rgba(214,218,226,${a})`
         }}

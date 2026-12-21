@@ -17,8 +17,9 @@ describe('parity with the Python pipeline', () => {
   it('reproduces every overall score at default weights', () => {
     for (const c of countries) {
       const s = scored.get(c.iso3)!
-      if (c.overall === null) expect(s.overall).toBeNull()
-      else expect(s.overall).toBeCloseTo(c.overall, 9)
+      // thin-data countries: no official score; the provisional score matches the pipeline's (pipeline/transform/provisional.py)
+      if (c.overall === null) { if (c.provisional?.score != null) { expect(s.thin).toBe(true); expect(s.overall!).toBeCloseTo(c.provisional.score, 3); expect(s.rank).toBeNull() } else expect(s.overall).toBeNull() }
+      else { expect(s.overall).toBeCloseTo(c.overall, 9); expect(s.thin).toBeFalsy() }
     }
   })
 

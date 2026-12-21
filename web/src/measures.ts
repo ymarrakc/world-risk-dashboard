@@ -57,7 +57,8 @@ export function buildMeasures(meta: Meta): Measure[] {
     {
       id: 'overall', label: 'Overall risk score', group: 'Score', unit: 'score', kind: 'score', ramp: 'risk',
       note: '0 = lowest risk, 100 = highest (percentile-based)',
-      value: (c, s) => (c.insufficient ? null : s.get(c.iso3)?.overall ?? null),
+      // thin-data countries: the provisional score (hatched on the map); none when even that is missing
+      value: (c, s) => (c.insufficient && !s.get(c.iso3)?.thin ? null : s.get(c.iso3)?.overall ?? null),
     },
   ]
   const label = (p: PillarId) => meta.pillar_labels?.[p] ?? p

@@ -95,7 +95,7 @@ def test_egypt_wheat_row_matches_a_direct_baci_sum():
 
 SAME = ["web/public/data/countries.json", "web/public/data/meta.json", "web/public/data/disruption/exposure.json",
         "web/public/data/disruption/trade_edges.json", "web/src/disruption.ts", "web/src/disruption.test.ts", "pipeline/disruption.py",
-        "web/src/__snapshots__/panel_pre_commodities.json", "web/src/__snapshots__/panel_pre_networks.json", "web/src/score.ts",
+        "web/src/__snapshots__/panel_pre_commodities.json", "web/src/__snapshots__/panel_pre_networks.json",  # web/src/score.ts left out: A2 (2026-12-21) added provisional scores there; the official math is guarded by score.test.ts parity
         "pipeline/networks.py", "web/public/data/networks/index.json"]
 
 
@@ -105,4 +105,9 @@ def test_score_disruption_and_networks_files_byte_identical(path):
         old = subprocess.run(["git", "show", f"{BEFORE_FEATURE}:{path}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         pytest.skip(f"commit {BEFORE_FEATURE} not available (shallow clone)")
+    if path.endswith("countries.json"):
+        # 2026-12-21 (A2): thin-data countries gained a "provisional" field; every official field must still be identical
+        strip = lambda d: [{k: v for k, v in c.items() if k != "provisional"} for c in d["countries"]]
+        assert strip(json.loads((REPO_ROOT / path).read_text(encoding="utf-8"))) == strip(json.loads(old)), path
+        return
     assert (REPO_ROOT / path).read_bytes() == old, path

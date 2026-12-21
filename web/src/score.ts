@@ -28,6 +28,9 @@ export function overallScore(pillars: Record<PillarId, number | null>, weights: 
 export interface Scored {
   overall: number | null
   rank: number | null
+  /** thin data: a provisional score (from the pillars available), placed against the official ranks; rank stays null */
+  thin?: boolean
+  placedRank?: number | null
 }
 
 /** Overall score + rank (1 = least risky) for every country under the given weights. Ties share a rank ("min"). */
@@ -49,5 +52,15 @@ export function scoreAll(countries: Country[], weights: Weights): Map<string, Sc
     prev = r.overall
     prevRank = rank
   })
+  // thin-data countries (METHODOLOGY §5): provisional score under the same weights, from the pillars they have (the
+  // Geopolitical pillar may be security-only); placed against the official scores, so no official rank moves:
+  // placed rank = 1 + the number of ranked countries with a lower score
+  const official = rankable.map((r) => r.overall)
+  for (const c of countries) {
+    if (!c.insufficient || !c.provisional || c.provisional.score == null) continue
+    const overall = overallScore(c.provisional.pillars, weights)
+    if (overall === null) continue
+    out.set(c.iso3, { overall, rank: null, thin: true, placedRank: 1 + official.filter((v) => v < overall).length })
+  }
   return out
 }

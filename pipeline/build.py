@@ -402,6 +402,9 @@ def build(output_dir: Path = config.OUTPUT_DIR, refresh: bool = False) -> dict:
     write_json(output_dir / "countries.json", {"generated_at": today.isoformat(),
                                                "countries": countries})
     write_json(output_dir / "meta.json", meta, indent=1)
+    # thin-data countries: provisional score (shown with a "Thin data" badge; no official score, rank or pool changes)
+    from pipeline.transform.provisional import patch as provisional_patch
+    provisional_patch(output_dir / "countries.json")
     write_json(output_dir / "countries.geojson", geo)
     write_json(output_dir / "small_states.json", {"source": geo_prov, "points": points})
     write_json(output_dir / "relations.json", conflict["relations_file"])

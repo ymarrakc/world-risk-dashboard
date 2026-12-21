@@ -15,6 +15,14 @@ import {
 import { scoreAll } from './score'
 import type { Country } from './types'
 
+// A2 (2026-12-21): thin-data countries now show a provisional score and a "Thin data" note; for them, map those two
+// new strings back to the old ones before comparing, so every other byte of every panel must still be identical.
+const unThin = (html: string) => html
+  .replace(/<div class="hero-value provisional">[^<]*<\/div><div class="muted"><span class="badge warn">Thin data<\/span>[^<]*<\/div>/, '<div class="hero-value">—</div><div class="muted">Insufficient data: not ranked</div>')
+  .replace(/\), so it has no official score or rank\.[^<]*<\/p>/, '). The values below are shown, but the country is not ranked or colored on the map.</p>')
+  .replace(/<span class="pillar-value provisional"[^>]*>[^<]*<\/span>/, '<span class="pillar-value">no data</span>')
+
+
 const DATA = join(__dirname, '..', 'public', 'data')
 const L = (f: string) => JSON.parse(readFileSync(join(DATA, f), 'utf8'))
 const index = L('networks/index.json') as NetIndex
@@ -145,7 +153,8 @@ describe('UI', () => {
       const html = renderToStaticMarkup(createElement(CountryPanel, { country: countries.find((c) => c.iso3 === iso)!, countries, meta, scored: scored.get(iso),
         relations: L('relations.json'), alliances: L('alliances.json'), treaties: L('treaties.json'), trade: L('trade_partners.json'), commodities,
         nameOf: (x: string) => x, tab: tab as never, setTab: () => {}, onClose: () => {}, onCompare: () => {}, onSelectCountry: () => {} }))
-      expect(html, key).toBe(snap[key])
+      if (tab === 'overview' && countries.find((c) => c.iso3 === iso)!.provisional?.score != null) expect(html, key).toContain('Thin data')
+      expect(unThin(html), key).toBe(snap[key])
     }
   })
 })

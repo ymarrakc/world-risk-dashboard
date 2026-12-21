@@ -870,3 +870,9 @@ span.fx-code { cursor: default; }
 .ctg-checked { border-top: 1px solid var(--grid); padding-top: 6px; }
 .ctg-checked summary { cursor: pointer; font-weight: 600; font-size: 12px; }
 .ctg-checked summary:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; }
+.rank-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; margin: 4px 0 6px; }
+.rank-thin-toggle { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.rank-table td.thin { font-style: italic; color: var(--text-2); }
+.rank-unranked h3 { font-size: 12px; margin: 8px 0 2px; }
+.hero-value.provisional { font-style: italic; opacity: 0.85; }
+.pillar-value.provisional { font-style: italic; color: var(--text-2); }

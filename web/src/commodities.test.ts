@@ -11,6 +11,14 @@ import CountryPanel from './components/CountryPanel'
 import { scoreAll } from './score'
 import type { Country } from './types'
 
+// A2 (2026-12-21): thin-data countries now show a provisional score and a "Thin data" note; for them, map those two
+// new strings back to the old ones before comparing, so every other byte of every panel must still be identical.
+const unThin = (html: string) => html
+  .replace(/<div class="hero-value provisional">[^<]*<\/div><div class="muted"><span class="badge warn">Thin data<\/span>[^<]*<\/div>/, '<div class="hero-value">—</div><div class="muted">Insufficient data: not ranked</div>')
+  .replace(/\), so it has no official score or rank\.[^<]*<\/p>/, '). The values below are shown, but the country is not ranked or colored on the map.</p>')
+  .replace(/<span class="pillar-value provisional"[^>]*>[^<]*<\/span>/, '<span class="pillar-value">no data</span>')
+
+
 const DATA = join(__dirname, '..', 'public', 'data')
 const L = (f: string) => JSON.parse(readFileSync(join(DATA, f), 'utf8'))
 const profiles = L('commodities/profiles.json') as ProfilesFile
@@ -68,9 +76,9 @@ describe('UI: commodities never change the default view', () => {
   it('the country panel is byte-identical to before (every tab, 8 countries) apart from the new collapsed section', () => {
     for (const key of Object.keys(snap)) {
       const [iso, tab] = key.split(':')
-      expect(render(iso, tab), key).toBe(snap[key])                                // without commodity data: identical
+      expect(unThin(render(iso, tab)), key).toBe(snap[key])                        // without commodity data: identical
       const withSection = render(iso, tab, { commodities: profiles })
-      expect(strip(withSection), key).toBe(snap[key])                              // with it: identical minus the section
+      expect(unThin(strip(withSection)), key).toBe(snap[key])                              // with it: identical minus the section
       if (tab === 'overview') expect(withSection).toMatch(/<details class="more persist"><summary><span class="sum-title">Commodities/)
     }
   })
