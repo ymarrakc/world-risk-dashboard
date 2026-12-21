@@ -94,8 +94,8 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
 .table-search { width: 150px; }
 .table-scroll { overflow: auto; flex: 1; }
 .rank-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.rank-table th { position: sticky; top: 0; background: var(--card-solid); color: var(--text-2); font-weight: 500; text-align: right; padding: 5px 4px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-.rank-table td { padding: 4px 3px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
+.rank-table th { position: sticky; top: 0; background: var(--card-solid); color: var(--text-2); font-weight: 500; text-align: right; padding: 5px 3px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.rank-table td { padding: 4px 2px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
 .rank-table .left { text-align: left; }
 .rank-table .strong { font-weight: 600; }
 .rank-table tbody tr { cursor: pointer; }
@@ -103,6 +103,7 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
 .rank-table tr.selected { background: rgba(51,140,237,0.22); }
 .rank-table tr.dim { opacity: 0.35; }
 .name-cell { max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 800px) { .rail-panel .rank-table .name-cell { max-width: 92px; } } /* phone: all 8 columns fit; the full name is the tooltip */
 
 .badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 9px; border: 1px solid var(--border); color: var(--text-2); margin-left: 4px; text-transform: none; }
 .badge.warn { border-color: rgba(251,179,21,0.5); color: var(--warn); }
@@ -795,9 +796,10 @@ span.fx-code { cursor: default; }
 .fx-bv { text-align: right; font-variant-numeric: tabular-nums; }
 .ecb-rate { white-space: normal; }
 /* the Currencies table has seven columns, so its panel is wider than the others (all columns visible without scrolling) */
-.sidebar.rail-panel.rail-fx { width: 460px; }
-@media (max-width: 1100px) { .sidebar.rail-panel.rail-fx { width: 440px; } }
-@media (max-width: 800px) { .sidebar.rail-panel.rail-fx { width: auto; } }
+/* Currencies and Ranking: wider panels (the ranking table's 8 columns fit without scrolling) */
+.sidebar.rail-panel.rail-fx, .sidebar.rail-panel.rail-ranking { width: 460px; }
+@media (max-width: 1100px) { .sidebar.rail-panel.rail-fx, .sidebar.rail-panel.rail-ranking { width: 440px; } }
+@media (max-width: 800px) { .sidebar.rail-panel.rail-fx, .sidebar.rail-panel.rail-ranking { width: auto; } }
 /* the caption and the legend chip move right of the wider Currencies panel (460 px; 440 px at 1100 px and below) */
 .context-col.with-panel.wide-panel { left: 540px; }
 .legend-chip.with-panel.wide-panel { --legend-left: 538px; }

@@ -5,7 +5,7 @@ export const RAIL_RIGHT = 58            // the icon rail's right edge
 const PANEL_GAP = 12                    // .panel right: 12px
 export function railPanelRight(vw: number, panel: string | null): number {
   if (!panel) return RAIL_RIGHT
-  if (panel === 'fx') return 66 + (vw <= 1100 ? 440 : 460)
+  if (panel === 'fx' || panel === 'ranking') return 66 + (vw <= 1100 ? 440 : 460) // the wide panels
   return 66 + (vw <= 1100 ? 330 : 372)
 }
 export const countryPanelWidth = (vw: number) => (vw <= 1350 ? 360 : 400)
