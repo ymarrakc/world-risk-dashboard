@@ -636,8 +636,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .net3d .net3d-labels { position: absolute; inset: 0; pointer-events: none; }
 .net3d-label { font: 500 11px system-ui, sans-serif; color: #e8ecf2; text-shadow: 0 0 3px #0b0f17, 0 0 3px #0b0f17, 0 0 2px #0b0f17; white-space: nowrap; pointer-events: none; }
 .net3d-label.bold { font-weight: 600; }
-.net3d-tick { font: 10.5px system-ui, sans-serif; color: #9aa3b2; white-space: nowrap; transform: translateX(46px); pointer-events: none; }
-.net3d-axis-title { font: 600 11px system-ui, sans-serif; color: #c9d1dc; white-space: nowrap; pointer-events: none; }
+.net3d-tick { font: 10.5px system-ui, sans-serif; color: #9aa3b2; white-space: nowrap; padding-left: 22px; pointer-events: none; } /* left-anchored (CSS2DObject.center); the padding clears the tick mark */
+.net3d-axis-title { padding-left: 6px; font: 600 11px system-ui, sans-serif; color: #c9d1dc; white-space: nowrap; pointer-events: none; }
 .net-toolbar .link-btn.on { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .net-notice { font-size: 11.5px; color: var(--warn); }
 .net3d .net-toolbar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; }

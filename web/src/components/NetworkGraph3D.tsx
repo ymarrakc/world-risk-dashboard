@@ -51,11 +51,15 @@ const VIEWS = {
   side: { pos: [1250, H3D * 0.5, 0], target: [0, H3D * 0.5, 0] },
 } as const
 
-/** Camera distance at which the whole layout (horizontal radius r, the risk axis) fits the canvas, for the current aspect ratio. */
-function fitDistance(camera: THREE.PerspectiveCamera, r: number, withHeight: boolean): number {
+/** Camera distance at which the whole layout (horizontal radius r, the risk axis with its labels) fits the canvas, for the
+ *  current aspect ratio. `reserve` is the share of the canvas height covered by the toolbar at the top: the fit keeps the
+ *  axis labels out of it (the same share is kept free at the bottom, so the view stays centred). */
+export function fitDistance(camera: { fov: number; aspect: number }, r: number, withHeight: boolean, reserve = 0): number {
   const vf = (camera.fov * Math.PI) / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect)
+  const free = Math.max(0.4, 1 - 2 * Math.min(0.3, Math.max(0, reserve)))
   const byWidth = r / Math.tan(Math.min(vf, hf) / 2)
-  const byHeight = withHeight ? (H3D * 0.8) / Math.tan(vf / 2) : 0
+  // the axis title sits at 1.3 × H3D, ~0.85 × H3D above the camera target; 1.0 leaves room for the label text
+  const byHeight = withHeight ? (H3D * 1.0) / (Math.tan(vf / 2) * free) : 0
   return Math.max(byWidth, byHeight) * 1.08
 }
 
@@ -69,6 +73,13 @@ export default function NetworkGraph3D(p: Props) {
   const [resetKey, setResetKey] = useState(0)
   const graphRef = useRef<{ nodes: N3[]; links: L3[] }>({ nodes: [], links: [] })
   /** horizontal radius of the current layout (scene units) */
+  /** share of the canvas height covered by the toolbar (measured: it wraps to two rows on narrower screens) */
+  const topReserve = () => {
+    const el = wrap.current, tb = el?.querySelector('.net-toolbar')
+    if (!el || !tb || window.innerWidth <= 800) return 0
+    const a = el.getBoundingClientRect(), b = tb.getBoundingClientRect()
+    return a.height > 0 ? Math.max(0, b.bottom - a.top + 8) / a.height : 0
+  }
   const layoutRadius = () => Math.max(260, ...graphRef.current.nodes.map((n) => (n.mesh ? Math.hypot(n.mesh.position.x, n.mesh.position.z) : 0))) + 60
   const propsRef = useRef(p); propsRef.current = p
   const hoveredRef = useRef(hovered); hoveredRef.current = hovered
@@ -110,11 +121,12 @@ export default function NetworkGraph3D(p: Props) {
       camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix()
       // refit like the 2D graph: keep the viewing direction, move the camera so the layout fits the free area
       const dir = camera.position.clone().sub(controls.target).normalize()
-      camera.position.copy(controls.target.clone().add(dir.multiplyScalar(fitDistance(camera, layoutRadius(), Math.abs(dir.y) < 0.9))))
+      camera.position.copy(controls.target.clone().add(dir.multiplyScalar(fitDistance(camera, layoutRadius(), Math.abs(dir.y) < 0.9, topReserve()))))
       for (const l of graphRef.current.links) (l.line?.material as LineMaterial | undefined)?.resolution.set(w, h)
       st.dirty = true
     }
     const ro = new ResizeObserver(resize); ro.observe(el); resize()
+    const tb = el.querySelector('.net-toolbar'); if (tb) ro.observe(tb) // the toolbar wrapping changes the room for the axis labels
     // render loop: only redraws when something changed, and pauses while the tab is hidden
     let raf = 0
     let lastDeclutter = 0
@@ -157,12 +169,13 @@ export default function NetworkGraph3D(p: Props) {
       st.axisGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9aa3b2, transparent: true, opacity: 0.6 })))
       for (const t of HEIGHT_TICKS) {
         const d = document.createElement('div'); d.className = 'net3d-tick'; d.textContent = t.label
-        const o = new CSS2DObject(d); o.position.set(x, t.y, z); st.axisGroup.add(o)
+        // anchored at its left edge: the text runs inward, toward the graph, instead of past the canvas edge
+        const o = new CSS2DObject(d); o.center.set(0, 0.5); o.position.set(x, t.y, z); st.axisGroup.add(o)
         const tick = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, t.y, z), new THREE.Vector3(x + 30, t.y, z)])
         st.axisGroup.add(new THREE.Line(tick, new THREE.LineBasicMaterial({ color: 0x9aa3b2 })))
       }
       const d = document.createElement('div'); d.className = 'net3d-axis-title'; d.textContent = 'height = overall risk'
-      const o = new CSS2DObject(d); o.position.set(x, H3D * 1.32, z); st.axisGroup.add(o)
+      const o = new CSS2DObject(d); o.center.set(0, 0.5); o.position.set(x, H3D * 1.3, z); st.axisGroup.add(o)
     }
     st.dirty = true
   }, [p.heightOn])
@@ -353,7 +366,7 @@ export default function NetworkGraph3D(p: Props) {
     const st = three.current
     if (!st) return
     const target = new THREE.Vector3(...VIEWS[k].target), dir = new THREE.Vector3(...VIEWS[k].pos).sub(target).normalize()
-    flyTo(target.clone().add(dir.multiplyScalar(fitDistance(st.camera, layoutRadius(), k !== 'top'))), target)
+    flyTo(target.clone().add(dir.multiplyScalar(fitDistance(st.camera, layoutRadius(), k !== 'top', topReserve()))), target)
   }
   useEffect(() => { const st = three.current; if (st) { st.controls.autoRotate = rotate && !reducedMotion(); st.dirty = true } }, [rotate])
   const down = useRef<{ x: number; y: number } | null>(null)
