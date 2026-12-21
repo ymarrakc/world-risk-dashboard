@@ -28,6 +28,12 @@ const COLS: { key: SortKey; label: string; title: string }[] = [
 
 /** Which countries the ranking lists: everyone with an official or provisional score; thin-data ones unless hidden.
  *  Countries with neither (fewer than 2 pillars) are listed below the table instead. */
+/** Sort key of the Rank column. A thin-data country sorts just after the official country whose rank number it is placed
+ *  at (≈N follows #N): an official rank leads a provisional one. */
+export function rankKey(s: Scored | undefined): number | null {
+  return s?.rank ?? (s?.thin && s.placedRank != null ? s.placedRank + 0.5 : null)
+}
+
 export function listed(countries: Country[], scored: Map<string, Scored>, hideThin: boolean): Country[] {
   return countries.filter((c) => !(c.insufficient && !scored.get(c.iso3)?.thin) && !(hideThin && scored.get(c.iso3)?.thin))
 }
@@ -41,8 +47,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
     const val = (c: Country, k: SortKey): number | string | null => {
       if (k === 'name') return c.name
       const s = scored.get(c.iso3)
-      // a thin-data country sorts just before the official country whose rank number it is placed at
-      if (k === 'rank') return s?.rank ?? (s?.thin && s.placedRank != null ? s.placedRank - 0.5 : null)
+      if (k === 'rank') return rankKey(s) // ≈N follows the official #N (see rankKey)
       if (k === 'overall') return c.insufficient && !s?.thin ? null : s?.overall ?? null
       if (k === 'coverage') return c.coverage
       return c.pillars[k]
