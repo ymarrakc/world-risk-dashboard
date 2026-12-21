@@ -27,6 +27,9 @@ interface Props {
   methodologyUrl: string
   onView: (v: ContagionView | null, caption: { network: string; origin: string; alpha: number } | null) => void
   onOpenCountry: (iso3: string) => void
+  /** a ?ctg= link or Back/Forward: run once as soon as the data is there */
+  autoRun?: boolean
+  onAutoRunDone?: () => void
 }
 
 const wCache = new Map<string, Promise<WFile>>()
@@ -77,6 +80,10 @@ export default function ContagionPanel(p: Props) {
     const res = runLinear(W.dense, s, p.alpha, W.rho)
     setResult({ res, key: settingsKey }); setRound(res.rounds); setPlaying(false)
   }
+  useEffect(() => {
+    if (p.autoRun && W && (type === 'countries' || exposure)) { run(); p.onAutoRunDone?.() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.autoRun, W, exposure, type])
   const reset = () => { setResult(null); setRound(0); setPlaying(false); p.setOrigins([]); setFocus(null) }
 
   // spreader and fragility: M = (I - alpha W)^-1 for this network and alpha

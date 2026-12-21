@@ -36,7 +36,7 @@ import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writ
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
 import { matchPersona, personaById, type PersonaId } from './personas'
 import PersonaDock from './components/PersonaDock'
-import { CONTAGION_NETWORKS, contagionAvailable, CTG_ALPHA_DEFAULT, impactColor, type ContagionCaption, type ContagionView } from './contagionView'
+import { CONTAGION_NETWORKS, contagionAvailable, CTG_ALPHA_DEFAULT, decodeCtg, encodeCtg, impactColor, type ContagionCaption, type ContagionView } from './contagionView'
 import type { Origin } from './contagion'
 import { loadReplays, readReplay, replayCaption, replayScenario, scenarioMatches, withReplay, type ReplaysFile } from './replays'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
@@ -294,34 +294,38 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [target])
 
   // ---------- Networks (informational; off by default: nothing below runs or draws until switched on) ----------
-  const [networksOn, setNetworksOn] = useState(() => !!readUrlState(window.location.search).net)
+  // a ?ctg= link opens Networks with Contagion on (and runs it once)
+  const ctgInit = useRef(decodeCtg(new URLSearchParams(window.location.search).get('ctg'))).current
+  const [networksOn, setNetworksOn] = useState(() => !!readUrlState(window.location.search).net || !!ctgInit)
   const networksOnRef = useRef(false)
   networksOnRef.current = networksOn
   const [netIndex, setNetIndex] = useState<NetIndex | null>(null)
   const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
   // Contagion (a sub-state of Networks; a stylized exposure model, not a forecast; never scored)
-  const [ctgOn, setCtgOn] = useState(false)
-  const [ctgOrigins, setCtgOrigins] = useState<Origin[]>([])
-  const [ctgType, setCtgType] = useState<'countries' | 'chokepoint'>('countries')
-  const [ctgCp, setCtgCp] = useState<{ id: string; r: number }>({ id: 'suez', r: 1 })
-  const [ctgAlpha, setCtgAlpha] = useState(CTG_ALPHA_DEFAULT)
+  const [ctgOn, setCtgOn] = useState(!!ctgInit)
+  const [ctgOrigins, setCtgOrigins] = useState<Origin[]>(ctgInit?.origins ?? [])
+  const [ctgType, setCtgType] = useState<'countries' | 'chokepoint'>(ctgInit?.type ?? 'countries')
+  const [ctgCp, setCtgCp] = useState<{ id: string; r: number }>(ctgInit?.cp ?? { id: 'suez', r: 1 })
+  const [ctgAlpha, setCtgAlpha] = useState(ctgInit?.alpha ?? CTG_ALPHA_DEFAULT)
+  const [ctgAutoRun, setCtgAutoRun] = useState(!!ctgInit)
   const [ctgView, setCtgView] = useState<ContagionView | null>(null)
   const [ctgCaption, setCtgCaption] = useState<ContagionCaption | null>(null)
-  const [netKey, setNetKey] = useState(() => readUrlState(window.location.search).net || 'trade')
+  const [netKey, setNetKey] = useState(() => (ctgInit ? (ctgInit.network === 'trade' ? 'trade' : 'commodity') : readUrlState(window.location.search).net || 'trade'))
   const [netModeRaw, setNetMode] = useState<StrengthMode>(() => readUrlState(window.location.search).mode)
   // slider state per tab and per strength mode; each tab starts at its own default (Alliances, Sanctions: all edges)
   const [netSettings, setNetSettings] = useState<Record<string, TabSettings>>({})
   // the Commodity tab has its own selection (starts from the Commodities card, never writes back to the globe)
-  const [netCommodity, setNetCommodity] = useState(() => readUrlState(window.location.search).ncom)
+  const [netCommodity, setNetCommodity] = useState(() => (ctgInit && ctgInit.network !== 'trade' ? ctgInit.network.replace('commodity_', '') : readUrlState(window.location.search).ncom))
   // 2D / 3D: the address wins, then the last choice (local storage), then 2D; 3D needs WebGL and falls back to 2D with a notice
   const [netDim, setNetDimRaw] = useState<Dim>(() => {
+    if (ctgInit) return '2d' // a ?ctg= link: Contagion is shown in 2D
     const d = initialDim(readUrlState(window.location.search).dim, typeof localStorage === 'undefined' ? null : localStorage)
     return d === '3d' && !webglAvailable() ? '2d' : d
   })
   const [netHeightOn, setNetHeightOn] = useState(() => readUrlState(window.location.search).height !== 'off')
   const [netNotice, setNetNotice] = useState<string | null>(null)
   // left rail: one panel at a time, remembered; a Networks link opens the Networks panel
-  const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net ? 'networks' : readReplay(window.location.search) ? 'whatif'
+  const [railPanel, setRailPanelRaw] = useState<RailId | null>(() => (readUrlState(window.location.search).net || new URLSearchParams(window.location.search).get('ctg') ? 'networks' : readReplay(window.location.search) ? 'whatif'
     : (readPanel(window.location.search) as RailId) || initialRail(typeof localStorage === 'undefined' ? null : localStorage)))
   const setRailPanel = useCallback((v: RailId | null) => { setRailPanelRaw(v); rememberRail(v, typeof localStorage === 'undefined' ? null : localStorage) }, [])
   // smaller screens: a country panel and a rail panel together would cover most of the globe, so opening a country
@@ -812,7 +816,31 @@ function Dashboard({ ds }: { ds: Dataset }) {
     })
   }, [byIso])
   useEffect(() => { if (!ctgOn) { setCtgView(null); setCtgCaption(null) } }, [ctgOn])
-  useEffect(() => { if (ctgOn && (netDim === '3d' || !contagionAvailable(netId))) setCtgOn(false) }, [ctgOn, netDim, netId]) // 2D, Trade and commodities only
+  // ?ctg= share link: a history entry when Contagion turns on or off, the address kept in step with its settings
+  const ctgWasOn = useRef(ctgOn)
+  useEffect(() => {
+    const u = new URL(window.location.href)
+    if (ctgOn && netId && contagionAvailable(netId)) u.searchParams.set('ctg', encodeCtg({ network: netId, type: ctgType, origins: ctgOrigins, cp: ctgCp, alpha: ctgAlpha }))
+    else if (!ctgOn) u.searchParams.delete('ctg')
+    else return
+    const next = u.toString().replace(/%7E/g, '~')
+    if (next !== window.location.href) window.history[ctgWasOn.current !== ctgOn ? 'pushState' : 'replaceState'](null, '', next)
+    ctgWasOn.current = ctgOn
+  }, [ctgOn, netId, ctgType, ctgOrigins, ctgCp, ctgAlpha])
+  useEffect(() => {
+    const onCtg = () => {
+      const s = decodeCtg(new URLSearchParams(window.location.search).get('ctg'))
+      ctgWasOn.current = !!s
+      if (!s) { setCtgOn(false); return }
+      setNetworksOn(true)
+      if (s.network === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(s.network.replace('commodity_', '')) }
+      setCtgOrigins(s.origins); setCtgType(s.type); setCtgCp(s.cp); setCtgAlpha(s.alpha); setCtgOn(true); setCtgAutoRun(true)
+    }
+    window.addEventListener('popstate', onCtg)
+    return () => window.removeEventListener('popstate', onCtg)
+  }, [])
+  // 2D, Trade and commodities only (wait for the network to be known: at start-up netId is still null)
+  useEffect(() => { if (ctgOn && (netDim === '3d' || (netId != null && !contagionAvailable(netId)))) setCtgOn(false) }, [ctgOn, netDim, netId])
   const focusNode = useCallback((id: string) => {
     setEgo(id)
     if (byIso.has(id)) select(id)
@@ -1389,7 +1417,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
               cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha}
               chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
               methodologyUrl={`${REPO}/blob/main/METHODOLOGY.md#20-contagion-a-stylized-exposure-model-not-a-forecast`}
-              onView={(v, c) => { setCtgView(v); setCtgCaption(c) }} onOpenCountry={select} /></Suspense>
+              onView={(v, c) => { setCtgView(v); setCtgCaption(c) }} onOpenCountry={select} autoRun={ctgAutoRun} onAutoRunDone={() => setCtgAutoRun(false)} /></Suspense>
           )}
           {railPanel === 'networks' && !networksOn && (<p className="muted">Networks is off. <button type="button" className="link-btn small" onClick={() => { setNetworksOn(true); setEgo(null); setNetCommodity(commodityId) }}>Show networks</button></p>)}
           {railPanel === 'weights' && <WeightSliders embedded weights={weights} defaults={meta.default_weights} onChange={setWeights}

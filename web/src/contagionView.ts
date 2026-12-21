@@ -34,3 +34,36 @@ export const CONTAGION_LABEL = 'Stylized exposure model, not a forecast. It uses
 export function contagionCaption(c: ContagionCaption): string {
   return `Contagion (stylized model, not a forecast): ${c.network}, origin ${c.origin}, alpha ${c.alpha.toFixed(1)}`
 }
+
+// ---- share link: ?ctg=net.commodity_wheat~o.RUS.1~o.UKR.0.5~a.0.5 (or net.trade~cp.suez.100~a.0.5) ----------------
+export interface CtgState { network: string; type: 'countries' | 'chokepoint'; origins: { iso3: string; severity: number }[]; cp: { id: string; r: number }; alpha: number }
+const ISO = /^[A-Z]{3}$/, ID = /^[a-z0-9_]{1,40}$/
+const num = (v: string) => (/^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN)
+/** Same token style as ?scn=: tokens joined by "~"; the alpha is rounded to the slider's 0.1 steps. */
+export function encodeCtg(s: CtgState): string {
+  const t = [`net.${s.network}`]
+  if (s.type === 'chokepoint') t.push(`cp.${s.cp.id}.${Math.round(s.cp.r * 100)}`)
+  else for (const o of s.origins) t.push(`o.${o.iso3}.${+o.severity.toFixed(2)}`)
+  t.push(`a.${(Math.round(s.alpha * 10) / 10).toFixed(1)}`)
+  return t.join('~')
+}
+/** Tolerant: malformed or unknown tokens are dropped, never thrown; null when the network is missing or not supported. */
+export function decodeCtg(q: string | null | undefined): CtgState | null {
+  if (!q) return null
+  const s: CtgState = { network: '', type: 'countries', origins: [], cp: { id: 'suez', r: 1 }, alpha: CTG_ALPHA_DEFAULT }
+  for (const tok of q.split('~')) {
+    const p = tok.split('.')
+    if (p[0] === 'net' && p.length === 2 && contagionAvailable(p[1])) s.network = p[1]
+    else if (p[0] === 'o' && p.length >= 3 && ISO.test(p[1]) && !s.origins.some((o) => o.iso3 === p[1])) {
+      const v = num(p.slice(2).join('.')); if (v >= 0 && v <= 1) s.origins.push({ iso3: p[1], severity: v })
+    } else if (p[0] === 'cp' && p.length === 3 && ID.test(p[1])) {
+      const v = num(p[2]); if ([25, 50, 100].includes(v)) { s.type = 'chokepoint'; s.cp = { id: p[1], r: v / 100 } }
+    } else if (p[0] === 'a' && p.length >= 2) {
+      const v = num(p.slice(1).join('.')); if (v >= 0.1 && v <= 0.9) s.alpha = Math.round(v * 10) / 10
+    }
+  }
+  if (!s.network) return null
+  if (s.type === 'chokepoint' && s.network !== 'trade') s.type = 'countries' // chokepoint shocks run on Trade only
+  if (s.type === 'chokepoint') s.origins = []
+  return s
+}

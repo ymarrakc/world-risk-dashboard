@@ -49,7 +49,7 @@ describe('contagion: one mode at a time and interaction (App wiring)', () => {
     expect(app).toContain("setWhatifTab('replays'); setCtgOn(false)")
     expect(app).toMatch(/const leaveNetworks = useCallback\(\(\) => \{\s*setNetworksOn\(false\); setCtgOn\(false\)/)
     expect(app).toMatch(/const runPersona = [\s\S]{0,200}setCtgOn\(false\)/)
-    expect(app).toContain("if (ctgOn && (netDim === '3d' || !contagionAvailable(netId))) setCtgOn(false)") // 2D only in v1
+    expect(app).toContain("if (ctgOn && (netDim === '3d' || (netId != null && !contagionAvailable(netId)))) setCtgOn(false)") // 2D only in v1
   })
   it('while on, node color = model impact only, a click sets the origin and Shift-click adds or removes', () => {
     expect(app).toMatch(/if \(ctgOn && ctgView\) return impactColor\(ctgView\.impact\[id\], ctgNoData\.has\(id\)\)/)
@@ -73,5 +73,28 @@ describe('contagion: one mode at a time and interaction (App wiring)', () => {
     expect(app).not.toMatch(/^import \{[^}]*\} from '\.\/contagion'$/m) // no value import of the model
     expect(app).toMatch(/^import type \{ Origin \} from '\.\/contagion'$/m) // types only (erased at build time)
     expect(readFileSync(join(__dirname, '../scripts/check-bundle.mjs'), 'utf8')).toContain("'ContagionPanel-'")
+  })
+})
+
+describe('contagion: ?ctg= share link', async () => {
+  const { decodeCtg, encodeCtg } = await import('./contagionView')
+  it('encodes, decodes and round-trips', () => {
+    const s = { network: 'commodity_wheat', type: 'countries' as const, origins: [{ iso3: 'RUS', severity: 1 }, { iso3: 'UKR', severity: 0.5 }], cp: { id: 'suez', r: 1 }, alpha: 0.5 }
+    expect(encodeCtg(s)).toBe('net.commodity_wheat~o.RUS.1~o.UKR.0.5~a.0.5')
+    expect(decodeCtg(encodeCtg(s))).toEqual(s)
+    const c = { network: 'trade', type: 'chokepoint' as const, origins: [], cp: { id: 'suez', r: 0.5 }, alpha: 0.3 }
+    expect(encodeCtg(c)).toBe('net.trade~cp.suez.50~a.0.3'); expect(decodeCtg(encodeCtg(c))).toEqual(c)
+  })
+  it('drops malformed tokens; no or unsupported network gives null', () => {
+    expect(decodeCtg('net.commodity_wheat~o.rus.1~o.RUS.2~o.UKR.x~a.5~bogus~o.EGY.0.25')).toEqual({ network: 'commodity_wheat', type: 'countries', origins: [{ iso3: 'EGY', severity: 0.25 }], cp: { id: 'suez', r: 1 }, alpha: 0.5 })
+    expect(decodeCtg('o.RUS.1~a.0.5')).toBeNull(); expect(decodeCtg('net.sanctions~o.RUS.1')).toBeNull(); expect(decodeCtg('')).toBeNull()
+    expect(decodeCtg('net.commodity_wheat~cp.suez.100')?.type).toBe('countries') // chokepoints only on Trade
+    expect(decodeCtg('net.trade~cp.suez.70')?.type).toBe('countries') // only 25, 50, 100
+  })
+  it('App: the link is written while Contagion is on, read at start and on Back/Forward, and runs once restored', () => {
+    expect(app).toMatch(/decodeCtg\(new URLSearchParams\(window\.location\.search\)\.get\('ctg'\)\)/)
+    expect(app).toContain("u.searchParams.set('ctg', encodeCtg(")
+    expect(app).toMatch(/addEventListener\('popstate', onCtg\)/)
+    expect(panel).toMatch(/if \(p\.autoRun && W/)
   })
 })
