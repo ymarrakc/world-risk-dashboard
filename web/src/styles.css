@@ -303,7 +303,8 @@ details.more[open] summary::before { content: '▾ '; }
   .ctl select { max-width: 165px; }
   .search input { width: 150px; }
   .topbar .mode-pill { max-width: 220px; min-width: 0; }
-  .tabs button { font-size: 11.5px; padding: 7px 2px; }
+  .tabs { flex-wrap: wrap; column-gap: 6px; row-gap: 0; } /* clear gaps between the six tab names; a second row if needed */
+  .tabs button { font-size: 11.5px; padding: 7px 4px; }
 }
 /* below ~1000 px the controls take a second row; the rail, caption and panels start below it */
 @media (max-width: 1000px) and (min-width: 801px) {
