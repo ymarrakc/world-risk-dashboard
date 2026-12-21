@@ -23,7 +23,7 @@ import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctSha
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
-import { captionFor, clearsFor, pillFor, activeMode, type CaptionInput, type ModeKind } from './mode'
+import { captionFor, clearsFor, pillFor, activeMode, altitudeMode, type CaptionInput, type ModeKind } from './mode'
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
@@ -238,11 +238,16 @@ function Dashboard({ ds }: { ds: Dataset }) {
   [relationsOn, selected, relView, ds.alliances, ds.treaties, nameOf])
   const stripeGeo = useMemo(() => (stripes ? buildStripes(ds.geo.features, stripes) : null), [stripes, ds.geo.features])
   useEffect(() => { manualMode.current = false; setColorMode('risk') }, [selected])
+  // the altitude rule: zoomed out = Relations view, zoomed in = risk colors. B5: it is ignored while the app's own camera
+  // flight runs (the start of a fly-in is still zoomed out, which flashed the teal Relations view for a moment) and is
+  // applied once when the flight ends, at the final altitude
+  const flyingRef = useRef(false)
+  flyingRef.current = transitioning
   const onAltitude = useCallback((alt: number, pov?: { lat: number; lng: number; altitude: number }) => {
     if (pov) lastPov.current = pov
-    if (!selected || manualMode.current || suppressAuto.current) return
-    if (alt > 1.6) setColorMode('relations')       // zoomed out to a world view
-    else if (alt < 1.2) setColorMode('risk')        // back in the focus view
+    if (!selected || manualMode.current || suppressAuto.current || flyingRef.current) return
+    const m = altitudeMode(alt)
+    if (m) setColorMode(m)
   }, [selected])
   const pickMode = (m: 'risk' | 'relations') => { manualMode.current = true; setColorMode(m) }
   const worldView = () => {
@@ -857,7 +862,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const rotateAfterFly = useRef<number | null>(null)
   const onFlyEnd = useCallback((key: number) => {
-    if (key === flyKey.current) setTransitioning(false) // a newer click supersedes this flight
+    if (key === flyKey.current) {
+      setTransitioning(false) // a newer click supersedes this flight
+      flyingRef.current = false
+      // B5: the altitude rule, once, at the end of the flight
+      if (selectedRef.current && !manualMode.current && !suppressAuto.current) { const m = altitudeMode(lastPov.current.altitude); if (m) setColorMode(m) }
+    }
     if (key === rotateAfterFly.current) { rotateAfterFly.current = null; setAutoRotate(!reducedMotion()) } // B1: spin again once zoomed out
   }, [])
   // B1: closing a country zooms back out to the start altitude (2.4), keeping the current latitude and longitude so the

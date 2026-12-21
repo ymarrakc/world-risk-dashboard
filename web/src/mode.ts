@@ -83,3 +83,9 @@ export function pillFor(c: CaptionInput): string | null {
   if (m === 'measure') return `Color by: ${c.measureLabel}`
   return null
 }
+
+/** Zoom rule for an open country: far out shows its relations, close in shows risk; in between, no change.
+ *  App.tsx ignores it while a programmatic fly is under way (that caused the teal flash, B5) and applies it once on arrival. */
+export function altitudeMode(alt: number): 'risk' | 'relations' | null {
+  return alt > 1.6 ? 'relations' : alt < 1.2 ? 'risk' : null
+}
