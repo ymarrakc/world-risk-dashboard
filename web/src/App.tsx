@@ -36,6 +36,8 @@ import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writ
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
 import { matchPersona, personaById, type PersonaId } from './personas'
 import PersonaDock from './components/PersonaDock'
+import { CONTAGION_NETWORKS, contagionAvailable, CTG_ALPHA_DEFAULT, impactColor, type ContagionCaption, type ContagionView } from './contagionView'
+import type { Origin } from './contagion'
 import { loadReplays, readReplay, replayCaption, replayScenario, scenarioMatches, withReplay, type ReplaysFile } from './replays'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
@@ -48,6 +50,7 @@ const ChokepointCard = lazy(() => import('./components/ChokepointCard'))
 const StatePanel = lazy(() => import('./components/StatePanel'))
 const CurrenciesCard = lazy(() => import('./components/CurrenciesCard'))
 const ReplaysCard = lazy(() => import('./components/ReplaysCard'))
+const ContagionPanel = lazy(() => import('./components/ContagionPanel'))
 import Legend from './components/Legend'
 import RankTable from './components/RankTable'
 import WeightSliders from './components/WeightSliders'
@@ -296,6 +299,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
   networksOnRef.current = networksOn
   const [netIndex, setNetIndex] = useState<NetIndex | null>(null)
   const [netDoc, setNetDoc] = useState<NetDoc | null>(null)
+  // Contagion (a sub-state of Networks; a stylized exposure model, not a forecast; never scored)
+  const [ctgOn, setCtgOn] = useState(false)
+  const [ctgOrigins, setCtgOrigins] = useState<Origin[]>([])
+  const [ctgType, setCtgType] = useState<'countries' | 'chokepoint'>('countries')
+  const [ctgCp, setCtgCp] = useState<{ id: string; r: number }>({ id: 'suez', r: 1 })
+  const [ctgAlpha, setCtgAlpha] = useState(CTG_ALPHA_DEFAULT)
+  const [ctgView, setCtgView] = useState<ContagionView | null>(null)
+  const [ctgCaption, setCtgCaption] = useState<ContagionCaption | null>(null)
   const [netKey, setNetKey] = useState(() => readUrlState(window.location.search).net || 'trade')
   const [netModeRaw, setNetMode] = useState<StrengthMode>(() => readUrlState(window.location.search).mode)
   // slider state per tab and per strength mode; each tab starts at its own default (Alliances, Sanctions: all edges)
@@ -370,7 +381,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const q = encodeScenario(sc)
     if (q) u.searchParams.set('scn', q); else u.searchParams.delete('scn')
     window.history.replaceState(null, '', u.toString())
-    if (!isEmpty(sc)) exclusive('scenario') // one coloring at a time
+    if (!isEmpty(sc)) { exclusive('scenario'); setCtgOn(false) } // one coloring at a time (a scenario turns Contagion off)
     if (hasMaritime(sc)) setShowMaritime(true)
   }, [])
   useEffect(() => {
@@ -454,7 +465,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!replayId) replayPrev.current = scenario
     const sc = replayScenario(r)
     replayApplied.current = id
-    setReplayIdRaw(id); setScenarioRaw(sc); exclusive('scenario'); setWhatifTab('replays')
+    setReplayIdRaw(id); setScenarioRaw(sc); exclusive('scenario'); setWhatifTab('replays'); setCtgOn(false)
     if (hasMaritime(sc)) setShowMaritime(true)
     window.history.pushState(null, '', `${window.location.pathname}${withReplay(window.location.search, id, sc)}${window.location.hash}`)
   }, [replaysDoc, replayId, scenario, exclusive])
@@ -511,24 +522,33 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return { nodes, edge: (s: string, t: string) => removedEdge({ s, t, w: 0 }, nodes, cuts) }
   }, [scenario, scnNodes, scnCuts])
 
+  const ctgNoData = useMemo(() => new Set(ctgView?.noData ?? []), [ctgView])
+  const ctgRings = useMemo(() => (ctgOn ? new Set(ctgView?.origins ?? ctgOrigins.map((o) => o.iso3)) : undefined), [ctgOn, ctgView, ctgOrigins])
+  const ctgHot = useMemo(() => (ctgOn && ctgView ? new Set(ctgView.hot) : undefined), [ctgOn, ctgView])
   const netShown = useMemo(() => {
     if (!netDoc) return null
     const steps = minSteps(netDoc, netMode)
     const shown = filterEdges(netDoc, netMode, K_STEPS[Math.min(tabSettings.kIdx, K_STEPS.length - 1)], steps[Math.min(tabSettings.minIdx, steps.length - 1)].value, null)
+    if (ctgHot?.size) { // Contagion: edges passing on impact this round are always drawn, even below the Top K cut (like ghosted edges)
+      const have = new Set(shown.edges)
+      const extra = netDoc.edges.filter((e) => !have.has(e) && ctgHot.has(`${e.s}>${e.t}`))
+      return extra.length ? { ...shown, edges: [...shown.edges, ...extra] } : shown
+    }
     if (!netGhost) return shown
     // Disruption: always draw the removed edges (ghosted), even below the Top K cut, so the change is visible (largest 60)
     const have = new Set(shown.edges)
     const extra = netDoc.edges.filter((e) => !have.has(e) && netGhost.edge(e.s, e.t)).sort((a, b) => b.w - a.w).slice(0, 60)
     return extra.length ? { ...shown, edges: [...shown.edges, ...extra] } : shown
-  }, [netDoc, netMode, tabSettings.kIdx, tabSettings.minIdx, netGhost])
+  }, [netDoc, netMode, tabSettings.kIdx, tabSettings.minIdx, netGhost, ctgHot])
   const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
   const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
   const netNodeColor = useCallback((id: string) => {
+    if (ctgOn && ctgView) return impactColor(ctgView.impact[id], ctgNoData.has(id)) // Contagion: node color = model impact, nothing else
     const c = byIso.get(id)
     if (!c) return '#e8ecf2' // bloc / sender hubs
     if (c.insufficient) return INSUFFICIENT
     return colorFor(colorValueOf(overallMeasure, c, scored), overallBins, rampOf('risk'))
-  }, [byIso, overallMeasure, scored, overallBins])
+  }, [byIso, overallMeasure, scored, overallBins, ctgOn, ctgView, ctgNoData])
   const netDeg = useMemo(() => (netShown ? shownDegree(netShown.edges, netMode) : new Map<string, number>()), [netShown, netMode])
   const netMaxDeg = useMemo(() => Math.max(0, ...netDeg.values()), [netDeg])
   const netLabelSet = useMemo(() => new Set([...topNodes(netDeg, NET_TOP_LABELS), ...[hovered, selected, ego].filter((x): x is string => !!x)]), [netDeg, hovered, selected, ego])
@@ -777,13 +797,29 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // ---------- Networks: node focus and leaving the graph ----------
   /** Click a node: highlight its neighbours and edges; a country also opens the country panel (no globe flight). */
+  // Contagion: the toolbar toggle ends any scenario or replay (one mode at a time); a click on a node sets the origin
+  const toggleContagion = useCallback(() => {
+    if (ctgOn) { setCtgOn(false); setCtgView(null); return }
+    clearScenarioRef.current()
+    setEgo(null); setCtgOn(true)
+  }, [ctgOn])
+  const ctgClick = useCallback((id: string, shift?: boolean) => {
+    if (!byIso.has(id)) return // countries only (no bloc hubs in these networks)
+    setCtgType('countries')
+    setCtgOrigins((cur) => {
+      if (shift) return cur.some((o) => o.iso3 === id) ? cur.filter((o) => o.iso3 !== id) : [...cur, { iso3: id, severity: 1 }]
+      return [{ iso3: id, severity: cur.find((o) => o.iso3 === id)?.severity ?? 1 }]
+    })
+  }, [byIso])
+  useEffect(() => { if (!ctgOn) { setCtgView(null); setCtgCaption(null) } }, [ctgOn])
+  useEffect(() => { if (ctgOn && (netDim === '3d' || !contagionAvailable(netId))) setCtgOn(false) }, [ctgOn, netDim, netId]) // 2D, Trade and commodities only
   const focusNode = useCallback((id: string) => {
     setEgo(id)
     if (byIso.has(id)) select(id)
   }, [byIso, select])
   /** Back to globe (button, toggle or Esc): the globe returns, at the selected country if there is one. */
   const leaveNetworks = useCallback(() => {
-    setNetworksOn(false)
+    setNetworksOn(false); setCtgOn(false)
     setRailPanelRaw((p) => (p === 'networks' ? 'map' : p))
     setEgo(null)
     if (selected) flyTo(selected)
@@ -1111,7 +1147,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   })()
   const modeInput: CaptionInput = {
     networksOn, scenarioActive: disruptionOn, commodityId, blocId, measureId: measure.id,
-    replayActive: !!replay, replayTitle: replay?.title,
+    replayActive: !!replay, replayTitle: replay?.title, contagion: networksOn && ctgOn ? ctgCaption : null,
     replayCaption: replay ? replayCaption(replay, !!replay.scenario && Object.keys(replayScenario(replay).cp).some((id) => !exposureFile || exposureFile.estimated.includes(id))) : undefined,
     measureLabel: measure.label, measureKind: measure.kind, measureRamp: measure.ramp, countries: meta.counts.countries - meta.counts.insufficient,
     scenarioLabel, scenarioKind: disruptMode, commodityLabel: commodityDoc?.label ?? profiles?.commodities.find((c) => c.id === commodityId)?.label,
@@ -1146,6 +1182,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     if (!p) return
     const v = p.view
     hideStarters()
+    setCtgOn(false)
     clearMode()
     closeCountry()
     if (replayId) endReplay()
@@ -1225,10 +1262,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
             </ErrorBoundary>
           ) : (
           <NetworkGraph doc={netDoc} edges={netShown.edges} mode={netMode} nodeColor={netNodeColor}
-            nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline} shortOf={netShortOf}
+            nodeRadius={(id) => nodeSize(netDeg.get(id), netMaxDeg, 3, 16)} labels={netLabelSet} outline={netOutline && !ctgOn} shortOf={netShortOf}
             highlight={ego} nameOf={netNameOf} nodeTooltip={netNodeTip} positions={netPos}
-            onNodeClick={focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
-            frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} notice={netNotice} />
+            onNodeClick={ctgOn ? ctgClick : focusNode} onBackgroundClick={() => setEgo(null)} onBack={leaveNetworks}
+            frame={netFrame} ghost={netGhost} dim={netDim} setDim={setNetDim} notice={netNotice}
+            rings={ctgRings} hot={ctgHot} contagion={{ on: ctgOn, available: contagionAvailable(netId), onToggle: toggleContagion, note: 'Contagion runs on Trade and the commodity networks' }} />
           )
         ) : (
           netKey === 'commodity' && !netId ? (
@@ -1334,14 +1372,26 @@ function Dashboard({ ds }: { ds: Dataset }) {
                 <AllianceSelect blocs={ds.alliances!.blocs} blocId={blocId} setBlocId={chooseBloc} /></div>}
             </section>
           )}
-          {railPanel === 'networks' && (networksOn ? (
+          {railPanel === 'networks' && networksOn && !ctgOn && (
             <NetworkPanel index={netIndex} doc={netDoc} pickerKey={netKey} setPickerKey={(k) => { setNetKey(k); setEgo(null) }}
               commodityId={netCommodity} setCommodityId={setNetCommodity}
               commodityLabels={Object.fromEntries((profiles?.commodities ?? []).map((c) => [c.id, c.label]).concat([['crude_oil', 'Crude oil'], ['natural_gas', 'Natural gas'], ['coal', 'Coal'], ['wheat', 'Wheat'], ['soybeans', 'Soybeans'], ['maize', 'Maize'], ['copper', 'Copper'], ['lithium', 'Lithium'], ['cobalt', 'Cobalt'], ['rare_earths', 'Rare earths']].filter(([k]) => !(profiles?.commodities ?? []).some((c) => c.id === k))))}
               mode={netMode} setMode={setNetMode} settings={tabSettings} setSettings={(patch) => setNetSettings((st) => putSettings(st, netKey, netMode, patch))}
               shownDeg={netDeg} shortOf={netShortOf}
               shown={netShown} outline={netOutline} setOutline={setNetOutline} ego={ego} setEgo={(id) => (id ? focusNode(id) : setEgo(null))} nameOf={netNameOf} narrow={!wide} />
-          ) : <p className="muted">Networks is off. <button type="button" className="link-btn small" onClick={() => { setNetworksOn(true); setEgo(null); setNetCommodity(commodityId) }}>Show networks</button></p>)}
+          )}
+          {railPanel === 'networks' && networksOn && ctgOn && netId && (
+            <Suspense fallback={<Loading what="contagion" panel />}><ContagionPanel base={import.meta.env.BASE_URL} network={netId}
+              networkLabel={netIndex?.networks.find((n) => n.id === netId)?.label ?? netId}
+              networks={(netIndex?.networks ?? []).filter((n) => (CONTAGION_NETWORKS as readonly string[]).includes(n.id)).map((n) => ({ id: n.id, label: n.label }))}
+              setNetwork={(id) => { if (id === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(id.replace('commodity_', '')) } }}
+              nameOf={(c) => shortName(netNameOf(c))} countries={countries.map((c) => ({ iso3: c.iso3, name: shortName(c.name), full: c.name }))} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
+              cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha}
+              chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
+              methodologyUrl={`${REPO}/blob/main/METHODOLOGY.md#20-contagion-a-stylized-exposure-model-not-a-forecast`}
+              onView={(v, c) => { setCtgView(v); setCtgCaption(c) }} onOpenCountry={select} /></Suspense>
+          )}
+          {railPanel === 'networks' && !networksOn && (<p className="muted">Networks is off. <button type="button" className="link-btn small" onClick={() => { setNetworksOn(true); setEgo(null); setNetCommodity(commodityId) }}>Show networks</button></p>)}
           {railPanel === 'weights' && <WeightSliders embedded weights={weights} defaults={meta.default_weights} onChange={setWeights}
             labels={pillarLabels} onAbout={() => setShowAbout(true)} />}
           {railPanel === 'ranking' && <RankTable embedded riskiestFirst={rankRiskiest} countries={countries} scored={scored} selected={selected} onSelect={select} highlight={blocMembers} />}

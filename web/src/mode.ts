@@ -1,5 +1,6 @@
 // What the globe (or the graph) is showing right now: one coloring mode at a time, a caption and a pill that always match.
 // Pure and unit-tested; no scores or data here, only names for what the app already shows.
+import { contagionCaption, type ContagionCaption } from './contagionView'
 
 export type ModeKind = 'networks' | 'scenario' | 'commodity' | 'alliance' | 'measure'
 export interface ModeInput {
@@ -44,6 +45,8 @@ export interface CaptionInput extends ModeInput {
   commodityLabel?: string
   blocName?: string
   networkLabel?: string
+  /** Contagion, a sub-state of Networks: its caption names the network, the origin and alpha */
+  contagion?: ContagionCaption | null
   /** country-context views (not modes): relations stripes, region density, US state data */
   relationsOf?: string | null
   regionView?: string | null
@@ -57,6 +60,7 @@ export function directionText(ramp: string): string {
 /** One line: what the colors (or the graph) show. */
 export function captionFor(c: CaptionInput): string {
   const m = activeMode(c)
+  if (m === 'networks' && c.contagion) return contagionCaption(c.contagion)
   if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}, links between countries (annual flows or recorded ties)`
   if (m === 'scenario' && c.replayActive && c.replayCaption) return c.replayCaption
   if (m === 'scenario') return `Scenario: ${c.scenarioLabel ?? 'custom'}, share of each country's trade ${c.scenarioKind === 'network' ? 'lost' : 'exposed'}`
@@ -70,6 +74,7 @@ export function captionFor(c: CaptionInput): string {
 /** The pill text for a mode (null for the default heatmap: no pill). */
 export function pillFor(c: CaptionInput): string | null {
   const m = activeMode(c)
+  if (m === 'networks' && c.contagion) return `Contagion: ${c.contagion.network}`
   if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}`
   if (m === 'scenario' && c.replayActive) return `Replay: ${c.replayTitle ?? ''}`
   if (m === 'scenario') return `What if: ${c.scenarioLabel ?? 'custom'}`

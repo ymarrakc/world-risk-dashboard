@@ -28,7 +28,8 @@ interface Props {
   nodeTooltip: (id: string) => string[]
   /** country positions for the "Map position" layout */
   positions: Map<string, { lat: number; lng: number }>
-  onNodeClick: (id: string) => void
+  /** shift = Shift was held (Contagion: add or remove an origin) */
+  onNodeClick: (id: string, shift?: boolean) => void
   onBackgroundClick: () => void
   onBack: () => void
   /** the free screen area (px from each edge) left by the sidebar, country panel, header and footer: the canvas fills it */
@@ -39,6 +40,11 @@ interface Props {
   dim?: Dim
   setDim?: (d: Dim) => void
   notice?: string | null
+  /** Contagion: origins get a white ring; edges passing on impact this round ("supplier>buyer") are highlighted */
+  rings?: Set<string>
+  hot?: Set<string>
+  /** the Contagion toggle in the toolbar (Networks view only) */
+  contagion?: { on: boolean; available: boolean; onToggle: () => void; note?: string }
 }
 
 /** alpha decay chosen so the layout settles in about 135 ticks (~2 s at 60 fps), then the simulation stops */
@@ -149,6 +155,9 @@ export default function NetworkGraph(p: Props) {
     return s
   }, [focus, graph])
 
+  // a recoloring or new highlights only need a redraw (no new layout)
+  useEffect(() => { draw.current() }, [p.nodeColor, p.rings, p.hot])
+
   draw.current = () => {
     const c = canvas.current
     if (!c) return
@@ -162,9 +171,10 @@ export default function NetworkGraph(p: Props) {
       const { x1, y1, x2, y2, cx, cy } = curve(l)
       const on = !focus || l.e.s === focus || l.e.t === focus
       const ghosted = !!p.ghost?.edge(l.e.s, l.e.t)
-      g.globalAlpha = ghosted ? 0.35 : on ? (focus ? 0.95 : 0.55) : 0.06
-      g.strokeStyle = ghosted ? '#F87171' : l.color
-      g.lineWidth = ghosted ? Math.max(1, l.width) : l.width
+      const hot = !!p.hot?.has(`${l.e.s}>${l.e.t}`)
+      g.globalAlpha = ghosted ? 0.35 : hot ? 0.95 : p.hot ? (on ? 0.22 : 0.05) : on ? (focus ? 0.95 : 0.55) : 0.06
+      g.strokeStyle = ghosted ? '#F87171' : hot ? '#74e7e4' : l.color
+      g.lineWidth = ghosted ? Math.max(1, l.width) : hot ? Math.max(1.6, l.width) : l.width
       g.setLineDash(ghosted ? [2, 4] : p.doc.color_rule === 'sanction' ? [6, 4] : [])
       g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke()
       if (arrows) {
@@ -183,12 +193,13 @@ export default function NetworkGraph(p: Props) {
       const dim = !!focus && n.id !== focus && !neighbors.has(n.id)
       const gone = !!p.ghost?.nodes.has(n.id)
       g.globalAlpha = gone ? 0.3 : dim ? 0.18 : 1
-      g.fillStyle = n.color
+      g.fillStyle = p.nodeColor(n.id) // read live, so a recoloring (Contagion rounds) needs no new layout
       g.beginPath()
       if (n.hub) g.rect(x - r, y - r, 2 * r, 2 * r); else g.arc(x, y, r, 0, Math.PI * 2)
       g.fill()
-      g.lineWidth = n.id === focus ? 3 : gone ? 2 : n.outline ? 2.2 : 0.8
-      g.strokeStyle = n.id === focus ? '#ffffff' : gone ? '#F87171' : n.outline ?? '#0b0f17'
+      const ring = !!p.rings?.has(n.id)
+      g.lineWidth = n.id === focus || ring ? 3 : gone ? 2 : n.outline ? 2.2 : 0.8
+      g.strokeStyle = n.id === focus || ring ? '#ffffff' : gone ? '#F87171' : n.outline ?? '#0b0f17'
       if (gone) g.setLineDash([3, 3])
       g.stroke()
       g.setLineDash([])
@@ -277,7 +288,7 @@ export default function NetworkGraph(p: Props) {
           drag.current = null
           sim.current?.alphaTarget(0)
           if (d?.node && d.moved) { memory.current.set(d.node.id, { x: d.node.x ?? 0, y: d.node.y ?? 0, pinned: true }); return }
-          if (d && !d.moved) { const [mx, my] = pos(ev); const n = nodeAt(mx, my); if (n) p.onNodeClick(n.id); else p.onBackgroundClick() }
+          if (d && !d.moved) { const [mx, my] = pos(ev); const n = nodeAt(mx, my); if (n) p.onNodeClick(n.id, ev.shiftKey); else p.onBackgroundClick() }
         }}
         onMouseLeave={() => { drag.current = null; sim.current?.alphaTarget(0); setTip(null); setHovered(null) }} />
       <div className="net-toolbar" role="toolbar" aria-label="Graph controls">
@@ -289,6 +300,11 @@ export default function NetworkGraph(p: Props) {
         </div>
         <button type="button" className="link-btn" onClick={() => { memory.current.clear(); setResetKey((k) => k + 1) }}
           title="Unpin every node and run the layout again from the same seed">Reset layout</button>
+        {p.contagion && (
+          <button type="button" className={`link-btn ctg-toggle ${p.contagion.on ? 'on' : ''}`} aria-pressed={p.contagion.on} disabled={!p.contagion.available}
+            title={p.contagion.available ? 'If a country (or a chokepoint) is hit, who is hit next? A stylized exposure model, not a forecast' : p.contagion.note}
+            onClick={p.contagion.onToggle}>Contagion</button>
+        )}
         {p.notice && <span className="net-notice" role="status">{p.notice}</span>}
       </div>
       {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, size.w - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}

@@ -53,7 +53,7 @@ describe('mode', () => {
   it('App routes every mode switch through one exclusive() and the pill clears the active mode', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
     expect(app).toContain("const setCommodityId = useCallback((id: string) => { if (id) exclusive('commodity'); setCommodityIdRaw(id) }, [exclusive])")
-    expect(app).toContain("if (!isEmpty(sc)) exclusive('scenario')")
+    expect(app).toMatch(/if \(!isEmpty\(sc\)\) \{? ?exclusive\('scenario'\)/)
     expect(app).toContain("if (id) exclusive('alliance')")
     expect(app).toContain("onChange={(e) => { exclusive('measure'); setMeasureId(e.target.value) }}")
     expect(app).toMatch(/const clearMode = \(\) => \{[\s\S]{0,500}m === 'networks'\) leaveNetworks\(\)[\s\S]{0,300}m === 'scenario'\) \{? ?setScenario[\s\S]{0,200}m === 'commodity'\) setCommodityIdRaw\(''\)/)

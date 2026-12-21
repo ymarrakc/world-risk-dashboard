@@ -6,7 +6,7 @@ export const TOUR_STEPS: { target: string; title: string; text: string }[] = [
   { target: '.topbar select', title: 'Color the globe', text: 'Pick a measure in “Color by”: the overall risk score, a pillar or a single indicator. The legend on the left explains the colors.' },
   { target: '.topbar input[type="search"], .topbar input', title: 'Open a country', text: 'Click a country, search for one, or use the Ranking. The panel shows its score, pillars, economy, governance, conflict and alliances.' },
   { target: '.rail [data-rail="map"]', title: 'Layers', text: 'The globe icon on the left holds the layers (conflict events, energy sites, maritime chokepoints and trade routes) and the alliance highlight.' },
-  { target: '.rail [data-rail="networks"]', title: 'Networks', text: 'See trade, commodity, energy, sanctions and alliance links as a graph (the left rail holds every panel; one opens at a time).' },
+  { target: '.rail [data-rail="networks"]', title: 'Networks', text: 'See trade, commodity, energy, sanctions and alliance links as a graph, or run Contagion: who is hit next (a stylized model, not a forecast).' },
   { target: '.rail [data-rail="whatif"]', title: 'What if?', text: 'Close a chokepoint or cut trade and see who is exposed (the lightning icon), or open a Replay of a real past disruption. Compare two countries from any country panel.' },
 ]
 

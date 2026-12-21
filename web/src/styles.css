@@ -825,3 +825,40 @@ span.fx-code { cursor: default; }
 .rp-share caption { text-align: left; color: var(--text-2); font-size: 10.5px; padding-bottom: 2px; }
 .rp-share th, .rp-share td { padding: 2px 8px 2px 0; text-align: right; font-variant-numeric: tabular-nums; }
 .rp-share th:first-child, .rp-share td:first-child { text-align: left; }
+
+/* ---------- Contagion (Networks view; stylized model, not a forecast) ---------- */
+.ctg-toggle.on { color: var(--accent); border-color: var(--accent); }
+.ctg-panel { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.ctg-label { margin: 0; padding: 6px 8px; border-radius: 6px; background: rgba(106,171,241,0.1); border: 1px solid rgba(106,171,241,0.3); line-height: 1.4; font-size: 11.5px; }
+.ctg-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ctg-row label { display: flex; align-items: center; gap: 6px; }
+.ctg-small { font-size: 11px; line-height: 1.4; margin: 2px 0; }
+.ctg-origins { display: flex; flex-direction: column; gap: 4px; }
+.ctg-chip { display: grid; grid-template-columns: 1fr 110px 34px 22px; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 999px; }
+.ctg-chip-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctg-num { font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
+.ctg-alpha input { width: 120px; }
+.ctg-stepper { display: flex; align-items: center; gap: 6px; }
+.ctg-round { font-variant-numeric: tabular-nums; min-width: 92px; text-align: center; }
+.ctg-warn { margin: 0; color: #f2c94c; font-size: 11px; }
+.ctg-legend { border-top: 1px solid var(--grid); padding-top: 6px; }
+.ctg-legend-title { font-weight: 600; font-size: 11.5px; margin-bottom: 3px; }
+.ctg-ramp { display: flex; align-items: center; gap: 2px; font-size: 10.5px; }
+.ctg-ramp i { width: 22px; height: 9px; border-radius: 2px; display: inline-block; }
+.ctg-ramp .muted { margin-left: 6px; }
+.ctg-legend-keys { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 10.5px; color: var(--text-2); }
+.ctg-legend-keys i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.ctg-legend-keys i.ctg-ring { background: transparent; border: 2px solid #fff; width: 8px; height: 8px; }
+.ctg-h { margin: 4px 0 0; font-size: 12px; font-weight: 600; }
+.ctg-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.ctg-table th { color: var(--text-2); font-weight: 500; text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--grid); }
+.ctg-table td { text-align: right; padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
+.ctg-table .left { text-align: left; }
+.ctg-table tbody tr { cursor: pointer; }
+.ctg-table tbody tr.on, .ctg-table tbody tr:hover { background: rgba(106,171,241,0.1); }
+.ctg-focus { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.ctg-focus p { margin: 2px 0; }
+.btn-primary { background: var(--accent); color: #0b0f17; border: 0; border-radius: 6px; padding: 5px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.btn-primary:disabled { opacity: 0.45; cursor: default; }
+.btn-primary:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; }
+.ctg-add { width: 100%; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card-solid); color: var(--text); font: inherit; font-size: 12px; }

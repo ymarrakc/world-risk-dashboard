@@ -398,6 +398,8 @@ export default function NetworkGraph3D(p: Props) {
         <button type="button" className={`link-btn ${rotate ? 'on' : ''}`} aria-pressed={rotate} disabled={reducedMotion()}
           title={reducedMotion() ? 'Off: your system asks for reduced motion' : 'Rotate the view slowly'} onClick={() => setRotate(!rotate)}>Auto-rotate</button>
         <button type="button" className="link-btn" onClick={() => setResetKey((k) => k + 1)} title="Run the layout again from the same seed">Reset layout</button>
+        <button type="button" className="link-btn ctg-toggle" disabled title="Contagion is shown in 2D" aria-describedby="ctg-3d-note">Contagion</button>
+        <span id="ctg-3d-note" className="net-notice">Contagion is shown in 2D</span>
       </div>
       {tip && <div className="net-tip" style={{ left: Math.min(tip.x + 12, (wrap.current?.clientWidth ?? 800) - 330), top: tip.y + 12 }}>{tip.lines.map((l, i) => <div key={i} className={i ? 'tip-muted' : ''}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
     </div>
