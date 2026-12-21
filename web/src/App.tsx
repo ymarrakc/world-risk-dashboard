@@ -1567,7 +1567,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           </label>
           {pill && (
             <span className="mode-pill" title={caption}>
-              <span className="mode-pill-text">{pill}</span>
+              <span className="mode-pill-text" title={pill}>{pill}</span>
               <button type="button" aria-label={`Clear: ${pill}`} title="Clear (back to the overall risk map)" onClick={clearMode}>×</button>
             </span>
           )}
