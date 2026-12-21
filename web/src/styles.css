@@ -673,23 +673,24 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .map-panel { display: flex; flex-direction: column; gap: 10px; }
 .map-panel .layers-group + .layers-group, .map-panel .layers-inline + .layers-group { border-top: 1px solid var(--border); padding-top: 10px; }
 
-/* ---------- one compact legend chip ---------- */
-.legend-chip { position: absolute; z-index: 6; left: 70px; bottom: 40px; max-width: min(380px, calc(100vw - 90px)); display: flex; flex-direction: column; gap: 6px; }
+/* ---------- bottom-left legend: the full legend (always shown) above the chip; one width, one left edge, same padding ---------- */
+.legend-chip { position: absolute; z-index: 6; left: 70px; bottom: 40px; width: min(380px, calc(100vw - 90px)); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .legend-chip.with-panel { left: 450px; }
 @media (max-width: 1100px) { .legend-chip.with-panel { left: 408px; } }
-.chip-head { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border);
-  border-radius: 999px; padding: 4px 6px; }
-.legend-chip.open .chip-head, .chip-head:has(.legend-sub) { border-radius: 12px; }
-.chip-head .legend-sub { margin: 0 6px 4px; }
-.chip-toggle { display: flex; align-items: center; gap: 8px; background: none; border: none; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; padding: 3px 6px; border-radius: 999px; }
-.chip-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
-.chip-ramp { display: inline-flex; height: 8px; border-radius: 2px; overflow: hidden; }
+.chip-head { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--card); backdrop-filter: blur(8px); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 7px 10px; font-size: 12px; color: var(--text); }
+.chip-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.chip-ramp { display: inline-flex; flex: 0 0 auto; height: 8px; border-radius: 2px; overflow: hidden; }
 .chip-ramp i { width: 10px; height: 8px; }
 .chip-tag { font-size: 11px; color: var(--text-2); padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); white-space: nowrap; }
-.chip-caret { color: var(--text-2); font-size: 10px; }
-.chip-body { max-height: calc(100vh - 200px); overflow-y: auto; }
-.chip-body .legend { margin: 0; }
-@media (max-width: 800px) { .legend-chip, .legend-chip.with-panel { position: relative; left: auto; bottom: auto; margin: 0 10px; max-width: none; } }
+.chip-body { max-height: calc(100vh - 260px); overflow-y: auto; }
+.chip-body .legend, .chip-body > * { margin: 0; }
+.chip-body .legend.compact { padding: 8px 10px; }
+/* the measure name gets its own full line (never cut); the scale and the info icon share the next; the direction text sits under it */
+.legend-chip .legend-line { flex-wrap: wrap; row-gap: 4px; }
+.legend-chip .legend-line .legend-title { flex: 1 0 100%; white-space: normal; overflow: visible; }
+.legend-chip .legend-line .legend-dir { order: 1; }
+@media (max-width: 800px) { .legend-chip, .legend-chip.with-panel { position: relative; left: auto; bottom: auto; margin: 0 10px; max-width: none; width: auto; } }
 
 /* ---------- calmer styling ---------- */
 /* the open rail panel is one surface: the cards inside it lose their own boxes; it is as tall as its content */
@@ -796,7 +797,7 @@ span.fx-code { cursor: default; }
 /* the caption and the legend chip move right of the wider Currencies panel (460 px; 440 px at 1100 px and below) */
 .context-col.with-panel.wide-panel { left: 540px; }
 .legend-chip.with-panel.wide-panel { left: 538px; }
-@media (max-width: 1100px) { .context-col.with-panel.wide-panel { left: 520px; } .legend-chip.with-panel.wide-panel { left: 518px; } }
+@media (max-width: 1100px) { .context-col.with-panel.wide-panel { left: 520px; } .legend-chip.with-panel.wide-panel { left: 518px; width: min(380px, calc(100vw - 518px - 222px)); } }
 @media (max-width: 800px) { .context-col.with-panel.wide-panel, .legend-chip.with-panel.wide-panel { left: auto; } }
 
 /* ---------- Replays (What if panel; information only) ---------- */
