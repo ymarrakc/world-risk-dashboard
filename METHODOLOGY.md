@@ -387,3 +387,45 @@ Each figure is shown with its period and source, e.g. "Suez transits −70% vs. 
 - The Panama Canal has no country exposure estimate (§16), so its map keeps the risk colors.
 - The Panama baseline is already restricted: transits were cut from July 2023, before PortWatch's 3 November start date, so the change understates the full drop.
 - The gas replay has no model estimate, because the Disruption model has no gas-only cut.
+
+## 20. Contagion: a stylized exposure model, not a forecast
+
+Contagion is a sub-mode of the Networks view (2D). It asks: if this country, or this chokepoint, is hit, who is hit next, through which links, and how much? The What if model (§16) measures the first round only: the share of each country's trade that touches the broken link. Contagion adds the later rounds. A country that is hit passes part of the hit on to the countries that depend on it. **It never changes the Disruption math, files or tests, and it never enters the risk score, the pillars, the weights or the ranks.** It has no prices, no stocks, no rerouting and no substitution, and the app says so wherever a contagion number appears.
+
+**Exposure matrix W (import side, the default).**
+
+    W[i][j] = imports of country i from country j / total imports of country i from all partners   (same network, 2024)
+
+*What it measures:* the share of what country i buys in this network that comes from j. If j can't supply, this is the share of i's supply that is at stake. *Why this form:* dividing by i's own total makes a small and a large importer comparable. The total includes partners that are not nodes (Hong Kong SAR, Taiwan, territories), so each row sums to at most 1 without any rescaling. Values are in US$ (BACI), matching the Networks view, for Trade and the six commodity networks; energy (it mixes fuels), sanctions and alliances (not dependence) are left out. A country with no flows has an all-zero row and is shown as "no data in this network", never as zero impact. Entries below 1e-6 are dropped, and weights are rounded down to 6 decimals so a row never sums above 1.
+
+**Export side (sensitivity sweep only).** W_exp[i][j] = exports of i to j / total exports of i. *What it measures:* the share of i's sales that go to j, a demand-side channel (if j stops buying, i loses that share). It is shipped but not offered in the panel.
+
+**Shock s.** s[i] in [0, 1]. A *country shock* gives each origin its severity (default 1) and every other country 0. A *chokepoint shock* (Trade only) sets s[i] to the Disruption exposure share of country i for the chosen chokepoint and reduction, **called from the What if code, not re-implemented**. Round 0 of a chokepoint contagion is exactly what the What if map shows (tested). Panama, the Cape of Good Hope, the Taiwan Strait and Lombok have no estimate (§16) and are disabled.
+
+**Linear model.**
+
+    x = s + α W x,   iterated  x(0) = s,  x(t+1) = s + α W x(t),   until max |x(t+1) − x(t)| < 1e-6 (at most 300 rounds)
+
+*What it measures:* x[i] is the total hit to country i. It is i's own shock, plus α times the hit of each supplier weighted by how much i depends on it, plus what reaches those suppliers in turn. *Why this form:* it is the simplest model in which a hit travels along dependence links and weakens at each step. α (0.1 to 0.9, default 0.5) is the share of a hit passed on per step. It is a judgment call, so it is a visible slider, like the pillar weights. Each extra round is multiplied by α again, so far-away links count less. The result is an **impact index, not a percent of GDP or of trade**. It can exceed the shock size, because hits add up along several paths.
+
+**Convergence.** The series converges when α · ρ(W) < 1, where ρ(W) is the spectral radius (the size of W's largest eigenvalue). It is computed by power iteration (500 steps, tolerance 1e-9), with the exact bound ρ(W) ≤ max row sum ≤ 1. If the iteration doesn't settle, the bound is used, because a safe value must not underestimate ρ. If α · ρ ≥ 1, α is lowered to 0.99/ρ and the panel shows a warning. With the import side, ρ is at most 1 for every shipped network (Trade: 0.969), so no clamp is needed for α ≤ 0.9 (tested). The round cap is 300, because at α 0.9 on Trade (α · ρ ≈ 0.87) reaching a change below 1e-6 takes up to about 100 rounds. The tests check the iteration against a direct solve of (I − αW)x = s by Gaussian elimination.
+
+**Channels.** The passed-on part of country i is split by supplier: c[i][j] = α W[i][j] x[j], shown as shares. The panel turns the largest into a sentence, e.g. "100% of the passed-on impact comes through wheat imports from Russia".
+
+**Spreader and fragility** (both depend on α and the network, and are shown with them). With M = (I − αW)⁻¹:
+- **Spreader(j) = column sum of M − 1.** *What it measures:* the total passed-on impact across all countries if j alone gets a full shock. *Why this form:* column j of M is exactly the linear model's answer to that shock, so no extra model is needed.
+- **Fragility(i) = row sum of M − 1.** *What it measures:* the passed-on impact reaching i if every country gets the same full shock. *Why this form:* row i of M adds up everything that can reach i through the network.
+- **A caution on fragility:** with the import side, most rows sum to almost 1, so fragility is close to α/(1 − α) for most countries (1.00 at α 0.5). It mainly separates countries that buy part of their supply from non-node economies.
+
+**Cascade mode (DebtRank-style).** Stress h[i] in [0, 1]; round 0: h = s, and the shocked countries are active. In each round, the active countries pass on their new stress dh once: h[i] ← min(1, h[i] + Σ over active j of W[i][j] · dh[j]). Then they become inactive for good. A country that is stressed for the first time becomes active in the next round. It stops when no country is active. *What it measures:* how stress spreads if each country passes its hit on only once. *Why this form:* in the linear model a hit can cycle (A → B → A), which overstates loops; the once-only rule removes that, and min(1, ·) keeps stress a share. α does not apply. Spreader and fragility are linear-only. On a Russia wheat shock (2024), Cascade and Linear at α 0.9 share 9 of their top 10 (Spearman 0.96).
+
+**Display.** Node color is the impact index on the app's sequential context ramp (purple to teal), never the risk ramp. The bins are fixed (< 0.01, 0.01, 0.02, 0.05, 0.1, 0.2, ≥ 0.5), so a color means the same across runs. "Not reached" and "no data in this network" have their own colors, and origins get a white ring. Edges passing on at least 1% of the round's largest flow are highlighted and always drawn, even below the Top K cut (like the What if ghosted edges); flows below the shipped 3,000-edge cap can't be drawn. A `?ctg=` link (e.g. `?ctg=net.commodity_wheat~o.RUS.1~a.0.5`) reopens a run.
+
+**Limits.**
+- Static 2024 shares.
+- Values, not volumes.
+- No prices, stocks, rerouting or substitution.
+- α and the normalization are judgment calls. The sensitivity sweep shows that α barely changes the ranking on the import side, while the export side ranks very differently (VALIDATION).
+- Non-UN economies are not nodes, so flows through Hong Kong SAR or Taiwan are not followed.
+- Impact is an index, not a percent of GDP or trade.
+- The backtests agree with observed disruptions only weakly (rank correlations from −0.41 to 0.19; VALIDATION). The model shows how exposure travels along dependence links; it is not a predictor of outcomes.

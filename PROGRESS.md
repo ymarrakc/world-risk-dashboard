@@ -108,3 +108,15 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Step 4: tests, headless browser check at 1440 and 1024 px (93 of 93), screenshots, bundle budget, score untouched
 - [x] Step 5: docs (README, VALIDATION, METHODOLOGY §6 sentence, AGENT_LOG, PROGRESS)
 - [x] Fix: the presets moved to an always-visible "View as" control at the bottom right (the Start here cards hide when a panel is open); browser check 131 of 131
+
+## Contagion (2026-12-20)
+- [x] Step 0: repo and data checked (BACI 2022–2024, denominators, networks, Disruption reuse, graph hooks, colors, backtest sources)
+- [x] Step 1: exposure matrices W (import and export side) for Trade and six commodities; tests
+- [x] Step 2: linear model in `web/src/contagion.ts` (iteration, convergence, direct solve, channels, spreader, fragility); tests
+- [x] Step 3: Networks toolbar toggle, lazy ContagionPanel, impact colors, one mode at a time; Tour, How it works, Sources
+- [x] Step 4: `?ctg=` share link with Back/Forward
+- [x] Step 5: browser check at 1440 and 1024 px (45 of 45 with Cascade), screenshots
+- [x] Step 6: backtests (wheat 2022, gas 2022, Ever Given, Abqaiq) on pre-event BACI HS17, sensitivity sweep, "How this was checked"
+- [x] Step 7: Cascade mode (DebtRank-style)
+- [x] Step 8: docs (METHODOLOGY §20, DATA_SOURCES, VALIDATION, README, AGENT_LOG, PROGRESS)
+

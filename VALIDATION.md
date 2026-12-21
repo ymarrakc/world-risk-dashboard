@@ -560,3 +560,6 @@ Contagion is a stylized exposure model, not a forecast (METHODOLOGY §20). It ne
 | export: Spearman vs default / top-10 overlap | 0.17 / 4 | 0.18 / 4 | 0.17 / 4 | 0.17 / 3 | 0.12 / 4 |
 
 **On the import side, α barely changes who is most affected.** **The normalization matters a great deal.** The export side measures a different channel (who sells to the hit country), so it ranks different countries; the default is the import side because it reads as "share of my supply at stake". Against the observed falls, the export side does worse (Spearman about −0.1 to −0.14).
+
+**Cascade mode (Step 7).** Tests in `contagion.test.ts`: a chain fixture equals the hand calculation (1, 0.5, 0.2, then stop); stress never exceeds 1; a zero shock gives zero; each country passes stress on at most once (real wheat); a two-country loop goes round once. Side by side, Russia full shock on wheat (2024): linear α 0.9 and cascade share 9 of their top 10 (Spearman 0.96; `data/validation/contagion_cascade_vs_linear.json`). No claim about which is right. Browser check with Cascade: 45 of 45.
+
