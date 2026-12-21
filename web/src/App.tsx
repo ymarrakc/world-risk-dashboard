@@ -27,7 +27,8 @@ import { captionFor, clearsFor, pillFor, activeMode, altitudeMode, type CaptionI
 import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks, stateColor, type UsStatesFile } from './usStates'
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
-import Tour, { markTourSeen, tourSeen } from './components/Tour'
+import Tour from './components/Tour'
+import { markDemoSeen, shouldWelcome } from './demo'
 import StarterCards, { setStarterDismissed, starterDismissed, type StarterId } from './components/StarterCards'
 import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components/Rail'
 import { staleByIndicator, staleTotal } from './staleness'
@@ -125,8 +126,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   })
   const [autoRotate, setAutoRotate] = useState(() => !reducedMotion()) // off when the OS asks for reduced motion
   // first visit: a short guided tour (dismissible, remembered); not shown on deep links into a country, compare or a page
-  const [tourOpen, setTourOpen] = useState(() => !tourSeen(typeof localStorage === 'undefined' ? null : localStorage) && !window.location.hash.startsWith('#/c/'))
-  const closeTour = useCallback(() => { setTourOpen(false); markTourSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
+  const [tourOpen, setTourOpen] = useState(() => shouldWelcome(typeof localStorage === 'undefined' ? null : localStorage, window.location.search, window.location.hash))
+  const closeTour = useCallback(() => { setTourOpen(false); markDemoSeen(typeof localStorage === 'undefined' ? null : localStorage) }, [])
   const staleCount = useMemo(() => { const m = staleByIndicator(countries); return { stale: staleTotal(m), total: [...m.values()].reduce((a, x) => a + x.total, 0) } }, [countries])
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: number; altitude?: number } | null>(null)
   const [showAbout, setShowAbout] = useState(false)
