@@ -1,4 +1,4 @@
-// Headless browser check for the persona presets ("Start as" in the Start here cards). No dependency: Chrome DevTools
+// Headless browser check for the persona presets ("View as" dock at the bottom right, always visible). No dependency: Chrome DevTools
 // protocol over Node's WebSocket. Usage: node scripts/personas-browser-check.mjs <app url> <screenshot dir>
 // (Chrome must run with --remote-debugging-port=9222)
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -50,7 +50,6 @@ async function fresh(p, width, search = '') {
   await p.until(`!!document.querySelector('.rail')`, 'the app')
   await sleep(1500)
 }
-const startHere = (p) => p.ev(`[...document.querySelectorAll('.footer-btn')].find((b) => b.textContent === 'Start here').click()`)
 
 /** The state the page shows now, for comparing with a preset. */
 const state = (p) => p.ev(`JSON.stringify({
@@ -75,25 +74,43 @@ const p = await page()
 for (const width of [1440, 1024]) {
   console.log(`\n== ${width}px wide`)
   await fresh(p, width)
-  await p.until(`!!document.querySelector('.personas')`, 'the Start as row')
-  const layout = await p.ev(`(() => {
+  const LAYOUT = `(() => {
     const r = (el) => el && el.getBoundingClientRect()
-    const hit = (a, b) => a && b && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
-    const row = r(document.querySelector('.personas')), cap = r(document.querySelector('.caption')), chip = r(document.querySelector('.legend-chip'))
-    const cards = [...document.querySelectorAll('.starter')].map(r)
-    return { buttons: [...document.querySelectorAll('.persona')].map((b) => b.textContent), overlap: hit(row, cap) || hit(row, chip) || cards.some((c) => hit(row, c)), above: cards.every((c) => row.bottom <= c.top + 0.5) }
-  })()`)
-  check(layout.buttons.join('|') === 'Trader|Macro|Geopolitics', `the Start here cards show the Start as row (${layout.buttons.join(', ')})`)
-  check(!layout.overlap && layout.above, 'the row overlaps neither the caption, the legend chip nor the four cards, and sits above the cards')
+    const hit = (a, b) => !!(a && b && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top))
+    const dock = r(document.querySelector('.persona-dock'))
+    const others = { caption: '.caption', legend: '.legend-chip', footer: '.footer', rail: '.rail', railPanel: '.rail-panel', country: 'aside.panel', cards: '.starters', graphTools: '.net-toolbar, .net-tools, .graph-toolbar' }
+    const hits = Object.entries(others).filter(([, sel]) => [...document.querySelectorAll(sel)].some((el) => hit(dock, r(el)))).map(([k]) => k)
+    return { buttons: [...document.querySelectorAll('.persona-dock .persona')].map((b) => b.textContent), visible: !!dock && dock.width > 0 && dock.bottom <= innerHeight && dock.right <= innerWidth,
+      bottomRight: !!dock && innerWidth - dock.right < 30 && innerHeight - dock.bottom < 80, hits }
+  })()`
+  await p.until(`!!document.querySelector('.persona-dock')`, 'the View as dock')
+  let lay = await p.ev(LAYOUT)
+  check(lay.buttons.join('|') === 'Trader|Macro|Geopolitics' && lay.visible && lay.bottomRight, `the View as dock sits at the bottom right (${lay.buttons.join(', ')})`)
+  check(!lay.hits.length, `on the start screen it overlaps nothing (${lay.hits.join(', ') || 'no overlap'})`)
+  check(await p.ev(`!document.querySelector('.starters [data-persona]')`), 'the presets are no longer inside the Start here cards')
   await p.shot(`personas-cards-${width}.png`)
+  // the case from the user's screenshot: the Map and layers panel open
+  await p.ev(`document.querySelector('[data-rail="map"]').click()`); await sleep(600)
+  lay = await p.ev(LAYOUT)
+  check(lay.visible && !lay.hits.length && (await p.ev(`!!document.querySelector('.rail-panel')`)), `with the Map and layers panel open the dock is still visible and clear (${lay.hits.join(', ') || 'no overlap'})`)
+  await p.ev(`document.querySelector('.persona-dock [data-persona="macro"]').click()`); await sleep(1800)
+  verify('macro', await state(p), 'from the Map panel → ')
+  // with a country open, the panel ends above the dock
+  await p.ev(`window.__wrd.select('JPN'); 0`); await sleep(2500)
+  lay = await p.ev(LAYOUT)
+  check(lay.visible && !lay.hits.includes('country'), `with a country panel open the dock does not cover it (${lay.hits.join(', ') || 'no overlap'})`)
+  if (width === 1440) await p.shot('personas-dock-country-1440.png')
 
   // each preset from a fresh visit, then its link in a fresh page
   for (const id of Object.keys(PRESETS)) {
     await fresh(p, width)
-    await p.until(`!!document.querySelector('[data-persona="${id}"]')`, `the ${id} button`)
-    await p.ev(`document.querySelector('[data-persona="${id}"]').click()`); await sleep(id === 'geopolitics' ? 3500 : 2500)
+    await p.until(`!!document.querySelector('.persona-dock [data-persona="${id}"]')`, `the ${id} button`)
+    await p.ev(`document.querySelector('.persona-dock [data-persona="${id}"]').click()`); await sleep(id === 'geopolitics' ? 3500 : 2500)
     const s = await state(p)
     verify(id, s, '')
+    check(await p.ev(`document.querySelector('.persona-dock [data-persona="${id}"]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('.persona-dock [aria-pressed="true"]').length === 1`), `${id}: its button is marked as the current view`)
+    lay = await p.ev(LAYOUT)
+    check(lay.visible && !lay.hits.length, `${id}: the dock stays visible and overlaps nothing (${lay.hits.join(', ') || 'no overlap'})`)
     await p.shot(`personas-${id}-${width}.png`)
     const q = await page()
     await fresh(q, width, s.search); await sleep(id === 'geopolitics' ? 3000 : 1500)
@@ -102,23 +119,25 @@ for (const width of [1440, 1024]) {
     await q.close()
   }
 
-  // switching: Trader, Macro, Geopolitics, Trader (the cards come back with the footer Start here)
+  // switching: Trader, Macro, Geopolitics, Trader, straight from the dock (no Start here in between)
   await fresh(p, width)
   for (const id of ['trader', 'macro', 'geopolitics', 'trader']) {
-    if (!(await p.ev(`!!document.querySelector('[data-persona="${id}"]')`))) { await startHere(p); await p.until(`!!document.querySelector('[data-persona="${id}"]')`, 'the cards again') }
-    await p.ev(`document.querySelector('[data-persona="${id}"]').click()`); await sleep(id === 'geopolitics' ? 3000 : 1800)
+    await p.ev(`document.querySelector('.persona-dock [data-persona="${id}"]').click()`); await sleep(id === 'geopolitics' ? 3000 : 1800)
     verify(id, await state(p), 'switch → ')
   }
 
-  // from a busy state: a scenario on and a country open, then Start here and a preset
+  // from a busy state: a scenario on and a country open, then the dock directly (runPersona must clear everything itself)
   await fresh(p, width)
   await p.ev(`[...document.querySelectorAll('.starter')].find((b) => b.textContent.includes('Hormuz')).click()`); await sleep(2500)
   await p.ev(`window.__wrd.select('FRA'); 0`); await sleep(2500)
   const busy = await state(p)
   check(new URLSearchParams(busy.search).get('scn') && busy.country, `busy state set up: scenario ${new URLSearchParams(busy.search).get('scn')} and France open`)
-  await startHere(p); await p.until(`!!document.querySelector('[data-persona="macro"]')`, 'the cards')
-  await p.ev(`document.querySelector('[data-persona="macro"]').click()`); await sleep(2000)
+  await p.ev(`document.querySelector('.persona-dock [data-persona="macro"]').click()`); await sleep(2000)
   verify('macro', await state(p), 'busy → ')
+  // and a replay
+  await fresh(p, width, '?replay=red_sea'); await p.until(`(document.querySelector('.caption')?.textContent ?? '').startsWith('Replay:')`, 'a replay', 25000)
+  await p.ev(`document.querySelector('.persona-dock [data-persona="trader"]').click()`); await sleep(2500)
+  verify('trader', await state(p), 'replay → ')
 }
 
 console.log('\nconsole errors:', errors.length ? errors : 'none')

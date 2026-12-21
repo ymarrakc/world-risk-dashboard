@@ -43,3 +43,16 @@ export function personaSearch(id: PersonaId): string {
   const v = personaById(id)!.view
   return withPanel(writeSearch('', personaState(id)), v.net ? '' : v.panel ?? '')
 }
+
+/** The current view, in the same terms as a preset (what the app's state holds). */
+export interface CurrentView { measure: string; bloc: string; layers: string[]; com: string; net: string; panel: string }
+/** The preset whose view is on screen right now, or null (marks the active button; nothing else depends on it). */
+export function matchPersona(cur: CurrentView): PersonaId | null {
+  for (const p of PERSONAS) {
+    const s = personaState(p.id)
+    const panel = p.view.net ? 'networks' : p.view.panel ?? ''
+    if (cur.measure === s.measure && cur.bloc === s.bloc && cur.com === s.com && cur.net === s.net && cur.panel === panel
+      && [...cur.layers].sort().join(',') === [...s.layers].sort().join(',')) return p.id
+  }
+  return null
+}

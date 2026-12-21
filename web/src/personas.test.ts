@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { buildMeasures } from './measures'
 import { activeMode } from './mode'
 import { PICKER } from './network'
-import { PERSONAS, personaSearch, personaState } from './personas'
+import { matchPersona, PERSONAS, personaSearch, personaState } from './personas'
 import type { Meta } from './types'
 import { LAYERS, PANEL_IDS, readPanel, readUrlState, URL_DEFAULTS } from './urlState'
 
@@ -54,5 +54,14 @@ describe('persona presets', () => {
   })
   it('neutral wording: the lines describe tasks', () => {
     for (const p of PERSONAS) for (const w of LOADED) expect(`${p.title} ${p.who}`.toLowerCase(), `${p.id}: ${w}`).not.toContain(w)
+  })
+  it('matchPersona marks the preset on screen, and nothing once a setting changes', () => {
+    const cur = { measure: 'overall', bloc: '', layers: ['maritime'], com: 'crude_oil', net: '', panel: 'commodities' }
+    expect(matchPersona(cur)).toBe('trader')
+    expect(matchPersona({ ...cur, layers: ['maritime', 'conflict'] })).toBeNull()
+    expect(matchPersona({ ...cur, panel: '' })).toBeNull()
+    expect(matchPersona({ measure: 'pillar_fiscal', bloc: '', layers: [], com: '', net: '', panel: 'fx' })).toBe('macro')
+    expect(matchPersona({ measure: 'overall', bloc: '', layers: ['conflict'], com: '', net: 'sanctions', panel: 'networks' })).toBe('geopolitics')
+    expect(matchPersona({ measure: 'overall', bloc: '', layers: [], com: '', net: '', panel: '' })).toBeNull()
   })
 })

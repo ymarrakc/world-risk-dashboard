@@ -107,3 +107,4 @@ Rules: change only what is listed; tests before every commit; tick each substage
 - [x] Step 3: "Start as" row in the Start here cards (who line, title, aria description); How it works. Tour unchanged (no Start here step)
 - [x] Step 4: tests, headless browser check at 1440 and 1024 px (93 of 93), screenshots, bundle budget, score untouched
 - [x] Step 5: docs (README, VALIDATION, METHODOLOGY §6 sentence, AGENT_LOG, PROGRESS)
+- [x] Fix: the presets moved to an always-visible "View as" control at the bottom right (the Start here cards hide when a panel is open); browser check 131 of 131

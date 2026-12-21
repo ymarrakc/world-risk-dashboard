@@ -34,7 +34,8 @@ import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components
 import { staleByIndicator, staleTotal } from './staleness'
 import { countryHash, parseCountryHash, readPanel, readUrlState, withPanel, writeSearch } from './urlState'
 import { FxContext, fxStale, loadFx, type FxFile } from './fx'
-import { personaById, type PersonaId } from './personas'
+import { matchPersona, personaById, type PersonaId } from './personas'
+import PersonaDock from './components/PersonaDock'
 import { loadReplays, readReplay, replayCaption, replayScenario, scenarioMatches, withReplay, type ReplaysFile } from './replays'
 // Code splitting: heavy or rarely used views load on demand (globe = three.js + react-globe.gl; graph = d3-force; charts = recharts)
 const GlobeView = lazy(() => import('./components/GlobeView'))
@@ -624,12 +625,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const measure = () => {
       const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null
       const top = (r('.topbar')?.bottom ?? 56) + 6
-      const side = r('.rail-panel') ?? r('.rail'), panel = r('.panel'), foot = r('.footer')
+      const side = r('.rail-panel') ?? r('.rail'), panel = r('.panel'), foot = r('.footer'), dock = r('.persona-dock')
       const wideNow = window.innerWidth > 800
       const f = {
         left: wideNow && side ? Math.round(side.right + 8) : 0,
         right: wideNow && panel ? Math.round(window.innerWidth - panel.left + 8) : wideNow ? 12 : 0,
-        top: Math.round(top), bottom: foot ? Math.round(window.innerHeight - foot.top + 4) : 30,
+        // the graph also stays clear of the "View as" dock at the bottom right
+        top: Math.round(top), bottom: Math.max(foot ? Math.round(window.innerHeight - foot.top + 4) : 30, dock && wideNow ? Math.round(window.innerHeight - dock.top + 6) : 0),
       }
       setNetFrame((o) => (o.left === f.left && o.right === f.right && o.top === f.top && o.bottom === f.bottom ? o : f))
     }
@@ -1360,7 +1362,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
       <div className={`context-col ${railPanel ? 'with-panel' : ''} ${railPanel === 'fx' ? 'wide-panel' : ''}`}>
         <p className="caption" role="status" aria-live="polite">{caption}</p>
-        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} onPersona={runPersona} />}
+        {!starterHidden && !selected && !pill && !railPanel && <StarterCards onDismiss={hideStarters} onRun={runStarter} />}
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
@@ -1415,6 +1417,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
           relations={ds.relations} alliances={ds.alliances} treaties={ds.treaties} trade={ds.trade ?? null} commodities={profiles} network={networksOn ? netDoc : undefined} removedNodes={scenario.nodes} onToggleRemove={networksOn ? toggleRemove : undefined} onSelectCountry={select} nameOf={nameOf} ready={!transitioning}
           tab={tab} setTab={setTab} onCompare={(other) => { window.location.hash = compareHash(selectedCountryountry.iso3, other) }} onClose={closeCountry} /></FxContext.Provider>
       )}
+
+      {<PersonaDock onPick={runPersona} active={matchPersona({ measure: measureId, bloc: blocId, com: commodityId, net: networksOn ? netKey : '', panel: railPanel ?? '',
+        layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])] })} />}
 
       <footer className="footer">
         Data as of <b>{meta.generated_at}</b>

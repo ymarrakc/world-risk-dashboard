@@ -20,25 +20,35 @@ describe('starter cards', () => {
   it('App: cards only when nothing is selected, no mode is on and no panel is open; a click hides them', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
     expect(app).toContain('{!starterHidden && !selected && !pill && !railPanel && <StarterCards')
-    expect(app).toContain('<StarterCards onDismiss={hideStarters} onRun={runStarter} onPersona={runPersona} />')
+    expect(app).toContain('<StarterCards onDismiss={hideStarters} onRun={runStarter} />')
     expect(app).toMatch(/const runPersona = \(id: PersonaId\) => \{[\s\S]{0,200}hideStarters\(\)[\s\S]{0,60}clearMode\(\)/)
     expect(app).toMatch(/const runStarter = \(id: StarterId\) => \{\s*hideStarters\(\)/)
     expect(app).toContain('>Start here</button>')
   })
-  it('Start as: three persona buttons with the right titles, each with its "who" line as title and description', async () => {
+  it('View as (bottom right): the dock is always rendered, outside the starter cards, and runs runPersona', () => {
+    const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
+    expect(app).toMatch(/\{<PersonaDock onPick=\{runPersona\} active=\{matchPersona\(/)
+    const dock = app.slice(app.indexOf('<PersonaDock'), app.indexOf('<PersonaDock') + 20)
+    expect(app.slice(app.lastIndexOf('{', app.indexOf('<PersonaDock')) - 80, app.indexOf('<PersonaDock'))).not.toMatch(/starterHidden|railPanel &&|selected &&/) // not hidden by a panel or the cards
+    expect(dock).toContain('PersonaDock')
+    const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
+    expect(css).toMatch(/\.persona-dock \{ position: absolute; z-index: 6; right: 12px; bottom: 40px;/)
+  })
+  it('the dock: three buttons with the right titles, each with its "who" line as title and description; the active one is pressed', async () => {
     const { renderToStaticMarkup } = await import('react-dom/server')
     const { createElement } = await import('react')
-    const { default: StarterCards } = await import('./components/StarterCards')
+    const { default: PersonaDock } = await import('./components/PersonaDock')
     const { PERSONAS } = await import('./personas')
-    const html = renderToStaticMarkup(createElement(StarterCards, { onRun: () => {}, onDismiss: () => {}, onPersona: () => {} }))
-    const buttons = [...html.matchAll(/<button[^>]*data-persona="(\w+)"[^>]*>([^<]+)<\/button>/g)]
-    expect(buttons.map((m) => m[2])).toEqual(['Trader', 'Macro', 'Geopolitics'])
+    const html = renderToStaticMarkup(createElement(PersonaDock, { active: 'macro', onPick: () => {} }))
+    const buttons = [...html.matchAll(/<button[^>]*data-persona="(\w+)"[^>]*aria-pressed="(\w+)"[^>]*>([^<]+)<\/button>/g)]
+    expect(buttons.map((m) => m[3])).toEqual(['Trader', 'Macro', 'Geopolitics'])
+    expect(buttons.map((m) => m[2])).toEqual(['false', 'true', 'false'])
     for (const p of PERSONAS) {
       expect(html).toContain(`title="${p.who.replace(/&/g, '&amp;')}"`)
       expect(html).toContain(`aria-describedby="persona-who-${p.id}"`)
-      expect(html).toContain(`id="persona-who-${p.id}"`)
     }
-    expect(html).toContain(PERSONAS[0].who) // the Trader line shows by default
-    expect((html.match(/class="starter"/g) ?? []).length).toBe(4) // the four starter cards stay
+    const cards = renderToStaticMarkup(createElement((await import('./components/StarterCards')).default, { onRun: () => {}, onDismiss: () => {} }))
+    expect(cards).not.toContain('data-persona') // the presets moved out of the cards
+    expect((cards.match(/class="starter"/g) ?? []).length).toBe(4)
   })
 })
