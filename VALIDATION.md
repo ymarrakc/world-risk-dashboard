@@ -591,3 +591,18 @@ Contagion is a stylized exposure model, not a forecast (METHODOLOGY §20). It ne
 | No errors; score untouched | No console or page errors; `git diff --stat 94e22b1 -- web/src/score.ts web/src/disruption.ts pipeline/ data/` is empty | Pass |
 
 Totals: 182 of 182 browser checks (61 + 61 + 60), 372 unit tests, 315 pytest. The five older browser checks were re-run with the new key: 352 of 352.
+
+## Layout pass (2026-12-21, branch fix/layout-pass)
+
+Each bug was reproduced in headless Chrome before its fix (before/after screenshots in `docs/screenshots/layout-pass/`). `web/scripts/layout-browser-check.mjs` at 1440x900, 1100x800, 1024x768 and 390x844:
+
+| Check | Result |
+|---|---|
+| Ranking table: no horizontal scrolling, all 8 headers inside the panel, first row the official #1 | Pass at all four sizes |
+| 3D Networks: all 6 axis labels clear of the toolbar, rail panel and canvas edge in the default camera (also checked after Reset camera) | Pass at 1440, 1100, 1024 |
+| Phone: the Networks canvas is in the first screen and not covered by the panel; the toolbar does not cover the rail (2D and 3D) | Pass at 390 |
+| Search placeholder fits its input | Pass at all four sizes |
+| View as buttons never intersect the country panel (top and end of its scroll); panel tabs do not overlap | Pass at 1440, 1100, 1024 (also checked at 1100x768, 1100x700, 900x700) |
+| No console or page errors | Pass |
+
+Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (390); legend 85/85; personas 131/131; fx 30/30; 375 unit tests. `git diff --exit-code main -- pipeline data web/public/data` passes (no data change); no score, weight, rank, placed rank or globe color changed.
