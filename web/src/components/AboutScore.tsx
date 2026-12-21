@@ -38,7 +38,9 @@ export function ScoreExplainer({ meta }: { meta: Meta }) {
           states with missing trade data look safe).
         </li>
         <li>
-          <strong>Each pillar becomes a percentile among countries, then the weighted mean.</strong> Averaging pulls a
+          <strong>Each pillar becomes a percentile among countries, then the weighted mean.</strong> A pillar's raw value is the
+          average of its indicator scores; that average is then ranked against all countries, and because averages bunch up in the middle, a middling
+          average can still rank high (Tunisia's economic indicators average 67.5, higher than 89% of countries, so its pillar score is 89). Averaging pulls a
           pillar toward the middle, more so with more indicators; turning pillars into percentiles first makes a 25%
           slider really mean 25%. Defaults: {meta.pillars.map((p) => `${L[p] ?? p} ${Math.round(w[p] * 100)}%`).join(', ')}.
           A country needs at least {meta.min_pillars ?? 3} of the 4 pillars and {Math.round((meta.coverage_threshold ?? 0.8) * 100)}% coverage,

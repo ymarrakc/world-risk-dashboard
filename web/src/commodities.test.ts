@@ -14,6 +14,7 @@ import type { Country } from './types'
 // A2 (2026-12-21): thin-data countries now show a provisional score and a "Thin data" note; for them, map those two
 // new strings back to the old ones before comparing, so every other byte of every panel must still be identical.
 const unThin = (html: string) => html
+  .replace(/<p class="pillar-explain">[^<]*<\/p>/g, '') // A3: the new one-line pillar explanations
   .replace(/<div class="hero-value provisional">[^<]*<\/div><div class="muted"><span class="badge warn">Thin data<\/span>[^<]*<\/div>/, '<div class="hero-value">—</div><div class="muted">Insufficient data: not ranked</div>')
   .replace(/\), so it has no official score or rank\.[^<]*<\/p>/, '). The values below are shown, but the country is not ranked or colored on the map.</p>')
   .replace(/<span class="pillar-value provisional"[^>]*>[^<]*<\/span>/, '<span class="pillar-value">no data</span>')

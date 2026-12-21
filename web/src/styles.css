@@ -876,3 +876,4 @@ span.fx-code { cursor: default; }
 .rank-unranked h3 { font-size: 12px; margin: 8px 0 2px; }
 .hero-value.provisional { font-style: italic; opacity: 0.85; }
 .pillar-value.provisional { font-style: italic; color: var(--text-2); }
+.pillar-explain { margin: 1px 0 6px; font-size: 11px; color: var(--text-2); line-height: 1.35; }

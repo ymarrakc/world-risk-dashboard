@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, Fragment } from 'react'
 import { useSessionOpen } from '../ui'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
@@ -14,6 +14,7 @@ import type {
 import { alliesOf, topPartners } from '../trade'
 import Info from './Info'
 import { CurrencyLine, ProfileBody, profilePreview } from './ProfileSections'
+import { pillarExplain } from '../pillarExplain'
 import EnergySection from './EnergySection'
 import CommoditiesSection from './CommoditiesSection'
 import NetworkMetricsSection from './NetworkMetricsSection'
@@ -542,9 +543,11 @@ export default function CountryPanel(p: Props) {
                       : <span className="pillar-value">{c.pillars[pl] == null ? 'no data' : c.pillars[pl]!.toFixed(0)}</span>}
                   </div>
                 )
-                if (pl !== 'geopolitical' || !c.subscores) return <div key={pl}>{row}</div>
+                const explain = pillarExplain(c, pl, meta)
+                const line = explain && <p className="pillar-explain">{explain}</p>
+                if (pl !== 'geopolitical' || !c.subscores) return <div key={pl}>{row}{line}</div>
                 return (
-                  <details key={pl} className="pillar-sub">
+                  <Fragment key={pl}><details className="pillar-sub">
                     <summary>{row}</summary>
                     <div className="sub-bars">
                       {Object.entries(meta.subscores ?? {}).map(([k, name]) => {
@@ -562,7 +565,7 @@ export default function CountryPanel(p: Props) {
                         Dependency = the average of the energy-import, trade-openness and top-partner percentiles (at least 2 of the 3 needed).
                         The pillar is their 50/50 mean; without dependency data the pillar is unavailable (security alone made small states with missing trade data look safe).</p></Info>
                     </div>
-                  </details>
+                  </details>{line}</Fragment>
                 )
               })}
             </div>
