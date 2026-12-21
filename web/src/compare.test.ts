@@ -188,7 +188,7 @@ describe('compare page: Between them', () => {
     const { BLOC_STRIPE } = await import('./relstripes')
     expect(shareAndRank({ X: 5, Y: 2, Z: 9 }, 'Y')).toEqual({ share: 2, rank: 3 })
     const fc = page('FRA', 'CHN')
-    expect(fc).toMatch(/China \(the People&#x27;s Republic of\): [\d.]+% of France&#x27;s goods trade \(#\d+ partner\)/)
+    expect(fc).toMatch(/China: [\d.]+% of France&#x27;s goods trade \(#\d+ partner\)/)
     expect(fc).toMatch(/EU sanctions measures/)
     expect(fc).toContain('No shared alliance')
     const usa = page('USA', 'MLT')

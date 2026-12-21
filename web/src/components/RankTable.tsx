@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Scored } from '../score'
 import { useSessionOpen } from '../ui'
 import type { Country, PillarId } from '../types'
+import { nameMatches } from '../names'
 
 type SortKey = 'rank' | 'name' | 'overall' | PillarId | 'coverage'
 
@@ -48,7 +49,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
     }
     const needle = q.trim().toLowerCase()
     const filtered = listed(countries, scored, hideThin).filter(
-      (c) => !needle || c.name.toLowerCase().includes(needle) || c.iso3.toLowerCase() === needle,
+      (c) => nameMatches(c, needle),
     )
     return filtered.sort((a, b) => {
       const va = val(a, sort.key), vb = val(b, sort.key)

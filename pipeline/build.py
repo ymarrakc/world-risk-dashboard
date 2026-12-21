@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from pipeline import config
-from pipeline.countries import load_un_members, un_members_meta
+from pipeline.countries import former_names, load_un_members, un_members_meta
 from pipeline.fetch.admin1 import build_admin1
 from pipeline.fetch.alliances import fetch_alliances
 from pipeline.fetch.density import fetch_density
@@ -252,6 +252,7 @@ def assemble(un: Dict[str, str], records: Dict[str, Dict[str, dict]], scored: pd
         country = {
             "iso3": iso,
             "name": un[iso],
+            **({"former_name": former_names()[iso]} if iso in former_names() else {}),
             "indicators": indicators,
             "history": history,
             "pillars": {p: row.get(f"pillar_{p}") for p in config.PILLARS},

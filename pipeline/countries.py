@@ -56,7 +56,25 @@ def resolve_natural_earth_iso3(props: Mapping[str, str]) -> Optional[str]:
 def load_un_members() -> Dict[str, str]:
     """ISO3 -> official UN name, from data/curated/un_members.json."""
     data = json.loads((CURATED_DIR / "un_members.json").read_text(encoding="utf-8"))
-    return {m["iso3"]: m["name"] for m in data["members"]}
+    names = display_names()
+    # display names come from the UN M49 English list (data/curated/m49_names.json), which fixes style
+    # differences on the UN member-states page; a member missing from it keeps its UN page name
+    return {m["iso3"]: names.get(m["iso3"], m["name"]) for m in data["members"]}
+
+
+@lru_cache(maxsize=1)
+def m49_names() -> dict:
+    return json.loads((CURATED_DIR / "m49_names.json").read_text(encoding="utf-8"))
+
+
+def display_names() -> Dict[str, str]:
+    """ISO3 -> UN M49 English name."""
+    return dict(m49_names()["names"])
+
+
+def former_names() -> Dict[str, str]:
+    """ISO3 -> former name, for recognition and search (e.g. NRU: Nauru, now Naoero)."""
+    return {k: v["name"] for k, v in m49_names().get("former_names", {}).items()}
 
 
 def un_members_meta() -> dict:

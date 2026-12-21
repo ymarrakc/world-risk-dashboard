@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentPro
 import { useSessionOpen } from '../ui'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
+import { findCountry } from '../names'
 import type { Scored } from '../score'
 import {
   groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, rankSentence, scaleDomain,
@@ -395,10 +396,8 @@ export function CompareTo({ self, countries, onPick }: { self: Country; countrie
   const [err, setErr] = useState<string | null>(null)
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const s = q.trim().toLowerCase()
-    if (!s) return
-    const hit = countries.find((x) => x.name.toLowerCase() === s || x.iso3.toLowerCase() === s)
-      ?? countries.find((x) => x.name.toLowerCase().startsWith(s)) ?? countries.find((x) => x.name.toLowerCase().includes(s))
+    if (!q.trim()) return
+    const hit = findCountry(countries, q)
     if (!hit) { setErr('No such country'); return }
     if (hit.iso3 === self.iso3) { setErr('Pick a different country'); return }
     setErr(null); setQ(''); onPick(hit.iso3)
@@ -492,6 +491,7 @@ export default function CountryPanel(p: Props) {
           <h2>{c.name}</h2>
           <div className="panel-sub">
             {c.iso3}
+            {c.former_name && <> · <span title="Former name, shown for recognition (source: UN M49 list and the UN member-states page)">formerly {c.former_name}</span></>}
             {c.facts?.capital.length ? <> · {c.facts.capital.join(' / ')}</> : null}
             {c.regime && <> · <span title={`Regimes of the World, ${c.regime.source}`}>{c.regime.regime}</span> <span className="muted">(V-Dem {c.regime.year})</span></>}
           </div>

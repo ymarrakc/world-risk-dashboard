@@ -163,6 +163,7 @@ The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, sinc
   - Kosovo, Taiwan, Palestine (a UN observer state), Western Sahara, Northern Cyprus and Somaliland are drawn grey with the note "not a UN member state; not scored." This applies even where some sources publish data for them. The same goes for dependencies (Greenland, Puerto Rico, New Caledonia, the Falklands, the French Southern Lands) and Antarctica.
   - This follows a single external, checkable convention: UN membership. It is not a judgment on any territory's status.
 - Country names are the UN's official short names.
+- **Country names** are the UN M49 English names (UN Statistics Division), for all 193 members, with no hand edits. Where a country has changed its name, the UN's current name is used and the former one is shown beside it and accepted in search (Naoero, formerly Nauru, 2026). The ISO3 code stays the one the data sources use (NRU).
 - Natural Earth draws de facto boundaries. Its shapes are used for display only, and its `ISO_A3 = -99` quirk is handled explicitly (France and Norway resolve via `ISO_A3_EH`; Kosovo, Northern Cyprus and Somaliland resolve via `ADM0_A3`).
 - **Western Sahara and Morocco are separate polygons.** Western Sahara is on the UN list of non-self-governing territories, so it is drawn as its own unscored shape with that note in its tooltip.
   - Natural Earth's current 110m Morocco polygon also covers Western Sahara, so the two shapes overlapped. Morocco is now clipped at the 27°40′N boundary.

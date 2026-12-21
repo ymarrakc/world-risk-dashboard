@@ -62,6 +62,7 @@ import { relationView } from './relations'
 import { relationStripes, stripeLegend, stripeTooltip } from './relstripes'
 import { buildStripes, countryLocator, primaryStripeColor } from './stripesGeo'
 import { tradeColor, tradePhraseFor } from './trade'
+import { findCountry } from './names'
 import { overlayPaths, type OverlayPath } from './hatch'
 import { focusColor } from './focusMode'
 import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers, statusLabel } from './alliance'
@@ -1116,11 +1117,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const allPoints = useMemo(() => (energyPts.length || chokePts.length ? [...conflictPoints, ...energyPts, ...chokePts] : conflictPoints), [conflictPoints, energyPts, chokePts])
   const onSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    const q = search.trim().toLowerCase()
-    if (!q) return
-    const hit = countries.find((c) => c.name.toLowerCase() === q || c.iso3.toLowerCase() === q)
-      ?? countries.find((c) => c.name.toLowerCase().startsWith(q))
-      ?? countries.find((c) => c.name.toLowerCase().includes(q))
+    const hit = findCountry(countries, search)
     if (hit) { select(hit.iso3); setSearch('') }
   }
 
@@ -1406,7 +1403,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           <form onSubmit={onSearch} className="ctl search">
             <input list="country-list" value={search} onChange={(e) => setSearch(e.target.value)}
               placeholder="Search a country…" aria-label="Search a country" />
-            <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
+            <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}
+              {countries.filter((c) => c.former_name).map((c) => <option key={`${c.iso3}-former`} value={c.former_name}>{`${c.former_name} (now ${c.name})`}</option>)}</datalist>
           </form>
         </div>
       </header>

@@ -31,6 +31,8 @@ export interface ConflictSummary extends Provenance {
 export interface Country {
   iso3: string
   name: string
+  /** former name, for recognition and search (Naoero: formerly Nauru); source in data/curated/m49_names.json */
+  former_name?: string
   indicators: Record<string, IndicatorValue | null>
   history: Record<string, [number, number][]>
   /** pillar percentile among countries that have the pillar (0–100, higher = riskier) */

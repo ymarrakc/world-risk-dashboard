@@ -31,7 +31,9 @@ def test_official_scores_and_ranks_unchanged_for_every_ranked_country():
     old_by = {c["iso3"]: c for c in old["countries"]}
     for iso, c in BY.items():
         o = old_by[iso]
-        assert {k: v for k, v in c.items() if k != "provisional"} == o, iso  # only the new field differs
+        # only the new field differs (B6: names now come from the UN M49 list, checked in test_names.py)
+        drop = ("provisional", "name", "former_name")
+        assert {k: v for k, v in c.items() if k not in drop} == {k: v for k, v in o.items() if k not in drop}, iso
         if o["rank"]:
             assert "provisional" not in c
 
