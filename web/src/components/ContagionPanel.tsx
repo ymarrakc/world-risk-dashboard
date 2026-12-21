@@ -42,6 +42,36 @@ function loadW(base: string, network: string): Promise<WFile> {
 let exposureP: Promise<ExposureFile> | null = null
 const loadExposure = (base: string) => (exposureP ??= fetch(`${base}data/disruption/exposure.json`).then((r) => r.json() as Promise<ExposureFile>).catch((e) => { exposureP = null; throw e }))
 
+interface Validation {
+  note: string
+  backtests: { id: string; title: string; status: string; reason: string | null; n: number | null; spearman: number | null; overlap10: number | null; first_round: { spearman: number | null; overlap10: number } | null; W_year: number | null }[]
+  sensitivity: { alpha: number; normalization: string; spearman_vs_default: number | null; overlap10_vs_default: number }[] | null
+}
+/** "How this was checked": the backtest and sensitivity table from VALIDATION.md, loaded only when opened. */
+function Checked({ base }: { base: string }) {
+  const [v, setV] = useState<Validation | null>(null)
+  const [err, setErr] = useState(false)
+  const f = (x: number | null | undefined) => (x == null ? 'n/a' : x.toFixed(2))
+  return (
+    <details className="ctg-checked" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && !v) fetch(`${base}data/contagion/validation.json`).then((r) => r.json()).then(setV).catch(() => setErr(true)) }}>
+      <summary>How this was checked</summary>
+      {err && <p className="muted ctg-small">The validation table could not be loaded.</p>}
+      {v && (
+        <>
+          <p className="muted ctg-small">Model (α 0.5, matrix from before each event) vs. observed disruption: Spearman rank correlation and how many of the model&apos;s top 10 are in the observed top 10. Small samples and many causes; agreement in ranks only.</p>
+          <table className="ctg-table">
+            <thead><tr><th className="left">Event</th><th>n</th><th>Spearman</th><th>Top 10</th><th>1st round</th></tr></thead>
+            <tbody>{v.backtests.map((b) => b.status === 'ok'
+              ? <tr key={b.id}><td className="left">{b.title}</td><td>{b.n}</td><td>{f(b.spearman)}</td><td>{b.overlap10}/10</td><td>{f(b.first_round?.spearman)}</td></tr>
+              : <tr key={b.id}><td className="left">{b.title}</td><td colSpan={4} className="muted">Skipped: {b.reason}</td></tr>)}</tbody>
+          </table>
+          {v.sensitivity && <p className="muted ctg-small">Sensitivity (wheat 2022): with the import side, α from 0.1 to 0.9 keeps the ranking close to the default (Spearman {f(Math.min(...v.sensitivity.filter((r) => r.normalization === 'import').map((r) => r.spearman_vs_default ?? 1)))} or more); the export side gives a different ranking (Spearman about {f(v.sensitivity.find((r) => r.normalization === 'export' && r.alpha === 0.5)?.spearman_vs_default)}).</p>}
+        </>
+      )}
+    </details>
+  )
+}
+
 const NOUN: Record<string, string> = {
   trade: 'goods imports', commodity_crude_oil: 'crude oil imports', commodity_natural_gas: 'natural gas imports', commodity_coal: 'coal imports',
   commodity_wheat: 'wheat imports', commodity_soybeans: 'soybean imports', commodity_maize: 'maize imports',
@@ -225,6 +255,7 @@ export default function ContagionPanel(p: Props) {
           })}
         </>
       )}
+      <Checked base={p.base} />
       <p className="ctg-small"><a href={p.methodologyUrl} target="_blank" rel="noreferrer">How this works ↗</a> · {W ? `${W.file.source}; ${W.file.license}` : ''}</p>
     </section>
   )

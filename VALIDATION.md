@@ -494,3 +494,69 @@ A preset (Trader, Macro, Geopolitics) is only a bundle of existing settings appl
   - **Screenshots:** `docs/screenshots/personas-*.png`.
 - **Unchanged:** `git diff --stat df84ff4 -- web/src/score.ts web/src/disruption.ts pipeline/ web/public/data/ web/src/__snapshots__/` is empty, and the score, regression and Disruption tests pass.
 - **Bugs the screenshots caught:** the highlighted button sat 4 px low (its class name `.hint` clashed with a global rule). At 1024 px the dock overlapped the legend chip when a wide panel moved the chip right; below 1100 px the dock now hides its "View as" text visually (screen readers still get it) and clears the chip.
+
+## Contagion (information only, 2026-12-20)
+
+Contagion is a stylized exposure model, not a forecast (METHODOLOGY §20). It never feeds the score. `countries.json`, `meta.json`, the panel snapshots, the Disruption files (`exposure.json`, `trade_edges.json`, `disruption.ts`, `disruption.test.ts`, `pipeline/disruption.py`), `score.ts`, `networks.py` and `networks/index.json` are byte-identical to commit acfb268 (before Contagion). `test_score_disruption_and_networks_files_byte_identical` checks all twelve.
+
+**Unit tests (all pass)**
+- **`pipeline/tests/test_contagion.py` (44 tests):**
+  - **The W files:** every one of the 14 shipped W files has rows in (0, 1], no self-loops, no NaN, and sorted entries. No-data rows are absent and listed.
+  - **Fixtures:** a 3-country case with a non-node partner (C's row sums to 0.7, because Hong Kong's flow stays in the total), the drop rule, and the index.
+  - **A real row:** Egypt's wheat row against a direct BACI sum (skipped without the BACI zip, so not in CI).
+  - **Unchanged files:** the 12 byte-identical files above.
+- **`pipeline/tests/test_contagion_backtests.py` (6 tests):** four events, each ok or skipped with a reason; cited, in-range shocks; finite observed values; pre-event rows at most 1; the wheat severity equals the BACI tonnes it cites; the results list every event.
+- **`web/src/contagion.test.ts` (13 tests):**
+  - **Iteration against the direct solve:** the iteration equals a Gaussian-elimination solve on a fixture and on real Trade and wheat at α 0.1, 0.5 and 0.9. The tolerance is 1e-6 at α ≤ 0.5; at higher α it is the proven bound 1e-6 · q/(1 − q).
+  - **Hand checks:** a hand calculation, and the spectral radius on a 2×2, a 3×3 and an oscillating case.
+  - **Convergence:** the clamp, and that no shipped W needs it at α 0.9.
+  - **Model properties:** rows at most 1, monotonicity, and that no-data rows keep only their own shock.
+  - **Chokepoint seed:** round 0 equals `exposureOf` exactly (Malta first for Suez).
+  - **Outputs:** channel shares sum to 1; spreader and fragility equal a brute-force run; transmitting edges; ranks, Spearman and top-10 overlap on hand examples.
+- **`web/src/contagion.ui.test.ts` (12 tests):**
+  - caption and pill; the networks it runs on; the fixed label;
+  - colors (the context ramp, never the risk ramp; "no data" and "not reached" distinct);
+  - one mode at a time; click and Shift-click; edges always drawn and origins ringed; Reset and the stepper bounds; the lazy chunk;
+  - the `?ctg=` encode, decode and round trip.
+- **`web/src/contagion.backtest.test.ts` (4 tests):** runs the backtests; without `WRITE_BACKTESTS=1` it fails if the committed results differ from a fresh run.
+
+**Headless Chrome, 1440 and 1024 px (`web/scripts/contagion-browser-check.mjs`): 39 of 39 checks pass, no console errors.**
+- **Wheat, Russia shock:** the panel lists 10 countries; the caption names the network, origin and alpha; the label is visible; there is one pill; `?ctg=` is written.
+- **Stepper:** it steps back, stops at its bounds, shows nothing passed on at round 0, and Play runs and stops.
+- **Trade + Suez 100%:** round 0 equals the What if headline (Malta 33%, Israel 24%, Lebanon 24%), and the four chokepoints with no estimate are disabled.
+- **One mode at a time:** a scenario turns Contagion off, and the reverse.
+- **3D:** the toggle is disabled with "Contagion is shown in 2D".
+- **Layout:** no horizontal scroll; the stepper and origin chips sit inside the panel; the toolbar is clear of the panel and the caption.
+- **Link:** a `?ctg=` link opens straight into the result.
+
+**Bugs the browser check caught (fixed):**
+1. The chokepoint picker was empty: chokepoint names loaded only with the maritime layer.
+2. At 1024 px the graph collapsed: the graph frame measured the loading placeholder, which has class "panel".
+3. A `?ctg=` link loaded with Contagion off: the "unsupported tab" rule ran before the network index had loaded.
+4. The two-line caption ran into the graph toolbar.
+
+**Backtests.** Each backtest uses its own matrix from before the event, built by the same code from BACI HS17 (2017–2024 in one classification), stored in `data/validation/` and not shipped. The model is run at α 0.5, import side. The table compares the model's most affected countries (origins excluded) with the countries that saw the largest observed falls. "First round only" ranks by direct dependence on the origins (or by the Disruption seed for Suez), to show what the later rounds add. **Small samples, annual data and many causes: these numbers describe agreement in ranks, not causation.**
+
+| Event | Pre-event W | Shock (cited) | Observed disruption (source) | n | Spearman | Top-10 overlap | First round only |
+|---|---|---|---|---|---|---|---|
+| Russia and Ukraine wheat, 2022 | wheat 2021 | RUS 0.288, UKR 0.388 = fall in wheat exports 2022 vs 2021, BACI tonnes | fall in each importer's wheat imports, 2022 vs 2021, BACI tonnes (importers ≥ 10,000 t) | 150 | 0.12 | 3/10 | ρ 0.19, 3/10 |
+| Russia gas to the EU, 2022 | natural gas 2021 | RUS 0.243 = fall in gas exports, BACI tonnes | fall in each EU member's gas imports, BACI tonnes | 26 | 0.19 | 5/10 | ρ 0.19, 6/10 |
+| Ever Given, Suez, 23–29 Mar 2021 | Trade 2021; seed = Disruption exposure (2024 route shares) | Suez 100% | fall in each country's mean daily port trade volume vs the 90 days before (IMF PortWatch Daily_Ports_Data) | 151 | 0.06 | 1/10 | ρ −0.01, 1/10 |
+| Abqaiq, Sep 2019 | crude oil 2019 | SAU 1 (with one origin the ranks do not depend on the severity) | fall in crude imported from Saudi Arabia, Sep–Nov vs Jun–Aug 2019 (UN Comtrade monthly, 15 reporters with all six months) | 15 | −0.41 | 6/10 | ρ −0.41, 6/10 |
+
+**Reading these numbers honestly:**
+- **Agreement is weak.** Rank correlations sit between −0.41 and 0.19, and the top-10 overlaps are small.
+- **The later rounds add little.** For wheat and gas, direct dependence alone ranks as well or slightly better.
+- **Ever Given:** a seven-day port window mostly measures day-to-day noise; the top observed falls are small island ports.
+- **Abqaiq:** the negative sign with n = 15 is not meaningful. Monthly imports are not where a weeks-long output loss shows: Saudi exports were partly kept up from storage.
+- **Gas:** LNG imports rose in many members in 2022, which moves the observed numbers for other reasons.
+- **What the model is for:** showing how exposure travels along dependence links. It is not a predictor of observed outcomes, and the app says so next to every number.
+
+**Sensitivity (wheat 2022 backtest; `data/validation/contagion_sensitivity.json`).** How much the ranking depends on the two judgment calls, compared with the default run (α 0.5, import side):
+
+| Normalization | α 0.1 | α 0.3 | α 0.5 | α 0.7 | α 0.9 |
+|---|---|---|---|---|---|
+| import: Spearman vs default / top-10 overlap | 0.97 / 10 | 0.99 / 10 | 1.00 / 10 | 0.99 / 9 | 0.96 / 8 |
+| export: Spearman vs default / top-10 overlap | 0.17 / 4 | 0.18 / 4 | 0.17 / 4 | 0.17 / 3 | 0.12 / 4 |
+
+**On the import side, α barely changes who is most affected.** **The normalization matters a great deal.** The export side measures a different channel (who sells to the hit country), so it ranks different countries; the default is the import side because it reads as "share of my supply at stake". Against the observed falls, the export side does worse (Spearman about −0.1 to −0.14).

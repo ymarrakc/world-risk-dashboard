@@ -862,3 +862,6 @@ span.fx-code { cursor: default; }
 .btn-primary:disabled { opacity: 0.45; cursor: default; }
 .btn-primary:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; }
 .ctg-add { width: 100%; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card-solid); color: var(--text); font: inherit; font-size: 12px; }
+.ctg-checked { border-top: 1px solid var(--grid); padding-top: 6px; }
+.ctg-checked summary { cursor: pointer; font-weight: 600; font-size: 12px; }
+.ctg-checked summary:focus-visible { outline: 2px solid #56B4E9; outline-offset: 2px; }

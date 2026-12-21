@@ -120,3 +120,16 @@ describe('linear model', () => {
     expect(e[0].value).toBeCloseTo(0.25, 12)
   })
 })
+
+describe('validation helpers', () => {
+  it('ranks average ties; Spearman matches hand values', async () => {
+    const { ranks, spearman, topOverlap } = await import('./contagion')
+    expect(ranks([10, 20, 20, 5])).toEqual([2, 3.5, 3.5, 1])
+    expect(spearman([1, 2, 3, 4], [10, 20, 30, 40])).toBeCloseTo(1, 12)
+    expect(spearman([1, 2, 3, 4], [4, 3, 2, 1])).toBeCloseTo(-1, 12)
+    // d = rank differences (0, -1, 1, 0, 0): 1 - 6*2/(5*24) = 0.9 (no ties, so Pearson on ranks = the classic formula)
+    expect(spearman([1, 2, 3, 4, 5], [1, 3, 2, 4, 5])).toBeCloseTo(0.9, 12)
+    expect(spearman([1, 1, 1], [1, 2, 3])).toBeNull()
+    expect(topOverlap(['a', 'b', 'c', 'd'], [4, 3, 2, 1], [1, 4, 3, 2], 2)).toBe(1) // top2 by a: a,b; by b: b,c
+  })
+})

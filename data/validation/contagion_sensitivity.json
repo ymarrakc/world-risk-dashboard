@@ -1,0 +1,91 @@
+{
+ "note": "How much the ranking depends on alpha and the normalization (judgment calls).",
+ "event": "wheat_2022",
+ "n": 150,
+ "default": {
+  "alpha": 0.5,
+  "normalization": "import"
+ },
+ "rows": [
+  {
+   "alpha": 0.1,
+   "normalization": "import",
+   "spearman_vs_default": 0.9694,
+   "overlap10_vs_default": 10,
+   "spearman_vs_observed": 0.1591,
+   "overlap10_vs_observed": 3
+  },
+  {
+   "alpha": 0.3,
+   "normalization": "import",
+   "spearman_vs_default": 0.9911,
+   "overlap10_vs_default": 10,
+   "spearman_vs_observed": 0.1388,
+   "overlap10_vs_observed": 3
+  },
+  {
+   "alpha": 0.5,
+   "normalization": "import",
+   "spearman_vs_default": 1,
+   "overlap10_vs_default": 10,
+   "spearman_vs_observed": 0.1171,
+   "overlap10_vs_observed": 3
+  },
+  {
+   "alpha": 0.7,
+   "normalization": "import",
+   "spearman_vs_default": 0.9922,
+   "overlap10_vs_default": 9,
+   "spearman_vs_observed": 0.0979,
+   "overlap10_vs_observed": 3
+  },
+  {
+   "alpha": 0.9,
+   "normalization": "import",
+   "spearman_vs_default": 0.9587,
+   "overlap10_vs_default": 8,
+   "spearman_vs_observed": 0.0282,
+   "overlap10_vs_observed": 3
+  },
+  {
+   "alpha": 0.1,
+   "normalization": "export",
+   "spearman_vs_default": 0.1738,
+   "overlap10_vs_default": 4,
+   "spearman_vs_observed": -0.1358,
+   "overlap10_vs_observed": 1
+  },
+  {
+   "alpha": 0.3,
+   "normalization": "export",
+   "spearman_vs_default": 0.1787,
+   "overlap10_vs_default": 4,
+   "spearman_vs_observed": -0.1129,
+   "overlap10_vs_observed": 1
+  },
+  {
+   "alpha": 0.5,
+   "normalization": "export",
+   "spearman_vs_default": 0.172,
+   "overlap10_vs_default": 4,
+   "spearman_vs_observed": -0.1049,
+   "overlap10_vs_observed": 1
+  },
+  {
+   "alpha": 0.7,
+   "normalization": "export",
+   "spearman_vs_default": 0.1662,
+   "overlap10_vs_default": 3,
+   "spearman_vs_observed": -0.1136,
+   "overlap10_vs_observed": 1
+  },
+  {
+   "alpha": 0.9,
+   "normalization": "export",
+   "spearman_vs_default": 0.1194,
+   "overlap10_vs_default": 4,
+   "spearman_vs_observed": -0.129,
+   "overlap10_vs_observed": 1
+  }
+ ]
+}

@@ -165,3 +165,33 @@ export function transmitting(W: Matrix, xPrev: number[], alpha: number, share = 
 export function channelSentence(share: number, networkNoun: string, supplierName: string): string {
   return `${Math.round(share * 100)}% of the passed-on impact comes through ${networkNoun} from ${supplierName}`
 }
+
+// ---- validation helpers (backtests and the sensitivity sweep) ---------------------------------------------------------
+/** Ranks with ties averaged (1 = smallest). */
+export function ranks(v: number[]): number[] {
+  const idx = v.map((x, i) => [x, i] as [number, number]).sort((a, b) => a[0] - b[0])
+  const r = new Array<number>(v.length)
+  for (let k = 0; k < idx.length;) {
+    let e = k
+    while (e + 1 < idx.length && idx[e + 1][0] === idx[k][0]) e++
+    const avg = (k + e) / 2 + 1
+    for (let m = k; m <= e; m++) r[idx[m][1]] = avg
+    k = e + 1
+  }
+  return r
+}
+/** Spearman rank correlation: Pearson correlation of the two rank vectors (ties averaged). null if undefined. */
+export function spearman(a: number[], b: number[]): number | null {
+  if (a.length !== b.length || a.length < 3) return null
+  const ra = ranks(a), rb = ranks(b), n = a.length
+  const ma = ra.reduce((s, x) => s + x, 0) / n, mb = rb.reduce((s, x) => s + x, 0) / n
+  let num = 0, da = 0, db = 0
+  for (let i = 0; i < n; i++) { num += (ra[i] - ma) * (rb[i] - mb); da += (ra[i] - ma) ** 2; db += (rb[i] - mb) ** 2 }
+  return da > 0 && db > 0 ? num / Math.sqrt(da * db) : null
+}
+/** How many of the top k keys by `a` are also in the top k by `b` (ties broken by key, so the result is reproducible). */
+export function topOverlap(keys: string[], a: number[], b: number[], k = 10): number {
+  const top = (v: number[]) => new Set(keys.map((c, i) => [c, v[i]] as [string, number]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, k).map((e) => e[0]))
+  const A = top(a), B = top(b)
+  return [...A].filter((c) => B.has(c)).length
+}

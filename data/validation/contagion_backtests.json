@@ -1,0 +1,247 @@
+{
+ "note": "Contagion backtests: Spearman rank correlation and top-10 overlap between the model (alpha 0.5, import side, pre-event W) and observed disruption. Small samples and many causes; not a validation of causation.",
+ "backtests": [
+  {
+   "id": "wheat_2022",
+   "title": "Russia and Ukraine wheat, 2022",
+   "status": "ok",
+   "network": "commodity_wheat",
+   "W_year": 2021,
+   "alpha": 0.5,
+   "normalization": "import",
+   "n": 150,
+   "spearman": 0.1171,
+   "overlap10": 3,
+   "first_round": {
+    "spearman": 0.1884,
+    "overlap10": 3
+   },
+   "model_top10": [
+    "ERI",
+    "SOM",
+    "KAZ",
+    "ARM",
+    "MNG",
+    "PAK",
+    "AZE",
+    "BLR",
+    "TUR",
+    "GEO"
+   ],
+   "observed_top10": [
+    "MNG",
+    "BLR",
+    "ERI",
+    "SLE",
+    "BOL",
+    "LBY",
+    "MWI",
+    "NPL",
+    "OMN",
+    "ALB"
+   ],
+   "rounds": 15,
+   "shock": [
+    {
+     "iso3": "RUS",
+     "severity": 0.2882,
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade: exports of RUS (wheat), 2022 vs 2021, tonnes"
+    },
+    {
+     "iso3": "UKR",
+     "severity": 0.388,
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade: exports of UKR (wheat), 2022 vs 2021, tonnes"
+    }
+   ],
+   "observed_def": "Per importer: fall in total wheat imports, 2022 vs 2021, tonnes (positive = fell); importers with at least 10,000 t in 2021",
+   "caveats": "Annual data; many causes (prices, harvests, the Black Sea Grain Initiative, other suppliers).",
+   "sources": [
+    {
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade",
+     "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+     "license": "Etalab Open Licence 2.0"
+    }
+   ]
+  },
+  {
+   "id": "gas_2022",
+   "title": "Russia gas to the EU, 2022",
+   "status": "ok",
+   "network": "commodity_natural_gas",
+   "W_year": 2021,
+   "alpha": 0.5,
+   "normalization": "import",
+   "n": 26,
+   "spearman": 0.1856,
+   "overlap10": 5,
+   "first_round": {
+    "spearman": 0.193,
+    "overlap10": 6
+   },
+   "model_top10": [
+    "CZE",
+    "SVK",
+    "LVA",
+    "EST",
+    "BGR",
+    "HUN",
+    "SVN",
+    "ROU",
+    "FIN",
+    "GRC"
+   ],
+   "observed_top10": [
+    "SWE",
+    "SVK",
+    "BGR",
+    "ROU",
+    "MLT",
+    "HUN",
+    "DNK",
+    "AUT",
+    "ITA",
+    "CZE"
+   ],
+   "rounds": 15,
+   "shock": [
+    {
+     "iso3": "RUS",
+     "severity": 0.2432,
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade: exports of RUS (natural_gas), 2022 vs 2021, tonnes"
+    }
+   ],
+   "observed_def": "Per EU member: fall in natural gas imports (LNG and gaseous), 2022 vs 2021, tonnes (positive = fell)",
+   "caveats": "EU members only (n is small). LNG imports rose in 2022, so many members show a rise; storage refill and demand cuts also move these numbers.",
+   "sources": [
+    {
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade",
+     "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+     "license": "Etalab Open Licence 2.0"
+    }
+   ]
+  },
+  {
+   "id": "ever_given",
+   "title": "Ever Given, Suez Canal, 23–29 March 2021",
+   "status": "ok",
+   "network": "trade",
+   "W_year": 2021,
+   "alpha": 0.5,
+   "normalization": "import",
+   "n": 151,
+   "spearman": 0.0586,
+   "overlap10": 1,
+   "first_round": {
+    "spearman": -0.0096,
+    "overlap10": 1
+   },
+   "model_top10": [
+    "MLT",
+    "LBN",
+    "ISR",
+    "SYC",
+    "DZA",
+    "GBR",
+    "UKR",
+    "TUR",
+    "BGD",
+    "SYR"
+   ],
+   "observed_top10": [
+    "MDA",
+    "STP",
+    "WSM",
+    "GRD",
+    "MHL",
+    "LCA",
+    "SYC",
+    "NAM",
+    "TLS",
+    "ERI"
+   ],
+   "rounds": 16,
+   "shock": {
+    "chokepoint": {
+     "suez": 1
+    },
+    "seed": "Disruption exposure (2024 route shares, the only route data the app has)"
+   },
+   "observed_def": "Per country: fall in mean daily port trade volume (PortWatch import + export, metric tons), 2021-03-23 to 2021-03-29 vs 2020-12-23 to 2021-03-22 (positive = fell)",
+   "caveats": "Seven days is short and effects reach ports later; the seed uses 2024 route shares; port volume has many daily causes.",
+   "sources": [
+    {
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade",
+     "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+     "license": "Etalab Open Licence 2.0"
+    },
+    {
+     "source": "IMF PortWatch, Daily_Ports_Data (AIS-based estimates)",
+     "url": "https://portwatch.imf.org/pages/data-and-methodology",
+     "license": "IMF terms of use (free, with attribution)"
+    }
+   ]
+  },
+  {
+   "id": "abqaiq_2019",
+   "title": "Abqaiq, September 2019",
+   "status": "ok",
+   "network": "commodity_crude_oil",
+   "W_year": 2019,
+   "alpha": 0.5,
+   "normalization": "import",
+   "n": 15,
+   "spearman": -0.4071,
+   "overlap10": 6,
+   "first_round": {
+    "spearman": -0.4071,
+    "overlap10": 6
+   },
+   "model_top10": [
+    "IDN",
+    "JPN",
+    "PAK",
+    "MYS",
+    "ZAF",
+    "KOR",
+    "CHN",
+    "POL",
+    "SGP",
+    "ESP"
+   ],
+   "observed_top10": [
+    "PRT",
+    "NLD",
+    "KOR",
+    "MYS",
+    "GRC",
+    "ESP",
+    "POL",
+    "ITA",
+    "JPN",
+    "CHN"
+   ],
+   "rounds": 15,
+   "shock": [
+    {
+     "iso3": "SAU",
+     "severity": 1,
+     "source": "Not needed for ranks: with one origin the linear model's impacts scale with the severity, so ranks and the top 10 do not depend on it"
+    }
+   ],
+   "observed_def": "Per reporter: fall in crude oil (HS 2709) imported from Saudi Arabia, net weight, Sep–Nov 2019 vs Jun–Aug 2019 (UN Comtrade monthly, importer-reported; reporters with all six months)",
+   "caveats": "Few monthly reporters; Saudi exports were partly kept up from storage, so a weeks-long output loss need not show in monthly imports.",
+   "sources": [
+    {
+     "source": "CEPII BACI V202601 (HS 2017), from UN Comtrade",
+     "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+     "license": "Etalab Open Licence 2.0"
+    },
+    {
+     "source": "UN Comtrade public preview API (monthly, HS 2709, partner Saudi Arabia)",
+     "url": "https://comtradeplus.un.org/",
+     "license": "UN Comtrade terms of use (free public data, attribution)"
+    }
+   ]
+  }
+ ]
+}
