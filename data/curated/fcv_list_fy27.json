@@ -1,0 +1,9 @@
+{
+ "_readme": "World Bank FY2027 Public FCV (fragile and conflict-affected situations) list, effective 1 July 2026, transcribed from the official one-page PDF (24 economies, ISO3 as printed). Used only by the A4 ranking-review option O4 (not in the shipped score unless chosen).",
+ "source": "World Bank Group, FCV Department: FY2027 Public FCV List",
+ "url": "https://thedocs.worldbank.org/en/doc/d2e218e68a25ba7a31147a7455f35cae-0090082026/original/A1-FY27-FCV-List.pdf",
+ "page": "https://www.worldbank.org/en/topic/fragilityconflictviolence/brief/classification-of-fragile-and-conflict-affected-situations",
+ "effective": "2026-07-01",
+ "as_of": "2026-12-21",
+ "iso3": ["AFG", "BFA", "CMR", "CAF", "COD", "ETH", "HTI", "IRN", "IRQ", "LBN", "LBY", "MLI", "MOZ", "MMR", "NER", "NGA", "PNG", "SOM", "SSD", "SDN", "SYR", "UKR", "PSE", "YEM"]
+}

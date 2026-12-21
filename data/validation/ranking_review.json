@@ -1,0 +1,2513 @@
+{
+ "note": "A4 ranking review: no change to the shipped score. Ranks: 1 = least risky.",
+ "lists": {
+  "issuers": [
+   "AUS",
+   "CAN",
+   "CHE",
+   "CHN",
+   "GBR",
+   "JPN",
+   "USA"
+  ],
+  "euro": [
+   "AUT",
+   "BEL",
+   "BGR",
+   "CYP",
+   "DEU",
+   "ESP",
+   "EST",
+   "FIN",
+   "FRA",
+   "GRC",
+   "HRV",
+   "IRL",
+   "ITA",
+   "LTU",
+   "LUX",
+   "LVA",
+   "MLT",
+   "NLD",
+   "PRT",
+   "SVK",
+   "SVN"
+  ],
+  "waemu": [
+   "BEN",
+   "BFA",
+   "CIV",
+   "GNB",
+   "MLI",
+   "NER",
+   "SEN",
+   "TGO"
+  ],
+  "cemac": [
+   "CAF",
+   "CMR",
+   "COG",
+   "GAB",
+   "GNQ",
+   "TCD"
+  ],
+  "eccu": [
+   "ATG",
+   "DMA",
+   "GRD",
+   "KNA",
+   "LCA",
+   "VCT"
+  ],
+  "fcv": [
+   "AFG",
+   "BFA",
+   "CMR",
+   "CAF",
+   "COD",
+   "ETH",
+   "HTI",
+   "IRN",
+   "IRQ",
+   "LBN",
+   "LBY",
+   "MLI",
+   "MOZ",
+   "MMR",
+   "NER",
+   "NGA",
+   "PNG",
+   "SOM",
+   "SSD",
+   "SDN",
+   "SYR",
+   "UKR",
+   "PSE",
+   "YEM"
+  ],
+  "cofer_currencies": [
+   "AUD",
+   "CAD",
+   "CHF",
+   "CNY",
+   "EUR",
+   "GBP",
+   "JPY",
+   "OTHER",
+   "USD"
+  ]
+ },
+ "old_values": {
+  "RUS": [
+   "interest_revenue (2020)"
+  ],
+  "FRA": [],
+  "MAR": [],
+  "BRA": [],
+  "TJK": [],
+  "CHN": [],
+  "USA": [],
+  "WSM": [],
+  "TON": [],
+  "COM": [],
+  "NLD": [],
+  "HTI": [],
+  "AFG": [
+   "interest_revenue (2017)",
+   "current_account (2020)",
+   "reserves_months (2020)",
+   "short_term_debt_reserves (2020)",
+   "debt_service_exports (2020)"
+  ]
+ },
+ "cases": {
+  "RUS": {
+   "name": "Russian Federation",
+   "rank": 91.0,
+   "overall": 51.1,
+   "pillars": {
+    "economic": 45,
+    "fiscal": 12,
+    "governance": 86,
+    "geopolitical": 61
+   },
+   "subscores": {
+    "security": 74,
+    "dependency": 12
+   },
+   "riskiest_3": [
+    {
+     "id": "wgi_rule_of_law",
+     "label": "Rule of Law",
+     "value": -1.27,
+     "year": 2025,
+     "score": 89
+    },
+    {
+     "id": "wgi_regulatory_quality",
+     "label": "Regulatory Quality",
+     "value": -1.2,
+     "year": 2025,
+     "score": 88
+    },
+    {
+     "id": "primary_balance",
+     "label": "Primary balance (% of GDP)",
+     "value": -3.65,
+     "year": 2025,
+     "score": 87
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "reserves_months",
+     "label": "Total reserves (months of imports)",
+     "value": 16.78,
+     "year": 2024,
+     "score": 1
+    },
+    {
+     "id": "trade_openness",
+     "label": "Trade openness (exports + imports, % of GDP)",
+     "value": 33.71,
+     "year": 2025,
+     "score": 6
+    },
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 16.59,
+     "year": 2025,
+     "score": 6
+    }
+   ]
+  },
+  "FRA": {
+   "name": "France",
+   "rank": 101.0,
+   "overall": 53.8,
+   "pillars": {
+    "economic": 67,
+    "fiscal": 82,
+    "governance": 16,
+    "geopolitical": 50
+   },
+   "subscores": {
+    "security": 28,
+    "dependency": 50
+   },
+   "riskiest_3": [
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 115.53,
+     "year": 2025,
+     "score": 94
+    },
+    {
+     "id": "gdp_growth",
+     "label": "Real GDP growth (annual %)",
+     "value": 0.84,
+     "year": 2025,
+     "score": 84
+    },
+    {
+     "id": "primary_balance",
+     "label": "Primary balance (% of GDP)",
+     "value": -2.99,
+     "year": 2025,
+     "score": 81
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "MAR": {
+   "name": "Morocco",
+   "rank": 121.0,
+   "overall": 59.7,
+   "pillars": {
+    "economic": 73,
+    "fiscal": 49,
+    "governance": 58,
+    "geopolitical": 59
+   },
+   "subscores": {
+    "security": 18,
+    "dependency": 65
+   },
+   "riskiest_3": [
+    {
+     "id": "energy_imports",
+     "label": "Energy imports, net (% of energy use)",
+     "value": 93.89,
+     "year": 2024,
+     "score": 95
+    },
+    {
+     "id": "unemployment",
+     "label": "Unemployment (% of labor force, ILO modeled)",
+     "value": 9.0,
+     "year": 2025,
+     "score": 77
+    },
+    {
+     "id": "wgi_political_stability",
+     "label": "Political Stability & Absence of Violence",
+     "value": -0.54,
+     "year": 2025,
+     "score": 74
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "BRA": {
+   "name": "Brazil",
+   "rank": 134.0,
+   "overall": 62.9,
+   "pillars": {
+    "economic": 66,
+    "fiscal": 66,
+    "governance": 57,
+    "geopolitical": 62
+   },
+   "subscores": {
+    "security": 56,
+    "dependency": 30
+   },
+   "riskiest_3": [
+    {
+     "id": "interest_revenue",
+     "label": "Interest payments (% of revenue)",
+     "value": 30.09,
+     "year": 2024,
+     "score": 97
+    },
+    {
+     "id": "debt_service_exports",
+     "label": "External debt service (% of exports)",
+     "value": 38.56,
+     "year": 2025,
+     "score": 95
+    },
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 93.33,
+     "year": 2025,
+     "score": 84
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "trade_openness",
+     "label": "Trade openness (exports + imports, % of GDP)",
+     "value": 35.29,
+     "year": 2025,
+     "score": 8
+    }
+   ]
+  },
+  "TJK": {
+   "name": "Tajikistan",
+   "rank": 37.0,
+   "overall": 35.7,
+   "pillars": {
+    "economic": 12,
+    "fiscal": 9,
+    "governance": 85,
+    "geopolitical": 37
+   },
+   "subscores": {
+    "security": 25,
+    "dependency": 43
+   },
+   "riskiest_3": [
+    {
+     "id": "wgi_voice_accountability",
+     "label": "Voice & Accountability",
+     "value": -1.75,
+     "year": 2025,
+     "score": 95
+    },
+    {
+     "id": "wgi_control_of_corruption",
+     "label": "Control of Corruption",
+     "value": -1.25,
+     "year": 2025,
+     "score": 88
+    },
+    {
+     "id": "wgi_rule_of_law",
+     "label": "Rule of Law",
+     "value": -1.22,
+     "year": 2025,
+     "score": 87
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "CHN": {
+   "name": "China (the People's Republic of)",
+   "rank": 32.0,
+   "overall": 33.4,
+   "pillars": {
+    "economic": 20,
+    "fiscal": 31,
+    "governance": 54,
+    "geopolitical": 29
+   },
+   "subscores": {
+    "security": 41,
+    "dependency": 23
+   },
+   "riskiest_3": [
+    {
+     "id": "primary_balance",
+     "label": "Primary balance (% of GDP)",
+     "value": -6.91,
+     "year": 2025,
+     "score": 95
+    },
+    {
+     "id": "wgi_voice_accountability",
+     "label": "Voice & Accountability",
+     "value": -1.72,
+     "year": 2025,
+     "score": 93
+    },
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 98.61,
+     "year": 2025,
+     "score": 87
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "external_debt_gni",
+     "label": "External debt stocks (% of GNI)",
+     "value": 11.75,
+     "year": 2025,
+     "score": 5
+    },
+    {
+     "id": "reserves_months",
+     "label": "Total reserves (months of imports)",
+     "value": 11.94,
+     "year": 2025,
+     "score": 7
+    }
+   ]
+  },
+  "USA": {
+   "name": "United States of America",
+   "rank": 38.0,
+   "overall": 36.6,
+   "pillars": {
+    "economic": 5,
+    "fiscal": 99,
+    "governance": 24,
+    "geopolitical": 18
+   },
+   "subscores": {
+    "security": 39,
+    "dependency": 15
+   },
+   "riskiest_3": [
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 124.38,
+     "year": 2025,
+     "score": 94
+    },
+    {
+     "id": "interest_revenue",
+     "label": "Interest payments (% of revenue)",
+     "value": 20.29,
+     "year": 2024,
+     "score": 89
+    },
+    {
+     "id": "primary_balance",
+     "label": "Primary balance (% of GDP)",
+     "value": -3.88,
+     "year": 2025,
+     "score": 87
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    },
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "WSM": {
+   "name": "Samoa",
+   "rank": 10.0,
+   "overall": 19.0,
+   "pillars": {
+    "economic": 39,
+    "fiscal": 5,
+    "governance": 23,
+    "geopolitical": 9
+   },
+   "subscores": {
+    "security": 0,
+    "dependency": 49
+   },
+   "riskiest_3": [
+    {
+     "id": "gdp_volatility",
+     "label": "GDP growth volatility (std. dev. of real growth, 10 years)",
+     "value": 5.76,
+     "year": 2025,
+     "score": 82
+    },
+    {
+     "id": "hdi",
+     "label": "Human Development Index (UNDP, 0–1)",
+     "value": 0.73,
+     "year": 2025,
+     "score": 60
+    },
+    {
+     "id": "partner_concentration",
+     "label": "Top export partner (% of exports)",
+     "value": 28.55,
+     "year": 2024,
+     "score": 56
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "TON": {
+   "name": "Tonga",
+   "rank": 18.0,
+   "overall": 27.1,
+   "pillars": {
+    "economic": 31,
+    "fiscal": 7,
+    "governance": 35,
+    "geopolitical": 35
+   },
+   "subscores": {
+    "security": 0,
+    "dependency": 68
+   },
+   "riskiest_3": [
+    {
+     "id": "partner_concentration",
+     "label": "Top export partner (% of exports)",
+     "value": 57.9,
+     "year": 2023,
+     "score": 89
+    },
+    {
+     "id": "inflation",
+     "label": "Inflation (CPI, annual %)",
+     "value": 5.59,
+     "year": 2025,
+     "score": 75
+    },
+    {
+     "id": "current_account",
+     "label": "Current account balance (% of GDP)",
+     "value": -4.41,
+     "year": 2025,
+     "score": 72
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "COM": {
+   "name": "Comoros",
+   "rank": 22.0,
+   "overall": 29.6,
+   "pillars": {
+    "economic": 18,
+    "fiscal": 14,
+    "governance": 82,
+    "geopolitical": 4
+   },
+   "subscores": {
+    "security": 0,
+    "dependency": 42
+   },
+   "riskiest_3": [
+    {
+     "id": "wgi_government_effectiveness",
+     "label": "Government Effectiveness",
+     "value": -1.14,
+     "year": 2025,
+     "score": 89
+    },
+    {
+     "id": "wgi_regulatory_quality",
+     "label": "Regulatory Quality",
+     "value": -1.14,
+     "year": 2025,
+     "score": 88
+    },
+    {
+     "id": "wgi_rule_of_law",
+     "label": "Rule of Law",
+     "value": -0.96,
+     "year": 2025,
+     "score": 77
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "NLD": {
+   "name": "Netherlands (Kingdom of the)",
+   "rank": 17.0,
+   "overall": 23.7,
+   "pillars": {
+    "economic": 16,
+    "fiscal": 30,
+    "governance": 7,
+    "geopolitical": 41
+   },
+   "subscores": {
+    "security": 0,
+    "dependency": 73
+   },
+   "riskiest_3": [
+    {
+     "id": "energy_imports",
+     "label": "Energy imports, net (% of energy use)",
+     "value": 88.38,
+     "year": 2024,
+     "score": 92
+    },
+    {
+     "id": "reserves_months",
+     "label": "Total reserves (months of imports)",
+     "value": 1.01,
+     "year": 2025,
+     "score": 92
+    },
+    {
+     "id": "trade_openness",
+     "label": "Trade openness (exports + imports, % of GDP)",
+     "value": 150.12,
+     "year": 2025,
+     "score": 89
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "conflict_fatalities",
+     "label": "Organized-violence fatalities (UCDP, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "sanctions_senders",
+     "label": "Sanctions received (severity points: UN 2, EU/US/UK 1 each)",
+     "value": 0.0,
+     "year": 2026,
+     "score": 0
+    }
+   ]
+  },
+  "HTI": {
+   "name": "Haiti",
+   "rank": 141.0,
+   "overall": 65.7,
+   "pillars": {
+    "economic": 96,
+    "fiscal": 6,
+    "governance": 94,
+    "geopolitical": null
+   },
+   "subscores": {
+    "security": 100,
+    "dependency": null
+   },
+   "riskiest_3": [
+    {
+     "id": "arms_embargo_senders",
+     "label": "Arms embargoes (severity points: UN 2, EU 1)",
+     "value": 3.0,
+     "year": 2026,
+     "score": 100
+    },
+    {
+     "id": "wgi_government_effectiveness",
+     "label": "Government Effectiveness",
+     "value": -2.04,
+     "year": 2025,
+     "score": 99
+    },
+    {
+     "id": "gdp_growth",
+     "label": "Real GDP growth (annual %)",
+     "value": -2.71,
+     "year": 2025,
+     "score": 98
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "neighbor_fatalities",
+     "label": "Conflict in land neighbours (UCDP fatalities, latest year)",
+     "value": 0.0,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "external_debt_gni",
+     "label": "External debt stocks (% of GNI)",
+     "value": 2.58,
+     "year": 2025,
+     "score": 0
+    },
+    {
+     "id": "trade_openness",
+     "label": "Trade openness (exports + imports, % of GDP)",
+     "value": 15.89,
+     "year": 2025,
+     "score": 1
+    }
+   ]
+  },
+  "AFG": {
+   "name": "Afghanistan",
+   "rank": 149.0,
+   "overall": 67.6,
+   "pillars": {
+    "economic": 98,
+    "fiscal": 7,
+    "governance": 97,
+    "geopolitical": null
+   },
+   "subscores": {
+    "security": 80,
+    "dependency": null
+   },
+   "riskiest_3": [
+    {
+     "id": "wgi_voice_accountability",
+     "label": "Voice & Accountability",
+     "value": -2.18,
+     "year": 2025,
+     "score": 99
+    },
+    {
+     "id": "wgi_government_effectiveness",
+     "label": "Government Effectiveness",
+     "value": -1.97,
+     "year": 2025,
+     "score": 99
+    },
+    {
+     "id": "wgi_rule_of_law",
+     "label": "Rule of Law",
+     "value": -1.85,
+     "year": 2025,
+     "score": 97
+    }
+   ],
+   "safest_3": [
+    {
+     "id": "reserves_months",
+     "label": "Total reserves (months of imports)",
+     "value": 16.63,
+     "year": 2020,
+     "score": 1
+    },
+    {
+     "id": "interest_revenue",
+     "label": "Interest payments (% of revenue)",
+     "value": 0.11,
+     "year": 2017,
+     "score": 1
+    },
+    {
+     "id": "gov_debt",
+     "label": "General government gross debt (% of GDP)",
+     "value": 7.63,
+     "year": 2025,
+     "score": 2
+    }
+   ]
+  }
+ },
+ "options": {
+  "O1_reserves": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 91,
+     "overall_after": 51.2
+    },
+    "FRA": {
+     "before": 101,
+     "after": 95,
+     "overall_after": 53.4
+    },
+    "MAR": {
+     "before": 121,
+     "after": 122,
+     "overall_after": 60.0
+    },
+    "BRA": {
+     "before": 134,
+     "after": 135,
+     "overall_after": 63.4
+    },
+    "TJK": {
+     "before": 37,
+     "after": 39,
+     "overall_after": 35.9
+    },
+    "CHN": {
+     "before": 32,
+     "after": 40,
+     "overall_after": 36.4
+    },
+    "USA": {
+     "before": 38,
+     "after": 42,
+     "overall_after": 36.6
+    },
+    "WSM": {
+     "before": 10,
+     "after": 11,
+     "overall_after": 18.9
+    },
+    "TON": {
+     "before": 18,
+     "after": 20,
+     "overall_after": 27.2
+    },
+    "COM": {
+     "before": 22,
+     "after": 25,
+     "overall_after": 29.7
+    },
+    "NLD": {
+     "before": 17,
+     "after": 12,
+     "overall_after": 20.1
+    },
+    "HTI": {
+     "before": 141,
+     "after": 140,
+     "overall_after": 65.8
+    },
+    "AFG": {
+     "before": 149,
+     "after": 150,
+     "overall_after": 67.8
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      91,
+      95
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      91,
+      122
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      91,
+      135
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      39,
+      42
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      40,
+      42
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      11,
+      12
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      20,
+      12
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      25,
+      12
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "HRV",
+     "name": "Croatia",
+     "before": 50,
+     "after": 37,
+     "change": -13
+    },
+    {
+     "iso3": "CYP",
+     "name": "Cyprus",
+     "before": 43,
+     "after": 31,
+     "change": -12
+    },
+    {
+     "iso3": "SVK",
+     "name": "Slovakia",
+     "before": 124,
+     "after": 112,
+     "change": -12
+    },
+    {
+     "iso3": "EST",
+     "name": "Estonia",
+     "before": 62,
+     "after": 51,
+     "change": -11
+    },
+    {
+     "iso3": "LVA",
+     "name": "Latvia",
+     "before": 80,
+     "after": 69,
+     "change": -11
+    },
+    {
+     "iso3": "SVN",
+     "name": "Slovenia",
+     "before": 31,
+     "after": 21,
+     "change": -10
+    },
+    {
+     "iso3": "ITA",
+     "name": "Italy",
+     "before": 34,
+     "after": 43,
+     "change": 9
+    },
+    {
+     "iso3": "AUT",
+     "name": "Austria",
+     "before": 47,
+     "after": 38,
+     "change": -9
+    },
+    {
+     "iso3": "LTU",
+     "name": "Lithuania",
+     "before": 42,
+     "after": 34,
+     "change": -8
+    },
+    {
+     "iso3": "FIN",
+     "name": "Finland",
+     "before": 63,
+     "after": 55,
+     "change": -8
+    }
+   ],
+   "median_abs_move": 2.0,
+   "newly_thin": [],
+   "newly_ranked": []
+  },
+  "O2_security_max": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 117,
+     "overall_after": 58.6
+    },
+    "FRA": {
+     "before": 101,
+     "after": 92,
+     "overall_after": 52.2
+    },
+    "MAR": {
+     "before": 121,
+     "after": 120,
+     "overall_after": 58.8
+    },
+    "BRA": {
+     "before": 134,
+     "after": 148,
+     "overall_after": 67.5
+    },
+    "TJK": {
+     "before": 37,
+     "after": 34,
+     "overall_after": 34.1
+    },
+    "CHN": {
+     "before": 32,
+     "after": 51,
+     "overall_after": 39.4
+    },
+    "USA": {
+     "before": 38,
+     "after": 61,
+     "overall_after": 43.7
+    },
+    "WSM": {
+     "before": 10,
+     "after": 11,
+     "overall_after": 18.9
+    },
+    "TON": {
+     "before": 18,
+     "after": 18,
+     "overall_after": 25.7
+    },
+    "COM": {
+     "before": 22,
+     "after": 25,
+     "overall_after": 29.4
+    },
+    "NLD": {
+     "before": 17,
+     "after": 15,
+     "overall_after": 21.8
+    },
+    "HTI": {
+     "before": 141,
+     "after": 143,
+     "overall_after": 65.7
+    },
+    "AFG": {
+     "before": 149,
+     "after": 150,
+     "overall_after": 67.6
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      117,
+      92
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      117,
+      120
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      117,
+      148
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      34,
+      61
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      51,
+      61
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      11,
+      15
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      18,
+      15
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      25,
+      15
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "TCD",
+     "name": "Chad",
+     "before": 73,
+     "after": 111,
+     "change": 38
+    },
+    {
+     "iso3": "NGA",
+     "name": "Nigeria",
+     "before": 129,
+     "after": 155,
+     "change": 26
+    },
+    {
+     "iso3": "RUS",
+     "name": "Russian Federation",
+     "before": 91,
+     "after": 117,
+     "change": 26
+    },
+    {
+     "iso3": "CMR",
+     "name": "Cameroon",
+     "before": 83,
+     "after": 109,
+     "change": 26
+    },
+    {
+     "iso3": "KEN",
+     "name": "Kenya",
+     "before": 82,
+     "after": 105,
+     "change": 23
+    },
+    {
+     "iso3": "USA",
+     "name": "United States of America",
+     "before": 38,
+     "after": 61,
+     "change": 23
+    },
+    {
+     "iso3": "ETH",
+     "name": "Ethiopia",
+     "before": 103,
+     "after": 125,
+     "change": 22
+    },
+    {
+     "iso3": "EGY",
+     "name": "Egypt",
+     "before": 136,
+     "after": 157,
+     "change": 21
+    },
+    {
+     "iso3": "ECU",
+     "name": "Ecuador",
+     "before": 111,
+     "after": 131,
+     "change": 20
+    },
+    {
+     "iso3": "CHN",
+     "name": "China (the People's Republic of)",
+     "before": 32,
+     "after": 51,
+     "change": 19
+    }
+   ],
+   "median_abs_move": 3.0,
+   "newly_thin": [],
+   "newly_ranked": []
+  },
+  "O3_old_values": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 92,
+     "overall_after": 51.4
+    },
+    "FRA": {
+     "before": 101,
+     "after": 97,
+     "overall_after": 53.2
+    },
+    "MAR": {
+     "before": 121,
+     "after": 122,
+     "overall_after": 59.8
+    },
+    "BRA": {
+     "before": 134,
+     "after": 132,
+     "overall_after": 63.0
+    },
+    "TJK": {
+     "before": 37,
+     "after": 37,
+     "overall_after": 35.3
+    },
+    "CHN": {
+     "before": 32,
+     "after": 32,
+     "overall_after": 33.5
+    },
+    "USA": {
+     "before": 38,
+     "after": 38,
+     "overall_after": 36.6
+    },
+    "WSM": {
+     "before": 10,
+     "after": 10,
+     "overall_after": 19.0
+    },
+    "TON": {
+     "before": 18,
+     "after": 18,
+     "overall_after": 27.1
+    },
+    "COM": {
+     "before": 22,
+     "after": 22,
+     "overall_after": 29.8
+    },
+    "NLD": {
+     "before": 17,
+     "after": 17,
+     "overall_after": 23.5
+    },
+    "HTI": {
+     "before": 141,
+     "after": 141,
+     "overall_after": 65.7
+    },
+    "AFG": {
+     "before": 149,
+     "after": null,
+     "overall_after": null
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      92,
+      97
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      92,
+      122
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      92,
+      132
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      37,
+      38
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      32,
+      38
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      10,
+      17
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      18,
+      17
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      22,
+      17
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "SWZ",
+     "name": "Eswatini",
+     "before": 128,
+     "after": 152,
+     "change": 24
+    },
+    {
+     "iso3": "BTN",
+     "name": "Bhutan",
+     "before": 74,
+     "after": 90,
+     "change": 16
+    },
+    {
+     "iso3": "COD",
+     "name": "Democratic Republic of the Congo",
+     "before": 123,
+     "after": 136,
+     "change": 13
+    },
+    {
+     "iso3": "JAM",
+     "name": "Jamaica",
+     "before": 131,
+     "after": 119,
+     "change": -12
+    },
+    {
+     "iso3": "EGY",
+     "name": "Egypt",
+     "before": 136,
+     "after": 126,
+     "change": -10
+    },
+    {
+     "iso3": "MMR",
+     "name": "Myanmar",
+     "before": 164,
+     "after": 172,
+     "change": 8
+    },
+    {
+     "iso3": "TTO",
+     "name": "Trinidad and Tobago",
+     "before": 61,
+     "after": 54,
+     "change": -7
+    },
+    {
+     "iso3": "CPV",
+     "name": "Cabo Verde",
+     "before": 81,
+     "after": 75,
+     "change": -6
+    },
+    {
+     "iso3": "GAB",
+     "name": "Gabon",
+     "before": 112,
+     "after": 118,
+     "change": 6
+    },
+    {
+     "iso3": "LCA",
+     "name": "Saint Lucia",
+     "before": 117,
+     "after": 111,
+     "change": -6
+    }
+   ],
+   "median_abs_move": 1.0,
+   "newly_thin": [
+    "AFG",
+    "BRB"
+   ],
+   "newly_ranked": []
+  },
+  "O4_fcv_debt": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 91,
+     "overall_after": 50.9
+    },
+    "FRA": {
+     "before": 101,
+     "after": 102,
+     "overall_after": 53.8
+    },
+    "MAR": {
+     "before": 121,
+     "after": 119,
+     "overall_after": 59.6
+    },
+    "BRA": {
+     "before": 134,
+     "after": 133,
+     "overall_after": 62.9
+    },
+    "TJK": {
+     "before": 37,
+     "after": 36,
+     "overall_after": 35.5
+    },
+    "CHN": {
+     "before": 32,
+     "after": 33,
+     "overall_after": 33.4
+    },
+    "USA": {
+     "before": 38,
+     "after": 38,
+     "overall_after": 36.6
+    },
+    "WSM": {
+     "before": 10,
+     "after": 10,
+     "overall_after": 19.0
+    },
+    "TON": {
+     "before": 18,
+     "after": 18,
+     "overall_after": 26.8
+    },
+    "COM": {
+     "before": 22,
+     "after": 22,
+     "overall_after": 29.5
+    },
+    "NLD": {
+     "before": 17,
+     "after": 17,
+     "overall_after": 23.7
+    },
+    "HTI": {
+     "before": 141,
+     "after": 147,
+     "overall_after": 66.9
+    },
+    "AFG": {
+     "before": 149,
+     "after": 153,
+     "overall_after": 69.0
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      91,
+      102
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      91,
+      119
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      91,
+      133
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      36,
+      38
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      33,
+      38
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      10,
+      17
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      18,
+      17
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      22,
+      17
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "NGA",
+     "name": "Nigeria",
+     "before": 129,
+     "after": 138,
+     "change": 9
+    },
+    {
+     "iso3": "NER",
+     "name": "Niger",
+     "before": 119,
+     "after": 125,
+     "change": 6
+    },
+    {
+     "iso3": "CMR",
+     "name": "Cameroon",
+     "before": 83,
+     "after": 89,
+     "change": 6
+    },
+    {
+     "iso3": "HTI",
+     "name": "Haiti",
+     "before": 141,
+     "after": 147,
+     "change": 6
+    },
+    {
+     "iso3": "GNQ",
+     "name": "Equatorial Guinea",
+     "before": 90,
+     "after": 85,
+     "change": -5
+    },
+    {
+     "iso3": "COD",
+     "name": "Democratic Republic of the Congo",
+     "before": 123,
+     "after": 128,
+     "change": 5
+    },
+    {
+     "iso3": "AFG",
+     "name": "Afghanistan",
+     "before": 149,
+     "after": 153,
+     "change": 4
+    },
+    {
+     "iso3": "MLI",
+     "name": "Mali",
+     "before": 106,
+     "after": 109,
+     "change": 3
+    },
+    {
+     "iso3": "IDN",
+     "name": "Indonesia",
+     "before": 33,
+     "after": 31,
+     "change": -2
+    },
+    {
+     "iso3": "MDV",
+     "name": "Maldives",
+     "before": 125,
+     "after": 123,
+     "change": -2
+    }
+   ],
+   "median_abs_move": 0.0,
+   "newly_thin": [],
+   "newly_ranked": []
+  },
+  "O5_no_openness": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 93,
+     "overall_after": 51.4
+    },
+    "FRA": {
+     "before": 101,
+     "after": 117,
+     "overall_after": 57.2
+    },
+    "MAR": {
+     "before": 121,
+     "after": 126,
+     "overall_after": 59.6
+    },
+    "BRA": {
+     "before": 134,
+     "after": 145,
+     "overall_after": 66.1
+    },
+    "TJK": {
+     "before": 37,
+     "after": 47,
+     "overall_after": 38.1
+    },
+    "CHN": {
+     "before": 32,
+     "after": 42,
+     "overall_after": 36.3
+    },
+    "USA": {
+     "before": 38,
+     "after": 56,
+     "overall_after": 41.7
+    },
+    "WSM": {
+     "before": 10,
+     "after": 15,
+     "overall_after": 21.2
+    },
+    "TON": {
+     "before": 18,
+     "after": 34,
+     "overall_after": 34.1
+    },
+    "COM": {
+     "before": 22,
+     "after": 49,
+     "overall_after": 38.9
+    },
+    "NLD": {
+     "before": 17,
+     "after": 16,
+     "overall_after": 21.3
+    },
+    "HTI": {
+     "before": 141,
+     "after": 143,
+     "overall_after": 65.7
+    },
+    "AFG": {
+     "before": 149,
+     "after": 152,
+     "overall_after": 67.6
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      93,
+      117
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      93,
+      126
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      93,
+      145
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      47,
+      56
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      42,
+      56
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      15,
+      16
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      34,
+      16
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      49,
+      16
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "VCT",
+     "name": "Saint Vincent and the Grenadines",
+     "before": 127,
+     "after": 74,
+     "change": -53
+    },
+    {
+     "iso3": "STP",
+     "name": "Sao Tome and Principe",
+     "before": 105,
+     "after": 155,
+     "change": 50
+    },
+    {
+     "iso3": "BRB",
+     "name": "Barbados",
+     "before": 133,
+     "after": 95,
+     "change": -38
+    },
+    {
+     "iso3": "BGD",
+     "name": "Bangladesh",
+     "before": 107,
+     "after": 144,
+     "change": 37
+    },
+    {
+     "iso3": "COM",
+     "name": "Comoros",
+     "before": 22,
+     "after": 49,
+     "change": 27
+    },
+    {
+     "iso3": "GMB",
+     "name": "Gambia (Republic of The)",
+     "before": 96,
+     "after": 122,
+     "change": 26
+    },
+    {
+     "iso3": "BHS",
+     "name": "Bahamas (The)",
+     "before": 95,
+     "after": 120,
+     "change": 25
+    },
+    {
+     "iso3": "EST",
+     "name": "Estonia",
+     "before": 62,
+     "after": 39,
+     "change": -23
+    },
+    {
+     "iso3": "NPL",
+     "name": "Nepal",
+     "before": 71,
+     "after": 92,
+     "change": 21
+    },
+    {
+     "iso3": "UZB",
+     "name": "Uzbekistan",
+     "before": 57,
+     "after": 76,
+     "change": 19
+    }
+   ],
+   "median_abs_move": 5.0,
+   "newly_thin": [],
+   "newly_ranked": [
+    "AND",
+    "DMA",
+    "GRD",
+    "KNA"
+   ]
+  },
+  "O1+O2": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 118,
+     "overall_after": 58.7
+    },
+    "FRA": {
+     "before": 101,
+     "after": 88,
+     "overall_after": 51.8
+    },
+    "MAR": {
+     "before": 121,
+     "after": 120,
+     "overall_after": 59.0
+    },
+    "BRA": {
+     "before": 134,
+     "after": 152,
+     "overall_after": 68.0
+    },
+    "TJK": {
+     "before": 37,
+     "after": 36,
+     "overall_after": 34.2
+    },
+    "CHN": {
+     "before": 32,
+     "after": 57,
+     "overall_after": 42.4
+    },
+    "USA": {
+     "before": 38,
+     "after": 61,
+     "overall_after": 43.7
+    },
+    "WSM": {
+     "before": 10,
+     "after": 13,
+     "overall_after": 18.7
+    },
+    "TON": {
+     "before": 18,
+     "after": 21,
+     "overall_after": 25.9
+    },
+    "COM": {
+     "before": 22,
+     "after": 25,
+     "overall_after": 29.6
+    },
+    "NLD": {
+     "before": 17,
+     "after": 11,
+     "overall_after": 18.2
+    },
+    "HTI": {
+     "before": 141,
+     "after": 143,
+     "overall_after": 65.8
+    },
+    "AFG": {
+     "before": 149,
+     "after": 150,
+     "overall_after": 67.8
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      118,
+      88
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      118,
+      120
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      118,
+      152
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      36,
+      61
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      57,
+      61
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      13,
+      11
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      21,
+      11
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      25,
+      11
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "TCD",
+     "name": "Chad",
+     "before": 73,
+     "after": 108,
+     "change": 35
+    },
+    {
+     "iso3": "CMR",
+     "name": "Cameroon",
+     "before": 83,
+     "after": 113,
+     "change": 30
+    },
+    {
+     "iso3": "RUS",
+     "name": "Russian Federation",
+     "before": 91,
+     "after": 118,
+     "change": 27
+    },
+    {
+     "iso3": "NGA",
+     "name": "Nigeria",
+     "before": 129,
+     "after": 156,
+     "change": 27
+    },
+    {
+     "iso3": "CHN",
+     "name": "China (the People's Republic of)",
+     "before": 32,
+     "after": 57,
+     "change": 25
+    },
+    {
+     "iso3": "KEN",
+     "name": "Kenya",
+     "before": 82,
+     "after": 107,
+     "change": 25
+    },
+    {
+     "iso3": "ETH",
+     "name": "Ethiopia",
+     "before": 103,
+     "after": 127,
+     "change": 24
+    },
+    {
+     "iso3": "USA",
+     "name": "United States of America",
+     "before": 38,
+     "after": 61,
+     "change": 23
+    },
+    {
+     "iso3": "EGY",
+     "name": "Egypt",
+     "before": 136,
+     "after": 157,
+     "change": 21
+    },
+    {
+     "iso3": "SVK",
+     "name": "Slovakia",
+     "before": 124,
+     "after": 104,
+     "change": -20
+    }
+   ],
+   "median_abs_move": 4.0,
+   "newly_thin": [],
+   "newly_ranked": []
+  },
+  "O1+O2+O3+O4": {
+   "cases": {
+    "RUS": {
+     "before": 91,
+     "after": 118,
+     "overall_after": 58.9
+    },
+    "FRA": {
+     "before": 101,
+     "after": 87,
+     "overall_after": 51.6
+    },
+    "MAR": {
+     "before": 121,
+     "after": 121,
+     "overall_after": 59.3
+    },
+    "BRA": {
+     "before": 134,
+     "after": 149,
+     "overall_after": 68.1
+    },
+    "TJK": {
+     "before": 37,
+     "after": 36,
+     "overall_after": 33.8
+    },
+    "CHN": {
+     "before": 32,
+     "after": 57,
+     "overall_after": 42.3
+    },
+    "USA": {
+     "before": 38,
+     "after": 63,
+     "overall_after": 43.7
+    },
+    "WSM": {
+     "before": 10,
+     "after": 13,
+     "overall_after": 18.7
+    },
+    "TON": {
+     "before": 18,
+     "after": 21,
+     "overall_after": 25.7
+    },
+    "COM": {
+     "before": 22,
+     "after": 26,
+     "overall_after": 29.6
+    },
+    "NLD": {
+     "before": 17,
+     "after": 10,
+     "overall_after": 17.9
+    },
+    "HTI": {
+     "before": 141,
+     "after": 144,
+     "overall_after": 67.2
+    },
+    "AFG": {
+     "before": 149,
+     "after": null,
+     "overall_after": null
+    }
+   },
+   "pairs": {
+    "RUS vs FRA": {
+     "before": [
+      91,
+      101
+     ],
+     "after": [
+      118,
+      87
+     ]
+    },
+    "RUS vs MAR": {
+     "before": [
+      91,
+      121
+     ],
+     "after": [
+      118,
+      121
+     ]
+    },
+    "RUS vs BRA": {
+     "before": [
+      91,
+      134
+     ],
+     "after": [
+      118,
+      149
+     ]
+    },
+    "TJK vs USA": {
+     "before": [
+      37,
+      38
+     ],
+     "after": [
+      36,
+      63
+     ]
+    },
+    "CHN vs USA": {
+     "before": [
+      32,
+      38
+     ],
+     "after": [
+      57,
+      63
+     ]
+    },
+    "WSM vs NLD": {
+     "before": [
+      10,
+      17
+     ],
+     "after": [
+      13,
+      10
+     ]
+    },
+    "TON vs NLD": {
+     "before": [
+      18,
+      17
+     ],
+     "after": [
+      21,
+      10
+     ]
+    },
+    "COM vs NLD": {
+     "before": [
+      22,
+      17
+     ],
+     "after": [
+      26,
+      10
+     ]
+    }
+   },
+   "top10_moves": [
+    {
+     "iso3": "TCD",
+     "name": "Chad",
+     "before": 73,
+     "after": 112,
+     "change": 39
+    },
+    {
+     "iso3": "CMR",
+     "name": "Cameroon",
+     "before": 83,
+     "after": 117,
+     "change": 34
+    },
+    {
+     "iso3": "RUS",
+     "name": "Russian Federation",
+     "before": 91,
+     "after": 118,
+     "change": 27
+    },
+    {
+     "iso3": "KEN",
+     "name": "Kenya",
+     "before": 82,
+     "after": 108,
+     "change": 26
+    },
+    {
+     "iso3": "NGA",
+     "name": "Nigeria",
+     "before": 129,
+     "after": 155,
+     "change": 26
+    },
+    {
+     "iso3": "USA",
+     "name": "United States of America",
+     "before": 38,
+     "after": 63,
+     "change": 25
+    },
+    {
+     "iso3": "CHN",
+     "name": "China (the People's Republic of)",
+     "before": 32,
+     "after": 57,
+     "change": 25
+    },
+    {
+     "iso3": "ETH",
+     "name": "Ethiopia",
+     "before": 103,
+     "after": 125,
+     "change": 22
+    },
+    {
+     "iso3": "LCA",
+     "name": "Saint Lucia",
+     "before": 117,
+     "after": 95,
+     "change": -22
+    },
+    {
+     "iso3": "SVK",
+     "name": "Slovakia",
+     "before": 124,
+     "after": 103,
+     "change": -21
+    }
+   ],
+   "median_abs_move": 5.0,
+   "newly_thin": [
+    "AFG",
+    "BRB"
+   ],
+   "newly_ranked": []
+  }
+ }
+}
