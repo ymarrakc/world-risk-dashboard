@@ -66,6 +66,16 @@ for (const width of [1440, 1024]) {
   check(await p.ev(`new URLSearchParams(location.search).get('ctg') === 'net.commodity_wheat~o.RUS.1~a.0.5'`), 'the address holds ?ctg=net.commodity_wheat~o.RUS.1~a.0.5')
   await p.shot(`contagion-wheat-russia-${width}.png`)
 
+  // 1b. Cascade: alpha disabled, the caption names the model, results listed
+  await p.ev(`[...document.querySelectorAll('.ctg-panel [aria-label="Model"] button')].find((b) => b.textContent === 'Cascade').click()`); await sleep(200)
+  check(await p.ev(`document.querySelector('.ctg-panel input[aria-label="Pass-on share alpha"]').disabled`), 'Cascade: the alpha slider is disabled')
+  await p.ev(`document.querySelector('.ctg-panel .btn-primary').click()`); await sleep(800)
+  check((await caption(p)).endsWith('origin Russia, cascade (each country passes it on once)') && (await p.ev(`document.querySelectorAll('.ctg-table tbody tr').length`)) === 10, 'Cascade runs: 10 countries, caption names the cascade model')
+  check(await p.ev(`new URLSearchParams(location.search).get('ctg') === 'net.commodity_wheat~o.RUS.1~a.0.5~m.cascade'`), 'the link keeps the model (m.cascade)')
+  if (width === 1440) await p.shot('contagion-cascade-1440.png')
+  await p.ev(`[...document.querySelectorAll('.ctg-panel [aria-label="Model"] button')].find((b) => b.textContent === 'Linear').click()`); await sleep(200)
+  await p.ev(`document.querySelector('.ctg-panel .btn-primary').click()`); await sleep(800)
+
   // 2. step through rounds; Play runs and stops
   const [r0, max] = await round(p)
   check(r0 === max && max > 1, `the result opens on the last round (${r0} of ${max})`)

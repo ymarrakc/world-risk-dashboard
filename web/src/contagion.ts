@@ -195,3 +195,52 @@ export function topOverlap(keys: string[], a: number[], b: number[], k = 10): nu
   const A = top(a), B = top(b)
   return [...A].filter((c) => B.has(c)).length
 }
+
+// ---- Cascade (DebtRank-style): each country passes its stress on once ------------------------------------------------
+// h[i] in [0, 1]; round 0: h = s, the shocked countries are active. In each round the active countries pass their new
+// stress dh on once (h_i += W[i][j] * dh_j, capped at 1), then become inactive for good; a country that gets stress for
+// the first time becomes active in the next round. Inactive countries can still receive stress but never pass it on.
+// Why: in the linear model a hit can cycle (A -> B -> A) and overstate loops; the once-only rule removes that.
+export interface CascadeResult extends LinearResult {
+  model: 'cascade'
+  transmissions: number[]                                    // how often each country passed stress on (0 or 1)
+  edgesByRound: { from: number; to: number; value: number }[][] // edgesByRound[t] = transmissions from round t to t + 1
+  contrib: Map<number, Map<number, number>>                 // passed-on stress received by i from j, summed over rounds
+}
+export function runCascade(W: Matrix, s: number[], maxRounds = MAX_ROUNDS): CascadeResult {
+  const n = W.length
+  let h = s.map((v) => Math.min(1, Math.max(0, v)))
+  const state = h.map((v) => (v > 0 ? 'D' : 'U')) as ('U' | 'D' | 'I')[]
+  let dh = h.slice()
+  const history = [h.slice()], transmissions = new Array<number>(n).fill(0), edgesByRound: { from: number; to: number; value: number }[][] = []
+  const contrib = new Map<number, Map<number, number>>()
+  for (let t = 0; t < maxRounds && state.includes('D'); t++) {
+    const active = state.map((st, j) => (st === 'D' ? j : -1)).filter((j) => j >= 0)
+    const next = h.slice(), edges: { from: number; to: number; value: number }[] = []
+    for (let i = 0; i < n; i++) {
+      let add = 0
+      for (const j of active) {
+        const v = W[i][j] * dh[j]
+        if (v > 0 && i !== j) {
+          add += v; edges.push({ from: j, to: i, value: v })
+          const m = contrib.get(i) ?? new Map<number, number>(); m.set(j, (m.get(j) ?? 0) + v); contrib.set(i, m)
+        }
+      }
+      next[i] = Math.min(1, h[i] + add)
+    }
+    for (const j of active) { state[j] = 'I'; transmissions[j]++ }
+    const newDh = new Array<number>(n).fill(0)
+    for (let i = 0; i < n; i++) if (state[i] === 'U' && next[i] > 0) { state[i] = 'D'; newDh[i] = next[i] - h[i] }
+    edgesByRound.push(edges.sort((a, b) => b.value - a.value))
+    h = next; dh = newDh; history.push(h.slice())
+  }
+  return { model: 'cascade', alpha: 1, alphaRequested: 1, rho: 0, rhoSettled: true, warning: null, history, rounds: history.length - 1,
+    converged: !state.includes('D'), impact: h, direct: s.slice(), passedOn: h.map((v, i) => v - s[i]), transmissions, edgesByRound, contrib }
+}
+/** Cascade channels for country i: its received stress by supplier, as shares (largest first). */
+export function cascadeChannels(r: CascadeResult, i: number, top = 5): { j: number; share: number; value: number }[] {
+  const m = r.contrib.get(i)
+  if (!m) return []
+  const sum = [...m.values()].reduce((a, v) => a + v, 0)
+  return [...m.entries()].map(([j, value]) => ({ j, value, share: value / sum })).sort((a, b) => b.share - a.share).slice(0, top)
+}

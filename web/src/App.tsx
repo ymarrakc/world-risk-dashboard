@@ -307,6 +307,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [ctgType, setCtgType] = useState<'countries' | 'chokepoint'>(ctgInit?.type ?? 'countries')
   const [ctgCp, setCtgCp] = useState<{ id: string; r: number }>(ctgInit?.cp ?? { id: 'suez', r: 1 })
   const [ctgAlpha, setCtgAlpha] = useState(ctgInit?.alpha ?? CTG_ALPHA_DEFAULT)
+  const [ctgModel, setCtgModel] = useState<'linear' | 'cascade'>(ctgInit?.model ?? 'linear')
   const [ctgAutoRun, setCtgAutoRun] = useState(!!ctgInit)
   const [ctgView, setCtgView] = useState<ContagionView | null>(null)
   const [ctgCaption, setCtgCaption] = useState<ContagionCaption | null>(null)
@@ -820,13 +821,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const ctgWasOn = useRef(ctgOn)
   useEffect(() => {
     const u = new URL(window.location.href)
-    if (ctgOn && netId && contagionAvailable(netId)) u.searchParams.set('ctg', encodeCtg({ network: netId, type: ctgType, origins: ctgOrigins, cp: ctgCp, alpha: ctgAlpha }))
+    if (ctgOn && netId && contagionAvailable(netId)) u.searchParams.set('ctg', encodeCtg({ network: netId, type: ctgType, origins: ctgOrigins, cp: ctgCp, alpha: ctgAlpha, model: ctgModel }))
     else if (!ctgOn) u.searchParams.delete('ctg')
     else return
     const next = u.toString().replace(/%7E/g, '~')
     if (next !== window.location.href) window.history[ctgWasOn.current !== ctgOn ? 'pushState' : 'replaceState'](null, '', next)
     ctgWasOn.current = ctgOn
-  }, [ctgOn, netId, ctgType, ctgOrigins, ctgCp, ctgAlpha])
+  }, [ctgOn, netId, ctgType, ctgOrigins, ctgCp, ctgAlpha, ctgModel])
   useEffect(() => {
     const onCtg = () => {
       const s = decodeCtg(new URLSearchParams(window.location.search).get('ctg'))
@@ -834,7 +835,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       if (!s) { setCtgOn(false); return }
       setNetworksOn(true)
       if (s.network === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(s.network.replace('commodity_', '')) }
-      setCtgOrigins(s.origins); setCtgType(s.type); setCtgCp(s.cp); setCtgAlpha(s.alpha); setCtgOn(true); setCtgAutoRun(true)
+      setCtgOrigins(s.origins); setCtgType(s.type); setCtgCp(s.cp); setCtgAlpha(s.alpha); setCtgModel(s.model ?? 'linear'); setCtgOn(true); setCtgAutoRun(true)
     }
     window.addEventListener('popstate', onCtg)
     return () => window.removeEventListener('popstate', onCtg)
@@ -1414,7 +1415,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
               networks={(netIndex?.networks ?? []).filter((n) => (CONTAGION_NETWORKS as readonly string[]).includes(n.id)).map((n) => ({ id: n.id, label: n.label }))}
               setNetwork={(id) => { if (id === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(id.replace('commodity_', '')) } }}
               nameOf={(c) => shortName(netNameOf(c))} countries={countries.map((c) => ({ iso3: c.iso3, name: shortName(c.name), full: c.name }))} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
-              cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha}
+              cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha} model={ctgModel} setModel={setCtgModel}
               chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
               methodologyUrl={`${REPO}/blob/main/METHODOLOGY.md#20-contagion-a-stylized-exposure-model-not-a-forecast`}
               onView={(v, c) => { setCtgView(v); setCtgCaption(c) }} onOpenCountry={select} autoRun={ctgAutoRun} onAutoRunDone={() => setCtgAutoRun(false)} /></Suspense>

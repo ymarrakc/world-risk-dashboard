@@ -13,7 +13,8 @@ export interface ContagionView {
   origins: string[]                // white ring
   hot: string[]                    // edges passing on impact this round, as "supplier>buyer"
 }
-export interface ContagionCaption { network: string; origin: string; alpha: number }
+export type CtgModel = 'linear' | 'cascade'
+export interface ContagionCaption { network: string; origin: string; alpha: number; model?: CtgModel }
 
 export const CTG_ALPHA_DEFAULT = 0.5 // Assumption: half of a hit is passed on per step (a visible slider, 0.1 to 0.9)
 
@@ -32,11 +33,11 @@ export const impactBinLabels = () => ['< 0.01', '0.01–0.02', '0.02–0.05', '0
 
 export const CONTAGION_LABEL = 'Stylized exposure model, not a forecast. It uses 2024 trade shares and ignores prices, stocks, rerouting and substitution.'
 export function contagionCaption(c: ContagionCaption): string {
-  return `Contagion (stylized model, not a forecast): ${c.network}, origin ${c.origin}, alpha ${c.alpha.toFixed(1)}`
+  return `Contagion (stylized model, not a forecast): ${c.network}, origin ${c.origin}, ${c.model === 'cascade' ? 'cascade (each country passes it on once)' : `alpha ${c.alpha.toFixed(1)}`}`
 }
 
 // ---- share link: ?ctg=net.commodity_wheat~o.RUS.1~o.UKR.0.5~a.0.5 (or net.trade~cp.suez.100~a.0.5) ----------------
-export interface CtgState { network: string; type: 'countries' | 'chokepoint'; origins: { iso3: string; severity: number }[]; cp: { id: string; r: number }; alpha: number }
+export interface CtgState { network: string; type: 'countries' | 'chokepoint'; origins: { iso3: string; severity: number }[]; cp: { id: string; r: number }; alpha: number; model?: CtgModel }
 const ISO = /^[A-Z]{3}$/, ID = /^[a-z0-9_]{1,40}$/
 const num = (v: string) => (/^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN)
 /** Same token style as ?scn=: tokens joined by "~"; the alpha is rounded to the slider's 0.1 steps. */
@@ -45,6 +46,7 @@ export function encodeCtg(s: CtgState): string {
   if (s.type === 'chokepoint') t.push(`cp.${s.cp.id}.${Math.round(s.cp.r * 100)}`)
   else for (const o of s.origins) t.push(`o.${o.iso3}.${+o.severity.toFixed(2)}`)
   t.push(`a.${(Math.round(s.alpha * 10) / 10).toFixed(1)}`)
+  if (s.model === 'cascade') t.push('m.cascade')
   return t.join('~')
 }
 /** Tolerant: malformed or unknown tokens are dropped, never thrown; null when the network is missing or not supported. */
@@ -58,7 +60,8 @@ export function decodeCtg(q: string | null | undefined): CtgState | null {
       const v = num(p.slice(2).join('.')); if (v >= 0 && v <= 1) s.origins.push({ iso3: p[1], severity: v })
     } else if (p[0] === 'cp' && p.length === 3 && ID.test(p[1])) {
       const v = num(p[2]); if ([25, 50, 100].includes(v)) { s.type = 'chokepoint'; s.cp = { id: p[1], r: v / 100 } }
-    } else if (p[0] === 'a' && p.length >= 2) {
+    } else if (p[0] === 'm' && p.length === 2 && p[1] === 'cascade') s.model = 'cascade'
+    else if (p[0] === 'a' && p.length >= 2) {
       const v = num(p.slice(1).join('.')); if (v >= 0.1 && v <= 0.9) s.alpha = Math.round(v * 10) / 10
     }
   }

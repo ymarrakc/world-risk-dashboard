@@ -5,12 +5,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { chokepointShock, countryShock, matVec, runLinear, spearman, spectralRadius, toDense, topOverlap, type Origin, type WFile } from './contagion'
+import { chokepointShock, countryShock, matVec, runCascade, runLinear, spearman, spectralRadius, toDense, topOverlap, type Origin, type WFile } from './contagion'
 import type { ExposureFile } from './disruption'
 
 const VAL = join(__dirname, '../../data/validation')
 const INPUT = join(VAL, 'contagion_backtests_input.json')
-const OUT = join(VAL, 'contagion_backtests.json'), SENS = join(VAL, 'contagion_sensitivity.json')
+const OUT = join(VAL, 'contagion_backtests.json'), SENS = join(VAL, 'contagion_sensitivity.json'), CVL = join(VAL, 'contagion_cascade_vs_linear.json')
 const PANEL = join(__dirname, '../public/data/contagion/validation.json')
 const WRITE = process.env.WRITE_BACKTESTS === '1'
 const r4 = (x: number | null) => (x == null ? null : Math.round(x * 1e4) / 1e4)
@@ -93,5 +93,17 @@ describe.runIf(existsSync(INPUT))('contagion backtests (pre-event W, observed di
     }
     expect(JSON.parse(readFileSync(OUT, 'utf8'))).toEqual(JSON.parse(JSON.stringify(doc)))
     expect(JSON.parse(readFileSync(SENS, 'utf8'))).toEqual(JSON.parse(JSON.stringify(sens)))
+  })
+  it(WRITE ? 'writes cascade vs linear (alpha 0.9) on a wheat shock' : 'cascade vs linear side-by-side still matches', () => {
+    // side by side, no claim about which is right: RUS full shock in the shipped 2024 wheat W
+    const f = JSON.parse(readFileSync(join(__dirname, '../public/data/contagion/W_commodity_wheat_import.json'), 'utf8')) as WFile
+    const W = toDense(f), s = countryShock(f.nodes, [{ iso3: 'RUS', severity: 1 }])
+    const lin = runLinear(W, s, 0.9, spectralRadius(W)).impact, cas = runCascade(W, s).impact
+    const top = (v: number[]) => f.nodes.map((c, i) => [c, v[i]] as [string, number]).filter(([c]) => c !== 'RUS').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10).map(([c, x]) => [c, r4(x)])
+    const keys = f.nodes.filter((c) => c !== 'RUS'), li = keys.map((c) => lin[f.nodes.indexOf(c)]), ca = keys.map((c) => cas[f.nodes.indexOf(c)])
+    const doc = { note: 'Cascade (DebtRank-style, each country passes stress on once) vs linear (alpha 0.9): Russia full shock, wheat, 2024 W, import side. Side by side; no claim about which is right.',
+      linear_top10: top(lin), cascade_top10: top(cas), overlap10: topOverlap(keys, li, ca), spearman: r4(spearman(li, ca)) }
+    if (WRITE) writeFileSync(CVL, JSON.stringify(doc, null, 1) + '\n')
+    expect(JSON.parse(readFileSync(CVL, 'utf8'))).toEqual(JSON.parse(JSON.stringify(doc)))
   })
 })

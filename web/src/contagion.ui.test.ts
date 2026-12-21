@@ -98,3 +98,18 @@ describe('contagion: ?ctg= share link', async () => {
     expect(panel).toMatch(/if \(p\.autoRun && W/)
   })
 })
+
+describe('contagion: cascade in the UI', async () => {
+  const { contagionCaption, decodeCtg, encodeCtg } = await import('./contagionView')
+  it('the caption names the cascade model instead of alpha; the link keeps the model', () => {
+    expect(contagionCaption({ network: 'Wheat trade', origin: 'Russia', alpha: 0.5, model: 'cascade' })).toBe('Contagion (stylized model, not a forecast): Wheat trade, origin Russia, cascade (each country passes it on once)')
+    const s = { network: 'commodity_wheat', type: 'countries' as const, origins: [{ iso3: 'RUS', severity: 1 }], cp: { id: 'suez', r: 1 }, alpha: 0.5, model: 'cascade' as const }
+    expect(encodeCtg(s)).toBe('net.commodity_wheat~o.RUS.1~a.0.5~m.cascade'); expect(decodeCtg(encodeCtg(s))).toEqual(s)
+    expect(decodeCtg('net.trade~o.CHN.1~m.bogus')?.model).toBeUndefined()
+  })
+  it('the panel offers Linear and Cascade; alpha is disabled for cascade; spreader/fragility stay linear-only', () => {
+    expect(panel).toMatch(/aria-label="Model"/); expect(panel).toContain("disabled={p.model === 'cascade'}")
+    expect(panel).toContain("p.model === 'cascade' ? runCascade(W.dense, s) : runLinear(W.dense, s, p.alpha, W.rho)")
+    expect(panel).toContain('Spreader and fragility scores are defined for the linear model.')
+  })
+})

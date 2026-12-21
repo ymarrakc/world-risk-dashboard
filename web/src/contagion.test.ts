@@ -133,3 +133,29 @@ describe('validation helpers', () => {
     expect(topOverlap(['a', 'b', 'c', 'd'], [4, 3, 2, 1], [1, 4, 3, 2], 2)).toBe(1) // top2 by a: a,b; by b: b,c
   })
 })
+
+describe('cascade (DebtRank-style)', () => {
+  it('chain fixture: the rounds match a hand calculation, then it stops', async () => {
+    const { runCascade } = await import('./contagion')
+    // B buys 50% from A, C buys 40% from B. Shock A = 1.
+    const W: Matrix = [[0, 0, 0], [0.5, 0, 0], [0, 0.4, 0]]
+    const r = runCascade(W, [1, 0, 0])
+    expect(r.history).toEqual([[1, 0, 0], [1, 0.5, 0], [1, 0.5, 0.2], [1, 0.5, 0.2]])
+    expect(r.converged).toBe(true); expect(r.transmissions).toEqual([1, 1, 1])
+  })
+  it('stress never exceeds 1; zero shock gives zero; each country passes stress on at most once (real wheat)', async () => {
+    const { runCascade } = await import('./contagion')
+    const W = toDense(wheat)
+    const r = runCascade(W, countryShock(wheat.nodes, [{ iso3: 'RUS', severity: 1 }, { iso3: 'UKR', severity: 1 }, { iso3: 'USA', severity: 1 }]))
+    expect(r.history.every((h) => h.every((v) => v >= 0 && v <= 1 + 1e-12))).toBe(true)
+    expect(r.transmissions.every((t) => t <= 1)).toBe(true)
+    const z = runCascade(W, new Array(193).fill(0))
+    expect(z.impact.every((v) => v === 0)).toBe(true); expect(z.rounds).toBe(0)
+  })
+  it('a loop does not bounce: A and B buy everything from each other, the hit goes round once', async () => {
+    const { runCascade } = await import('./contagion')
+    const r = runCascade([[0, 1], [1, 0]], [0.6, 0])
+    expect(r.impact).toEqual([1, 0.6]) // A 0.6 (own), B gets 0.6, A gets 0.6 back once (capped at 1), then nobody is active
+    expect(r.transmissions).toEqual([1, 1])
+  })
+})

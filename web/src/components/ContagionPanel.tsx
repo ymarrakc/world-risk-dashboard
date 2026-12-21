@@ -3,10 +3,10 @@
 // fragility scores. Information only: never part of the risk score.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  channelSentence, channels, chokepointShock, countryShock, inverse, noDataSet, runLinear, spectralRadius, spreaderFragility,
+  cascadeChannels, channelSentence, channels, chokepointShock, countryShock, inverse, runCascade, type CascadeResult, noDataSet, runLinear, spectralRadius, spreaderFragility,
   toDense, transmitting, type LinearResult, type Origin, type WFile,
 } from '../contagion'
-import { CONTAGION_LABEL, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_RAMP, impactBinLabels, type ContagionView } from '../contagionView'
+import { CONTAGION_LABEL, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_RAMP, impactBinLabels, type ContagionView, type CtgModel } from '../contagionView'
 import { levelLabel, type ExposureFile } from '../disruption'
 import { reducedMotion } from '../motion'
 
@@ -23,9 +23,10 @@ interface Props {
   type: ShockType; setType: (t: ShockType) => void
   cp: { id: string; r: number }; setCp: (c: { id: string; r: number }) => void
   alpha: number; setAlpha: (a: number) => void
+  model: CtgModel; setModel: (m: CtgModel) => void
   chokepoints: { id: string; name: string }[]
   methodologyUrl: string
-  onView: (v: ContagionView | null, caption: { network: string; origin: string; alpha: number } | null) => void
+  onView: (v: ContagionView | null, caption: { network: string; origin: string; alpha: number; model?: CtgModel } | null) => void
   onOpenCountry: (iso3: string) => void
   /** a ?ctg= link or Back/Forward: run once as soon as the data is there */
   autoRun?: boolean
@@ -82,7 +83,7 @@ export default function ContagionPanel(p: Props) {
   const [W, setW] = useState<{ file: WFile; dense: number[][]; rho: ReturnType<typeof spectralRadius> } | null>(null)
   const [failed, setFailed] = useState(false)
   const [exposure, setExposure] = useState<ExposureFile | null>(null)
-  const [result, setResult] = useState<{ res: LinearResult; key: string } | null>(null)
+  const [result, setResult] = useState<{ res: LinearResult | CascadeResult; key: string } | null>(null)
   const [round, setRound] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
@@ -100,14 +101,14 @@ export default function ContagionPanel(p: Props) {
   const isTrade = p.network === 'trade'
   const type: ShockType = isTrade ? p.type : 'countries'
   const cpEstimated = (id: string) => !!exposure?.estimated.includes(id)
-  const settingsKey = JSON.stringify([p.network, type, p.origins, p.cp, p.alpha])
+  const settingsKey = JSON.stringify([p.network, type, p.origins, p.cp, p.model === 'cascade' ? 'cascade' : p.alpha])
   const stale = !!result && result.key !== settingsKey
 
   const run = () => {
     if (!W) return
     const s = type === 'chokepoint' ? (exposure && cpEstimated(p.cp.id) ? chokepointShock(W.file.nodes, exposure, { [p.cp.id]: p.cp.r }) : null) : countryShock(W.file.nodes, p.origins)
     if (!s || !s.some((v) => v > 0)) return
-    const res = runLinear(W.dense, s, p.alpha, W.rho)
+    const res = p.model === 'cascade' ? runCascade(W.dense, s) : runLinear(W.dense, s, p.alpha, W.rho)
     setResult({ res, key: settingsKey }); setRound(res.rounds); setPlaying(false)
   }
   useEffect(() => {
@@ -117,7 +118,8 @@ export default function ContagionPanel(p: Props) {
   const reset = () => { setResult(null); setRound(0); setPlaying(false); p.setOrigins([]); setFocus(null) }
 
   // spreader and fragility: M = (I - alpha W)^-1 for this network and alpha
-  const scores = useMemo(() => (W && result ? spreaderFragility(inverse(W.dense, result.res.alpha)) : null), [W, result])
+  const isCascade = (r: LinearResult | CascadeResult): r is CascadeResult => (r as CascadeResult).model === 'cascade'
+  const scores = useMemo(() => (W && result && !isCascade(result.res) ? spreaderFragility(inverse(W.dense, result.res.alpha)) : null), [W, result])
   const noData = useMemo(() => (W ? noDataSet(W.file) : new Set<string>()), [W])
 
   const originIsos = type === 'countries' ? p.origins.map((o) => o.iso3) : []
@@ -125,12 +127,13 @@ export default function ContagionPanel(p: Props) {
 
   // what the graph shows for the current round
   useEffect(() => {
-    if (!W || !result || stale) { p.onView(null, { network: p.networkLabel, origin: originText, alpha: p.alpha }); return }
+    if (!W || !result || stale) { p.onView(null, { network: p.networkLabel, origin: originText, alpha: p.alpha, model: p.model }); return }
     const { res } = result, nodes = W.file.nodes, x = res.history[Math.min(round, res.history.length - 1)]
     const impact: Record<string, number> = {}
     nodes.forEach((c, i) => { if (x[i] > 0) impact[c] = x[i] })
-    const hot = round > 0 ? transmitting(W.dense, res.history[round - 1], res.alpha).slice(0, 80).map((e) => `${nodes[e.from]}>${nodes[e.to]}`) : []
-    p.onView({ impact, noData: [...noData], origins: originIsos, hot }, { network: p.networkLabel, origin: originText, alpha: res.alpha })
+    const edges = round <= 0 ? [] : isCascade(res) ? (() => { const e = res.edgesByRound[round - 1] ?? []; const max = e[0]?.value ?? 0; return e.filter((x) => x.value >= 0.01 * max) })() : transmitting(W.dense, res.history[round - 1], res.alpha)
+    const hot = edges.slice(0, 80).map((e) => `${nodes[e.from]}>${nodes[e.to]}`)
+    p.onView({ impact, noData: [...noData], origins: originIsos, hot }, { network: p.networkLabel, origin: originText, alpha: res.alpha, model: isCascade(res) ? 'cascade' : 'linear' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [W, result, round, stale, originText, p.networkLabel])
   useEffect(() => () => p.onView(null, null), []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,7 +152,7 @@ export default function ContagionPanel(p: Props) {
     const prev = r > 0 ? res.history[r - 1] : null
     return nodes.map((c, i) => ({ c, i, v: x[i], direct: res.direct[i], passed: x[i] - res.direct[i] }))
       .filter((e) => e.v > 0 && !originIsos.includes(e.c)).sort((a, b) => b.v - a.v).slice(0, 10)
-      .map((e) => { const ch = prev ? channels(W.dense, prev, res.alpha, e.i, 1)[0] : undefined; return { ...e, ch } })
+      .map((e) => { const ch = isCascade(res) ? (r > 0 ? cascadeChannels(res, e.i, 1)[0] : undefined) : prev ? channels(W.dense, prev, res.alpha, e.i, 1)[0] : undefined; return { ...e, ch } })
   }, [W, result, round, originIsos])
 
   const setSeverity = (iso: string, sev: number) => p.setOrigins(p.origins.map((o) => (o.iso3 === iso ? { ...o, severity: sev } : o)))
@@ -200,9 +203,16 @@ export default function ContagionPanel(p: Props) {
         </div>
       )}
       <div className="ctg-row">
-        <label className="ctg-alpha">Pass-on share α <input type="range" min={0.1} max={0.9} step={0.1} value={p.alpha} onChange={(e) => p.setAlpha(Number(e.target.value))} aria-label="Pass-on share alpha" />
+        <label className="ctg-alpha">Pass-on share α <input type="range" min={0.1} max={0.9} step={0.1} value={p.alpha} disabled={p.model === 'cascade'} onChange={(e) => p.setAlpha(Number(e.target.value))} aria-label="Pass-on share alpha" />
           <span className="ctg-num">{p.alpha.toFixed(1)}</span></label>
-        <span className="muted ctg-small">Model: Linear</span>
+      </div>
+      <div className="ctg-row">
+        <span className="muted">Model</span>
+        <div className="seg" role="group" aria-label="Model">
+          <button type="button" className={`seg-btn ${p.model === 'linear' ? 'on' : ''}`} aria-pressed={p.model === 'linear'} onClick={() => p.setModel('linear')} title="Each country passes a share α of its total hit on, every round">Linear</button>
+          <button type="button" className={`seg-btn ${p.model === 'cascade' ? 'on' : ''}`} aria-pressed={p.model === 'cascade'} onClick={() => p.setModel('cascade')} title="DebtRank-style: each country passes its stress on only once (no loops); α does not apply">Cascade</button>
+        </div>
+        {p.model === 'cascade' && <span className="muted ctg-small">α does not apply: each country passes its stress on once.</span>}
       </div>
       <div className="ctg-row">
         <button type="button" className="btn-primary" onClick={run} disabled={!W || (type === 'countries' ? !p.origins.length : !(exposure && cpEstimated(p.cp.id)))}>Run</button>
@@ -217,6 +227,7 @@ export default function ContagionPanel(p: Props) {
           <button type="button" className="icon-btn" aria-label="Next round" disabled={round >= result.res.rounds} onClick={() => { setPlaying(false); setRound(round + 1) }}>›</button>
           <button type="button" className="link-btn small" onClick={() => { if (!playing && round >= result.res.rounds) setRound(0); setPlaying(!playing) }}>{playing ? 'Pause' : 'Play'}</button>
           {!result.res.converged && <span className="muted ctg-small">stopped at the round limit</span>}
+          {isCascade(result.res) && <span className="muted ctg-small">cascade</span>}
         </div>
       )}
       {result?.res.warning && <p className="ctg-warn" role="status">{result.res.warning}</p>}
@@ -249,6 +260,7 @@ export default function ContagionPanel(p: Props) {
               </div>
             )
           })()}
+          {isCascade(result.res) && <p className="muted ctg-small">Spreader and fragility scores are defined for the linear model.</p>}
           {scores && type === 'countries' && p.origins.slice(0, 3).map((o) => {
             const j = W.file.nodes.indexOf(o.iso3)
             return j >= 0 ? <p key={o.iso3} className="ctg-small"><b>Spreader score of {p.nameOf(o.iso3)}: {scores.spreader[j].toFixed(2)}</b>: total passed-on impact across all countries if {p.nameOf(o.iso3)} alone got a full shock ({p.networkLabel}, α {result.res.alpha.toFixed(1)}).</p> : null
