@@ -649,7 +649,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const measure = () => {
       const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null
       const top = (r('.topbar')?.bottom ?? 56) + 6
-      const side = r('.rail-panel') ?? r('.rail'), panel = r('.panel'), foot = r('.footer'), dock = r('.persona-dock')
+      const side = r('.rail-panel') ?? r('.rail'), panel = r('aside.panel'), foot = r('.footer'), dock = r('.persona-dock') // aside: a loading placeholder also has class "panel"
       const wideNow = window.innerWidth > 800
       const f = {
         left: wideNow && side ? Math.round(side.right + 8) : 0,
@@ -662,7 +662,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const raf = requestAnimationFrame(measure)
     window.addEventListener('resize', measure)
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure) }
-  }, [networksOn, selected, territory, vw])
+  }, [networksOn, selected, territory, vw, ctgOn, railPanel])
 
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
@@ -1005,11 +1005,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // ---------- maritime chokepoints and stylized trade routes (off by default; information only) ----------
   useEffect(() => {
-    if (!(showChokepoints || showRoutes || wantDisruption || disruptionOn) || chokeFile) return // routes need the chokepoint names for their tooltips
+    if (!(showChokepoints || showRoutes || wantDisruption || disruptionOn || ctgOn) || chokeFile) return // routes (and Contagion's chokepoint picker) need the chokepoint names
     let live = true
     fetch(`${import.meta.env.BASE_URL}data/chokepoints.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setChokeFile(d) }).catch(() => {})
     return () => { live = false }
-  }, [showChokepoints, showRoutes, chokeFile, wantDisruption, disruptionOn])
+  }, [showChokepoints, showRoutes, chokeFile, wantDisruption, disruptionOn, ctgOn])
   useEffect(() => {
     if (!(showRoutes || wantDisruption || disruptionOn) || routesFile) return
     let live = true

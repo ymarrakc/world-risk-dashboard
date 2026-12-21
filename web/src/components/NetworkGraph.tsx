@@ -100,7 +100,7 @@ export default function NetworkGraph(p: Props) {
   // the simulation's callbacks outlive a render: they read the current size through a ref
   const sizeRef = useRef(size)
   sizeRef.current = size
-  const TOOLBAR = 52 // the graph toolbar sits at the top of the canvas
+  const TOOLBAR = 92 // the graph toolbar sits near the top of the canvas, below the caption
   const fit = () => {
     const { w, h } = sizeRef.current
     const v = fitView(graph.nodes.map((n) => ({ x: n.x ?? 0, y: n.y ?? 0, r: n.r })), w, Math.max(120, h - TOOLBAR), 40)
