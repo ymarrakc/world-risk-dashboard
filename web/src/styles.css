@@ -877,3 +877,6 @@ span.fx-code { cursor: default; }
 .hero-value.provisional { font-style: italic; opacity: 0.85; }
 .pillar-value.provisional { font-style: italic; color: var(--text-2); }
 .pillar-explain { margin: 1px 0 6px; font-size: 11px; color: var(--text-2); line-height: 1.35; }
+.tour-nav { display: flex; gap: 6px; }
+.tour-primary { min-width: 56px; text-align: center; }
+.tour-back { min-width: 44px; text-align: center; }

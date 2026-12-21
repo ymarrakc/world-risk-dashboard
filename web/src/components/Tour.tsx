@@ -17,9 +17,9 @@ export function markTourSeen(storage: Pick<Storage, 'setItem'> | null) {
   try { storage?.setItem(TOUR_KEY, 'done') } catch { /* private mode: the tour simply shows again next time */ }
 }
 
-export default function Tour({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [i, setI] = useState(0)
-  useEffect(() => { if (open) setI(0) }, [open])
+export default function Tour({ open, onClose, start = 0 }: { open: boolean; onClose: () => void; start?: number }) {
+  const [i, setI] = useState(start)
+  useEffect(() => { if (open) setI(start) }, [open, start])
   useEffect(() => {
     if (!open) return
     const el = document.querySelector(TOUR_STEPS[i].target)
@@ -40,11 +40,13 @@ export default function Tour({ open, onClose }: { open: boolean; onClose: () => 
       <div className="tour-step muted small">Quick tour · {i + 1} of {TOUR_STEPS.length}</div>
       <h3 id="tour-title">{st.title}</h3>
       <p>{st.text}</p>
+      {/* fixed slots on every step: Skip on the left (hidden on the last step), then Back, then the primary button
+          (Next, or Done on the last step) always in the same place; hidden buttons keep their space */}
       <div className="tour-actions">
-        <button type="button" className="link-btn small" onClick={onClose}>{last ? 'Done' : 'Skip tour'}</button>
-        <span>
-          {i > 0 && <button type="button" className="link-btn small" onClick={() => setI(i - 1)}>Back</button>}{' '}
-          {!last && <button type="button" className="link-btn small primary" onClick={() => setI(i + 1)} autoFocus>Next</button>}
+        <button type="button" className="link-btn small tour-skip" onClick={onClose} style={last ? { visibility: 'hidden' } : undefined} aria-hidden={last || undefined} tabIndex={last ? -1 : undefined}>Skip tour</button>
+        <span className="tour-nav">
+          <button type="button" className="link-btn small tour-back" onClick={() => setI(i - 1)} style={i === 0 ? { visibility: 'hidden' } : undefined} aria-hidden={i === 0 || undefined} tabIndex={i === 0 ? -1 : undefined}>Back</button>
+          <button type="button" className="link-btn small primary tour-primary" onClick={last ? onClose : () => setI(i + 1)} autoFocus>{last ? 'Done' : 'Next'}</button>
         </span>
       </div>
     </div>

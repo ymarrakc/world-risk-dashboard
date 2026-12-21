@@ -18,3 +18,21 @@ describe('first-visit tour', () => {
     for (const s of TOUR_STEPS) expect(s.text.length).toBeLessThan(200)
   })
 })
+
+describe('tour buttons (B3)', () => {
+  it('the primary button is in the same slot on every step; the last step says Done there, Back stays, Skip is hidden', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server')
+    const { createElement } = await import('react')
+    const { default: Tour } = await import('./components/Tour')
+    for (let i = 0; i < TOUR_STEPS.length; i++) {
+      const html = renderToStaticMarkup(createElement(Tour, { open: true, onClose: () => {}, start: i }))
+      const nav = html.slice(html.indexOf('<span class="tour-nav">'))
+      const buttons = [...nav.matchAll(/<button[^>]*class="([^"]*)"[^>]*>([^<]*)<\/button>/g)].map((m) => [m[1], m[2]])
+      expect(buttons.map((b) => b[1]), `step ${i}`).toEqual(['Back', i === TOUR_STEPS.length - 1 ? 'Done' : 'Next']) // Back first, primary last: same slot
+      expect(buttons[1][0]).toContain('primary')
+      const skipHidden = /tour-skip"[^>]*style="visibility:hidden"/.test(html)
+      expect(skipHidden, `step ${i}`).toBe(i === TOUR_STEPS.length - 1)
+      expect(/tour-back"[^>]*style="visibility:hidden"/.test(html), `step ${i}`).toBe(i === 0)
+    }
+  })
+})
