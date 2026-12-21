@@ -864,12 +864,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
   leaveNetworksRef.current = leaveNetworks
 
   const rotateAfterFly = useRef<number | null>(null)
+  const keepColorAfterFly = useRef<number | null>(null) // live demo: a restore flight keeps the restored coloring
   const onFlyEnd = useCallback((key: number) => {
     if (key === flyKey.current) {
       setTransitioning(false) // a newer click supersedes this flight
       flyingRef.current = false
       // B5: the altitude rule, once, at the end of the flight
-      if (selectedRef.current && !manualMode.current && !suppressAuto.current) { const m = altitudeMode(lastPov.current.altitude); if (m) setColorMode(m) }
+      if (key === keepColorAfterFly.current) keepColorAfterFly.current = null
+      else if (selectedRef.current && !manualMode.current && !suppressAuto.current) { const m = altitudeMode(lastPov.current.altitude); if (m) setColorMode(m) }
     }
     if (key === rotateAfterFly.current) { rotateAfterFly.current = null; setAutoRotate(!reducedMotion()) } // B1: spin again once zoomed out
   }, [])
@@ -890,7 +892,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   // test/benchmark hook (used by the headless transition and performance checks)
   const demoApi = useRef({ start: () => {}, go: (_i: number) => {}, end: (_h: 'restore' | 'stay') => {}, state: { on: false, step: 0 } })
-  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId, demo: demoApi.current } }, [select])
+  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId, demo: demoApi.current, pov: () => ({ ...lastPov.current }) } }, [select])
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
@@ -1372,6 +1374,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
     } else pov = v.camera
     if (!pov) return
     const key = Date.now() + p.gen / 1000 // unique even for two views in the same millisecond
+    // the zoom rule at the end of the flight reads the camera position: record where the flight goes, so a restored view
+    // keeps its own coloring (the globe reports positions only when the user moves it)
+    lastPov.current = { ...pov }
+    // a restored view keeps the coloring it had: the globe's reported position is not reliable during rotation and flights
+    keepColorAfterFly.current = p.extras ? key : null
     flyKey.current = key
     setTransitioning(true)
     setFocus({ lat: pov.lat, lng: pov.lng, altitude: pov.altitude, key })
@@ -1443,7 +1450,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
       rememberRail(railPanel, typeof localStorage === 'undefined' ? null : localStorage)
       return
     }
-    applyView(snap.view, snap.extras)
+    // with a country open, fly back to that country (close up, or zoomed out in the Relations view): the globe's reported camera
+    // position is not reliable while a country is focused (it can read far out), and a far-out camera would switch the coloring
+    const v = snap.view
+    applyView(v.country ? { ...v, camera: snap.extras.colorMode === 'relations' ? 'country-wide' : 'country' } : v, snap.extras)
     // open the gate once the restored view's own effects have run (they write the same address, or nothing)
     window.setTimeout(() => {
       writeStorage(typeof localStorage === 'undefined' ? undefined : localStorage, snap.storage.local)

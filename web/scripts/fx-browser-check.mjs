@@ -31,7 +31,7 @@ for (const width of [1440, 1024]) {
   await send('Page.navigate', { url: 'about:blank' })
   await send('Page.navigate', { url })
   await until(`!!document.querySelector('.rail')`, 'the app')
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:tour:v1', 'done'); 0`) // fresh visit, tour already seen (it would cover the screenshots)
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:demo:v1', 'seen'); 0`) // fresh visit, demo welcome card already seen (it would cover the screenshots)
   await send('Page.navigate', { url: url + '#/' }); await send('Page.reload')
   await until(`!!document.querySelector('[data-rail="fx"]')`, 'the Currencies rail icon')
   await sleep(1500)

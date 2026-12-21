@@ -69,10 +69,11 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
   }, [step])
 
   // outline the step's element, and keep the box clear of it, the legend, the country panel and the open panels.
-  // Panels and data appear a moment after the step is applied, so this re-measures for a while.
+  // Panels and data appear a moment after the step is applied (and a legend can grow), so this re-measures while the step is shown.
   useLayoutEffect(() => {
     let target: Element | null = null
     let alive = true
+    const t0 = Date.now() // phone: scroll only during the first 3 s of a step, then leave the visitor's own scrolling alone
     const measure = () => {
       if (!alive) return
       const el = [...document.querySelectorAll(st.target)].find(visible) ?? null
@@ -83,7 +84,7 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
       if (!b) return
       if (isPhone) { // the box sits at the bottom; scroll the outlined element into the space above it
         const app = document.querySelector('.app') as HTMLElement | null
-        if (app && el && !phoneTopRef.current) {
+        if (app && el && !phoneTopRef.current && Date.now() - t0 < 3000) {
           const r = el.getBoundingClientRect(), boxTop = b.getBoundingClientRect().top
           const room = boxTop - 8
           if (r.top < 0 || r.bottom > room) app.scrollTop += r.height > room ? r.top - 8 : r.bottom - room + 8 + Math.min(0, r.top)
@@ -103,10 +104,9 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
     }
     phoneTopRef.current = false; setPhoneTop(false)
     measure()
-    const t = window.setInterval(measure, 250)
-    const stop = window.setTimeout(() => window.clearInterval(t), 6000)
+    const t = window.setInterval(measure, 300)
     window.addEventListener('resize', measure)
-    return () => { alive = false; window.clearInterval(t); window.clearTimeout(stop); window.removeEventListener('resize', measure); target?.classList.remove('demo-target') }
+    return () => { alive = false; window.clearInterval(t); window.removeEventListener('resize', measure); target?.classList.remove('demo-target') }
   }, [st.target, step])
 
   return (

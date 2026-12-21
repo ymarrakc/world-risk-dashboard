@@ -40,12 +40,12 @@ async function page() {
   return { send, ev, until, shot, close: async () => { await send('Target.closeTarget', { targetId: target.id }).catch(() => {}); ws.close() } }
 }
 
-/** A fresh visit: clean local storage (tour marked as seen, so it doesn't cover the cards), then the address. */
+/** A fresh visit: clean local storage (demo welcome card marked as seen, so it doesn't cover the cards), then the address. */
 async function fresh(p, width, search = '') {
   await p.send('Emulation.setDeviceMetricsOverride', { width, height: 860, deviceScaleFactor: 1, mobile: false })
   await p.send('Page.navigate', { url })
   await p.until(`!!document.querySelector('.rail')`, 'the app')
-  await p.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:tour:v1', 'done'); 0`)
+  await p.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:demo:v1', 'seen'); 0`)
   await p.send('Page.navigate', { url: url + search })
   await p.until(`!!document.querySelector('.rail')`, 'the app')
   await sleep(1500)

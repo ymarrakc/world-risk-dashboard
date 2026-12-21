@@ -29,7 +29,7 @@ await send('Runtime.enable'); await send('Page.enable')
 const LAYOUT = `(() => {
   const r = (el) => el && el.getBoundingClientRect()
   const hit = (a, b) => !!(a && b && a.width > 0 && b.width > 0 && !(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5))
-  const block = r(document.querySelector('.legend-chip')), body = r(document.querySelector('.legend-chip .chip-body')), head = r(document.querySelector('.legend-chip .chip-head'))
+  const block = r(document.querySelector('.legend-chip')), body = r(document.querySelector('.legend-chip .chip-body')), head = r(document.querySelector('.legend-chip .chip-head')) ?? r(document.querySelector('.legend-chip .chip-body')) // B4: the layer row shows only when layers are on
   const dock = r(document.querySelector('.persona-dock .personas-row'))
   const others = { footer: '.footer', 'View as': '.persona-dock', caption: '.caption', rail: '.rail', 'rail panel': '.rail-panel', country: 'aside.panel', 'starter cards': '.starters', headline: '.headline' }
   const hits = Object.entries(others).filter(([, s]) => [...document.querySelectorAll(s)].some((el) => hit(block, r(el)))).map(([k]) => k)
@@ -39,14 +39,14 @@ const LAYOUT = `(() => {
     bottomAligned: dock ? Math.abs(head.bottom - dock.bottom) < 1.5 : null, headBottom: Math.round(head.bottom), dockBottom: dock ? Math.round(dock.bottom) : null,
     fullTitle: !!title && title.scrollWidth <= title.clientWidth + 1 && getComputedStyle(title).textOverflow !== 'ellipsis', titleText: title?.textContent ?? '',
     disputed: text.includes('Disputed area'), direction: /less risk|more risk|higher = |low → high|low|share/i.test(text), button: !!document.querySelector('.legend-chip .chip-toggle'),
-    label: document.querySelector('.legend-chip .chip-head .chip-title')?.textContent ?? '', inView: block.top >= 0 && block.bottom <= innerHeight }
+    label: document.querySelector('.legend-chip')?.getAttribute('aria-label')?.replace('Map legend: ', '') ?? '', inView: block.top >= 0 && block.bottom <= innerHeight }
 })()`
 
 async function fresh(width, search = '') {
   await send('Emulation.setDeviceMetricsOverride', { width, height: 860, deviceScaleFactor: 1, mobile: false })
   await send('Page.navigate', { url })
   await until(`!!document.querySelector('.rail')`, 'app')
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:tour:v1', 'done'); 0`)
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrd:demo:v1', 'seen'); 0`)
   await send('Page.navigate', { url: url + search })
   await until(`!!document.querySelector('.legend-chip .chip-body .legend')`, 'legend')
   await sleep(1800)
