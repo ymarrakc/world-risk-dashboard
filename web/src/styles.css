@@ -550,6 +550,8 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .net-graph { position: fixed; inset: 0; background: #0b0f17; z-index: 0; }
 .net-graph canvas { display: block; cursor: grab; }
 .net-graph canvas:focus-visible { outline: 2px solid #9AA3B2; outline-offset: -2px; }
+/* phone: Networks like the globe: the graph first, in the page flow, then the rail and its panel (the desktop frame offsets do not apply) */
+@media (max-width: 800px) { .net-graph { position: relative; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; height: 60vh; flex-shrink: 0; } }
 .net-tip { position: absolute; pointer-events: none; background: #151b26; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 320px; z-index: 5; }
 .net-metrics li { font-size: 12px; padding: 1px 0; }
 .net-toolbar { position: absolute; top: 48px; /* below the caption, which can wrap to two lines (Contagion) */ left: 50%; white-space: nowrap; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
