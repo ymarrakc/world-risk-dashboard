@@ -64,8 +64,8 @@ describe('caption, pill and URL', () => {
   })
   it('App: opening pushes a history entry, closing restores, Back/Forward read the address, a link applies once loaded', () => {
     const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
-    expect(app).toMatch(/const openReplay = useCallback[\s\S]{0,700}window\.history\.pushState\(null, '', `\$\{window\.location\.pathname\}\$\{withReplay\(window\.location\.search, id, sc\)\}/)
-    expect(app).toMatch(/const closeReplay = useCallback[\s\S]{0,400}setScenarioRaw\(prev\)[\s\S]{0,200}pushState/)
+    expect(app).toMatch(/const openReplay = useCallback[\s\S]{0,700}pushUrl\(`\$\{window\.location\.pathname\}\$\{withReplay\(window\.location\.search, id, sc\)\}/)
+    expect(app).toMatch(/const closeReplay = useCallback[\s\S]{0,400}setScenarioRaw\(prev\)[\s\S]{0,200}pushUrl\(/) // live demo: history writes go through the nav.ts gate
     expect(app).toMatch(/addEventListener\('popstate', on\)[\s\S]{0,10}/)
     expect(app).toMatch(/const id = readReplay\(window\.location\.search\)[\s\S]{0,200}setScenarioRaw\(decodeScenario/)
     expect(app).toContain("lazy(() => import('./components/ReplaysCard'))")

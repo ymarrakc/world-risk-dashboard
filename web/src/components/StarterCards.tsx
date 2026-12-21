@@ -1,4 +1,5 @@
 // First-load starter cards: one click runs an existing preset or view. Light, not boxy; dismissible; reopened with "Start here".
+import { navFrozen } from '../nav'
 export const STARTER_KEY = 'wrd:starter'
 export type StarterId = 'hormuz' | 'russia' | 'crude_oil' | 'riskiest'
 export const STARTERS: { id: StarterId; title: string; sub: string }[] = [
@@ -11,6 +12,7 @@ export function starterDismissed(storage: Pick<Storage, 'getItem'> | null): bool
   try { return storage?.getItem(STARTER_KEY) === 'dismissed' } catch { return false }
 }
 export function setStarterDismissed(v: boolean, storage: Pick<Storage, 'setItem' | 'removeItem'> | null) {
+  if (navFrozen()) return // the live demo never changes saved settings
   try { if (v) storage?.setItem(STARTER_KEY, 'dismissed'); else storage?.removeItem(STARTER_KEY) } catch { /* private mode */ }
 }
 

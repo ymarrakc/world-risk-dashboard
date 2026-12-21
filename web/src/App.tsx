@@ -28,7 +28,8 @@ import { commodityStates, currentValue, fmtStateValue, loadUsStates, stateBreaks
 import ErrorBoundary from './components/ErrorBoundary'
 import { edgesFor3d, initialDim, rememberDim, webglAvailable, type Dim } from './net3d'
 import Tour from './components/Tour'
-import { markDemoSeen, shouldWelcome } from './demo'
+import { clampStep, DEMO_KEY, DEMO_STEPS, EMPTY_SCENARIO, fullView, markDemoSeen, shouldWelcome, SUEZ_VIEW, type DemoView, type Pov } from './demo'
+import { pushUrl, replaceUrl, setNavFrozen } from './nav'
 import StarterCards, { setStarterDismissed, starterDismissed, type StarterId } from './components/StarterCards'
 import Rail, { initialRail, RAIL, rememberRail, type RailId } from './components/Rail'
 import { staleByIndicator, staleTotal } from './staleness'
@@ -355,7 +356,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // the open panel is part of the address (?panel=fx), so a panel can be linked; Networks has its own ?net=
   useEffect(() => {
     const q = withPanel(window.location.search, railPanel && railPanel !== 'networks' ? railPanel : '')
-    if (q !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${q}${window.location.hash}`)
+    if (q !== window.location.search) replaceUrl(`${window.location.pathname}${q}${window.location.hash}`)
   }, [railPanel])
   useEffect(() => { if (selected) setWantFx(true) }, [selected])
   const setNetDim = useCallback((d: Dim) => {
@@ -392,7 +393,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const u = new URL(window.location.href) // the scenario lives in ?scn= so the link can be shared
     const q = encodeScenario(sc)
     if (q) u.searchParams.set('scn', q); else u.searchParams.delete('scn')
-    window.history.replaceState(null, '', u.toString())
+    replaceUrl(u.toString())
     if (!isEmpty(sc)) { exclusive('scenario'); setCtgOn(false) } // one coloring at a time (a scenario turns Contagion off)
     if (hasMaritime(sc)) setShowMaritime(true)
   }, [])
@@ -479,20 +480,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
     replayApplied.current = id
     setReplayIdRaw(id); setScenarioRaw(sc); exclusive('scenario'); setWhatifTab('replays'); setCtgOn(false)
     if (hasMaritime(sc)) setShowMaritime(true)
-    window.history.pushState(null, '', `${window.location.pathname}${withReplay(window.location.search, id, sc)}${window.location.hash}`)
+    pushUrl(`${window.location.pathname}${withReplay(window.location.search, id, sc)}${window.location.hash}`)
   }, [replaysDoc, replayId, scenario, exclusive])
   /** Close it from the card: back to the scenario that was on before (often none). */
   const closeReplay = useCallback(() => {
     const prev = replayPrev.current
     replayPrev.current = { cp: {}, nodes: [], cuts: [], sanc: [] }; replayApplied.current = ''
     setReplayIdRaw(''); setScenarioRaw(prev)
-    window.history.pushState(null, '', `${window.location.pathname}${withReplay(window.location.search, '', isEmpty(prev) ? null : prev)}${window.location.hash}`)
+    pushUrl(`${window.location.pathname}${withReplay(window.location.search, '', isEmpty(prev) ? null : prev)}${window.location.hash}`)
   }, [])
   /** End it without restoring (another coloring mode, the pill's ×, or a manual change of the scenario). */
   const endReplay = useCallback(() => {
     replayApplied.current = ''
     setReplayIdRaw('')
-    const u = new URL(window.location.href); u.searchParams.delete('replay'); window.history.replaceState(null, '', u.toString())
+    const u = new URL(window.location.href); u.searchParams.delete('replay'); replaceUrl(u.toString())
   }, [])
   // a ?replay= link: apply the replay's scenario once the file has loaded
   useEffect(() => {
@@ -501,7 +502,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     replayApplied.current = replay.id
     setScenarioRaw(sc); exclusive('scenario')
     if (hasMaritime(sc)) setShowMaritime(true)
-    window.history.replaceState(null, '', `${window.location.pathname}${withReplay(window.location.search, replay.id, sc)}${window.location.hash}`)
+    replaceUrl(`${window.location.pathname}${withReplay(window.location.search, replay.id, sc)}${window.location.hash}`)
   }, [replay, exclusive])
   // changing the scenario by hand (Scenarios tab, starter card) ends the replay
   // (only when the scenario itself changed: in the render that applies a replay the scenario state is still the old one)
@@ -603,7 +604,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       if (ego || selected) { // first Esc clears the highlight and the country panel; the next one returns to the globe
         setEgo(null)
-        if (selected) { setSelected(null); window.history.pushState(null, '', '#/') }
+        if (selected) { setSelected(null); pushUrl('#/') }
       } else leaveNetworksRef.current()
     }
     window.addEventListener('keydown', on)
@@ -619,7 +620,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const routeSelRef = useRef(routeSel); routeSelRef.current = routeSel
   const closeCountry = useCallback(() => {
     setSelected(null); setTerritory(null)
-    if (window.location.hash.startsWith('#/c/')) window.history.pushState(null, '', '#/')
+    if (window.location.hash.startsWith('#/c/')) pushUrl('#/')
   }, [])
   const closeCountryRef = useRef(closeCountry); closeCountryRef.current = closeCountry
   // Back / Forward: follow the address (#/c/ISO3[/tab] selects that country, #/ closes the panel)
@@ -638,14 +639,14 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [])
   // the tab is part of the address (#/c/FRA/economy) without adding history entries
   useEffect(() => {
-    if (selected && parseCountryHash(window.location.hash)?.iso3 === selected) window.history.replaceState(null, '', countryHash(selected, tab) + '')
+    if (selected && parseCountryHash(window.location.hash)?.iso3 === selected) replaceUrl(countryHash(selected, tab) + '')
   }, [selected, tab])
   // the view state lives in the query string, so a refresh or a shared link restores it
   useEffect(() => {
     const q = writeSearch(window.location.search, { measure: measureId, bloc: blocId,
       layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])],
       net: networksOn ? netKey : '', mode: netModeRaw, com: commodityId, ncom: netCommodity, dim: netDim, height: netHeightOn ? 'risk' : 'off' })
-    if (q !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${q}${window.location.hash}`)
+    if (q !== window.location.search) replaceUrl(`${window.location.pathname}${q}${window.location.hash}`)
   }, [measureId, blocId, showConflict, showEnergy, showMaritime, networksOn, netKey, netModeRaw, commodityId, netCommodity, netDim, netHeightOn])
   const [vw, setVw] = useState(window.innerWidth)
   useEffect(() => { const on = () => setVw(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
@@ -765,7 +766,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     setBlocId('') // one state at a time: focusing a country resets the alliance highlight
     // a history entry per country, so the browser Back button steps back through the countries visited
     if (fromHistory) { /* the address already shows this country */ }
-    else if (parseCountryHash(window.location.hash)?.iso3 !== iso3) window.history.pushState(null, '', countryHash(iso3))
+    else if (parseCountryHash(window.location.hash)?.iso3 !== iso3) pushUrl(countryHash(iso3))
     if (!networksOnRef.current) flyTo(iso3) // in Networks the graph replaces the globe; Back to globe flies there
   }, [byIso, flyTo, focusMode])
   const selectRef = useRef(select)
@@ -804,7 +805,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     exitFocus()
     setSelected(null)
     setTerritory(null)
-    window.history.pushState(null, '', '#/')
+    pushUrl('#/')
   }, [selected, exitFocus, exclusive])
 
   // ---------- Networks: node focus and leaving the graph ----------
@@ -832,7 +833,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     else if (!ctgOn) u.searchParams.delete('ctg')
     else return
     const next = u.toString().replace(/%7E/g, '~')
-    if (next !== window.location.href) window.history[ctgWasOn.current !== ctgOn ? 'pushState' : 'replaceState'](null, '', next)
+    if (next !== window.location.href) (ctgWasOn.current !== ctgOn ? pushUrl : replaceUrl)(next)
     ctgWasOn.current = ctgOn
   }, [ctgOn, netId, ctgType, ctgOrigins, ctgCp, ctgAlpha, ctgModel])
   useEffect(() => {
@@ -888,7 +889,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [selected, networksOn])
 
   // test/benchmark hook (used by the headless transition and performance checks)
-  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId } }, [select])
+  const demoApi = useRef({ start: () => {}, go: (_i: number) => {}, end: (_h: 'restore' | 'stay') => {}, state: { on: false, step: 0 } })
+  useEffect(() => { (window as unknown as { __wrd: object }).__wrd = { select, openState: setStateId, demo: demoApi.current } }, [select])
 
   // deep link (#/c/ISO3): fly there once the globe is up
   useEffect(() => {
@@ -1307,6 +1309,161 @@ function Dashboard({ ds }: { ds: Dataset }) {
     </Legend>
   )
   const selectedCountryountry = selected ? byIso.get(selected) ?? null : null
+  // ---------- live demo: apply a full view; snapshot and restore the visitor's own view ----------
+  // Every step and the final restore go through applyView(). Phase 1 sets the plain state with the setters that skip local
+  // storage; phase 2 (an effect declared after the others) runs in the same commit, after the effects that would otherwise
+  // undo part of a view (a new country resets the coloring and closes the rail panel below 1280 px; closing a country starts a
+  // zoom-out flight; a new scenario flies the camera), and sets the coloring, the panel and the camera. Only the newest call
+  // counts: phase 2 drops a view whose number is not the latest.
+  interface DemoExtras { pov: Pov; prevPov: Pov; colorMode: 'risk' | 'relations'; manual: boolean; suppress: boolean
+    netSettings: typeof netSettings; netOutline: boolean; regionMode: RegionMode; stateMeasure: string }
+  interface DemoSnapshot { view: DemoView; extras: DemoExtras; address: string; histLen: number
+    storage: { local: Record<string, string>; session: Record<string, string> } }
+  const demoGen = useRef(0)
+  const demoPending = useRef<{ gen: number; view: DemoView; extras?: DemoExtras } | null>(null)
+  const [demoTick, setDemoTick] = useState(0)
+  const currentView = (): DemoView => ({
+    measure: measureId, bloc: blocId, layers: [...(showConflict ? ['conflict' as const] : []), ...(showEnergy ? ['energy' as const] : []), ...(showMaritime ? ['maritime' as const] : [])],
+    com: commodityId, scenario, replay: replayId, whatifTab,
+    net: { on: networksOn, key: netKey, mode: netModeRaw, ncom: netCommodity, dim: netDim, height: netHeightOn, ego },
+    ctg: ctgOn ? { network: netId ?? 'trade', type: ctgType, origins: ctgOrigins, cp: ctgCp, alpha: ctgAlpha, model: ctgModel } : null,
+    panel: railPanel, rankRiskiest, country: selected, tab, relations: colorMode === 'relations', focusMode,
+    choke: chokeId, route: routeSel, usState: stateId, territory, weights: { ...weights }, camera: { ...lastPov.current }, rotate: autoRotate,
+  })
+  const applyView = (v: DemoView, extras?: DemoExtras) => {
+    const gen = ++demoGen.current
+    setCtgView(null); setCtgCaption(null)
+    if (!v.ctg) { setCtgOn(false); setCtgAutoRun(false) }
+    setMeasureId(v.measure); setBlocId(v.bloc); setCommodityIdRaw(v.com)
+    setShowConflict(v.layers.includes('conflict')); setShowEnergy(v.layers.includes('energy')); setShowMaritime(v.layers.includes('maritime'))
+    flownScenario.current = encodeScenario(v.scenario) // the view sets its own camera (no scenario flight)
+    replayPrev.current = EMPTY_SCENARIO; replayApplied.current = ''
+    setScenarioRaw(v.scenario); setReplayIdRaw(v.replay); setWhatifTab(v.whatifTab)
+    setWeights(v.weights ? { ...v.weights } : { ...meta.default_weights })
+    setNetworksOn(v.net.on); setNetKey(v.net.key); setNetMode(v.net.mode); setNetCommodity(v.net.ncom); setNetDimRaw(v.net.dim); setNetHeightOn(v.net.height); setEgo(v.net.ego)
+    if (v.ctg) {
+      setCtgType(v.ctg.type); setCtgOrigins(v.ctg.origins); setCtgCp(v.ctg.cp); setCtgAlpha(v.ctg.alpha); setCtgModel(v.ctg.model ?? 'linear')
+      setCtgOn(true); setCtgAutoRun(true)
+    }
+    setRailPanelRaw(v.panel); setRankRiskiest(v.rankRiskiest)
+    setChokeId(v.choke); setRouteSel(v.route); setStateId(v.usState); setTerritory(v.territory)
+    setSelected(v.country); setTab(v.tab); setFocusMode(v.focusMode)
+    prevPov.current = extras ? { ...extras.prevPov } : { ...SUEZ_VIEW }
+    if (extras) { setNetSettings(extras.netSettings); setNetOutline(extras.netOutline); setRegionMode(extras.regionMode); setStateMeasure(extras.stateMeasure) }
+    demoPending.current = { gen, view: v, extras }
+    setDemoTick((t) => t + 1)
+  }
+  useEffect(() => { // phase 2 (see applyView)
+    const p = demoPending.current
+    if (!p || p.gen !== demoGen.current) return
+    demoPending.current = null
+    const v = p.view
+    manualMode.current = p.extras ? p.extras.manual : v.relations
+    suppressAuto.current = p.extras ? p.extras.suppress : false
+    setColorMode(p.extras ? p.extras.colorMode : v.relations ? 'relations' : 'risk')
+    setFocusMode(v.focusMode); setRailPanelRaw(v.panel); setTab(v.tab)
+    rotateAfterFly.current = null
+    setAutoRotate(v.rotate && !reducedMotion())
+    if (!v.camera || v.net.on) return // the graph replaces the globe
+    let pov: Pov | null = null
+    if (v.camera === 'country' || v.camera === 'country-wide') {
+      const a = v.country ? anchors.get(v.country) : null
+      if (a) pov = { lat: a.lat, lng: a.lng, altitude: v.camera === 'country-wide' ? 2.35 : focusAltitude(a.span) }
+    } else pov = v.camera
+    if (!pov) return
+    const key = Date.now() + p.gen / 1000 // unique even for two views in the same millisecond
+    flyKey.current = key
+    setTransitioning(true)
+    setFocus({ lat: pov.lat, lng: pov.lng, altitude: pov.altitude, key })
+  }, [demoTick, anchors])
+
+  const readStorage = (s: Storage | undefined): Record<string, string> => {
+    const out: Record<string, string> = {}
+    try { if (s) for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k && k.startsWith('wrd:') && k !== DEMO_KEY) out[k] = s.getItem(k) ?? '' } } catch { /* private mode */ }
+    return out
+  }
+  const writeStorage = (s: Storage | undefined, saved: Record<string, string>) => {
+    try {
+      if (!s) return
+      for (const k of Object.keys(readStorage(s))) if (!(k in saved)) s.removeItem(k)
+      for (const [k, v] of Object.entries(saved)) if (s.getItem(k) !== v) s.setItem(k, v)
+    } catch { /* private mode */ }
+  }
+  const takeSnapshot = (): DemoSnapshot => ({
+    view: currentView(), address: window.location.href, histLen: window.history.length,
+    extras: { pov: { ...lastPov.current }, prevPov: { ...prevPov.current }, colorMode, manual: manualMode.current, suppress: suppressAuto.current,
+      netSettings, netOutline, regionMode, stateMeasure },
+    storage: { local: readStorage(typeof localStorage === 'undefined' ? undefined : localStorage), session: readStorage(typeof sessionStorage === 'undefined' ? undefined : sessionStorage) },
+  })
+  /** The full address of the current view (for "Stay on this view"): the same parameters the view's own effects write. */
+  const addressNow = (): string => {
+    let q = writeSearch('', { measure: measureId, bloc: blocId,
+      layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])],
+      net: networksOn ? netKey : '', mode: netModeRaw, com: commodityId, ncom: netCommodity, dim: netDim, height: netHeightOn ? 'risk' : 'off' })
+    q = withPanel(q, railPanel && railPanel !== 'networks' ? railPanel : '')
+    q = withReplay(q, replayId, isEmpty(scenario) ? null : scenario)
+    const u = new URLSearchParams(q)
+    if (!replayId) { const sc = encodeScenario(scenario); if (sc) u.set('scn', sc); else u.delete('scn') }
+    if (ctgOn && netId && contagionAvailable(netId)) u.set('ctg', encodeCtg({ network: netId, type: ctgType, origins: ctgOrigins, cp: ctgCp, alpha: ctgAlpha, model: ctgModel }))
+    const s = u.toString().replace(/%7E/g, '~').replace(/%2C/g, ',')
+    const h = selected ? countryHash(selected, tab) : window.location.hash.startsWith('#/c/') ? '#/' : window.location.hash
+    return `${window.location.pathname}${s ? `?${s}` : ''}${h}`
+  }
+
+  const [demoOn, setDemoOn] = useState(false)
+  const [demoStep, setDemoStep] = useState(0)
+  const demoSnap = useRef<DemoSnapshot | null>(null)
+  const demoOnRef = useRef(false); demoOnRef.current = demoOn
+  const goStep = (i: number) => { const k = clampStep(i); setDemoStep(k); applyView(fullView(DEMO_STEPS[k])) }
+  const startDemo = () => {
+    if (demoOnRef.current) { goStep(0); return }
+    demoSnap.current = takeSnapshot()
+    markDemoSeen(typeof localStorage === 'undefined' ? null : localStorage)
+    setNavFrozen(true)
+    demoOnRef.current = true
+    setDemoOn(true)
+    goStep(0)
+  }
+  /** End the demo. 'restore' (Done, Skip, Exit demo, Esc, Back): the view, address and saved settings from before the demo.
+   *  'stay': keep the current view and write its address once (one history entry), as a normal view change would. */
+  const endDemo = (how: 'restore' | 'stay') => {
+    const snap = demoSnap.current
+    if (!demoOnRef.current || !snap) return
+    demoOnRef.current = false
+    setDemoOn(false)
+    demoSnap.current = null
+    if (how === 'stay') {
+      demoGen.current++ // a late step result can no longer land
+      setNavFrozen(false)
+      const next = addressNow()
+      if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) pushUrl(next)
+      rememberRail(railPanel, typeof localStorage === 'undefined' ? null : localStorage)
+      return
+    }
+    applyView(snap.view, snap.extras)
+    // open the gate once the restored view's own effects have run (they write the same address, or nothing)
+    window.setTimeout(() => {
+      writeStorage(typeof localStorage === 'undefined' ? undefined : localStorage, snap.storage.local)
+      writeStorage(typeof sessionStorage === 'undefined' ? undefined : sessionStorage, snap.storage.session)
+      setNavFrozen(false)
+      if (window.location.href !== snap.address && window.history.length === snap.histLen) window.history.replaceState(null, '', snap.address)
+    }, 400)
+  }
+  const endDemoRef = useRef(endDemo); endDemoRef.current = endDemo
+  // the browser Back button during the demo ends it and restores the view; history is moved forward again so the
+  // Back button history is exactly as before (the app's own Back handlers have already run: the restore runs last)
+  useEffect(() => {
+    if (!demoOn) return
+    const on = () => {
+      const len = demoSnap.current?.histLen
+      endDemoRef.current('restore')
+      if (len != null && window.history.length === len) window.history.go(1)
+    }
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [demoOn])
+
+  demoApi.current.start = startDemo; demoApi.current.go = goStep; demoApi.current.end = endDemo; demoApi.current.state = { on: demoOn, step: demoStep }
   const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (

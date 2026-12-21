@@ -1,5 +1,6 @@
 // Left icon rail: one panel at a time (Map, Networks, What if, Commodities, Currencies, Ranking, Weights). The last open panel is remembered.
 import type { ReactNode } from 'react'
+import { navFrozen } from '../nav'
 
 export type RailId = 'map' | 'networks' | 'whatif' | 'commodities' | 'fx' | 'ranking' | 'weights'
 export const RAIL_KEY = 'wrd:rail'
@@ -22,6 +23,7 @@ export function initialRail(storage: Pick<Storage, 'getItem'> | null): RailId | 
   } catch { return null }
 }
 export function rememberRail(v: RailId | null, storage: Pick<Storage, 'setItem'> | null) {
+  if (navFrozen()) return // the live demo never changes saved settings
   try { storage?.setItem(RAIL_KEY, v ?? 'none') } catch { /* private mode */ }
 }
 

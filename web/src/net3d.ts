@@ -1,6 +1,7 @@
 // Networks 3D view: pure helpers (no three.js here, so they stay in the main bundle and are unit-tested).
 // Informational only: the 3D view re-draws the same networks; it adds no score or measure.
 
+import { navFrozen } from './nav'
 export type Dim = '2d' | '3d'
 export const DIM_KEY = 'wrd:net:dim'
 
@@ -47,6 +48,7 @@ export function initialDim(urlDim: string | null | undefined, storage: Pick<Stor
   try { return storage?.getItem(DIM_KEY) === '3d' ? '3d' : '2d' } catch { return '2d' }
 }
 export function rememberDim(d: Dim, storage: Pick<Storage, 'setItem'> | null) {
+  if (navFrozen()) return // the live demo never changes saved settings
   try { storage?.setItem(DIM_KEY, d) } catch { /* private mode: the URL still carries it */ }
 }
 

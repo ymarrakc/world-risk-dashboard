@@ -57,7 +57,7 @@ describe('App wiring', () => {
     expect(app).toMatch(/writeSearch\(window\.location\.search, \{ measure: measureId, bloc: blocId,/)
   })
   it('selecting a country adds a history entry and Back/Forward follow the address', () => {
-    expect(app).toContain('window.history.pushState(null, \'\', countryHash(iso3))')
+    expect(app).toContain('pushUrl(countryHash(iso3))') // live demo: history writes go through the nav.ts gate
     expect(app).toContain("window.addEventListener('popstate', on)")
   })
   it('Esc closes the innermost thing first and respects a popover that already handled it', () => {
