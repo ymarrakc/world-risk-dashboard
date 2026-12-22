@@ -1,5 +1,5 @@
 {
- "_readme": "Countries whose chokepoint exposure is NOT estimated because the route rule (chokepoint_routes.json) cannot tell which coast their trade uses. 'both_sides' is a full list for the chokepoints where side_b is '*' (every other country counts as the far side). For the chokepoints with two explicit lists, every country in neither list is not estimated; 'reasons' only gives a more specific reason than the generic one for a few of them. Judgement calls, logged in AGENT_LOG.md.",
+ "_readme": "Countries whose chokepoint exposure is NOT estimated because the route rule (chokepoint_routes.json) cannot tell which coast their trade uses. 'both_sides' is a full list for the chokepoints where side_b is '*' (every other country counts as the far side). For the chokepoints with two explicit lists, every country in neither list is not estimated; 'reasons' only gives a more specific reason than the generic one for a few of them. 'in_route_group' names the listed countries that chokepoint_routes.json also has in side_a: they stay there, so the numbers of their partners do not change, but they get no number of their own. Judgement calls, logged in AGENT_LOG.md.",
  "as_of": "2026-12-22",
  "source": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/",
  "source_note": "Coasts checked on the shapes the app draws (web/public/data/countries.geojson, Natural Earth admin-0 1:110m) against the IMF PortWatch chokepoint positions. A test repeats the check.",
@@ -20,7 +20,8 @@
   "hormuz": {
    "SAU": "has coasts on both sides of the Strait of Hormuz (the Gulf and the Red Sea)",
    "IRN": "has coasts on both sides of the Strait of Hormuz (the Gulf and the Gulf of Oman)",
-   "OMN": "lies at the Strait of Hormuz itself, with most of its coast outside it (the Gulf of Oman and the Arabian Sea)"
+   "OMN": "lies at the Strait of Hormuz itself, with most of its coast outside it (the Gulf of Oman and the Arabian Sea)",
+   "ARE": "has coasts on both sides of the Strait of Hormuz (the Gulf, and Fujairah on the Gulf of Oman)"
   },
   "bosporus": {
    "TUR": "lies at the Bosphorus itself, with coasts on both sides (the Black Sea and the Mediterranean)",
@@ -32,6 +33,9 @@
    "DNK": "lies at the Danish Straits itself, with coasts on both sides",
    "RUS": "has coasts on both sides of the Danish Straits (the Baltic, and the Black Sea, Arctic and Pacific)"
   }
+ },
+ "in_route_group": {
+  "hormuz": ["ARE"]
  },
  "reasons": {
   "suez": {

@@ -2,11 +2,12 @@
 
 Taken from `web/public/data/disruption/coverage.json` (as of 2026-12-22); reasons for the coast cases come from `data/curated/chokepoint_both_coasts.json`. The Panama Canal, Cape of Good Hope, Taiwan Strait and Lombok Strait have no estimate for any country.
 
-## Strait of Hormuz: 3
+## Strait of Hormuz: 4
 
 - **Iran (Islamic Republic of)**: has coasts on both sides of the Strait of Hormuz (the Gulf and the Gulf of Oman)
 - **Oman**: lies at the Strait of Hormuz itself, with most of its coast outside it (the Gulf of Oman and the Arabian Sea)
 - **Saudi Arabia**: has coasts on both sides of the Strait of Hormuz (the Gulf and the Red Sea)
+- **United Arab Emirates**: has coasts on both sides of the Strait of Hormuz (the Gulf, and Fujairah on the Gulf of Oman)
 
 ## Bosphorus: 2
 

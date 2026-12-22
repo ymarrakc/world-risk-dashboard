@@ -615,7 +615,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       .sort((x, y) => y.v - x.v).slice(0, 3)
       .map(({ e, v }) => `${netDoc.directed ? (e.s === id ? '→ ' : '← ') : ''}${netNameOf(e.s === id ? e.t : e.s)}${fmt(v) ? ` ${fmt(v)}` : ''}`)
     const unknown = ctgOn ? ctgView?.notEstimated[id] : undefined
-    return [netNameOf(id), risk, ...(unknown ? [`Direct hit not estimated: ${unknown}. Its impact is understated.`] : []), top.length ? `Top partners: ${top.slice(0, 2).join(', ')} · ${netDoc.year}` : `Top partners: no data · ${netDoc.year}`]
+    return [netNameOf(id), risk, ...(unknown ? [`Direct hit not estimated: ${unknown}.`] : []), top.length ? `Top partners: ${top.slice(0, 2).join(', ')} · ${netDoc.year}` : `Top partners: no data · ${netDoc.year}`]
   }, [netDoc, netNameOf, byIso, scored, meta.counts, netMode, ctgOn, ctgView])
   useEffect(() => {
     if (!networksOn) return

@@ -7,7 +7,7 @@ import {
   toDense, transmitting, type LinearResult, type Origin, type WFile,
 } from '../contagion'
 import { CONTAGION_LABEL, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_NOT_EST, IMPACT_RAMP, impactBinLabels, type ContagionView, type CtgModel } from '../contagionView'
-import { COVERAGE_FAILED, loadCoverage, type CoverageFile } from '../coverage'
+import { contagionBias, COVERAGE_FAILED, loadCoverage, type CoverageFile } from '../coverage'
 import { levelLabel, type ExposureFile } from '../disruption'
 import { reducedMotion } from '../motion'
 
@@ -107,8 +107,9 @@ export default function ContagionPanel(p: Props) {
   const cpEstimated = (id: string) => !!exposure?.estimated.includes(id)
   // chokepoint origin: countries whose direct hit has no estimate. The model numbers are not changed, only labelled.
   const unknown = useMemo<Record<string, string>>(() => (type === 'chokepoint' && coverage && exposure
-    ? Object.fromEntries((coverage.chokepoints[p.cp.id]?.not_estimated ?? []).filter((r) => exposure.countries[r.iso3]).map((r) => [r.iso3, r.reason])) : {}), [type, coverage, exposure, p.cp.id])
+    ? Object.fromEntries((coverage.chokepoints[p.cp.id]?.not_estimated ?? []).filter((r) => exposure.countries[r.iso3]).map((r) => [r.iso3, `${r.reason}. ${contagionBias(r)}`])) : {}), [type, coverage, exposure, p.cp.id])
   const nUnknown = Object.keys(unknown).length
+  const over = (coverage?.chokepoints[p.cp.id]?.not_estimated ?? []).filter((r) => r.in_route_group && unknown[r.iso3]).map((r) => p.nameOf(r.iso3)).join(', ')
   const settingsKey = JSON.stringify([p.network, type, p.origins, p.cp, p.model === 'cascade' ? 'cascade' : p.alpha])
   const stale = !!result && result.key !== settingsKey
 
@@ -256,7 +257,7 @@ export default function ContagionPanel(p: Props) {
               <p className="muted ctg-small">{Object.keys(unknown).map(p.nameOf).sort((a, b) => a.localeCompare(b)).join(', ')}</p>
             </details>
           )}
-          {nUnknown > 0 && <p className="muted ctg-small">For {nUnknown} countries the route rules give no direct hit, so their impact, and what they pass on to others, is understated.</p>}
+          {nUnknown > 0 && <p className="muted ctg-small">For {nUnknown} countries the route rules give no reliable direct hit, so their impact, and what they pass on to others, is understated{over && ` (for ${over} it may be overstated)`}.</p>}
           {top.length ? (
             <table className="ctg-table">
               <thead><tr><th className="left">Country</th><th>Impact</th><th>Direct</th><th>Passed on</th></tr></thead>
@@ -272,7 +273,7 @@ export default function ContagionPanel(p: Props) {
               <div className="ctg-focus">
                 <p><b>{p.nameOf(focusIso)}</b>{noData.has(focusIso) ? ': no data in this network' : ''} <button type="button" className="link-btn small" onClick={() => p.onOpenCountry(focusIso)}>Open country</button></p>
                 {e?.ch && <p className="ctg-small">{channelSentence(e.ch.share, NOUN[p.network] ?? 'imports', p.nameOf(W.file.nodes[e.ch.j]))}.</p>}
-                {unknown[focusIso] && <p className="ctg-small">Direct hit not estimated: {unknown[focusIso]}. The impact shown is understated.</p>}
+                {unknown[focusIso] && <p className="ctg-small">Direct hit not estimated: {unknown[focusIso]}.</p>}
                 {scores && i >= 0 && <p className="ctg-small"><b>Fragility {scores.fragility[i].toFixed(2)}</b>: passed-on impact reaching {p.nameOf(focusIso)} if every country got the same full shock ({p.networkLabel}, α {result.res.alpha.toFixed(1)}).</p>}
               </div>
             )

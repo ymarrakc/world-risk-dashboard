@@ -9,7 +9,7 @@ import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_RAMP, EXPO
 import { chokepointShock, runCascade, runLinear, toDense, type WFile } from './contagion'
 import { NOT_SCORED } from './colors'
 import { deltaE } from './cvd'
-import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, exposureText, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
+import { contagionBias, COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, exposureText, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
 import { EMPTY, exposureOf, PRESETS, type ExposureFile, type Scenario } from './disruption'
 
 const D = join(__dirname, '..', 'public', 'data')
@@ -21,15 +21,23 @@ const card = (scenario: Scenario) => renderToStaticMarkup(h(DisruptionCard, { em
   routes: null, netImpact: null, nameOf: (i: string) => `<${i}>`, countries: [], onSelect: () => {} }))
 
 describe('status per country and scenario', () => {
-  it('Suez: DEU, FRA, ESP, EGY and SAU are not estimated; Hormuz: SAU, IRN and OMN', () => {
+  it('Suez: DEU, FRA, ESP, EGY and SAU are not estimated; Hormuz: SAU, IRN, OMN and ARE', () => {
     for (const i of ['DEU', 'FRA', 'ESP', 'EGY', 'SAU']) expect(x(i, { suez: 1 }).status, i).toBe('not_estimated')
-    expect(unestimated(file, cov, HORMUZ).map((r) => r.iso3).sort()).toEqual(['IRN', 'OMN', 'SAU'])
+    expect(unestimated(file, cov, HORMUZ).map((r) => r.iso3).sort()).toEqual(['ARE', 'IRN', 'OMN', 'SAU'])
     expect(x('SAU', HORMUZ).reason).toMatch(/^has coasts on both sides of the Strait of Hormuz/)
   })
+  it('the UAE is not estimated for Hormuz (Fujairah is outside the strait) but still counts in its partners\' numbers', () => {
+    expect(exposureText(x('ARE', HORMUZ))).toBe('Not estimated: has coasts on both sides of the Strait of Hormuz (the Gulf, and Fujairah on the Gulf of Oman)')
+    const rows = cov.chokepoints.hormuz.not_estimated
+    expect(rows.filter((r) => r.in_route_group).map((r) => r.iso3)).toEqual(['ARE'])
+    expect(contagionBias(rows.find((r) => r.iso3 === 'ARE')!)).toContain('overstated'); expect(contagionBias(rows.find((r) => r.iso3 === 'SAU')!)).toContain('understated')
+    // the same figure as before the change: India's trade with the UAE is still in it
+    expect(+(x('IND', HORMUZ).result!.share * 100).toFixed(2)).toBe(13.36)
+  })
   it('the Gulf states keep their Hormuz shares', () => {
-    const want = { QAT: 91.5, IRQ: 88.7, BHR: 88.3, ARE: 86.9, KWT: 86.2 }
+    const want = { QAT: 91.5, IRQ: 88.7, BHR: 88.3, KWT: 86.2 }
     for (const [i, v] of Object.entries(want)) { const r = x(i, HORMUZ); expect(r.status).toBe('estimated'); expect(+(r.result!.share * 100).toFixed(1), i).toBe(v) }
-    expect(rankEstimated(file, cov, HORMUZ).slice(0, 5).map((r) => r.iso3)).toEqual(Object.keys(want))
+    expect(rankEstimated(file, cov, HORMUZ).slice(0, 4).map((r) => r.iso3)).toEqual(Object.keys(want))
   })
   it('every estimated country keeps exactly the number exposureOf gives', () => {
     for (const p of PRESETS) for (const i of Object.keys(file.countries)) { const r = x(i, p.scenario.cp); if (r.status === 'estimated') expect(r.result).toEqual(exposureOf(file.countries[i], p.scenario.cp, i)) }

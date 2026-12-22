@@ -7,7 +7,8 @@ Rules
   - two explicit lists (Suez, Bab-el-Mandeb, Malacca, Gibraltar): every country in neither list is not estimated.
   - side_b is "*" (Hormuz, Bosphorus, Danish Straits): the curated countries with coasts on both sides of the chokepoint
     or at the strait itself (data/curated/chokepoint_both_coasts.json). The rule cannot tell which coast their trade uses,
-    so any number would be wrong, not just imprecise.
+    so any number would be wrong, not just imprecise. The UAE is in the Gulf route group but also has Fujairah on the Gulf of
+    Oman: it is listed here, and named in "in_route_group".
 
 Run: python -m pipeline.coverage   (needs no download; the output depends only on the committed inputs)
 """
@@ -35,11 +36,15 @@ def coverage(routes: dict, both: dict, known: Set[str]) -> Dict[str, dict]:
             special = both["reasons"].get(cid, {})
             missing = known - a - set(routes["groups"][r["side_b"]])
             rule = "in neither of the two route groups"
-        wrong = (set(special) - missing) | (missing - known) | (missing & a)
+        # a country on a route side has a number, so it can't be listed; the named exceptions keep their place in the route
+        # group (their partners' numbers need it) but get no number of their own
+        in_group = set(both.get("in_route_group", {}).get(cid, []))
+        wrong = (set(special) - missing) | (missing - known) | ((missing & a) - in_group) | (in_group - (missing & a))
         if wrong:
             raise ValueError(f"{cid}: {sorted(wrong)} cannot be 'not estimated' under the route rules")
         generic = f"the route rules don't place it on either side of {both['phrases'][cid]}"
-        rows: List[dict] = [{"iso3": i, "kind": "coast" if i in special else "not_placed", "reason": special.get(i, generic)}
+        rows: List[dict] = [{"iso3": i, "kind": "coast" if i in special else "not_placed", "reason": special.get(i, generic),
+                             **({"in_route_group": True} if i in in_group else {})}
                             for i in sorted(missing)]
         out[cid] = {"rule": rule, "not_estimated": rows}
     return out

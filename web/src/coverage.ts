@@ -4,7 +4,9 @@
 import { exposureOf, topClasses, type ExposureFile, type ExposureResult } from './disruption'
 
 /** Which countries have NO estimate per chokepoint, and why (data/disruption/coverage.json). Not estimated is never 0. */
-export interface CoverageRow { iso3: string; kind: 'coast' | 'not_placed'; reason: string }
+export interface CoverageRow { iso3: string; kind: 'coast' | 'not_placed'; reason: string
+  /** the route rules count ALL its sea trade with the other side as passing (the UAE at Hormuz), so a model that uses them overstates it */
+  in_route_group?: true }
 export interface CoverageFile {
   informational_only: true; as_of: string; source: string; source_url: string; license: string; note: string
   phrases: Record<string, string>; chokepoints: Record<string, { rule: string; not_estimated: CoverageRow[] }>
@@ -32,6 +34,8 @@ export function loadCoverage(base: string): Promise<CoverageFile> {
 }
 
 export const coverageRow = (cov: CoverageFile, id: string, iso3: string) => cov.chokepoints[id]?.not_estimated.find((r) => r.iso3 === iso3)
+/** Contagion keeps its numbers for these countries: say which way they are off. */
+export const contagionBias = (r: CoverageRow) => (r.in_route_group ? 'Its impact may be overstated: the model counts all its sea trade as passing' : 'Its impact is understated')
 /** The chokepoints a country has no estimate for. */
 export const uncovered = (cov: CoverageFile | null, iso3: string | null): string[] =>
   (cov && iso3 ? Object.keys(cov.chokepoints).filter((id) => coverageRow(cov, id, iso3)) : [])
