@@ -73,18 +73,22 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
   useLayoutEffect(() => {
     let target: Element | null = null
     let alive = true
-    let t0 = Date.now() // phone: scroll only during the first 3 s after the outlined element appears, then leave the visitor's own scrolling alone
+    // phone: keep the outlined element in view (lazy panels load and shift the layout) until the visitor scrolls or touches the
+    // page; from then on their own scrolling is left alone
+    let userScrolled = false
+    const onUser = () => { userScrolled = true }
+    window.addEventListener('wheel', onUser, { passive: true }); window.addEventListener('touchmove', onUser, { passive: true })
     const measure = () => {
       if (!alive) return
       const el = [...document.querySelectorAll(st.target)].find(visible) ?? null
-      if (el !== target) { target?.classList.remove('demo-target'); el?.classList.add('demo-target'); target = el; t0 = Date.now() } // a lazy panel can appear late
+      if (el !== target) { target?.classList.remove('demo-target'); el?.classList.add('demo-target'); target = el }
       const isPhone = window.innerWidth <= 800
       setPhone(isPhone)
       const b = box.current
       if (!b) return
       if (isPhone) { // the box sits at the bottom; scroll the outlined element into the space above it
         const app = document.querySelector('.app') as HTMLElement | null
-        if (app && el && !phoneTopRef.current && Date.now() - t0 < 3000) {
+        if (app && el && !phoneTopRef.current && !userScrolled) {
           const r = el.getBoundingClientRect(), boxTop = b.getBoundingClientRect().top
           const room = boxTop - 8
           if (r.top < 0 || r.bottom > room) app.scrollTop += r.height > room ? r.top - 8 : r.bottom - room + 8 + Math.min(0, r.top)
@@ -106,7 +110,7 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
     measure()
     const t = window.setInterval(measure, 300)
     window.addEventListener('resize', measure)
-    return () => { alive = false; window.clearInterval(t); window.removeEventListener('resize', measure); target?.classList.remove('demo-target') }
+    return () => { alive = false; window.clearInterval(t); window.removeEventListener('resize', measure); window.removeEventListener('wheel', onUser); window.removeEventListener('touchmove', onUser); target?.classList.remove('demo-target') }
   }, [st.target, step])
 
   return (

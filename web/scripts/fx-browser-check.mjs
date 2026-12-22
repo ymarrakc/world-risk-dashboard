@@ -73,7 +73,7 @@ for (const width of [1440, 1024]) {
   await until(`location.hash.startsWith('#/c/JPN') && !!document.querySelector('aside.panel')`, 'the Japan panel')
   check(await ev(`document.querySelector('aside.panel').textContent.includes('Japan')`), 'JPY click opens Japan (#/c/JPN) and its country panel')
   await sleep(2500) // the fly-to
-  await until(`!!document.querySelector('.ecb-rate')`, 'the ECB line in the country panel', 8000).catch(() => {})
+  await until(`!!document.querySelector('.ecb-rate')`, 'the ECB line in the country panel', 20000).catch(() => {}) // fx.json can arrive late when the machine is busy
   const ecb = await ev(`document.querySelector('.ecb-rate')?.textContent ?? ''`)
   check(/ECB: 1 USD = [\d.,]+ JPY/.test(ecb) && /\d{4}-\d{2}-\d{2}/.test(ecb), `country panel shows the ECB rate and date ("${ecb.trim()}")`)
   await shot(`fx-japan-${width}.png`)

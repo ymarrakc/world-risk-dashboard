@@ -609,3 +609,18 @@ Each bug was reproduced in headless Chrome before its fix (before/after screensh
 | No console or page errors | Pass |
 
 Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (390); legend 85/85; personas 131/131; fx 30/30; 375 unit tests. `git diff --exit-code main -- pipeline data web/public/data` passes (no data change); no score, weight, rank, placed rank or globe color changed.
+
+## Ship pass (2026-12-22, branch chore/ship)
+
+| Check | Result |
+|---|---|
+| Python tests (`pytest`) | 315 passed (110 live checks deselected) |
+| Web tests (`npm test`) | 385 passed, 41 files |
+| Production build, bundle budget | Pass; entry 143 KB gzipped |
+| Clean clone, README steps (venv, `pip install -r requirements.txt`, `pytest`, `npm install`, `npm test`, `npm run build`) | Pass: 314 passed and 1 skipped (the contagion matrix test needs the gitignored BACI archive, as in CI), 385 web tests, build OK. The full data rebuild (`python -m pipeline.build`, about 45 minutes of API calls) was not re-run |
+| Browser checks (`web/scripts/*-browser-check.mjs`) on the final build | demo 61/61 (1440), 61/61 (1100), 61/61 (1024), 60/60 (390); layout 30/30; legend 85/85; personas 131/131; fx 30/30; contagion 45/45; replays 61/61. Long headless runs sometimes stalled (an unanswered DevTools call) or timed a lazy panel out; those runs were repeated on a fresh Chrome and passed, the demo check now retries an unanswered call once, the fx check waits up to 20 s for the panel's ECB line, and the demo box on a phone keeps a late-loading panel in view until the visitor scrolls. The last change touches only the phone path, so the desktop demo runs before it stand |
+| Routes: home, a country, Hormuz, a replay, Networks, Contagion at 1440, 1100 and 390 px, no console or page errors | 18 of 18 |
+| Lighthouse 12 on the local production build (headless Chrome, software WebGL) | Desktop: performance 50, accessibility 100, best practices 100, SEO 100. Mobile: performance 15, accessibility 100, best practices 100, SEO 100. Performance is held down by the 3D globe in software rendering (total blocking time over 5 s); the first run found two accessibility issues in the demo buttons and titles (contrast, heading order), fixed |
+| Data unchanged | `git diff --exit-code 0c9f636 -- pipeline data web/public/data` passes |
+
+**Fact-check fixes:** README (bundle 124 → 143 KB; test counts 155+/64+ → 315/385; the default screen and alliance picker now in the left rail; Commodities wording; the thin-data countries now provisional and hatched, not grey; the footer dates), METHODOLOGY (thin-data countries on the overall map), VALIDATION summary (test counts, live checks 45 → 110, coverage rule 60% → 80% with 17 insufficient, stale values 63 → 1,203 of 8,459), How it works (193 covered with 176 ranked and 17 thin data; the alliance picker in the left rail; the legend's layer row).
