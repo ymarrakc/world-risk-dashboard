@@ -1,14 +1,15 @@
 # Validation
 
-**Summary (2026-12-08):**
-- 176 offline pipeline tests plus the live source-fidelity checks (`pytest -m live`), and 95 front-end tests. All pass.
-- Headless-browser checks of transitions, layout and performance at 1024×768 and 1440×900 (below).
+**Summary (2026-12-21, ship pass):**
+- 315 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 385 front-end tests. All pass.
+- Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship pass").
+- The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ```bash
-pytest                 # 176 offline tests: parsers, score math, and the shipped data itself
-pytest -m live         # 45 live checks: shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 95 front-end tests (scoring parity, panel rendering, colors, relations, Sources page)
+pytest                 # 315 offline tests: parsers, score math, and the shipped data itself
+pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
+cd web && npm test     # 385 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -23,11 +24,11 @@ Most tests run against **the JSON the app actually ships** (`web/public/data/`),
 | **Score math** | Percentiles in [0, 100]; ties; outlier robustness | `test_score.py` | Pass. Changing one value from 4 to 4000 leaves all percentiles unchanged |
 | **Direction flips** | Higher = riskier everywhere | Raising reserves lowers risk; raising debt raises it; inflation is symmetric around 2.5% | Pass |
 | **Weights** | Sum to 1; reordering works; missing pillars skipped | Weights normalize; economics-heavy and governance-heavy weights reorder a two-country example as expected; a missing pillar is re-normalized away, never treated as zero | Pass |
-| **Missing values** | Pillar means skip NaN; coverage threshold | NaN is skipped (not 0); a country below 60% coverage is flagged and unranked; complete-by-construction indicators don't inflate coverage | Pass. 3 countries insufficient (CUB, MCO, PRK) |
+| **Missing values** | Pillar means skip NaN; coverage threshold | NaN is skipped (not 0); a country below 60% coverage is flagged and unranked; complete-by-construction indicators don't inflate coverage | Pass. 17 countries insufficient in the current build (80% coverage and 3-of-4 pillars rule; 3 in the first build: CUB, MCO, PRK) |
 | **Output consistency** | The shipped numbers agree with each other | On the real data: overall = weighted mean of the pillars; pillar = mean of its indicator scores; ranks are ordered by overall; coverage and insufficient flags agree | Pass for all 193 |
 | **Browser = pipeline** | The live re-scoring in the browser matches Python | `web/src/score.test.ts` recomputes every overall score and rank from the pillars in TypeScript | 193/193 equal (to 1e-9); ranks identical |
 | **Provenance** | Nothing shown without a source | Every non-missing value has `value`, `year`, `source`, an https `source_url` and an `as_of` date; every IMF-fallback value is labelled IMF; every entry in the sources list has a license | Pass |
-| **Staleness** | Old series are flagged | `stale` ⇔ run year − value year > 2, checked on every value; the count matches `meta.json` | **63 stale values flagged** (e.g. Gabon current account 2015, DR Congo inflation 2016, Myanmar reserves 2019) |
+| **Staleness** | Old series are flagged | `stale` ⇔ run year − value year > 2, checked on every value; the count matches `meta.json` | **1,203 of 8,459 values flagged** in the current build (`meta.json`; 63 in the first build), e.g. Gabon current account 2015, DR Congo inflation 2016, Myanmar reserves 2019 |
 | **Relations data** | Well-formed sanctions, embargoes and disputes | Every record has valid ISO3 or bloc codes, type and status, an https source and an `as_of` date; no duplicate ids; senders limited to UN/EU/USA/GBR | 237 relations pass; 38 regimes excluded, each with a stated reason |
 | **Neutrality guards** | Injured-party regimes aren't shown as sanctions *on* that country | No sanction relation targets Ukraine; the EU blocking statute is not shown as an EU sanction on the US; the textual exclusion rule is unit-tested | Pass |
 | **New sanctions programs** | Nothing is silently dropped | `unclassified` must be empty: a new OFAC or UK program fails the build tests until someone classifies it | Pass (0 unclassified) |

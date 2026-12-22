@@ -1,21 +1,39 @@
 # World Risk Dashboard
 
-An interactive 3D globe for **country risk and geopolitics**. It combines macro, fiscal, governance, conflict, sanctions and trade-dependency data into a transparent, adjustable four-pillar risk score. Every number carries its source and as-of date; the Sources page lists them all.
+A 3D globe that scores the country risk of all 193 UN member states from public macro, fiscal, governance, conflict and trade data, with the source and date on every number.
 
-> Final project for CSCI-B 490 (Agentic Programming), Indiana University, Fall 2026.
+**Live site:** https://ymarrakc.github.io/world-risk-dashboard/ (press **Demo** in the top bar for a 13-step tour)
 
-**Live site:** https://ymarrakc.github.io/world-risk-dashboard/ · **How it works:** [/#/how](https://ymarrakc.github.io/world-risk-dashboard/#/how) · **Sources:** [/#/sources](https://ymarrakc.github.io/world-risk-dashboard/#/sources)
+![What if: the Suez Canal and Bab-el-Mandeb closed, countries colored by the share of their trade exposed](docs/screenshots/live-demo/1440-step05.png)
+
+What an analyst can do:
+- **Compare country risk:** a four-pillar score (economic, fiscal and external, governance, geopolitical exposure) with 176 official ranks, adjustable weights that re-rank live, and each country's drivers, sources and data years.
+- **Ask "what if":** close a chokepoint, cut trade or sanction a country and see whose trade is most exposed; set four real past disruptions (Ever Given, Red Sea, Panama drought, EU gas) beside the model estimate.
+- **Follow the links:** trade, commodity, energy, sanctions and alliance networks, a contagion model, commodity producers and 30 currencies, all on the same map.
+
+**Validation:** 315 offline Python tests, 385 web tests and headless-browser checks at 1440, 1100, 1024 and 390 px pass on this version; see [VALIDATION.md](VALIDATION.md).
+
+## Limitations
+
+- **Relative scores:** each score is a percentile among countries ("riskier than X% of countries"), so a worldwide deterioration does not move it.
+- **Mostly annual data:** indicators are annual and lag by a year or more; values older than 2 years are flagged stale, never filled in.
+- **Exposure estimates, not forecasts:** What if, Replays and Contagion estimate exposure from 2024 trade shares; no prices, rerouting or stockpiles.
+- **Annual trade flows, not vessel movements:** networks and chokepoint dependence use annual trade data and a route model, not ship tracks.
+- Sanctions are scored by severity points per sending authority, not by the scope of each regime; the Fiscal pillar does not capture reserve-currency status; resource rents end in 2021.
+
+> Final project for CSCI-B 490 (Agentic Programming), Indiana University, Fall 2026. **How it works:** [/#/how](https://ymarrakc.github.io/world-risk-dashboard/#/how) · **Sources:** [/#/sources](https://ymarrakc.github.io/world-risk-dashboard/#/sources)
 
 ![tests](https://github.com/ymarrakc/world-risk-dashboard/actions/workflows/tests.yml/badge.svg) ![deploy](https://github.com/ymarrakc/world-risk-dashboard/actions/workflows/deploy.yml/badge.svg)
 
 ![Globe colored by overall risk](docs/screenshots/01-globe.png)
 
+It combines macro, fiscal, governance, conflict, sanctions and trade-dependency data into a transparent, adjustable four-pillar risk score. Every number carries its source and as-of date; the Sources page lists them all.
+
 ## What it does
 
-- **Default screen:** the globe, a measure picker, search and a one-line legend. Everything else is one click away:
-  - pillar weights and the ranking table: collapsible sections, closed by default
-  - the **Alliance** picker in the top bar (grouped blocs with member counts; one state at a time: picking an alliance clears the focused country)
-  - conflict events, energy sites and rotation: the "Layers" menu
+- **Default screen:** the globe, Color by, search, the Demo button and the legend. Everything else is one click away in the left rail:
+  - Map and layers: conflict events, energy sites, maritime chokepoints and routes, rotation, and the **Alliance** picker (grouped blocs with member counts; one state at a time: picking an alliance clears the focused country)
+  - Networks, What if, Commodities, Currencies, Ranking and Pillar weights
   - disputed areas are always drawn: subtle light-grey dotted hatching, UN borders unchanged
 - **Globe:** colors all 193 UN member states by any measure. That means the overall score, the four pillars, the two geopolitical sub-scores, any indicator or context series, or the 5-year currency change. Risk measures use a yellow → dark-red scale, context measures blue → teal; both are colorblind-checked.
 - **Focus view:** clicking a country flies the camera to it. Once the flight ends, its first-level regions fade in, with up to 3 city labels and decluttered region names.
@@ -33,7 +51,7 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
   - The Economy, Governance and Exposure tabs use an accordion: one indicator open at a time, with its scale label, position bar, rank, 20-year chart, regional median and cited benchmarks.
   - Explanations live in ⓘ tooltips, which link to the Sources page.
 - **Compare mode** (`#/compare/AAA/BBB`, shareable): a "Compare to…" search in the panel header opens two columns with true-scale maps (equal-area projection centred on each country, one shared km-per-pixel, admin-1 regions, capital and three largest cities, a scale bar, "Japan is about 2.3× the size of Tunisia"), aligned rows (overall score and rank, mirrored pillar bars, the nine key numbers with the better side marked, currency, top exports, top energy sources) and a "Between them" strip (sanctions each way, shared blocs, treaties, trade). The pillar sliders stay live, with "▲/▼ vs default" changes; ⇄ swaps the pair.
-- **Commodities** (left rail): pick one of ten commodities (crude oil, natural gas, coal, copper, lithium, cobalt, rare earths, wheat, soybeans, maize) to recolor the globe by share of world production, with the top 10 producers and top exporters/importers (rows focus the country) and a "Back to risk score" button. The country panel adds a collapsed Commodities section: top export groups, commodity share of exports (UNCTAD 60% flag), export concentration (HHI), resource rents and top-10 producer status. Rebuild with `python -m pipeline.commodities`. **Informational only:** commodity metrics are excluded from the score on purpose, to avoid double-counting with the Fiscal & external and Geopolitical exposure pillars.
+- **Commodities** (left rail): pick one of ten commodities (crude oil, natural gas, coal, copper, lithium, cobalt, rare earths, wheat, soybeans, maize) to recolor the globe by share of world production, with the top 10 producers and top exporters/importers (rows focus the country) and a "Back to risk score" button. The country panel adds a collapsed Commodities section: top export groups, export concentration (HHI, worded as product spread), resource rents and top-10 producer status; the commodity share leads with the country's position among countries, and UNCTAD's 60% cutoff is a reference line with the count from the data. Rebuild with `python -m pipeline.commodities`. **Informational only:** commodity metrics are excluded from the score on purpose, to avoid double-counting with the Fiscal & external and Geopolitical exposure pillars.
 - **Currencies** (left rail, coin icon): the ECB's end-of-day reference rates for about 30 currencies (via the Frankfurter API; **not live prices**) with 1-day, 1-month, year-to-date and 1-year changes, a USD / EUR base toggle, a one-year sparkline and sortable columns; click a row to open the issuing country. Two context cards: the BIS real effective exchange rate of the selected country and IMF COFER world reserve-currency shares. Refreshed on weekdays by its own workflow. Rebuild with `python -m pipeline.fx`. Information only, never scored.
 - **Contagion** (Networks view, Contagion button, 2D): if a country or a chokepoint is hit, who is hit next, through which links, and how much? A stylized exposure model, not a forecast: each country passes a share α of its hit on to the countries that depend on it (2024 BACI shares), round by round, with a Cascade (once-only) option. The panel lists the most affected countries with their main channel, spreader and fragility scores, and a "How this was checked" table: four backtests on pre-event matrices agree only weakly with observed disruptions. Shareable with `?ctg=`. Never scored.
 - **Starting views:** Trader, Macro and Geopolitics presets in the "View as" control at the bottom right (always visible); each is a normal shareable link. Trader colors the globe by crude oil production with the Commodities panel and the maritime layer; Macro colors by the Fiscal & external pillar with the Currencies panel; Geopolitics opens the Sanctions network with the conflict layer. They only use settings that already exist.
@@ -86,8 +104,8 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
 - **Live demo:** the "Demo" button in the top bar runs 13 steps that change the real app (a country, its ties, layers, a what-if scenario, a replay, networks, contagion, commodities, currencies, the ranking and the weights), with Egypt and the Suez Canal as the story; when it ends, the view you had comes back. A first visit shows a small card that offers it.
 
   ![Live demo, step 5 of 13: the What if panel with the Suez Canal and Bab-el-Mandeb closed](docs/screenshots/live-demo/1440-step05.png)
-- The footer shows the data date and how many values are stale, linked to the Sources page.
-- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 124 KB gzipped instead of 831 KB. `npm run check:bundle` enforces the budget in CI.
+- The footer shows when the risk data was built, the date of the currency rates (once they load) and how many values are stale, linked to the Sources page.
+- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 143 KB gzipped. `npm run check:bundle` enforces the budget in CI.
 - Keyboard: every control is reachable, focus is always visible, ranking rows open with Enter. With "reduce motion" on in the operating system, the globe doesn't rotate or fly and the graph doesn't animate.
 
 **Demo deep links:**
@@ -112,13 +130,13 @@ An interactive 3D globe for **country risk and geopolitics**. It combines macro,
    - **Security is the *highest* of:** own conflict deaths (log scale, 0 → 0), conflict in land neighbours (capped at 50), and sanction and arms-embargo severity. So a war can't be averaged away.
    - **Dependency is the *average* of:** energy-import, trade-openness and top-partner percentiles (2 of 3 needed). Without dependency data the pillar is unavailable.
 4. **Each pillar → a percentile among countries *before* weighting,** so a 25% slider really means 25%.
-5. **Overall = the weighted mean of the pillar percentiles** (equal 25% defaults). At least 3 of the 4 pillars and 80% coverage are needed; otherwise the country is "insufficient data" (17 of 193: grey on the map, values still shown).
+5. **Overall = the weighted mean of the pillar percentiles** (equal 25% defaults). At least 3 of the 4 pillars and 80% coverage are needed; otherwise it has **thin data** (17 of 193): no official rank; with at least 2 pillars it gets a provisional score, hatched on the overall map, placed against the official ranks ("≈N").
 
 The score measures **vulnerability, not wealth**. Regime type, leaders, alliances, treaties, WTO disputes and military spending are **context only**. Full reasoning: [METHODOLOGY.md](METHODOLOGY.md).
 
 ## Validation
 
-155+ offline pipeline tests and 64+ front-end tests run in CI on every push. Headless-browser checks cover transitions, layout (1024×768 and 1440×900) and performance. Highlights:
+315 offline pipeline tests and 385 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
 - **Exact source fidelity** against fresh API calls (`pytest -m live`).
 - **Four-pillar math:**
   - each indicator in exactly one pillar
@@ -192,14 +210,6 @@ The project was built mostly by Claude Code working from [CLAUDE.md](CLAUDE.md).
 - diagnosing the torn-polygon bug from captured frames
 - catching a fade-in that never finished
 - reversing a coverage rule that let North Korea rank 9th
-
-## Limitations
-
-- Scores are relative: a worldwide deterioration doesn't move them. Data vintages differ by country, and stale values are flagged.
-- Sanctions are scored by severity points per sending authority (UN 2; EU, US, UK 1), not by the scope of each regime. US and UK arms embargoes aren't captured.
-- The Fiscal pillar doesn't capture reserve-currency status (the US scores 99 on it).
-- Resource rents end in 2021. Military spending shows the latest year only (SIPRI fair use). Partner concentration covers 113 countries.
-- Leaders and languages are as Wikidata lists them on the build date.
 
 ## Roadmap (not done, and why)
 

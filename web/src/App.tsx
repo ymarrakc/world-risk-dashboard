@@ -1705,7 +1705,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         layers: [...(showConflict ? ['conflict'] : []), ...(showEnergy ? ['energy'] : []), ...(showMaritime ? ['maritime'] : [])] })} />}
 
       <footer className="footer">
-        Data as of <b>{meta.generated_at}</b>
+        Risk data built <b>{meta.generated_at}</b>
+        {fxDoc && <> · Currencies as of <b>{fxDoc.as_of}</b></>}
         {staleCount.stale > 0 && <> · <a href="#/sources" className="stale-link" title={`Values whose latest year is more than ${meta.stale_after_years} years old; shown as stale, never filled in. Per-indicator counts on the Sources page.`}>{staleCount.stale.toLocaleString('en-US')} of {staleCount.total.toLocaleString('en-US')} values stale</a></>}
         {fxStaleCount.stale > 0 && <> · <a href="#/sources/fx_ecb" className="stale-link" title={`Currency data older than its limit (rates 7 days, REER 3 months, COFER 2 quarters): ${fxStaleCount.which.join(', ')}. Shown as stale, never filled in.`}>{fxStaleCount.stale} of {fxStaleCount.total} currency datasets stale</a></>} ·{' '}
         <a href="#/sources">Sources</a> ·{' '}

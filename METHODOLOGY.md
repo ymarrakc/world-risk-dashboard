@@ -94,7 +94,7 @@ Every indicator is turned so that a larger number means more risk *before* ranki
 overall = Σ_k w_k · P_k  /  Σ_k w_k        (sum over the pillars the country has)
 ```
 
-   - **A country needs at least 3 of the 4 pillars and at least 80% coverage** (section 5); otherwise it is "insufficient data": not ranked, grey on every score map, with its values and a "limited coverage" note still shown in the panel. 17 of the 193 countries are insufficient in the 2026-12-08 build, so 176 are ranked.
+   - **A country needs at least 3 of the 4 pillars and at least 80% coverage** (section 5); otherwise it is "insufficient data": not ranked, grey on the pillar and indicator maps, with its values and a "limited coverage" note still shown in the panel (on the overall map, a country with at least 2 pillars shows its provisional score, hatched: see "Thin data" in section 5). 17 of the 193 countries are insufficient in the 2026-12-08 build, so 176 are ranked.
    - Default weights are **equal, 25% each**. No pillar is privileged without a reason, and the sliders, each with a "Solo" button, let users apply their own view.
    - A test pins the formula, so the browser and the pipeline can't drift apart.
 6. **Rank** 1 is the **lowest** risk and N the riskiest, everywhere: overall, pillars, every indicator (the best end of each indicator is #1).
