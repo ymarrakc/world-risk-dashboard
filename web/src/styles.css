@@ -893,20 +893,20 @@ span.fx-code { cursor: default; }
 /* ---------- live demo (replaces the 5-step tour) ---------- */
 .demo-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid rgba(106,171,241,0.6); background: rgba(51,140,237,0.14); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .demo-btn:hover { background: rgba(51,140,237,0.26); }
-.demo-btn.on { background: #338ced; border-color: #338ced; color: #fff; }
+.demo-btn.on { background: #1f6fd1; border-color: #1f6fd1; color: #fff; } /* white text at 4.9:1 */
 .demo-box, .welcome-card { position: fixed; z-index: 60; width: min(360px, calc(100vw - 24px)); box-sizing: border-box; background: var(--card-solid); border: 1px solid rgba(106,171,241,0.5); border-radius: 10px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
 .demo-box { right: 12px; bottom: 84px; }
 .welcome-card { right: 12px; bottom: 84px; }
 .demo-progress { height: 3px; background: #1d2430; border-radius: 2px; margin: 5px 0 6px; overflow: hidden; }
 .demo-progress i { display: block; height: 100%; background: #6aabf1; transition: width 0.25s; }
-.demo-box h3, .welcome-card h3 { margin: 4px 0 6px; font-size: 14px; }
-.welcome-card h3 { padding-right: 22px; }
+.demo-box h2, .welcome-card h2 { margin: 4px 0 6px; font-size: 14px; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--text); }
+.welcome-card h2 { padding-right: 22px; }
 .demo-box p, .welcome-card p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text); }
 .demo-stay { display: block; margin: 0 0 8px; padding: 0; }
 .demo-actions { display: flex; justify-content: space-between; align-items: center; }
 .demo-nav, .welcome-actions { display: flex; gap: 8px; }
 .demo-primary, .demo-secondary { height: 30px; min-width: 64px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 12.5px; cursor: pointer; }
-.demo-primary { background: #338ced; border: 1px solid #338ced; color: #fff; }
+.demo-primary { background: #1f6fd1; border: 1px solid #1f6fd1; color: #fff; } /* white text at 4.9:1 (WCAG AA) */
 .demo-secondary { background: none; border: 1px solid rgba(255,255,255,0.22); color: var(--text); }
 .demo-primary:focus-visible, .demo-secondary:focus-visible, .demo-btn:focus-visible { outline: 2px solid #9ccbff; outline-offset: 2px; }
 .welcome-x { position: absolute; top: 6px; right: 8px; font-size: 18px; }

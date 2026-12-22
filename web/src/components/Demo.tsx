@@ -19,7 +19,7 @@ export function WelcomeCard({ onStart, onClose }: { onStart: () => void; onClose
   return (
     <div ref={ref} className="welcome-card" role="dialog" aria-modal="false" aria-labelledby="welcome-title" aria-describedby="welcome-text">
       <button type="button" className="icon-btn welcome-x" aria-label="Close" onClick={onClose}>×</button>
-      <h3 id="welcome-title">New here? See what this site can do.</h3>
+      <h2 id="welcome-title">New here? See what this site can do.</h2>
       <p id="welcome-text">A short live demo. You can stop at any time.</p>
       <div className="welcome-actions">
         <button type="button" className="demo-primary" onClick={onStart} autoFocus>Start demo</button>
@@ -114,7 +114,7 @@ export function DemoBox({ step, onBack, onNext, onExit, onStay }: BoxProps) {
       style={!phone && pos ? { left: pos.left, top: pos.top, right: 'auto', bottom: 'auto' } : undefined}>
       <div className="demo-count muted small">{step + 1} of {DEMO_STEPS.length}</div>
       <div className="demo-progress" aria-hidden="true"><i style={{ width: `${((step + 1) / DEMO_STEPS.length) * 100}%` }} /></div>
-      <h3 id="demo-title">{st.title}</h3>
+      <h2 id="demo-title">{st.title}</h2>
       <p id="demo-text">{st.text}</p>
       <p className="sr-only" aria-live="polite">{`Step ${step + 1} of ${DEMO_STEPS.length}: ${st.title}. ${st.text}`}</p>
       <button type="button" className="link-btn small demo-stay" onClick={onStay}>Stay on this view</button>

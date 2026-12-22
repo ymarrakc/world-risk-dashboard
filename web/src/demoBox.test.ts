@@ -26,7 +26,7 @@ describe('demo box', () => {
     const html = render(2)
     expect(html).toContain('>3 of 13</div>')
     expect(html).toMatch(/class="demo-progress"[^>]*><i style="width:23\.\d+%"/)
-    expect(html).toContain(`>${DEMO_STEPS[2].title}</h3>`)
+    expect(html).toContain(`>${DEMO_STEPS[2].title}</h2>`) // h2 since the ship pass (heading order after the page h1)
     expect(html).toContain('Stay on this view')
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain('role="dialog" aria-modal="false"') // non-modal: the app stays usable
