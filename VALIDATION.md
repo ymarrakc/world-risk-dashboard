@@ -645,7 +645,7 @@ Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (
 | Check | How | Result |
 |---|---|---|
 | Names people type | `names.test.ts`: a table of queries and the country each must open (short names, former names, abbreviations, accents, "&" and "and") | Pass |
-| Several matches | "Guinea", "Niger" and "Congo" open the country with exactly that name (Congo is the UN name of the Republic of the Congo; "DRC" and "DR Congo" open the other); "Korea" lists both to choose from | Pass |
+| Several matches | "Guinea" and "Niger" open the country with exactly that name; "Korea" and (since the second round) "Congo" list both countries to choose from | Pass |
 | No match | "zzzz" and one- or two-letter queries without an exact match say so; Taiwan, Kosovo and Palestine say they are not among the 193 UN member states covered | Pass |
 | No collisions | No alias equals the name, code or alias of another country | Pass |
 

@@ -44,7 +44,7 @@ describe('country search', () => {
     ['Turkey', 'TUR'], ['Vietnam', 'VNM'], ['Laos', 'LAO'], ['Ivory Coast', 'CIV'], ['DR Congo', 'COD'], ['Cape Verde', 'CPV'],
     ['Czech Republic', 'CZE'], ['Swaziland', 'SWZ'], ['Burma', 'MMR'],
     // an exact name wins over the longer names that contain it
-    ['Guinea', 'GIN'], ['Niger', 'NER'], ['Congo', 'COG'], ['Sudan', 'SDN'], ['Samoa', 'WSM'], ['Dominica', 'DMA'], ['Republic of Korea', 'KOR'],
+    ['Guinea', 'GIN'], ['Niger', 'NER'], ['Congo-Brazzaville', 'COG'], ['Republic of the Congo', 'COG'], ['Congo-Kinshasa', 'COD'], ['Sudan', 'SDN'], ['Samoa', 'WSM'], ['Dominica', 'DMA'], ['Republic of Korea', 'KOR'],
     // case, accents, apostrophes, punctuation, "the"
     ['turkiye', 'TUR'], ["cote d'ivoire", 'CIV'], ['CÔTE D’IVOIRE', 'CIV'], ['Lao People’s Democratic Republic', 'LAO'], ['u.k.', 'GBR'], ['S. Korea', 'KOR'], ['N Korea', 'PRK'],
     ['  the Gambia ', 'GMB'], ['Guinea Bissau', 'GNB'], ['St. Lucia', 'LCA'], ['Trinidad & Tobago', 'TTO'], ['fra', 'FRA'],
@@ -53,7 +53,7 @@ describe('country search', () => {
     expect(findCountry(countries, q)?.iso3).toBe(iso3)
   })
   it.each([
-    ['Korea', ['KOR', 'PRK']], ['united', ['ARE', 'GBR', 'TZA', 'USA']], ['guin', ['GIN', 'GNB']], ['Congo-', ['COG']],
+    ['Korea', ['KOR', 'PRK']], ['Congo', ['COD', 'COG']], ['the congo', ['COD', 'COG']], ['united', ['ARE', 'GBR', 'TZA', 'USA']], ['guin', ['GIN', 'GNB']], ['Congo-', ['COD', 'COG']],
   ])('%s matches %j', (q, isos) => {
     expect(find(q)).toEqual(isos)
     if (isos.length > 1) expect(findCountry(countries, q)).toBeUndefined()
@@ -77,7 +77,7 @@ describe('country search', () => {
     for (const c of countries) for (const t of searchTerms(c)) {
       expect(owner.get(t), `"${t}" is used by ${owner.get(t)} and ${c.iso3}`).toBeUndefined()
       owner.set(t, c.iso3)
-      expect(find(t)).toEqual([c.iso3])
+      expect(find(t)).toEqual(t === 'congo' ? ['COD', 'COG'] : [c.iso3]) // "Congo" is a choice, although it is COG's exact name
     }
   })
   it('aliases belong to covered countries and repeat nothing the app already knows', () => {

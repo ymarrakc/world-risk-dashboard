@@ -61,6 +61,9 @@ export function searchTerms(c: Named): string[] {
   return [...new Set([c.iso3, c.name, c.former_name ?? '', shortName(c.name), ...(SEARCH_ALIASES[c.iso3] ?? [])].map(normalizeName).filter(Boolean))]
 }
 
+/** Names two countries go by: always a choice, even though one of them has exactly that UN name ("Congo" = Republic of the Congo). */
+const SHARED_NAMES: Record<string, string[]> = { congo: ['COG', 'COD'] }
+
 const isShort = (q: string) => q.length < 3
 
 /** The countries a query matches: exact (ISO3, name or alias), else a name that starts with it, else one that contains it.
@@ -68,6 +71,7 @@ const isShort = (q: string) => q.length < 3
 export function matchCountries<T extends Named>(list: T[], query: string): T[] {
   const q = normalizeName(query)
   if (!q || notCovered(q)) return []
+  if (SHARED_NAMES[q]) return list.filter((c) => SHARED_NAMES[q].includes(c.iso3))
   const tier = (hit: (term: string) => boolean) => list.filter((c) => searchTerms(c).some(hit))
   const exact = tier((t) => t === q)
   if (exact.length || isShort(q)) return exact
