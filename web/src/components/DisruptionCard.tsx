@@ -138,8 +138,9 @@ export default function DisruptionCard(p: Props) {
             {presetId === 'custom' && <span className="badge info">custom</span>}
           </div>
 
-          <details className="dis-sub" open={hasMaritime(sc)}>
-            <summary>Chokepoints</summary>
+          {/* closed until the user opens it, so the results are in view; the summary names what is disrupted */}
+          <details className="dis-sub">
+            <summary>Chokepoints{hasMaritime(sc) && <span className="dis-on"> · {p.chokepoints.filter((c) => sc.cp[c.id] > 0).map((c) => `${c.name} ${levelLabel(sc.cp[c.id])}`).join(', ')}</span>}</summary>
             <ul className="plain dis-cps">
               {p.chokepoints.map((c) => (
                 <li key={c.id}><label>{c.name}

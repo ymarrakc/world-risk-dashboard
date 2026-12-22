@@ -61,6 +61,19 @@ try {
       return JSON.stringify({ need: Math.ceil(c.measureText(i.placeholder).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), have: i.clientWidth }) })()`))
     check(ph.have >= ph.need, `${w}: the search placeholder fits its input (${ph.need} <= ${ph.have} px)`)
 
+    // What if panel: as tall as its content up to its max height, one scrollbar; "See all" shows the ranked table at once
+    await load(w, h, '?scn=cp.bab_el_mandeb.100~cp.suez.100'); await until(`!!document.querySelector('.headline')`, 'the scenario headline')
+    await ev(`[...document.querySelectorAll('.headline button')].find((b) => b.textContent === 'See all').click()`)
+    await until(`document.querySelectorAll('.rail-panel .dis-table tbody tr').length >= 8`, 'the exposure table'); await sleep(400)
+    const wi = JSON.parse(await ev(`(() => { const p = document.querySelector('.rail-panel'), b = p.getBoundingClientRect(), scrollers = [p, ...p.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1)
+      const rows = [...p.querySelectorAll('.dis-table tbody tr')].filter((r) => { const q = r.getBoundingClientRect(); return q.top >= b.top && q.bottom <= Math.min(b.bottom, innerHeight) }).length
+      return JSON.stringify({ h: Math.round(b.height), rows, inner: scrollers.filter((e) => e !== p).length, own: scrollers.includes(p), ne: !!p.querySelector('.dis-ne') }) })()`))
+    check(wi.inner === 0, `${w}: no scroll box inside the What if panel`)
+    if (w > 800) check(wi.rows >= 8, `${w}: "See all" shows ${wi.rows} ranked countries without scrolling (at least 8; panel ${wi.h} px)`)
+    else check(!wi.own, `${w}: the What if panel flows with the page (no scroll box of its own)`)
+    check(wi.ne, `${w}: the "Not estimated" list is under the table`)
+    await shot(`after-whatif-${w}.png`)
+
     if (w > 800) {
       // 3D axis labels clear of the toolbar, the rail panel and the canvas edge, in the default camera
       await load(w, h, '?net=trade&dim=3d')
