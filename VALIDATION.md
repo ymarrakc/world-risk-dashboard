@@ -1,15 +1,15 @@
 # Validation
 
-**Summary (2026-12-21, ship pass):**
-- 315 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 385 front-end tests. All pass.
-- Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship pass").
+**Summary (2026-12-22, ship blockers):**
+- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 454 front-end tests. All pass.
+- Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship blockers").
 - The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ```bash
-pytest                 # 315 offline tests: parsers, score math, and the shipped data itself
+pytest                 # 322 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 385 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
+cd web && npm test     # 454 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -640,3 +640,22 @@ Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (
 
 *Known limits:* 122 of the 191 countries with trade data have no Suez estimate, because the route lists only cover the main users of that corridor. Under simulated color-blind vision the "not estimated" grey is close to one middle step of the exposure ramp; the hatch is the second cue. Countries too small for a hatch have the plain grey only.
 
+**Fix 2: country search.** Before: "UK" opened Ukraine, "US" opened Australia, "Korea" opened one of the two Koreas, and "South Korea", "Turkey" or a typo did nothing without a message.
+
+| Check | How | Result |
+|---|---|---|
+| Names people type | `names.test.ts`: a table of queries and the country each must open (short names, former names, abbreviations, accents, "&" and "and") | Pass |
+| Several matches | "Guinea", "Niger" and "Congo" open the country with exactly that name (Congo is the UN name of the Republic of the Congo; "DRC" and "DR Congo" open the other); "Korea" lists both to choose from | Pass |
+| No match | "zzzz" and one- or two-letter queries without an exact match say so; Taiwan, Kosovo and Palestine say they are not among the 193 UN member states covered | Pass |
+| No collisions | No alias equals the name, code or alias of another country | Pass |
+
+**Fixes 3 to 6: layout.** Each was reproduced in headless Chrome first, then added to `layout-browser-check.mjs`.
+
+| Bug | Before | Check now |
+|---|---|---|
+| What if panel | A 200 px box holding 1,205 px of content; no row of "See all" visible at 1440x900 | Grows with its content, one scrollbar; 13 rows visible at 1440 px, 9 at 1100, 8 at 1024; flows with the page on a phone |
+| Networks toolbar on a phone | A 175 px column over the graph | One 37 px row that scrolls sideways, in 2D and 3D; every button reachable |
+| Caret under "Geopolitical exposure" | Wrapped to a second line with a wide font | One line for BRA and IRN with Verdana in place of a wide Linux font |
+| Currencies at 1024 px | The table needed 402 px of 395 with a 15 px scrollbar | Fits at 1440, 1100 and 1024 px with a forced 15 px scrollbar |
+
+Before and after, taken in headless Chrome on `main` and on this branch: [`docs/screenshots/ship-blockers/`](docs/screenshots/ship-blockers/) (Suez and Hormuz on the globe, the What if panel, Networks on a phone).

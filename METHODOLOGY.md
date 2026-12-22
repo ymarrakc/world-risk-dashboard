@@ -164,6 +164,7 @@ The OFAC program "Ukraine-/Russia-related" is excluded for the same reason, sinc
   - This follows a single external, checkable convention: UN membership. It is not a judgment on any territory's status.
 - Country names are the UN's official short names.
 - **Country names** are the UN M49 English names (UN Statistics Division), for all 193 members, with no hand edits. Where a country has changed its name, the UN's current name is used and the former one is shown beside it and accepted in search (Naoero, formerly Nauru, 2026). The ISO3 code stays the one the data sources use (NRU).
+- Searching for Taiwan, Kosovo or Palestine answers "… is not among the 193 UN member states covered here." The message states the coverage of the app (UN member states), nothing about status. Search aliases (Burma, Turkey, Swaziland …) only help to find a country; the app always displays the UN name or its short form.
 - Natural Earth draws de facto boundaries. Its shapes are used for display only, and its `ISO_A3 = -99` quirk is handled explicitly (France and Norway resolve via `ISO_A3_EH`; Kosovo, Northern Cyprus and Somaliland resolve via `ADM0_A3`).
 - **Western Sahara and Morocco are separate polygons.** Western Sahara is on the UN list of non-self-governing territories, so it is drawn as its own unscored shape with that note in its tooltip.
   - Natural Earth's current 110m Morocco polygon also covers Western Sahara, so the two shapes overlapped. Morocco is now clipped at the 27°40′N boundary.

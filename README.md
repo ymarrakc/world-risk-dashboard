@@ -96,7 +96,7 @@ It combines macro, fiscal, governance, conflict, sanctions and trade-dependency 
 |---|
 | ![](docs/screenshots/replays-ever_given-1440.png) |
 
-**Layout:** a slim icon rail on the left holds every panel (Map and layers with the alliance picker, Networks, What if, Commodities, Currencies, Ranking, Pillar weights); one opens at a time, the last one is remembered, and clicking its icon again collapses it. The top bar keeps only Color by and Search. The legend is one chip at the bottom left (click for the full legend). The country panel shows the score, the four pillars and six key facts first, with the rest under "Show more". Controls fade while the globe is dragged.
+**Layout:** a slim icon rail on the left holds every panel (Map and layers with the alliance picker, Networks, What if, Commodities, Currencies, Ranking, Pillar weights); one opens at a time, the last one is remembered, and clicking its icon again collapses it. The top bar keeps only Color by and Search. Search, "Compare to…" and the ranking filter also understand common short names, former names and abbreviations (UK, South Korea, Turkey, DRC, Burma); these are for search only and are never displayed. A name that fits several countries ("Korea") lists them to choose from, and no match says so. The legend is one chip at the bottom left (click for the full legend). The country panel shows the score, the four pillars and six key facts first, with the rest under "Show more". Controls fade while the globe is dragged.
 
 **Links, navigation and performance:**
 - The address keeps the whole view, so a link or a refresh restores it: Color by (`?measure=`), alliance (`?bloc=`), layers (`?layers=conflict,energy,maritime`), Networks tab and mode (`?net=sanctions&mode=dependence`), commodity (`?com=cobalt`), open rail panel (`?panel=fx`), disruption scenario (`?scn=`), replay (`?replay=ever_given`), country and tab (`#/c/FRA/economy`), and compare pair (`#/compare/JPN/TUN`).
@@ -105,7 +105,7 @@ It combines macro, fiscal, governance, conflict, sanctions and trade-dependency 
 
   ![Live demo, step 5 of 13: the What if panel with the Suez Canal and Bab-el-Mandeb closed](docs/screenshots/live-demo/1440-step05.png)
 - The footer shows when the risk data was built, the date of the currency rates (once they load) and how many values are stale, linked to the Sources page.
-- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 143 KB gzipped. `npm run check:bundle` enforces the budget in CI.
+- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 146 KB gzipped. `npm run check:bundle` enforces the budget in CI.
 - Keyboard: every control is reachable, focus is always visible, ranking rows open with Enter. With "reduce motion" on in the operating system, the globe doesn't rotate or fly and the graph doesn't animate.
 
 **Demo deep links:**
@@ -136,7 +136,7 @@ The score measures **vulnerability, not wealth**. Regime type, leaders, alliance
 
 ## Validation
 
-315 offline pipeline tests and 385 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
+322 offline pipeline tests and 454 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
 - **Exact source fidelity** against fresh API calls (`pytest -m live`).
 - **Four-pillar math:**
   - each indicator in exactly one pillar
