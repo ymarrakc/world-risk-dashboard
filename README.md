@@ -4,14 +4,14 @@ A 3D globe that scores the country risk of all 193 UN member states from public 
 
 **Live site:** https://ymarrakc.github.io/world-risk-dashboard/ (press **Demo** in the top bar for a 13-step tour)
 
-![What if: the Suez Canal and Bab-el-Mandeb closed, countries colored by the share of their trade exposed](docs/screenshots/live-demo/1440-step05.png)
+![What if: the Strait of Hormuz closed, countries colored by the share of their trade exposed](docs/screenshots/live-demo/1440-step05.png)
 
 What an analyst can do:
 - **Compare country risk:** a four-pillar score (economic, fiscal and external, governance, geopolitical exposure) with 176 official ranks, adjustable weights that re-rank live, and each country's drivers, sources and data years.
 - **Ask "what if":** close a chokepoint, cut trade or sanction a country and see whose trade is most exposed; set four real past disruptions (Ever Given, Red Sea, Panama drought, EU gas) beside the model estimate.
 - **Follow the links:** trade, commodity, energy, sanctions and alliance networks, a contagion model, commodity producers and 30 currencies, all on the same map.
 
-**Validation:** 315 offline Python tests, 385 web tests and headless-browser checks at 1440, 1100, 1024 and 390 px pass on this version; see [VALIDATION.md](VALIDATION.md).
+**Validation:** 322 offline Python tests, 469 web tests and headless-browser checks at 1440, 1100, 1024 and 390 px pass on this version; see [VALIDATION.md](VALIDATION.md).
 
 ## Limitations
 
@@ -101,11 +101,11 @@ It combines macro, fiscal, governance, conflict, sanctions and trade-dependency 
 **Links, navigation and performance:**
 - The address keeps the whole view, so a link or a refresh restores it: Color by (`?measure=`), alliance (`?bloc=`), layers (`?layers=conflict,energy,maritime`), Networks tab and mode (`?net=sanctions&mode=dependence`), commodity (`?com=cobalt`), open rail panel (`?panel=fx`), disruption scenario (`?scn=`), replay (`?replay=ever_given`), country and tab (`#/c/FRA/economy`), and compare pair (`#/compare/JPN/TUN`).
 - Back and Forward step through the countries you opened. Esc closes the innermost thing first: popup, chokepoint panel, route highlight, zoomed country, then the country panel.
-- **Live demo:** the "Demo" button in the top bar runs 13 steps that change the real app (a country, its ties, layers, a what-if scenario, a replay, networks, contagion, commodities, currencies, the ranking and the weights), with Egypt and the Suez Canal as the story; when it ends, the view you had comes back. A first visit shows a small card that offers it.
+- **Live demo:** the "Demo" button in the top bar runs 13 steps that change the real app (a country, its ties, layers, a what-if scenario, a replay, networks, contagion, commodities, currencies, the ranking and the weights), with Egypt and the Suez Canal as the story (the what-if step closes the Strait of Hormuz, where all but four countries with trade data have an estimate); when it ends, the view you had comes back. A first visit shows a small card that offers it.
 
-  ![Live demo, step 5 of 13: the What if panel with the Suez Canal and Bab-el-Mandeb closed](docs/screenshots/live-demo/1440-step05.png)
+  ![Live demo, step 5 of 13: the What if panel with the Strait of Hormuz closed](docs/screenshots/live-demo/1440-step05.png)
 - The footer shows when the risk data was built, the date of the currency rates (once they load) and how many values are stale, linked to the Sources page.
-- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 146 KB gzipped. `npm run check:bundle` enforces the budget in CI.
+- The globe (three.js), charts, Networks graph, Compare and the info pages load on demand: the first download is 147 KB gzipped. `npm run check:bundle` enforces the budget in CI.
 - Keyboard: every control is reachable, focus is always visible, ranking rows open with Enter. With "reduce motion" on in the operating system, the globe doesn't rotate or fly and the graph doesn't animate.
 
 **Demo deep links:**
@@ -136,7 +136,7 @@ The score measures **vulnerability, not wealth**. Regime type, leaders, alliance
 
 ## Validation
 
-322 offline pipeline tests and 460 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
+322 offline pipeline tests and 469 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
 - **Exact source fidelity** against fresh API calls (`pytest -m live`).
 - **Four-pillar math:**
   - each indicator in exactly one pillar

@@ -1,7 +1,7 @@
 # Validation
 
 **Summary (2026-12-22, ship blockers):**
-- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 460 front-end tests. All pass.
+- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 469 front-end tests. All pass.
 - Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship blockers").
 - The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
@@ -9,7 +9,7 @@
 ```bash
 pytest                 # 322 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 460 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
+cd web && npm test     # 469 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -684,3 +684,5 @@ Before and after, taken in headless Chrome on `main` and on this branch: [`docs/
 **Panama no longer turns every country "not estimated".** `coverage.test.ts`: for Hormuz, Suez, and both, adding Panama leaves the status, number, reason and rank of every country exactly as without it, and the line "Panama is not estimated. These figures leave it out." appears; Panama alone stays not estimated for every country, without a table. This replaces the earlier behaviour, and its test.
 
 **One name matching for every country box.** "Cut trade" and Contagion "Add origin" used their own exact comparison, so "UK" did nothing and said nothing. They now share `matchCountries` with the search ("Cut trade" lists choices per box). `search-browser-check.mjs` types into all five boxes; typing "Niger" in "Add origin" no longer adds Niger on the way to "Nigeria".
+
+**Hormuz in the README main image and demo step 5.** Suez has no estimate for 124 countries, Hormuz for 4. `demo.test.ts` used to require that the demo never shows Hormuz, because the coast question was open; it now requires Hormuz in the what-if step only, and that the Suez preset stays in the app. The replay and contagion steps keep Suez.
