@@ -16,7 +16,7 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_NOT_EST_HATCH, exposureColor } from './components/DisruptionCard'
-import { COVERAGE_FAILED, exposureText, loadCoverage, rankEstimated, scenarioExposure, sharePct, uncovered, unestimated, type CoverageFile } from './coverage'
+import { COVERAGE_FAILED, exposureText, leftOutNote, loadCoverage, rankEstimated, scenarioExposure, sharePct, uncovered, unestimated, type CoverageFile } from './coverage'
 import { PRESETS, activeBypasses, affectedRoutes, decodeScenario, encodeScenario, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
@@ -721,7 +721,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       const nm = escapeHtml(shortName(byIso.get(iso3)?.name ?? name))
       if (disruptMode === 'maritime' && exposureFile && coverage) {
         const line = escapeHtml(exposureText(scenarioExposure(exposureFile, coverage, scenario.cp, iso3)))
-        return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span><div class="tip-muted">Approximate route assignment · ${escapeHtml(exposureFile.source)} ${exposureFile.year}</div></div>`
+        return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span>${escapeHtml(leftOutNote(exposureFile, coverage, scenario.cp)) && `<div>${escapeHtml(leftOutNote(exposureFile, coverage, scenario.cp))}</div>`}<div class="tip-muted">Approximate route assignment · ${escapeHtml(exposureFile.source)} ${exposureFile.year}</div></div>`
       }
       const n = netImpact?.nodes.find((x) => x.id === iso3)
       const line = !n ? 'no trade in the data' : n.removed ? 'removed in this scenario' : n.lost > 0 ? `loses ${(n.lostShare * 100).toFixed(1)}% of its trade (US$ ${(n.lost / 1e6).toFixed(1)}B)${n.isolated ? ' · isolated' : ''}` : 'no trade lost'
@@ -1237,12 +1237,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
       const top = rankEstimated(exposureFile, coverage, scenario.cp).slice(0, 3)
       const missing = unestimated(exposureFile, coverage, scenario.cp).length
       if (!top.length && !(missing && disruptShares)) return null
-      return { missing, title: `${top.length ? 'Most exposed' : 'No ranking'}: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
+      return { missing, note: leftOutNote(exposureFile, coverage, scenario.cp), title: `${top.length ? 'Most exposed' : 'No ranking'}: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
     }
     if (disruptMode === 'network' && netImpact) {
       const top = netImpact.nodes.filter((n) => n.lost > 0 && !n.removed).slice(0, 3)
       if (!top.length) return null
-      return { missing: 0, title: `Biggest losers: ${scenarioLabel}`, rows: top.map((n) => ({ iso3: n.id, name: shortName(nameOf(n.id)), pct: `${(n.lostShare * 100).toFixed(n.lostShare < 0.1 ? 1 : 0)}%`, usd: usd(n.lost / 1e3) })) }
+      return { missing: 0, note: '', title: `Biggest losers: ${scenarioLabel}`, rows: top.map((n) => ({ iso3: n.id, name: shortName(nameOf(n.id)), pct: `${(n.lostShare * 100).toFixed(n.lostShare < 0.1 ? 1 : 0)}%`, usd: usd(n.lost / 1e3) })) }
     }
     return null
   })()
@@ -1673,7 +1673,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
-            {'note' in headline && <p className="small" role="status">{headline.note}</p>}
+            {headline.note && <p className="small" role="status">{headline.note}</p>}
             <ol>{headline.rows.map((r) => (
               <li key={r.iso3}><button type="button" className="link-btn row-link" onClick={() => select(r.iso3)}>{r.name}</button>
                 <span className="headline-val">{r.pct}</span><span className="muted">{r.usd}</span></li>))}</ol>

@@ -45,12 +45,14 @@ export const sharePct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`
 
 /**
  * One country in one scenario. exposureOf() keeps its numbers; this says whether that number may be shown:
- * 'not_estimated' when ANY disrupted chokepoint has no estimate for the country, 'no_data' when it has no trade data.
+ * 'not_estimated' when a disrupted chokepoint has estimates, but none for this country; 'no_data' when it has no trade data.
+ * A chokepoint without estimates for ANY country (Panama) is left out, and leftOutNote() says so; alone it stays not estimated.
  */
 export function scenarioExposure(file: ExposureFile, cov: CoverageFile, cp: Record<string, number>, iso3: string): ScenarioExposure {
   const c = file.countries[iso3]
   if (!c || !(c.total > 0)) return { iso3, status: 'no_data', result: null, reason: '', atLeast: '' }
-  const on = Object.keys(cp).filter((id) => cp[id] > 0)
+  const all = Object.keys(cp).filter((id) => cp[id] > 0), some = all.filter((id) => !file.not_estimated[id])
+  const on = some.length ? some : all
   const phrase = (id: string) => cov.phrases[id] ?? id
   const coast: string[] = [], unplaced: string[] = [], nobody: string[] = [], known: string[] = []
   for (const id of on) {
@@ -60,7 +62,7 @@ export function scenarioExposure(file: ExposureFile, cov: CoverageFile, cp: Reco
     else if (row) unplaced.push(phrase(id))
     else known.push(id)
   }
-  if (known.length === on.length) return { iso3, status: 'estimated', result: exposureOf(c, cp, iso3), reason: '', atLeast: '' }
+  if (known.length === on.length) return { iso3, status: 'estimated', result: exposureOf(c, Object.fromEntries(on.map((id) => [id, cp[id]])), iso3), reason: '', atLeast: '' }
   const reason = [...coast,
     ...(unplaced.length ? [`the route rules don't place it on either side of ${orList(unplaced)}`] : []),
     ...(nobody.length ? [`${andList(nobody)} ${nobody.length > 1 ? 'have' : 'has'} no estimate for any country`] : [])].join('; ')
@@ -68,6 +70,14 @@ export function scenarioExposure(file: ExposureFile, cov: CoverageFile, cp: Reco
   const via = known.filter((id) => exposureOf(c, { [id]: cp[id] }).value > 0)
   const atLeast = part.share >= 0.0005 ? `at least ${sharePct(part.share)} through ${andList(via.map(phrase))}` : '' // below 0.05% it would read "0.0%"
   return { iso3, status: 'not_estimated', result: null, reason, atLeast }
+}
+
+/** "Panama is not estimated. These figures leave it out." for a scenario that mixes chokepoints with and without estimates ('' otherwise). */
+export function leftOutNote(file: ExposureFile, cov: CoverageFile, cp: Record<string, number>): string {
+  const on = Object.keys(cp).filter((id) => cp[id] > 0), out = on.filter((id) => file.not_estimated[id])
+  if (!out.length || out.length === on.length) return ''
+  const names = andList(out.map((id) => (id === 'panama' ? 'Panama' : cov.phrases[id] ?? id)))
+  return `${names.charAt(0).toUpperCase()}${names.slice(1)} ${out.length > 1 ? 'are' : 'is'} not estimated. These figures leave ${out.length > 1 ? 'them' : 'it'} out.`
 }
 
 /** Estimated countries with exposed trade, most exposed first (not-estimated countries are never ranked). */

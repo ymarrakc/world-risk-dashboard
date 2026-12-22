@@ -9,7 +9,7 @@ import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_RAMP, EXPO
 import { chokepointShock, runCascade, runLinear, toDense, type WFile } from './contagion'
 import { NOT_SCORED } from './colors'
 import { deltaE } from './cvd'
-import { contagionBias, COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, exposureText, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
+import { contagionBias, COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, exposureText, leftOutNote, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
 import { EMPTY, exposureOf, PRESETS, type ExposureFile, type Scenario } from './disruption'
 
 const D = join(__dirname, '..', 'public', 'data')
@@ -49,10 +49,24 @@ describe('status per country and scenario', () => {
     expect(exposureText(g)).toContain(`at least ${part}% through the Strait of Hormuz`)
     expect(Number(part)).toBeGreaterThan(0)
   })
-  it('a chokepoint without any estimate (Panama) makes every country in a mixed scenario not estimated, with the known part', () => {
-    const q = x('QAT', { hormuz: 1, panama: 0.5 })
-    expect(q.status).toBe('not_estimated'); expect(exposureText(q)).toContain('the Panama Canal has no estimate for any country; at least 91% through the Strait of Hormuz')
-    expect(rankEstimated(file, cov, { hormuz: 1, panama: 0.5 })).toEqual([])
+  it('a chokepoint without any estimate (Panama) is left out of a mixed scenario, and a line says so', () => {
+    for (const cp of [HORMUZ, { suez: 1 }, { hormuz: 0.5, suez: 1 }] as Record<string, number>[]) {
+      const mix = { ...cp, panama: 0.5 }
+      for (const i of Object.keys(file.countries)) expect(x(i, mix), i).toEqual(x(i, cp)) // same status, number, reason and "at least" part
+      expect(rankEstimated(file, cov, mix)).toEqual(rankEstimated(file, cov, cp))
+      expect(rankEstimated(file, cov, mix).length).toBeGreaterThan(50)
+      expect(leftOutNote(file, cov, mix)).toBe('Panama is not estimated. These figures leave it out.')
+      expect(leftOutNote(file, cov, cp)).toBe('')
+      expect(card({ ...EMPTY, cp: mix })).toContain('Panama is not estimated. These figures leave it out.')
+      expect(card({ ...EMPTY, cp })).not.toContain('leave it out')
+    }
+    expect(leftOutNote(file, cov, { hormuz: 1, panama: 1, taiwan_strait: 1 })).toBe('Panama and the Taiwan Strait are not estimated. These figures leave them out.')
+  })
+  it('Panama alone stays not estimated for every country', () => {
+    for (const i of Object.keys(file.countries)) expect(x(i, { panama: 1 }).status, i).toBe('not_estimated')
+    expect(exposureText(x('USA', { panama: 1 }))).toBe('Not estimated: the Panama Canal has no estimate for any country')
+    expect(rankEstimated(file, cov, { panama: 1 })).toEqual([]); expect(leftOutNote(file, cov, { panama: 1 })).toBe('')
+    expect(card({ ...EMPTY, cp: { panama: 1 } })).not.toContain('dis-table')
   })
 })
 

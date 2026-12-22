@@ -1,6 +1,6 @@
 // "Disruption (what if)" card in the sidebar (collapsed by default). An EXPOSURE estimate, not a forecast; never scored.
 import { useMemo, useState } from 'react'
-import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, groupUnestimated, rankEstimated, sharePct as pct, unestimated, type CoverageFile } from '../coverage'
+import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, groupUnestimated, leftOutNote, rankEstimated, sharePct as pct, unestimated, type CoverageFile } from '../coverage'
 import { activeBypasses, encodeScenario, hasMaritime, hasNetwork, isEmpty, LEVELS, levelLabel, notEstimated, PRESETS,
   toCsv, topClasses, type ExposureFile, type NetworkImpact, type ProductClass, type RoutesWithBypasses, type Scenario } from '../disruption'
 import { useSessionOpen } from '../ui'
@@ -98,6 +98,7 @@ export default function DisruptionCard(p: Props) {
   const missing = useMemo(() => (p.exposure && p.coverage && Object.keys(sc.cp).some((id) => sc.cp[id] > 0 && p.exposure!.estimated.includes(id))
     ? unestimated(p.exposure, p.coverage, sc.cp) : []), [p.exposure, p.coverage, sc])
   const ne = p.exposure && hasMaritime(sc) ? notEstimated(p.exposure, sc.cp) : []
+  const leftOut = p.exposure && p.coverage ? leftOutNote(p.exposure, p.coverage, sc.cp) : ''
   const byp = p.routes && hasMaritime(sc) ? activeBypasses(p.routes, sc.cp) : []
   const noAlt = p.routes?.no_sea_alternative ?? {}
   const netRows = (p.netImpact?.nodes ?? []).filter((n) => n.lost > 0 && !n.removed)
@@ -114,7 +115,7 @@ export default function DisruptionCard(p: Props) {
     if (mar.length || missing.length) rows.push(...exposureCsvRows(p.exposure!, p.coverage!, sc.cp, p.nameOf))
     for (const n of netRows) rows.push(['network', n.id, p.nameOf(n.id), +(n.lostShare * 100).toFixed(2), +(n.lost / 1e3).toFixed(1), +(n.before / 1e3).toFixed(1),
       +(n.after / 1e3).toFixed(1), n.isolated ? 'yes' : '', null, null])
-    const csv = `# Disruption scenario: ${encodeScenario(sc)} | exposure estimate, not a forecast | ${p.exposure?.source ?? 'CEPII BACI'} ${p.exposure?.year ?? 2024}, ${p.exposure?.license ?? 'Etalab 2.0'}\n`
+    const csv = `# Disruption scenario: ${encodeScenario(sc)} | exposure estimate, not a forecast | ${p.exposure?.source ?? 'CEPII BACI'} ${p.exposure?.year ?? 2024}, ${p.exposure?.license ?? 'Etalab 2.0'}${leftOut && ` | ${leftOut}`}\n`
       + toCsv(CSV_HEADER, rows)
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
     const a = document.createElement('a'); a.href = url; a.download = `disruption-${encodeScenario(sc) || 'none'}.csv`; a.click()
@@ -180,7 +181,8 @@ export default function DisruptionCard(p: Props) {
               <div className="cm-list-title">Most exposed countries <span className="badge info">approximate</span>{' '}
                 <Info label="exposure table" sourceId="disruption"><p>Share of each country&apos;s 2024 goods trade assigned to the disrupted chokepoints × the reduction. {p.exposure?.source}, {p.exposure?.year}.</p></Info></div>
               {ne.map((x) => <p key={x.id} className="muted small">⚠ {p.chokepoints.find((c) => c.id === x.id)?.name ?? x.id}: country exposure not estimated ({x.reason}).</p>)}
-              {!p.coverage && p.coverageFailed ? <p role="status">{COVERAGE_FAILED}</p> : !p.exposure || !p.coverage ? <p className="muted">Loading…</p> : !mar.length ? <p className="muted small">{missing.length && ne.length ? 'No country can be ranked while a chokepoint without estimates is disrupted.' : 'No country exposure estimated for this scenario.'}</p> : (
+              {leftOut && <p className="dis-left-out"><b>{leftOut}</b></p>}
+              {!p.coverage && p.coverageFailed ? <p role="status">{COVERAGE_FAILED}</p> : !p.exposure || !p.coverage ? <p className="muted">Loading…</p> : !mar.length ? <p className="muted small">No country exposure estimated for this scenario.</p> : (
                 <>
                   <table className="dis-table"><thead><tr><th>#</th><th>Country</th><th>Exposed</th><th>Value</th><th>Main goods</th></tr></thead>
                     <tbody>{shown.map((r, i) => (
