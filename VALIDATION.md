@@ -672,3 +672,5 @@ Before and after, taken in headless Chrome on `main` and on this branch: [`docs/
 | The scenario headline vanished when no country could be ranked (Hormuz with Panama) | It says how many countries are not estimated |
 
 *Left as is:* Monaco and Liechtenstein are in `coverage.json` (they are in neither route list), but the What if panel counts them as "no data", so the chokepoint panel lists 124 countries for Suez and the What if panel 122.
+
+**Full run on the final build:** 460 front-end tests, 322 pipeline tests (110 live checks deselected), build and bundle check (146 KB gzipped), and 589 of 589 browser checks: demo 182 (61 + 61 + 60), personas 131, legend 85, replays 61, layout 55, contagion 45, currencies 30. `git diff main -- web/public/data` shows only the new `coverage.json`; scores, ranks and pillars are identical for all 193 countries.
