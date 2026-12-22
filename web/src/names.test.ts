@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { findCountry, matchCountries, nameMatches, noMatchMessage, normalizeName, SEARCH_ALIASES, searchTerms } from './names'
+import { resolveCountry } from './components/CountrySearch'
 import { shortName } from './network'
 import type { Country } from './types'
 
@@ -88,5 +89,23 @@ describe('country search', () => {
       const known = [iso3, c.name, c.former_name ?? '', shortName(c.name)].map(normalizeName)
       for (const a of aliases) expect(known, `${iso3}: ${a}`).not.toContain(normalizeName(a))
     }
+  })
+})
+
+describe('one matching for every country box', () => {
+  it('resolveCountry: one country, a choice, no match, the excluded one', () => {
+    expect(resolveCountry(countries, 'uk')).toEqual({ iso3: 'GBR' })
+    const c = resolveCountry(countries, 'Congo')
+    expect('note' in c && c.note.choices.map((x) => x.iso3).sort()).toEqual(['COD', 'COG'])
+    expect('note' in c && resolveCountry(countries, 'Congo', 'COG')).toMatchObject({ note: { choices: [{ iso3: 'COD' }] } })
+    expect(resolveCountry(countries, 'zzzz')).toMatchObject({ note: { choices: [], message: noMatchMessage('zzzz') } })
+    expect(resolveCountry(countries, 'America', 'USA')).toMatchObject({ note: { message: 'Pick a different country' } })
+    expect(resolveCountry(countries, ' ')).toMatchObject({ note: { message: 'Type a country name.' } })
+  })
+  it('"Cut trade" and Contagion "Add origin" use it, not their own name comparison', () => {
+    const src = (f: string) => readFileSync(join(__dirname, 'components', f), 'utf8')
+    expect(src('DisruptionCard.tsx')).toContain('<CutTrade countries={p.countries}'); expect(src('CutTrade.tsx')).toContain('resolveCountry(countries,')
+    expect(src('ContagionPanel.tsx')).toMatch(/<CountrySearch [^>]*countries=\{p\.countries\}/)
+    for (const f of ['DisruptionCard.tsx', 'ContagionPanel.tsx', 'CutTrade.tsx']) expect(src(f), f).not.toMatch(/name\.toLowerCase\(\) ===/)
   })
 })

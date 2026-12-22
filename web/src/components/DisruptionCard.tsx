@@ -4,6 +4,7 @@ import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, groupUnestimated, leftOut
 import { activeBypasses, encodeScenario, hasMaritime, hasNetwork, isEmpty, LEVELS, levelLabel, notEstimated, PRESETS,
   toCsv, topClasses, type ExposureFile, type NetworkImpact, type ProductClass, type RoutesWithBypasses, type Scenario } from '../disruption'
 import { useSessionOpen } from '../ui'
+import CutTrade from './CutTrade'
 import Info from './Info'
 
 const CLASS_LABEL: Record<ProductClass, string> = { oil: 'oil', lng: 'LNG', grain: 'grain', manufactures: 'manufactures (containers)', other: 'other goods' }
@@ -53,7 +54,7 @@ interface Props {
   /** trade lost per country after the network removals (all 24,519 BACI flows), null while loading or when no removal */
   netImpact: NetworkImpact | null
   nameOf: (id: string) => string
-  countries: { iso3: string; name: string }[]
+  countries: { iso3: string; name: string; former_name?: string }[]
   onSelect: (iso3: string) => void
   onOpen?: () => void
   /** shown inside a rail panel: always open, no own header */
@@ -91,7 +92,6 @@ export default function DisruptionCard(p: Props) {
   // inside a rail panel the card is always open and its own header is hidden (the panel has the title)
   const open = !!embedded || openRaw
   const [all, setAll] = useState(false)
-  const [cutA, setCutA] = useState(''), [cutB, setCutB] = useState('')
   const sc = p.scenario
   const mar = useMemo(() => (p.exposure && p.coverage && hasMaritime(sc) ? rankEstimated(p.exposure, p.coverage, sc.cp) : []), [p.exposure, p.coverage, sc])
   // a scenario with only chokepoints that have no estimate at all (Panama…) lists no countries: the warning above the table says it
@@ -103,7 +103,6 @@ export default function DisruptionCard(p: Props) {
   const noAlt = p.routes?.no_sea_alternative ?? {}
   const netRows = (p.netImpact?.nodes ?? []).filter((n) => n.lost > 0 && !n.removed)
   const presetId = PRESETS.find((x) => encodeScenario(x.scenario) === encodeScenario(sc))?.id ?? (isEmpty(sc) ? '' : 'custom')
-  const isoOf = (txt: string) => p.countries.find((c) => c.name.toLowerCase() === txt.trim().toLowerCase() || c.iso3 === txt.trim().toUpperCase())?.iso3
 
   const setCp = (id: string, r: number) => {
     const cp = { ...sc.cp }
@@ -160,12 +159,7 @@ export default function DisruptionCard(p: Props) {
               {sc.sanc.map((n) => <span key={n} className="chip">{p.nameOf(n)} cut off from its sanction senders <button type="button" aria-label="Restore" onClick={() => p.setScenario({ ...sc, sanc: sc.sanc.filter((x) => x !== n) })}>×</button></span>)}
               {!hasNetwork(sc) && <span className="muted small">Remove a country from its panel (“Remove from trade network”), or cut a pair:</span>}
             </div>
-            <form className="dis-cut" onSubmit={(e) => { e.preventDefault(); const a = isoOf(cutA), b = isoOf(cutB); if (a && b && a !== b) { p.setScenario({ ...sc, cuts: [...sc.cuts, [a, b]] }); setCutA(''); setCutB('') } }}>
-              <input list="dis-countries" value={cutA} onChange={(e) => setCutA(e.target.value)} placeholder="Country" aria-label="First country" />
-              <input list="dis-countries" value={cutB} onChange={(e) => setCutB(e.target.value)} placeholder="Country" aria-label="Second country" />
-              <button type="submit" className="link-btn small">Cut trade</button>
-              <datalist id="dis-countries">{p.countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
-            </form>
+            <CutTrade countries={p.countries} onCut={(a, b) => p.setScenario({ ...sc, cuts: [...sc.cuts, [a, b]] })} />
           </details>
 
           {!isEmpty(sc) && (

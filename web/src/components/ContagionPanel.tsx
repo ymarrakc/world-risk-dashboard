@@ -10,6 +10,7 @@ import { CONTAGION_LABEL, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_NOT_EST, IMPACT_RA
 import { contagionBias, COVERAGE_FAILED, loadCoverage, type CoverageFile } from '../coverage'
 import { levelLabel, type ExposureFile } from '../disruption'
 import { reducedMotion } from '../motion'
+import CountrySearch from './CountrySearch'
 
 export type ShockType = 'countries' | 'chokepoint'
 interface Props {
@@ -19,7 +20,7 @@ interface Props {
   setNetwork: (id: string) => void
   nameOf: (iso3: string) => string
   /** countries for the keyboard-accessible "Add origin" field (the graph click is mouse-only) */
-  countries: { iso3: string; name: string; full?: string }[]
+  countries: { iso3: string; name: string; former_name?: string }[]
   origins: Origin[]; setOrigins: (o: Origin[]) => void
   type: ShockType; setType: (t: ShockType) => void
   cp: { id: string; r: number }; setCp: (c: { id: string; r: number }) => void
@@ -90,7 +91,6 @@ export default function ContagionPanel(p: Props) {
   const [round, setRound] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
-  const [addText, setAddText] = useState('')
   const timer = useRef<number | null>(null)
 
   useEffect(() => {
@@ -185,12 +185,9 @@ export default function ContagionPanel(p: Props) {
       {type === 'countries' ? (
         <div className="ctg-origins">
           {p.origins.length === 0 && <p className="muted ctg-small">Click a country in the graph to set the origin of the shock; Shift-click adds or removes more.</p>}
-          <input className="ctg-add" list="ctg-countries" placeholder="Add origin…" aria-label="Add an origin country" value={addText}
-            onChange={(e) => {
-              const v = e.target.value, q = v.trim().toLowerCase(), hit = p.countries.find((c) => c.name.toLowerCase() === q || c.full?.toLowerCase() === q || c.iso3.toLowerCase() === q)
-              if (hit) { if (!p.origins.some((o) => o.iso3 === hit.iso3)) p.setOrigins([...p.origins, { iso3: hit.iso3, severity: 1 }]); setAddText('') } else setAddText(v)
-            }} />
-          <datalist id="ctg-countries">{p.countries.map((c) => <option key={c.iso3} value={c.name} />)}</datalist>
+          <CountrySearch className="ctg-add-form" inputClass="ctg-add" list="ctg-countries" countries={p.countries} pickSuggestion placeholder="Add origin…" aria-label="Add an origin country"
+            onPick={(iso3) => { if (!p.origins.some((o) => o.iso3 === iso3)) p.setOrigins([...p.origins, { iso3, severity: 1 }]) }} />
+          <datalist id="ctg-countries">{p.countries.map((c) => <option key={c.iso3} value={p.nameOf(c.iso3)} />)}</datalist>
           {p.origins.map((o) => (
             <div key={o.iso3} className="ctg-chip">
               <span className="ctg-chip-name">{p.nameOf(o.iso3)}</span>

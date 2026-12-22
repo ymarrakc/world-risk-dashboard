@@ -1642,7 +1642,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
               networkLabel={netIndex?.networks.find((n) => n.id === netId)?.label ?? netId}
               networks={(netIndex?.networks ?? []).filter((n) => (CONTAGION_NETWORKS as readonly string[]).includes(n.id)).map((n) => ({ id: n.id, label: n.label }))}
               setNetwork={(id) => { if (id === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(id.replace('commodity_', '')) } }}
-              nameOf={(c) => shortName(netNameOf(c))} countries={countries.map((c) => ({ iso3: c.iso3, name: shortName(c.name), full: c.name }))} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
+              nameOf={(c) => shortName(netNameOf(c))} countries={countries} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
               cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha} model={ctgModel} setModel={setCtgModel}
               chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
               methodologyUrl={`${REPO}/blob/main/METHODOLOGY.md#20-contagion-a-stylized-exposure-model-not-a-forecast`}
@@ -1663,7 +1663,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           {railPanel === 'whatif' && whatifTab === 'replays' && <Suspense fallback={<Loading what="replays" panel />}><ReplaysCard doc={replaysDoc} failed={replaysFailed} activeId={replayId} onOpen={openReplay} onClose={closeReplay} /></Suspense>}
           {railPanel === 'whatif' && whatifTab === 'scenarios' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
             exposure={exposureFile} coverage={coverage} coverageFailed={coverageFailed} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
-            countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
+            countries={countries} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>
       )}
 
