@@ -802,6 +802,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .fx-scroll { overflow-x: auto; }
 .fx-table td, .fx-table th { padding: 4px 2px; }
 .fx-table th { font-size: 11px; }
+@media (max-width: 1100px) and (min-width: 801px) { .fx-table td, .fx-table th { padding-left: 1px; padding-right: 1px; } } /* all seven columns fit next to a 15 px scrollbar */
 .fx-th { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .fx-th.plain { cursor: default; }
 .fx-code { background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; padding: 0; cursor: pointer; display: block; text-align: left; }

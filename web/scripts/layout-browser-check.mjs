@@ -56,7 +56,13 @@ try {
     check(rk.n === 8 && rk.outside.length === 0, `${w}: all 8 ranking headers inside the panel${rk.outside.length ? ` (outside: ${rk.outside.join(', ')})` : ''}`)
     check(rk.firstRows[0] === 'Denmark', `${w}: rank order starts with the official #1 (${rk.firstRows.join(', ')})`)
     if (w === 1440 || w === 1100) await shot(`after-ranking-${w}.png`)
+    // Currencies: all columns fit, also next to a classic 15 px scrollbar (macOS overlay scrollbars take no space, so force one)
     if (w > 800) {
+      await load(w, h, '?panel=fx'); await until(`document.querySelectorAll('.fx-table tbody tr').length > 20`, 'the currencies')
+      await ev(`(() => { const s = document.createElement('style'); s.textContent = '::-webkit-scrollbar { width: 15px; height: 15px }'; document.head.append(s); return 0 })()`); await sleep(400)
+      const fx = JSON.parse(await ev(`(() => { const s = document.querySelector('.fx-scroll'), p = document.querySelector('.rail-panel'), l = s.querySelector('th:last-child').getBoundingClientRect(); return JSON.stringify({ bar: p.offsetWidth - p.clientWidth - 2, need: s.scrollWidth, have: s.clientWidth, cut: l.right > s.getBoundingClientRect().right + 0.5 }) })()`))
+      check(fx.bar === 15 && fx.need <= fx.have && !fx.cut, `${w}: the "1Y trend" column is not cut off with a ${fx.bar} px scrollbar (${fx.need} <= ${fx.have})`)
+      if (w === 1024) await shot('after-fx-1024.png')
       // country panel: the caret stays on the line of "Geopolitical exposure", also with a wider system font (Linux; Verdana stands in for it)
       for (const c of ['BRA', 'IRN']) {
         await load(w, h, `#/c/${c}`); await until(`!!document.querySelector('.pillar-sub .pillar-label')`, 'the pillar bars')
