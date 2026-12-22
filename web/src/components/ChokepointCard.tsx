@@ -1,19 +1,26 @@
 // Side panel for a clicked chokepoint (information only; never part of any score).
 import { fmtDwt, pctShare, vesselMix, type Chokepoint } from '../chokepoints'
+import type { CoverageFile } from '../coverage'
 import Info from './Info'
 
 interface Props {
   c: Chokepoint
+  /** which countries have no estimate; the dependence list waits for it */
+  coverage: CoverageFile | null
   nameOf: (iso3: string) => string
   onSelectCountry: (iso3: string) => void
   onClose: () => void
 }
 
-export default function ChokepointCard({ c, nameOf, onSelectCountry, onClose }: Props) {
+export default function ChokepointCard({ c, coverage, nameOf, onSelectCountry, onClose }: Props) {
   const t = c.traffic.last_12_months
   const mix = vesselMix(c)
   const dep = c.dependence
-  const maxDep = Math.max(...dep.rows.map((r) => r.share), 1e-9)
+  const missing = coverage?.chokepoints[c.id]?.not_estimated ?? []
+  const rows = dep.rows.filter((r) => !missing.some((m) => m.iso3 === r.iso3)) // e.g. Türkiye at the Bosphorus: a partial share is not an estimate
+  const coast = missing.filter((m) => m.kind === 'coast'), unplaced = missing.filter((m) => m.kind === 'not_placed')
+  const byName = (a: { iso3: string }, b: { iso3: string }) => nameOf(a.iso3).localeCompare(nameOf(b.iso3))
+  const maxDep = Math.max(...rows.map((r) => r.share), 1e-9)
   return (
     <aside className="panel choke-panel" aria-label={`${c.name} details`}>
       <header className="panel-head">
@@ -63,13 +70,22 @@ export default function ChokepointCard({ c, nameOf, onSelectCountry, onClose }: 
           <div className="prof-title">Countries that depend on it <span className="badge info">estimated</span>{' '}
             <Info label="chokepoint dependence" sourceId="chokepoints"><p><b>Estimated, not reported.</b> {dep.method ?? ''}{dep.route_note ? ` (${dep.route_note}).` : ''}</p>
               <p className="muted">{dep.source ?? ''}</p></Info></div>
-          {dep.rows.length ? dep.rows.slice(0, 10).map((r) => (
+          {dep.rows.length > 0 && !coverage ? <p className="muted">Loading…</p> : rows.length ? rows.slice(0, 10).map((r) => (
             <div key={r.iso3} className="prof-row">
               <button type="button" className="link-btn row-link prof-name" onClick={() => onSelectCountry(r.iso3)}>{nameOf(r.iso3)}</button>
               <span className="prof-bar"><i style={{ width: `${(100 * r.share) / maxDep}%` }} /></span><span className="prof-val">{pctShare(r.share)}</span>
             </div>
           )) : <p className="muted">Not estimated: {dep.not_estimated_reason}.</p>}
           {dep.rows.length > 0 && <p className="muted small">Share of the country&apos;s 2024 goods trade estimated to pass this chokepoint.</p>}
+          {missing.length > 0 && (
+            <details className="dis-ne">
+              <summary>Not estimated ({missing.length})</summary>
+              <ul className="plain">
+                {[...coast].sort(byName).map((m) => <li key={m.iso3}><button type="button" className="link-btn row-link" onClick={() => onSelectCountry(m.iso3)}>{nameOf(m.iso3)}</button> <span className="muted">{m.reason}</span></li>)}
+                {unplaced.length > 0 && <li><span className="muted">On neither side in the route rules:</span> {[...unplaced].sort(byName).map((m) => nameOf(m.iso3)).join(', ')}</li>}
+              </ul>
+            </details>
+          )}
         </div>
         <p className="muted small">As of {c.as_of}. Information only: chokepoints never change a country&apos;s risk score or the weights.</p>
       </div>

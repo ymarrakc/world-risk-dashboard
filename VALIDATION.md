@@ -301,7 +301,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 
 | Check | How | Result |
 |---|---|---|
-| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before`: overall, rank, coverage, pillars, raw pillars and sub-scores of all 193 countries compared as JSON with `data/validation/score_snapshot_pre_commodities.json` | Identical |
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before`: overall, rank, coverage, pillars, raw pillars and sub-scores of all 193 countries compared as JSON with `data/validation/score_snapshot_pre_commodities.json` | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
 | Panel untouched | `commodities.test.ts`: the country panel for 8 countries × 6 tabs is byte-identical to a markup snapshot taken before the feature; with commodity data, identical once the new collapsed section is removed | Pass (48 renders) |
 | Default view untouched | Headless Chrome: top bar and sidebar HTML compared before/after | Top bar identical; sidebar identical apart from the new collapsed "Commodities" card |
 | Ranges | shares in 0–1, top-5 shares sum ≤ 1, HHI in 0–1, commodity share in 0–1, rents ≥ 0, production shares > 0 (missing = absent, never 0) | Pass |
@@ -327,7 +327,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 
 | Check | How | Result |
 |---|---|---|
-| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before` (all 193 countries: overall, rank, coverage, pillars, raw pillars, sub-scores) | Identical |
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before` (all 193 countries: overall, rank, coverage, pillars, raw pillars, sub-scores) | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
 | Views untouched with Networks off | `network.test.ts`: the country panel (8 countries × 6 tabs, with the Commodities section) is byte-identical to a snapshot taken before; headless Chrome: sidebar HTML identical, top bar identical apart from the new "Networks" toggle (off, `aria-pressed="false"`) | Pass |
 | Edges | weights ≥ 0, no self-loops, endpoints in the node list, countries are UN members, hubs declared; shares in 0–1 | Pass (10 networks) |
 | Provenance | every network has source, URL, licence and year; sanctions edges carry their own sources and year | Pass |
@@ -624,3 +624,19 @@ Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (
 | Data unchanged | `git diff --exit-code 0c9f636 -- pipeline data web/public/data` passes |
 
 **Fact-check fixes:** README (bundle 124 → 143 KB; test counts 155+/64+ → 315/385; the default screen and alliance picker now in the left rail; Commodities wording; the thin-data countries now provisional and hatched, not grey; the footer dates), METHODOLOGY (thin-data countries on the overall map), VALIDATION summary (test counts, live checks 45 → 110, coverage rule 60% → 80% with 17 insufficient, stale values 63 → 1,203 of 8,459), How it works (193 covered with 176 ranked and 17 thin data; the alliance picker in the left rail; the legend's layer row).
+
+## Ship blockers (2026-12-22, branch fix/ship-blockers)
+
+**Fix 1: a chokepoint estimate that does not exist is never shown as 0% or "none".** Found by reading the globe: with Suez and Bab-el-Mandeb closed, Germany, France, Spain, Egypt and Saudi Arabia were grey ("none"); with Hormuz closed, Saudi Arabia showed 1.0% and Iran 1.5%.
+
+| Check | How | Result |
+|---|---|---|
+| Coverage list | `test_coverage.py`: the shipped file equals what the pipeline step produces; for the two-list chokepoints every country is on a side or not estimated, never both; a country on a route side cannot be listed | Pass |
+| Curated coasts | `test_coverage.py`: on the drawn map (Natural Earth 1:110m), the countries with a coast on both sides of Hormuz, the Bosphorus and the Danish Straits are exactly the curated ones | Pass |
+| Status and numbers | `coverage.test.ts`: DEU, FRA, ESP, EGY, SAU not estimated for Suez; SAU, IRN, OMN for Hormuz; QAT, IRQ, BHR, ARE, KWT still 91.5, 88.7, 88.3, 86.9 and 86.2%; every estimated country keeps exactly the `exposureOf` number | Pass |
+| Never 0% or "none" | `coverage.test.ts`: tooltip, table, list, CSV and legend over nine scenarios; `chokepoints.test.ts`: the chokepoint panel and the country line (Türkiye's stored 3.1% at the Bosphorus is no longer shown) | Pass |
+| Mixed scenario | Hormuz and Suez closed: Germany is not estimated, with its Hormuz part as "at least" | Pass |
+| Contagion unchanged | `coverage.test.ts`: linear and cascade results for Suez, Hormuz and Malacca match hashes computed with the code on main | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
+
+*Known limits:* 122 of the 191 countries with trade data have no Suez estimate, because the route lists only cover the main users of that corridor. Under simulated color-blind vision the "not estimated" grey is close to one middle step of the exposure ramp; the hatch is the second cue. Countries too small for a hatch have the plain grey only.
+
