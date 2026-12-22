@@ -56,6 +56,16 @@ try {
     check(rk.n === 8 && rk.outside.length === 0, `${w}: all 8 ranking headers inside the panel${rk.outside.length ? ` (outside: ${rk.outside.join(', ')})` : ''}`)
     check(rk.firstRows[0] === 'Denmark', `${w}: rank order starts with the official #1 (${rk.firstRows.join(', ')})`)
     if (w === 1440 || w === 1100) await shot(`after-ranking-${w}.png`)
+    if (w > 800) {
+      // country panel: the caret stays on the line of "Geopolitical exposure", also with a wider system font (Linux; Verdana stands in for it)
+      for (const c of ['BRA', 'IRN']) {
+        await load(w, h, `#/c/${c}`); await until(`!!document.querySelector('.pillar-sub .pillar-label')`, 'the pillar bars')
+        const lines = await ev(`(() => { const l = document.querySelector('.pillar-sub .pillar-label'), one = document.querySelector('.pillar-row .pillar-label'); l.style.fontFamily = one.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif'; return l.getBoundingClientRect().height / one.getBoundingClientRect().height })()`)
+        const room = await ev(`(() => { const l = document.querySelector('.pillar-sub .pillar-label'); return document.querySelector('.pillar-sub .bar-track').getBoundingClientRect().left - (l.getBoundingClientRect().left + l.scrollWidth) })()`)
+        check(lines < 1.5 && room >= 0, `${w} ${c}: the caret stays on the label's line (${lines.toFixed(2)} lines) and clear of the bar (${Math.round(room)} px)`)
+      }
+      await load(w, h, '?panel=ranking')
+    }
     // the search placeholder fits its input (desktop sizes; on a phone the input is full width)
     const ph = JSON.parse(await ev(`(() => { const i = document.querySelector('.topbar input'); const cs = getComputedStyle(i); const c = document.createElement('canvas').getContext('2d'); c.font = cs.font
       return JSON.stringify({ need: Math.ceil(c.measureText(i.placeholder).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), have: i.clientWidth }) })()`))
