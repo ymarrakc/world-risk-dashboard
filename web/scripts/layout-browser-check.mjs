@@ -100,6 +100,12 @@ try {
         const ph2 = JSON.parse(await ev(`(() => { ${HIT}; const g = R('.net-graph')
           return JSON.stringify({ first: !!g && g.top >= 0 && g.top < innerHeight && g.height > 200, covered: hit(R('.rail-panel'), g), tbRail: hit(R('.net-toolbar'), R('.rail')) }) })()`))
         check(ph2.first && !ph2.covered, `390 ${dim}: the Networks canvas is in the first screen and not covered by the panel`)
+        // the graph toolbar is one compact row and leaves the graph free
+        const tb = JSON.parse(await ev(`(() => { const t = document.querySelector('.net-toolbar'), r = t.getBoundingClientRect(), g = document.querySelector('.net-graph').getBoundingClientRect(), kids = [...t.children].map((c) => c.getBoundingClientRect())
+          t.scrollLeft = 1e6; const last = t.lastElementChild.getBoundingClientRect(), end = t.getBoundingClientRect()
+          const out = { h: Math.round(r.height), share: r.height / g.height, oneRow: kids.every((k) => Math.abs(k.top + k.height / 2 - kids[0].top - kids[0].height / 2) < 4), inside: r.left >= 0 && r.right <= innerWidth, reach: last.right <= end.right + 1 }; t.scrollLeft = 0; return JSON.stringify(out) })()`))
+        check(tb.oneRow && tb.h <= 48 && tb.share < 0.1 && tb.inside, `390 ${dim}: the graph toolbar is one row (${tb.h} px, ${Math.round(tb.share * 100)}% of the graph)`)
+        check(tb.reach, `390 ${dim}: every toolbar button can be reached by scrolling the row sideways`)
         check(!ph2.tbRail, `390 ${dim}: the graph toolbar does not cover the rail`)
         await shot(`after-net-phone-${dim}.png`)
       }

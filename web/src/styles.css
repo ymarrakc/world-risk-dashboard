@@ -573,7 +573,6 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
   background: rgba(18,25,37,0.92); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 5px 10px; z-index: 3; }
 .net-back { font-weight: 600; }
 .net-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-@media (max-width: 800px) { .net-toolbar { top: auto; bottom: 12px; flex-wrap: wrap; justify-content: center; max-width: 92vw; } }
 .net-rank-head select { flex: 1; min-width: 0; }
 .net-rank-head .info-btn { flex: none; }
 .net-shape { display: inline-block; width: 9px; height: 9px; background: #e8ecf2; margin-right: 4px; vertical-align: -1px; }
@@ -661,6 +660,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .net-toolbar .link-btn.on { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .net-notice { font-size: 11.5px; color: var(--warn); }
 .net3d .net-toolbar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+/* phone: one compact row at the top of the graph that scrolls sideways (2D and 3D), so it never covers the graph */
+@media (max-width: 800px) {
+  .net-graph .net-toolbar { top: 4px; bottom: auto; left: 8px; right: 8px; transform: none; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding: 4px 6px; overflow-x: auto; scrollbar-width: none; }
+  .net-graph .net-toolbar > * { flex-shrink: 0; }
+}
 /* US states */
 .state-select { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
 .state-select select { background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }
