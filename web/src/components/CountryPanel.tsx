@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentPro
 import { useSessionOpen } from '../ui'
 import { RELATION_COLORS } from '../colors'
 import { compact, fmtValue, pct } from '../format'
-import { findCountry } from '../names'
+import CountrySearch from './CountrySearch'
 import type { Scored } from '../score'
 import {
   groupMedian, indicatorRank, latestValues, median, medianHistory, peerGroup, rankInfo, rankSentence, scaleDomain,
@@ -392,22 +392,7 @@ export function TradeAndAllies({ c, p }: { c: Country; p: Pick<Props, 'trade' | 
 
 /** Stage 4.1: "Compare to…" search; the same country can't be chosen twice. */
 export function CompareTo({ self, countries, onPick }: { self: Country; countries: Country[]; onPick: (iso3: string) => void }) {
-  const [q, setQ] = useState('')
-  const [err, setErr] = useState<string | null>(null)
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!q.trim()) return
-    const hit = findCountry(countries, q)
-    if (!hit) { setErr('No such country'); return }
-    if (hit.iso3 === self.iso3) { setErr('Pick a different country'); return }
-    setErr(null); setQ(''); onPick(hit.iso3)
-  }
-  return (
-    <form className="compare-to" onSubmit={submit}>
-      <input list="country-list" value={q} onChange={(e) => { setQ(e.target.value); setErr(null) }} placeholder="Compare to…" aria-label={`Compare ${self.name} to another country`} />
-      {err && <span className="compare-err" role="alert">{err}</span>}
-    </form>
-  )
+  return <CountrySearch className="compare-to" countries={countries} onPick={onPick} exclude={self.iso3} placeholder="Compare to…" aria-label={`Compare ${self.name} to another country`} />
 }
 
 /** Placeholder blocks with fixed heights, so the layout doesn't jump while the globe is moving. */

@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findCountry, nameMatches } from './names'
+import { findCountry, matchCountries, nameMatches, noMatchMessage, normalizeName, SEARCH_ALIASES, searchTerms } from './names'
+import { shortName } from './network'
 import type { Country } from './types'
 
 const countries = (JSON.parse(readFileSync(join(__dirname, '../public/data/countries.json'), 'utf8')) as { countries: Country[] }).countries
@@ -32,5 +33,60 @@ describe('country names (B6)', () => {
     expect(nameMatches(nru, 'nauru')).toBe(true)
     expect(findCountry(countries, 'France')?.iso3).toBe('FRA')
     expect(findCountry(countries, 'usa')?.iso3).toBe('USA')
+  })
+})
+
+describe('country search', () => {
+  const find = (q: string) => matchCountries(countries, q).map((c) => c.iso3).sort()
+  it.each([
+    // names and abbreviations that used to open the wrong country or nothing
+    ['UK', 'GBR'], ['US', 'USA'], ['USA', 'USA'], ['UAE', 'ARE'], ['DRC', 'COD'], ['South Korea', 'KOR'], ['North Korea', 'PRK'],
+    ['Turkey', 'TUR'], ['Vietnam', 'VNM'], ['Laos', 'LAO'], ['Ivory Coast', 'CIV'], ['DR Congo', 'COD'], ['Cape Verde', 'CPV'],
+    ['Czech Republic', 'CZE'], ['Swaziland', 'SWZ'], ['Burma', 'MMR'],
+    // an exact name wins over the longer names that contain it
+    ['Guinea', 'GIN'], ['Niger', 'NER'], ['Congo', 'COG'], ['Sudan', 'SDN'], ['Samoa', 'WSM'], ['Dominica', 'DMA'], ['Republic of Korea', 'KOR'],
+    // case, accents, apostrophes, punctuation, "the"
+    ['turkiye', 'TUR'], ["cote d'ivoire", 'CIV'], ['CÔTE D’IVOIRE', 'CIV'], ['Lao People’s Democratic Republic', 'LAO'], ['u.k.', 'GBR'],
+    ['  the Gambia ', 'GMB'], ['Guinea Bissau', 'GNB'], ['St. Lucia', 'LCA'], ['Trinidad & Tobago', 'TTO'], ['fra', 'FRA'],
+  ])('%s finds %s only', (q, iso3) => {
+    expect(find(q)).toEqual([iso3])
+    expect(findCountry(countries, q)?.iso3).toBe(iso3)
+  })
+  it.each([
+    ['Korea', ['KOR', 'PRK']], ['united', ['ARE', 'GBR', 'TZA', 'USA']], ['guin', ['GIN', 'GNB']], ['Congo-', ['COG']],
+  ])('%s matches %j', (q, isos) => {
+    expect(find(q)).toEqual(isos)
+    if (isos.length > 1) expect(findCountry(countries, q)).toBeUndefined()
+  })
+  it.each(['u', 'uk ra', 'zz', 'an', 'zzzz', '’', 'Taiwan', 'Kosovo', 'Palestine', 'State of Palestine', 'Republic of China', 'Chinese Taipei', 'TWN', 'XKX', 'PSE'])('%s matches nothing', (q) => {
+    expect(find(q)).toEqual([])
+  })
+  it('one or two letters match only an exact code or alias', () => {
+    const exact = new Set(countries.flatMap(searchTerms).filter((t) => t.length < 3))
+    expect([...exact].sort()).toEqual(['nz', 'uk', 'us'])
+    const abc = [...'abcdefghijklmnopqrstuvwxyz']
+    for (const q of [...abc, ...abc.flatMap((a) => abc.map((b) => a + b))]) expect(find(q)).toHaveLength(exact.has(q) ? 1 : 0)
+  })
+  it('no match says so; places outside the 193 are named neutrally', () => {
+    expect(noMatchMessage('zzzz')).toBe('No match for “zzzz” among the 193 UN member states covered here.')
+    expect(noMatchMessage('zz')).toBe('No exact match for “zz”. Type at least 3 letters.')
+    for (const p of ['Taiwan', 'Kosovo', 'Palestine']) expect(noMatchMessage(p.toLowerCase())).toBe(`${p} is not among the 193 UN member states covered here.`)
+  })
+  it('every name, short name, ISO3 code and alias opens its own country, and no two countries share one', () => {
+    const owner = new Map<string, string>()
+    for (const c of countries) for (const t of searchTerms(c)) {
+      expect(owner.get(t), `"${t}" is used by ${owner.get(t)} and ${c.iso3}`).toBeUndefined()
+      owner.set(t, c.iso3)
+      expect(find(t)).toEqual([c.iso3])
+    }
+  })
+  it('aliases belong to covered countries and repeat nothing the app already knows', () => {
+    const by = new Map(countries.map((c) => [c.iso3, c]))
+    for (const [iso3, aliases] of Object.entries(SEARCH_ALIASES)) {
+      const c = by.get(iso3)!
+      expect(c, iso3).toBeDefined()
+      const known = [iso3, c.name, c.former_name ?? '', shortName(c.name)].map(normalizeName)
+      for (const a of aliases) expect(known, `${iso3}: ${a}`).not.toContain(normalizeName(a))
+    }
   })
 })

@@ -65,7 +65,7 @@ import { relationView } from './relations'
 import { relationStripes, stripeLegend, stripeTooltip, type StripeInfo } from './relstripes'
 import { buildStripes, countryLocator, primaryStripeColor } from './stripesGeo'
 import { tradeColor, tradePhraseFor } from './trade'
-import { findCountry } from './names'
+import CountrySearch from './components/CountrySearch'
 import { overlayPaths, type OverlayPath } from './hatch'
 import { focusColor } from './focusMode'
 import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers, statusLabel } from './alliance'
@@ -157,7 +157,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
   const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
   const manualMode = useRef(false)
-  const [search, setSearch] = useState('')
   const [admin1, setAdmin1] = useState<Admin1File | null>(null)
   // Step 1 transition sequencing: fly first with the current shapes; when the flight ends, swap
   // the focus layers in all at once and fade them in (opacity only).
@@ -1142,11 +1141,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const stopRotate = useCallback(() => setAutoRotate(false), [])
   const allPoints = useMemo(() => (energyPts.length || chokePts.length ? [...conflictPoints, ...energyPts, ...chokePts] : conflictPoints), [conflictPoints, energyPts, chokePts])
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const hit = findCountry(countries, search)
-    if (hit) { select(hit.iso3); setSearch('') }
-  }
 
   const [wide, setWide] = useState(window.innerWidth > 800)
   useEffect(() => {
@@ -1594,12 +1588,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
               <button type="button" aria-label={`Clear: ${pill}`} title="Clear (back to the overall risk map)" onClick={clearMode}>×</button>
             </span>
           )}
-          <form onSubmit={onSearch} className="ctl search">
-            <input list="country-list" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search a country…" aria-label="Search a country" />
+          <CountrySearch className="ctl search" countries={countries} onPick={select} placeholder="Search a country…" aria-label="Search a country">
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}
               {countries.filter((c) => c.former_name).map((c) => <option key={`${c.iso3}-former`} value={c.former_name}>{`${c.former_name} (now ${c.name})`}</option>)}</datalist>
-          </form>
+          </CountrySearch>
           <button ref={demoBtn} type="button" className={`demo-btn ${demoOn ? 'on' : ''}`} aria-pressed={demoOn} onClick={() => (demoOn ? endDemo('restore') : startDemo())}
             title={demoOn ? 'End the demo and go back to your view' : 'A short live demo of what this site can do'}>
             {!demoOn && <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>}

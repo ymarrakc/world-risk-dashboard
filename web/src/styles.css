@@ -444,7 +444,6 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .panel-actions { display: flex; align-items: flex-start; gap: 6px; }
 .compare-to { position: relative; }
 .compare-to input { width: 118px; font-size: 12px; padding: 3px 6px; }
-.compare-err { position: absolute; top: 100%; right: 0; font-size: 11px; color: var(--warn); white-space: nowrap; }
 /* Compare page redesign: neutral greys + teal (A) / lime (B) accents; stripe colors only in the Between-them cards */
 .compare { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; background: #0b0f17; padding: 10px 24px 40px; color: var(--text); }
 .compare .link-btn { color: #c9d1dc; }
@@ -938,3 +937,12 @@ span.fx-code { cursor: default; }
 /* Commodities section: relative position after the share, and plain notes (small exporter, ships, mostly commodities but spread) */
 .cm-lead-sub { font-size: 12px; font-weight: 400; color: var(--text-2); }
 .cm-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
+/* Country search: "no match" / "choose one" note under the search boxes (fixed, on <body>), and the empty ranking filter */
+.search-note { position: fixed; z-index: 55; box-sizing: border-box; width: min(290px, calc(100vw - 16px)); overflow-y: auto; background: var(--card-solid); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 9px 11px; font-size: var(--fs-sm); line-height: 1.4; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.search-note p { margin: 0; overflow-wrap: anywhere; }
+.search-choices { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.search-choices button { background: none; border: none; border-radius: 6px; padding: 7px 8px; color: var(--accent); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.search-choices button:hover, .search-choices button:focus { background: rgba(106,171,241,0.14); }
+.search-choices button:focus-visible { outline: 2px solid #338ced; outline-offset: -2px; }
+.rank-empty { margin: 4px 0 8px; font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+.rank-empty:empty { margin: 0; }
