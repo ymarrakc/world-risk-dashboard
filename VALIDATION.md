@@ -674,3 +674,7 @@ Before and after, taken in headless Chrome on `main` and on this branch: [`docs/
 *Left as is:* Monaco and Liechtenstein are in `coverage.json` (they are in neither route list), but the What if panel counts them as "no data", so the chokepoint panel lists 124 countries for Suez and the What if panel 122.
 
 **Full run on the final build:** 460 front-end tests, 322 pipeline tests (110 live checks deselected), build and bundle check (146 KB gzipped), and 589 of 589 browser checks: demo 182 (61 + 61 + 60), personas 131, legend 85, replays 61, layout 55, contagion 45, currencies 30. `git diff main -- web/public/data` shows only the new `coverage.json`; scores, ranks and pillars are identical for all 193 countries.
+
+### Second round (2026-12-22)
+
+**Blank page when moving between the map and Compare, How it works or Sources.** *Cause:* `Dashboard` in `App.tsx` returned early for these pages above eleven hooks added with the live demo. React needs the same hooks on every render, so a change of view gave it fewer (error #300) or more (error #310) hooks and it removed the whole page. *Trigger:* on the map, press Compare to…, Sources or How it works; or open one of those addresses directly and go back to the map. *Fix:* the returns now stand below the last hook. *Tests:* `hookOrder.test.ts` fails if any hook stands below an early return (it listed the eleven before the fix); `views-browser-check.mjs` opens every page both ways, by link, Back button, footer and during the demo: 3 of 25 checks passed before the fix, 25 of 25 after.

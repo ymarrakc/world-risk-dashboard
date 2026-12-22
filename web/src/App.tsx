@@ -1150,18 +1150,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
     return () => window.removeEventListener('resize', on)
   }, [])
 
-  if (view === 'how') return <Suspense fallback={<Loading what="page" full />}><HowItWorks ds={ds} onBack={() => setView('map')} /></Suspense>
-  if (view === 'sources') return <Suspense fallback={<Loading what="page" full />}><SourcesPage ds={ds} onBack={() => setView('map')} /></Suspense>
-  if (view === 'compare') {
-    const pair = parseCompareHash(hash)
-    if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
-      return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
-        <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
-    }
-    return <Suspense fallback={<Loading what="compare view" full />}><ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
-      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} /></Suspense>
-  }
-
   const groups = [...new Set(measures.map((m) => m.group))]
   const selectedCountry = selected ? byIso.get(selected) ?? null : null
   // extra one-line rows inside the single legend card
@@ -1497,6 +1485,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [demoOn])
 
   demoApi.current.start = startDemo; demoApi.current.go = goStep; demoApi.current.end = endDemo; demoApi.current.state = { on: demoOn, step: demoStep }
+  // the other pages replace the map. These returns stay below the last hook: React needs the same hooks on every render,
+  // so a hook after them blanks the page when the view changes (hookOrder.test.ts)
+  if (view === 'how') return <Suspense fallback={<Loading what="page" full />}><HowItWorks ds={ds} onBack={() => setView('map')} /></Suspense>
+  if (view === 'sources') return <Suspense fallback={<Loading what="page" full />}><SourcesPage ds={ds} onBack={() => setView('map')} /></Suspense>
+  if (view === 'compare') {
+    const pair = parseCompareHash(hash)
+    if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
+      return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
+        <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
+    }
+    return <Suspense fallback={<Loading what="compare view" full />}><ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
+      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} /></Suspense>
+  }
+
   const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (
