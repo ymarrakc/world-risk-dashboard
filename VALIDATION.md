@@ -1,7 +1,7 @@
 # Validation
 
 **Summary (2026-12-22, ship blockers):**
-- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 454 front-end tests. All pass.
+- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 460 front-end tests. All pass.
 - Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship blockers").
 - The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
@@ -9,7 +9,7 @@
 ```bash
 pytest                 # 322 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 454 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
+cd web && npm test     # 460 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -659,3 +659,16 @@ Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (
 | Currencies at 1024 px | The table needed 402 px of 395 with a 15 px scrollbar | Fits at 1440, 1100 and 1024 px with a forced 15 px scrollbar |
 
 Before and after, taken in headless Chrome on `main` and on this branch: [`docs/screenshots/ship-blockers/`](docs/screenshots/ship-blockers/) (Suez and Hormuz on the globe, the What if panel, Networks on a phone).
+
+**Independent review of the whole diff** (a fresh read-only subagent, given only the brief and the diff). Two findings were reproduced in the browser before the fix.
+
+| Found | Fixed |
+|---|---|
+| Opening a country during a scenario repainted it in its risk color (US and Canada: population density) under the "Trade exposed" legend; the same on main | The opened country keeps the scenario color and hatch |
+| A hovered or selected not-estimated country rose above its hatch and looked plain grey | It stays flat below the hatch |
+| The country chokepoint line said "no chokepoint dependence ≥ 5%" for 37 countries that have one, because `chokepoints.json` stores only the 15 most dependent countries per chokepoint | The line now says exactly that: among, or not among, the 15 most dependent |
+| If `coverage.json` cannot load, panels said "Loading…" forever and the globe showed risk colors without a word | A message says no shares are shown and why |
+| Contagion round 0 colored a partial direct hit like an estimate | It has the "direct hit not estimated" color; the model numbers are unchanged |
+| The scenario headline vanished when no country could be ranked (Hormuz with Panama) | It says how many countries are not estimated |
+
+*Left as is:* Monaco and Liechtenstein are in `coverage.json` (they are in neither route list), but the What if panel counts them as "no data", so the chokepoint panel lists 124 countries for Suez and the What if panel 122.

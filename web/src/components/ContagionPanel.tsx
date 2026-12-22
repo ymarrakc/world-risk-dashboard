@@ -7,7 +7,7 @@ import {
   toDense, transmitting, type LinearResult, type Origin, type WFile,
 } from '../contagion'
 import { CONTAGION_LABEL, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_NOT_EST, IMPACT_RAMP, impactBinLabels, type ContagionView, type CtgModel } from '../contagionView'
-import { loadCoverage, type CoverageFile } from '../coverage'
+import { COVERAGE_FAILED, loadCoverage, type CoverageFile } from '../coverage'
 import { levelLabel, type ExposureFile } from '../disruption'
 import { reducedMotion } from '../motion'
 
@@ -83,6 +83,7 @@ const fmt = (v: number) => (v >= 0.1 ? v.toFixed(2) : v >= 0.001 ? v.toFixed(3) 
 export default function ContagionPanel(p: Props) {
   const [W, setW] = useState<{ file: WFile; dense: number[][]; rho: ReturnType<typeof spectralRadius> } | null>(null)
   const [failed, setFailed] = useState(false)
+  const [cpFailed, setCpFailed] = useState(false)
   const [exposure, setExposure] = useState<ExposureFile | null>(null)
   const [coverage, setCoverage] = useState<CoverageFile | null>(null)
   const [result, setResult] = useState<{ res: LinearResult | CascadeResult; key: string } | null>(null)
@@ -99,7 +100,7 @@ export default function ContagionPanel(p: Props) {
     return () => { live = false }
   }, [p.base, p.network])
   // the exposure shares and the list of countries without an estimate arrive together: a missing estimate never shows as 0
-  useEffect(() => { if (p.type === 'chokepoint' && !exposure) Promise.all([loadExposure(p.base), loadCoverage(p.base)]).then(([e, c]) => { setCoverage(c); setExposure(e) }).catch(() => {}) }, [p.type, exposure, p.base])
+  useEffect(() => { if (p.type === 'chokepoint' && !exposure) Promise.all([loadExposure(p.base), loadCoverage(p.base)]).then(([e, c]) => { setCoverage(c); setExposure(e); setCpFailed(false) }).catch(() => setCpFailed(true)) }, [p.type, exposure, p.base])
 
   const isTrade = p.network === 'trade'
   const type: ShockType = isTrade ? p.type : 'countries'
@@ -137,7 +138,7 @@ export default function ContagionPanel(p: Props) {
     if (!W || !result || stale) { p.onView(null, { network: p.networkLabel, origin: originText, alpha: p.alpha, model: p.model }); return }
     const { res } = result, nodes = W.file.nodes, x = res.history[Math.min(round, res.history.length - 1)]
     const impact: Record<string, number> = {}
-    nodes.forEach((c, i) => { if (x[i] > 0) impact[c] = x[i] })
+    nodes.forEach((c, i) => { if (x[i] > 0 && !(round <= 0 && unknown[c])) impact[c] = x[i] }) // round 0: a partial direct hit is not colored like an estimate
     const edges = round <= 0 ? [] : isCascade(res) ? (() => { const e = res.edgesByRound[round - 1] ?? []; const max = e[0]?.value ?? 0; return e.filter((x) => x.value >= 0.01 * max) })() : transmitting(W.dense, res.history[round - 1], res.alpha)
     const hot = edges.slice(0, 80).map((e) => `${nodes[e.from]}>${nodes[e.to]}`)
     p.onView({ impact, noData: [...noData], origins: originIsos, hot, notEstimated: unknown }, { network: p.networkLabel, origin: originText, alpha: res.alpha, model: isCascade(res) ? 'cascade' : 'linear' })
@@ -226,6 +227,7 @@ export default function ContagionPanel(p: Props) {
         <button type="button" className="link-btn small" onClick={reset}>Reset</button>
         {stale && <span className="muted ctg-small">Settings changed: press Run</span>}
         {failed && <span className="muted ctg-small">The exposure matrix could not be loaded.</span>}
+        {cpFailed && type === 'chokepoint' && !exposure && <span className="muted ctg-small" role="status">{COVERAGE_FAILED}</span>}
       </div>
       {result && !stale && (
         <div className="ctg-stepper" role="group" aria-label="Rounds">

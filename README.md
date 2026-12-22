@@ -136,7 +136,7 @@ The score measures **vulnerability, not wealth**. Regime type, leaders, alliance
 
 ## Validation
 
-322 offline pipeline tests and 454 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
+322 offline pipeline tests and 460 front-end tests run in CI on every push. Headless-browser checks (`web/scripts/*-browser-check.mjs`) cover transitions, layout at 1440, 1100, 1024 and 390 px, the live demo and performance. Highlights:
 - **Exact source fidelity** against fresh API calls (`pytest -m live`).
 - **Four-pillar math:**
   - each indicator in exactly one pillar

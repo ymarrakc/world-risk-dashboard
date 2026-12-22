@@ -16,7 +16,7 @@ import {
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
 import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_NOT_EST_HATCH, exposureColor } from './components/DisruptionCard'
-import { exposureText, loadCoverage, rankEstimated, scenarioExposure, sharePct, uncovered, unestimated, type CoverageFile } from './coverage'
+import { COVERAGE_FAILED, exposureText, loadCoverage, rankEstimated, scenarioExposure, sharePct, uncovered, unestimated, type CoverageFile } from './coverage'
 import { PRESETS, activeBypasses, affectedRoutes, decodeScenario, encodeScenario, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
@@ -385,6 +385,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const [scenario, setScenarioRaw] = useState<Scenario>(() => decodeScenario(params.get('scn')))
   const [exposureFile, setExposureFile] = useState<ExposureFile | null>(null)
   const [coverage, setCoverage] = useState<CoverageFile | null>(null)
+  const [coverageFailed, setCoverageFailed] = useState(false)
   const [tradeEdges, setTradeEdges] = useState<Edge[] | null>(null)
   const [sanctionEdges, setSanctionEdges] = useState<Edge[] | null>(null)
   const [wantDisruption, setWantDisruption] = useState(false)
@@ -408,7 +409,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   useEffect(() => {
     if (!(disruptionOn || wantDisruption || showMaritime) || coverage) return
     let live = true
-    loadCoverage(import.meta.env.BASE_URL).then((d) => { if (live) setCoverage(d) }).catch(() => {})
+    loadCoverage(import.meta.env.BASE_URL).then((d) => { if (live) { setCoverage(d); setCoverageFailed(false) } }).catch(() => { if (live) setCoverageFailed(true) })
     return () => { live = false }
   }, [disruptionOn, wantDisruption, showMaritime, coverage])
   useEffect(() => {
@@ -708,12 +709,12 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
-    if (relationsOn) return iso3 === hovered ? 0.015 : 0.012 // flat, so the stripes stay on top
+    if (relationsOn || disruptShares?.get(iso3) === 'not_estimated') return iso3 === hovered ? 0.015 : 0.012 // flat, so the stripes (or the not-estimated hatch) stay on top
     if (iso3 === hovered) return 0.07
     if (iso3 === selected) return 0.05
     if (blocMembers?.has(iso3)) return 0.03
     return 0.012
-  }, [hovered, selected, blocMembers, relationsOn])
+  }, [hovered, selected, blocMembers, relationsOn, disruptShares])
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
     if (disruptShares && unMember) {
@@ -969,9 +970,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
-    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk' && !commodityId // a commodity colors whole countries
+    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk' && !commodityId && !disruptShares // a commodity or a scenario colors whole countries
       ? { iso3: focusData.iso3, features: focusData.regions.features } : null),
-    [focusData, colorMode, commodityId],
+    [focusData, colorMode, commodityId, disruptShares],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
     const sd = usActive ? usStates!.states[f.properties.code ?? ''] : undefined
@@ -1202,8 +1203,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
         {' '}<Info label="trade routes" sourceId="routes"><p>{routesFile.disclaimer} Hover a route for its name and chokepoints; click it to highlight its chokepoints (click again or press Esc to clear).</p></Info></span>}
       {routeSel && <button type="button" className="link-btn small" onClick={() => setRouteSel(null)}>Clear route highlight</button>}
       {selected && byIso.get(selected) && coverage && <span className="choke-exp">{chokeExposure.length
-        ? <>{shortName(byIso.get(selected)!.name)} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${sharePct(x.share)}`).join(' · ')}</>
-        : <>{shortName(byIso.get(selected)!.name)}: no chokepoint dependence ≥ 5% {chokeUnknown.length ? 'where there is an estimate' : 'in the estimates'}</>}
+        ? <>{shortName(byIso.get(selected)!.name)} is among the 15 most dependent countries on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${sharePct(x.share)}`).join(' · ')}</>
+        : <>{shortName(byIso.get(selected)!.name)}: not among the 15 most dependent countries of any chokepoint (at 5% of its trade or more)</>}
         {chokeUnknown.length > 0 && <> · <b>not estimated</b> for {chokeUnknown.join(', ')}</>}</span>}
     </div>
   ) : null
@@ -1242,11 +1243,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // scenario headline: the top 3 exposed countries (maritime) or the biggest losers (network), as the What if panel computes them
   const headline = (() => {
     if (!disruptionOn) return null
+    if (disruptMode === 'maritime' && !coverage && coverageFailed) return { missing: 0, note: COVERAGE_FAILED, title: scenarioLabel, rows: [] }
     const usd = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : `$${m.toFixed(0)}M`)
     if (disruptMode === 'maritime' && exposureFile && coverage) {
       const top = rankEstimated(exposureFile, coverage, scenario.cp).slice(0, 3)
-      if (!top.length) return null
-      return { missing: unestimated(exposureFile, coverage, scenario.cp).length, title: `Most exposed: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
+      const missing = unestimated(exposureFile, coverage, scenario.cp).length
+      if (!top.length && !(missing && disruptShares)) return null
+      return { missing, title: `${top.length ? 'Most exposed' : 'No ranking'}: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
     }
     if (disruptMode === 'network' && netImpact) {
       const top = netImpact.nodes.filter((n) => n.lost > 0 && !n.removed).slice(0, 3)
@@ -1657,7 +1660,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
           </div>}
           {railPanel === 'whatif' && whatifTab === 'replays' && <Suspense fallback={<Loading what="replays" panel />}><ReplaysCard doc={replaysDoc} failed={replaysFailed} activeId={replayId} onOpen={openReplay} onClose={closeReplay} /></Suspense>}
           {railPanel === 'whatif' && whatifTab === 'scenarios' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
-            exposure={exposureFile} coverage={coverage} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
+            exposure={exposureFile} coverage={coverage} coverageFailed={coverageFailed} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
             countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>
       )}
@@ -1668,6 +1671,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
+            {'note' in headline && <p className="small" role="status">{headline.note}</p>}
             <ol>{headline.rows.map((r) => (
               <li key={r.iso3}><button type="button" className="link-btn row-link" onClick={() => select(r.iso3)}>{r.name}</button>
                 <span className="headline-val">{r.pct}</span><span className="muted">{r.usd}</span></li>))}</ol>
@@ -1706,7 +1710,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {
         const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
-        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} coverage={coverage} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
+        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} coverage={coverage} coverageFailed={coverageFailed} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
       })()}
       {stateId && usStates && !territory && (
         <Suspense fallback={<Loading what="state data" panel />}><StatePanel file={usStates} id={stateId} onClose={() => setStateId(null)} /></Suspense>

@@ -1,6 +1,6 @@
 // "Disruption (what if)" card in the sidebar (collapsed by default). An EXPOSURE estimate, not a forecast; never scored.
 import { useMemo, useState } from 'react'
-import { CSV_HEADER, exposureCsvRows, groupUnestimated, rankEstimated, sharePct as pct, unestimated, type CoverageFile } from '../coverage'
+import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, groupUnestimated, rankEstimated, sharePct as pct, unestimated, type CoverageFile } from '../coverage'
 import { activeBypasses, encodeScenario, hasMaritime, hasNetwork, isEmpty, LEVELS, levelLabel, notEstimated, PRESETS,
   toCsv, topClasses, type ExposureFile, type NetworkImpact, type ProductClass, type RoutesWithBypasses, type Scenario } from '../disruption'
 import { useSessionOpen } from '../ui'
@@ -48,6 +48,7 @@ interface Props {
   exposure: ExposureFile | null
   /** which countries have no estimate; loaded together with `exposure` */
   coverage: CoverageFile | null
+  coverageFailed?: boolean
   routes: RoutesWithBypasses | null
   /** trade lost per country after the network removals (all 24,519 BACI flows), null while loading or when no removal */
   netImpact: NetworkImpact | null
@@ -179,7 +180,7 @@ export default function DisruptionCard(p: Props) {
               <div className="cm-list-title">Most exposed countries <span className="badge info">approximate</span>{' '}
                 <Info label="exposure table" sourceId="disruption"><p>Share of each country&apos;s 2024 goods trade assigned to the disrupted chokepoints × the reduction. {p.exposure?.source}, {p.exposure?.year}.</p></Info></div>
               {ne.map((x) => <p key={x.id} className="muted small">⚠ {p.chokepoints.find((c) => c.id === x.id)?.name ?? x.id}: country exposure not estimated ({x.reason}).</p>)}
-              {!p.exposure || !p.coverage ? <p className="muted">Loading…</p> : !mar.length ? <p className="muted small">{missing.length && ne.length ? 'No country can be ranked while a chokepoint without estimates is disrupted.' : 'No country exposure estimated for this scenario.'}</p> : (
+              {!p.coverage && p.coverageFailed ? <p role="status">{COVERAGE_FAILED}</p> : !p.exposure || !p.coverage ? <p className="muted">Loading…</p> : !mar.length ? <p className="muted small">{missing.length && ne.length ? 'No country can be ranked while a chokepoint without estimates is disrupted.' : 'No country exposure estimated for this scenario.'}</p> : (
                 <>
                   <table className="dis-table"><thead><tr><th>#</th><th>Country</th><th>Exposed</th><th>Value</th><th>Main goods</th></tr></thead>
                     <tbody>{shown.map((r, i) => (

@@ -46,7 +46,7 @@ describe('country search', () => {
     // an exact name wins over the longer names that contain it
     ['Guinea', 'GIN'], ['Niger', 'NER'], ['Congo', 'COG'], ['Sudan', 'SDN'], ['Samoa', 'WSM'], ['Dominica', 'DMA'], ['Republic of Korea', 'KOR'],
     // case, accents, apostrophes, punctuation, "the"
-    ['turkiye', 'TUR'], ["cote d'ivoire", 'CIV'], ['CÔTE D’IVOIRE', 'CIV'], ['Lao People’s Democratic Republic', 'LAO'], ['u.k.', 'GBR'],
+    ['turkiye', 'TUR'], ["cote d'ivoire", 'CIV'], ['CÔTE D’IVOIRE', 'CIV'], ['Lao People’s Democratic Republic', 'LAO'], ['u.k.', 'GBR'], ['S. Korea', 'KOR'], ['N Korea', 'PRK'],
     ['  the Gambia ', 'GMB'], ['Guinea Bissau', 'GNB'], ['St. Lucia', 'LCA'], ['Trinidad & Tobago', 'TTO'], ['fra', 'FRA'],
   ])('%s finds %s only', (q, iso3) => {
     expect(find(q)).toEqual([iso3])

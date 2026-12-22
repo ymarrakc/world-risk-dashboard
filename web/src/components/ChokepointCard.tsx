@@ -1,18 +1,19 @@
 // Side panel for a clicked chokepoint (information only; never part of any score).
 import { fmtDwt, pctShare, vesselMix, type Chokepoint } from '../chokepoints'
-import type { CoverageFile } from '../coverage'
+import { COVERAGE_FAILED, type CoverageFile } from '../coverage'
 import Info from './Info'
 
 interface Props {
   c: Chokepoint
   /** which countries have no estimate; the dependence list waits for it */
   coverage: CoverageFile | null
+  coverageFailed?: boolean
   nameOf: (iso3: string) => string
   onSelectCountry: (iso3: string) => void
   onClose: () => void
 }
 
-export default function ChokepointCard({ c, coverage, nameOf, onSelectCountry, onClose }: Props) {
+export default function ChokepointCard({ c, coverage, coverageFailed, nameOf, onSelectCountry, onClose }: Props) {
   const t = c.traffic.last_12_months
   const mix = vesselMix(c)
   const dep = c.dependence
@@ -70,7 +71,7 @@ export default function ChokepointCard({ c, coverage, nameOf, onSelectCountry, o
           <div className="prof-title">Countries that depend on it <span className="badge info">estimated</span>{' '}
             <Info label="chokepoint dependence" sourceId="chokepoints"><p><b>Estimated, not reported.</b> {dep.method ?? ''}{dep.route_note ? ` (${dep.route_note}).` : ''}</p>
               <p className="muted">{dep.source ?? ''}</p></Info></div>
-          {dep.rows.length > 0 && !coverage ? <p className="muted">Loading…</p> : rows.length ? rows.slice(0, 10).map((r) => (
+          {dep.rows.length > 0 && !coverage ? <p className="muted">{coverageFailed ? COVERAGE_FAILED : 'Loading…'}</p> : rows.length ? rows.slice(0, 10).map((r) => (
             <div key={r.iso3} className="prof-row">
               <button type="button" className="link-btn row-link prof-name" onClick={() => onSelectCountry(r.iso3)}>{nameOf(r.iso3)}</button>
               <span className="prof-bar"><i style={{ width: `${(100 * r.share) / maxDep}%` }} /></span><span className="prof-val">{pctShare(r.share)}</span>

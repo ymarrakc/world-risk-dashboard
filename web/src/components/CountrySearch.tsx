@@ -48,16 +48,19 @@ export default function CountrySearch({ countries, onPick, className, placeholde
     const onDown = (e: MouseEvent) => {
       if (!pop.current?.contains(e.target as Node) && !input.current?.contains(e.target as Node)) setNote(null)
     }
+    const onFocus = (e: FocusEvent) => onDown(e as unknown as MouseEvent) // tabbing away closes the note too
     // document listeners run before the app's window listeners: claim this Esc so the country panel stays open
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setNote(null); input.current?.focus() } }
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     document.addEventListener('mousedown', onDown)
+    document.addEventListener('focusin', onFocus)
     document.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
       document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('focusin', onFocus)
       document.removeEventListener('keydown', onKey)
     }
   }, [note])

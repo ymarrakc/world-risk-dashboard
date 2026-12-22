@@ -20,6 +20,9 @@ export interface ScenarioExposure {
   atLeast: string
 }
 
+/** Shown instead of any share when coverage.json can't be loaded: without it a share could be a wrong "0%". */
+export const COVERAGE_FAILED = 'The list of countries without an estimate could not be loaded, so no shares are shown. Reload the page to try again.'
+
 let coverageP: Promise<CoverageFile> | null = null
 /** Lazy, single fetch; a failed fetch is not cached. */
 export function loadCoverage(base: string): Promise<CoverageFile> {

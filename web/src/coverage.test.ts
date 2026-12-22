@@ -9,7 +9,7 @@ import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_RAMP, EXPO
 import { chokepointShock, runCascade, runLinear, toDense, type WFile } from './contagion'
 import { NOT_SCORED } from './colors'
 import { deltaE } from './cvd'
-import { CSV_HEADER, exposureCsvRows, exposureText, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
+import { COVERAGE_FAILED, CSV_HEADER, exposureCsvRows, exposureText, rankEstimated, scenarioExposure, unestimated, type CoverageFile } from './coverage'
 import { EMPTY, exposureOf, PRESETS, type ExposureFile, type Scenario } from './disruption'
 
 const D = join(__dirname, '..', 'public', 'data')
@@ -85,5 +85,26 @@ describe('contagion numbers are the same as before the coverage file', () => {
   it.each([['suez', 1, '5b4db82ef564a172', '557e31672b5ad8bb'], ['hormuz', 0.5, '346eaf58c98e61ec', '19457c3dddaeccae'], ['malacca', 1, '32b2c266206e1fc3', 'a6d550bba46b4053']] as const)('%s at %d', (id, r, linear, cascade) => {
     const s = chokepointShock(W.nodes, file, { [id]: r }), m = toDense(W)
     expect({ linear: sha(runLinear(m, s, 0.5).impact), cascade: sha(runCascade(m, s).impact) }).toEqual({ linear, cascade })
+  })
+})
+
+describe('review findings: the opened, hovered and failed states', () => {
+  const app = readFileSync(join(__dirname, 'App.tsx'), 'utf8')
+  it('an opened country keeps the scenario color: no risk- or density-colored regions during a scenario', () => {
+    expect(app).toMatch(/focusData\.regions\.features\.length > 1 && colorMode === 'risk' && !commodityId && !disruptShares/)
+  })
+  it('a hovered or selected not-estimated country stays flat, below its hatch', () => {
+    expect(app).toMatch(/if \(relationsOn \|\| disruptShares\?\.get\(iso3\) === 'not_estimated'\) return iso3 === hovered \? 0\.015 : 0\.012/)
+    expect(readFileSync(join(__dirname, 'components', 'GlobeView.tsx'), 'utf8')).toContain('STRIPE_ALT = 0.02')
+  })
+  it('without coverage.json the table says why and shows no share', () => {
+    const html = renderToStaticMarkup(h(DisruptionCard, { embedded: true, scenario: { ...EMPTY, cp: RED }, setScenario: () => {}, chokepoints: [], exposure: file, coverage: null, coverageFailed: true,
+      routes: null, netImpact: null, nameOf: (i: string) => i, countries: [], onSelect: () => {} }))
+    expect(html).toContain(COVERAGE_FAILED)
+    expect(html).not.toContain('dis-table')
+    expect(html).not.toContain('Loading')
+  })
+  it('contagion round 0 does not color a partial direct hit like an estimate', () => {
+    expect(readFileSync(join(__dirname, 'components', 'ContagionPanel.tsx'), 'utf8')).toContain('if (x[i] > 0 && !(round <= 0 && unknown[c])) impact[c] = x[i]')
   })
 })
