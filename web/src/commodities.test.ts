@@ -102,8 +102,9 @@ describe('UI: commodities never change the default view', () => {
 
   it('the country section shows shares, HHI label, flag, rents and top-10 producer list, with sources; missing = "no data"', () => {
     const sau = renderToStaticMarkup(createElement(CommoditiesSection, { c: by('SAU'), profiles }))
-    for (const s of ['Top export groups', 'Commodity share of exports', 'commodity-dependent', 'Export concentration (HHI)', 'Natural resource rents',
+    for (const s of ['Top export groups', 'Commodity share of exports', 'higher than', 'Export concentration (HHI)', 'Natural resource rents',
       'Crude oil', 'Rank #', 'About: export groups', 'Informational only']) expect(sau).toContain(s)
+    expect(sau).not.toContain('commodity-dependent') // the badge was removed (fix/commodity-labels): a fixed 60% cutoff no longer labels countries
     const missing = Object.entries(profiles.countries).find(([, p]) => !p.exports)![0]
     const html = renderToStaticMarkup(createElement(CommoditiesSection, { c: by(missing), profiles }))
     expect(html).toContain('no data')

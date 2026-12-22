@@ -17,6 +17,8 @@ import type { Country } from './types'
 
 // A2 (2026-12-21): thin-data countries now show a provisional score and a "Thin data" note; for them, map those two
 // new strings back to the old ones before comparing, so every other byte of every panel must still be identical.
+/** The collapsed Commodities section, removed for comparison (it holds no nested <details>). */
+const noCommodities = (html: string) => html.replace(/<details class="more persist"><summary><span class="sum-title">Commodities<\/span>[\s\S]*?<\/details>/, '')
 const unThin = (html: string) => html
   .replace(/<p class="pillar-explain">[^<]*<\/p>/g, '') // A3: the new one-line pillar explanations
   .replace(/<div class="hero-value provisional">[^<]*<\/div><div class="muted"><span class="badge warn">Thin data<\/span>[^<]*<\/div>/, '<div class="hero-value">—</div><div class="muted">Insufficient data: not ranked</div>')
@@ -156,7 +158,8 @@ describe('UI', () => {
         relations: L('relations.json'), alliances: L('alliances.json'), treaties: L('treaties.json'), trade: L('trade_partners.json'), commodities,
         nameOf: (x: string) => x, tab: tab as never, setTab: () => {}, onClose: () => {}, onCompare: () => {}, onSelectCountry: () => {} }))
       if (tab === 'overview' && countries.find((c) => c.iso3 === iso)!.provisional?.score != null) expect(html, key).toContain('Thin data')
-      expect(unThin(html), key).toBe(snap[key])
+      // the Commodities section was reworded (fix/commodity-labels) and has its own tests in commodities.test.ts: left out on both sides
+      expect(noCommodities(unThin(html)), key).toBe(noCommodities(snap[key]))
     }
   })
 })

@@ -69,7 +69,46 @@ export function rankLowest(values: (number | null | undefined)[], v: number): { 
   return { rank: 1 + xs.filter((x) => x < v).length, n: xs.length, tied: xs.filter((x) => x === v).length - 1 }
 }
 
+/** HHI band in words. It describes how exports are spread over product groups (HS chapters), not how safe they are: a
+ *  country can export many product groups that are all commodities. Same thresholds as the data (profiles.json). */
 export function hhiLabelText(label: string | null | undefined): string {
-  return label === 'diversified' ? 'diversified (HHI < 0.15)' : label === 'moderate' ? 'moderately concentrated (0.15–0.25)'
-    : label === 'concentrated' ? 'concentrated (HHI > 0.25)' : 'no data'
+  return label === 'diversified' ? 'spread across many product groups (HHI < 0.15)' : label === 'moderate' ? 'moderately concentrated (HHI 0.15–0.25)'
+    : label === 'concentrated' ? 'concentrated in few product groups (HHI > 0.25)' : 'no data'
+}
+
+/** Relative position: the share (0–100) of the OTHER countries with data whose value is strictly lower. Ties do not count
+ *  as lower; missing values are left out. Null when the country has no value or no other country has one. */
+export function sharePercentile(values: (number | null | undefined)[], v: number | null | undefined): number | null {
+  if (v == null || !Number.isFinite(v)) return null
+  const xs = values.filter((x): x is number => x != null && Number.isFinite(x))
+  const others = xs.length - 1 // the country itself is in the list once
+  if (others < 1) return null
+  return (100 * xs.filter((x) => x < v).length) / others
+}
+
+/** UNCTAD's cutoff for commodity dependence: commodities above 60% of merchandise exports (shown as a reference only). */
+export const UNCTAD_CUTOFF = 0.6
+/** Countries above the cutoff, counted from the data. */
+export function aboveCutoff(values: (number | null | undefined)[], cutoff = UNCTAD_CUTOFF): { above: number; n: number } {
+  const xs = values.filter((x): x is number => x != null && Number.isFinite(x))
+  return { above: xs.filter((x) => x > cutoff).length, n: xs.length }
+}
+
+/** Judgment call (METHODOLOGY section 13): below US$250M of merchandise exports a few shipments can move the shares. */
+export const SMALL_EXPORTER_USD = 250e6
+export function usdShort(usd: number): string {
+  return usd >= 1e9 ? `$${(usd / 1e9).toFixed(1)}B` : usd >= 10e6 ? `$${Math.round(usd / 1e6)}M` : `$${(usd / 1e6).toFixed(1)}M`
+}
+
+type Exports = NonNullable<CommodityProfile['exports']>
+/** Plain notes under the export figures; each appears only when its condition holds. */
+export function exportNotes(ex: Exports | null | undefined): { mixed: string | null; small: string | null; ships: string | null } {
+  if (!ex) return { mixed: null, small: null, ships: null }
+  const usd = ex.total_usd_thousand * 1000
+  const ship = ex.top5.find((x) => x.hs === '89' && x.share >= 0.1)
+  return {
+    mixed: ex.commodity_share > UNCTAD_CUTOFF && ex.hhi < 0.15 ? 'Mostly commodities, but spread across several kinds.' : null,
+    small: usd < SMALL_EXPORTER_USD ? `Small exporter (${usdShort(usd)} in ${ex.year}): a few shipments can change these shares.` : null,
+    ships: ship ? 'Ships (HS 89) are a large share here: trade in ships can reflect vessel sales or registration rather than local production.' : null,
+  }
 }
