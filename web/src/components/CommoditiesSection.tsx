@@ -1,6 +1,6 @@
 // Country panel: collapsed "Commodities" section (same style as Energy). Informational only: never scored.
 import { useMemo } from 'react'
-import { hhiLabelText, pctText, rankLowest, type ProfilesFile } from '../commodities'
+import { aboveCutoff, exportNotes, hhiLabelText, pctText, rankLowest, sharePercentile, type ProfilesFile } from '../commodities'
 import { hsShort } from '../hsShort'
 import { median, rankSentence } from '../stats'
 import type { Country } from '../types'
@@ -10,9 +10,12 @@ import PositionBar from './PositionBar'
 
 const RENT_LABEL: Record<string, string> = { oil: 'Oil', gas: 'Gas', coal: 'Coal', minerals: 'Minerals', forest: 'Forest' }
 
-function Metric({ label, value, unit, all, lo, hi, year, name, children }: {
+function Metric({ label, value, unit, all, lo, hi, year, name, children, lead, after }: {
   label: string; value: number | null | undefined; unit: string; all: (number | null | undefined)[]; lo: number; hi: number; year?: number
   name: string; children: React.ReactNode
+  /** replaces the plain value and the rank line (the commodity share leads with its relative position instead) */
+  lead?: React.ReactNode
+  after?: React.ReactNode
 }) {
   const vals = all.filter((x): x is number => x != null)
   const med = vals.length ? median(vals) : null
@@ -21,12 +24,13 @@ function Metric({ label, value, unit, all, lo, hi, year, name, children }: {
       <div className="prof-title">{label} {children}</div>
       {value == null ? <p className="muted">no data</p> : (
         <>
-          <div className="cm-metric-val">{unit === 'hhi' ? value.toFixed(2) : unit === 'share' ? pctText(value) : `${value.toFixed(1)}% of GDP`}</div>
+          <div className="cm-metric-val">{lead ?? (unit === 'hhi' ? value.toFixed(2) : unit === 'share' ? pctText(value) : `${value.toFixed(1)}% of GDP`)}</div>
           <PositionBar value={unit === 'pct' ? value : value * (unit === 'share' ? 100 : 1)} lo={lo} hi={hi} fixed unit={unit === 'hhi' ? 'index (0-1)' : '%'}
             worldMedian={med == null ? null : unit === 'share' ? med * 100 : med} groupMedian={null} groupLabel={null} countryName={name} />
-          <div className="ind-meta"><span className="rank-line">{rankSentence(rankLowest(all, value), year)}</span></div>
+          {!lead && <div className="ind-meta"><span className="rank-line">{rankSentence(rankLowest(all, value), year)}</span></div>}
         </>
       )}
+      {after}
     </div>
   )
 }
@@ -36,9 +40,12 @@ export default function CommoditiesSection({ c, profiles }: { c: Country; profil
   const all = useMemo(() => Object.values(profiles?.countries ?? {}), [profiles])
   const ex = p?.exports ?? null
   const src = profiles?.sources
-  const summary = !profiles ? 'loading…' : ex
-    ? `commodities ${pctText(ex.commodity_share)} of exports · ${ex.hhi_label}${ex.dependent ? ' · commodity-dependent' : ''}`
-    : 'no data'
+  const shares = all.map((q) => q.exports?.commodity_share)
+  const pctile = sharePercentile(shares, ex?.commodity_share)
+  const higher = pctile == null ? '' : ` · higher than ${Math.round(pctile)}% of countries`
+  const cut = aboveCutoff(shares)
+  const notes = exportNotes(ex)
+  const summary = !profiles ? 'loading…' : ex ? `commodities ${pctText(ex.commodity_share)} of exports${higher}` : 'no data'
   return (
     <Section title="Commodities" persist="commodities" summary={summary}>
       {!profiles ? <p className="muted">Loading commodity data…</p> : (
@@ -56,18 +63,24 @@ export default function CommoditiesSection({ c, profiles }: { c: Country; profil
                 <span className="prof-bar"><i style={{ width: `${Math.min(100, x.share * 100)}%` }} /></span><span className="prof-val">{pctText(x.share)}</span>
               </div>
             )) : <p className="muted">no data</p>}
+            {notes.small && <p className="cm-note">{notes.small}</p>}
+            {notes.ships && <p className="cm-note">{notes.ships}</p>}
           </div>
-          <Metric label="Commodity share of exports" value={ex?.commodity_share} unit="share" all={all.map((q) => q.exports?.commodity_share)} lo={0} hi={100} year={ex?.year} name={c.name}>
-            {ex?.dependent && <span className="badge" title="Commodities above 60% of merchandise exports (UNCTAD convention)">commodity-dependent</span>}
-            <Info label="commodity share" sourceId="commodities"><p>Energy + metals and minerals + agriculture, as a share of merchandise exports. Above 60% a country is
-              &quot;commodity-dependent&quot; by the UNCTAD convention. Classes are an HS-chapter approximation of UNCTAD&apos;s commodity groups.
-              Rank 1 = the lowest share (least exposed).</p>{src && <p className="muted">Source: {src.exports.source}, {src.exports.year}.</p>}</Info>
+          <Metric label="Commodity share of exports" value={ex?.commodity_share} unit="share" all={shares} lo={0} hi={100} year={ex?.year} name={c.name}
+            lead={ex && <>{pctText(ex.commodity_share)} <span className="cm-lead-sub">of exports ({ex.year}){higher}</span></>}>
+            <Info label="commodity share" sourceId="commodities"><p>Energy + metals and minerals + agriculture, as a share of merchandise exports. Classes are an
+              HS-chapter approximation of UNCTAD&apos;s commodity groups. &quot;Higher than X% of countries&quot; counts the other countries with data whose share
+              is strictly lower.</p>
+              <p>UNCTAD&apos;s cutoff for commodity dependence is 60% of merchandise exports; in this data {cut.above} of {cut.n} countries are above it ({src?.exports.year}).</p>
+              {src && <p className="muted">Source: {src.exports.source}, {src.exports.year}.</p>}</Info>
           </Metric>
-          <Metric label="Export concentration (HHI)" value={ex?.hhi} unit="hhi" all={all.map((q) => q.exports?.hhi)} lo={0} hi={1} year={ex?.year} name={c.name}>
+          <Metric label="Export concentration (HHI)" value={ex?.hhi} unit="hhi" all={all.map((q) => q.exports?.hhi)} lo={0} hi={1} year={ex?.year} name={c.name}
+            after={notes.mixed && <p className="cm-note">{notes.mixed}</p>}>
             {ex && <span className="muted"> · {hhiLabelText(ex.hhi_label)}</span>}
             <Info label="export concentration" sourceId="commodities"><p>Herfindahl-Hirschman Index: the sum of the squared shares of every HS chapter in
-              merchandise exports, from 0 (spread over many products) to 1 (a single product). Squaring makes one dominant product count far more than many small
-              ones, so it measures exposure to a single product. Rank 1 = the least concentrated.</p>{src && <p className="muted">Source: {src.exports.source}, {src.exports.year}.</p>}</Info>
+              merchandise exports, from 0 (spread over many product groups) to 1 (a single one). Squaring makes one dominant product group count far more than
+              many small ones, so it measures reliance on a few product groups, not safety: a country can export many product groups that are all
+              commodities. Rank 1 = the least concentrated.</p>{src && <p className="muted">Source: {src.exports.source}, {src.exports.year}.</p>}</Info>
           </Metric>
           <Metric label="Natural resource rents" value={p?.rents?.total?.value} unit="pct" all={all.map((q) => q.rents?.total?.value)} lo={0} hi={30} year={p?.rents?.total?.year} name={c.name}>
             <Info label="resource rents" sourceId="commodities"><p>Total natural resource rents (oil, gas, coal, minerals, forest): the value of extraction minus its cost, as % of GDP.

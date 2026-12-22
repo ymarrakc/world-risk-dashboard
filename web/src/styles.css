@@ -906,3 +906,6 @@ span.fx-code { cursor: default; }
   .app.demo-on { padding-bottom: 42vh; }
   .demo-box.phone.top { top: 8px; bottom: auto; }
 }
+/* Commodities section: relative position after the share, and plain notes (small exporter, ships, mostly commodities but spread) */
+.cm-lead-sub { font-size: 12px; font-weight: 400; color: var(--text-2); }
+.cm-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
