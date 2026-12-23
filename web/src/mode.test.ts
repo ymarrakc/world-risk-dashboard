@@ -13,6 +13,11 @@ describe('mode', () => {
     expect(captionFor(base)).toBe('Overall risk score, 176 countries, higher = riskier')
     expect(pillFor(base)).toBeNull()
   })
+  it('a scenario without any country estimate (Panama alone) does not claim to show exposure', () => {
+    const c = { ...base, scenarioActive: true, scenarioLabel: 'Panama drought (50%)', scenarioKind: 'maritime' as const }
+    expect(captionFor({ ...c, scenarioEstimated: false })).toBe('Scenario: Panama drought (50%). No country estimate for this chokepoint; the map shows the risk score.')
+    expect(captionFor({ ...c, scenarioEstimated: true })).toContain("share of each country's trade exposed")
+  })
   it('precedence matches the map: networks > scenario > commodity > alliance > Color by', () => {
     const all = { ...base, networksOn: true, scenarioActive: true, commodityId: 'crude_oil', blocId: 'NATO', measureId: 'inflation' }
     expect(activeMode(all)).toBe('networks')

@@ -1221,7 +1221,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     replayActive: !!replay, replayTitle: replay?.title, contagion: networksOn && ctgOn ? ctgCaption : null,
     replayCaption: replay ? replayCaption(replay, !!replay.scenario && Object.keys(replayScenario(replay).cp).some((id) => !exposureFile || exposureFile.estimated.includes(id))) : undefined,
     measureLabel: measure.label, measureKind: measure.kind, measureRamp: measure.ramp, countries: meta.counts.countries - meta.counts.insufficient,
-    scenarioLabel, scenarioKind: disruptMode, commodityLabel: commodityDoc?.label ?? profiles?.commodities.find((c) => c.id === commodityId)?.label,
+    scenarioLabel, scenarioKind: disruptMode,
+    scenarioEstimated: disruptMode !== 'maritime' || !exposureFile || Object.keys(scenario.cp).some((id) => scenario.cp[id] > 0 && exposureFile.estimated.includes(id)),
+    commodityLabel: commodityDoc?.label ?? profiles?.commodities.find((c) => c.id === commodityId)?.label,
     blocName: bloc?.name, networkLabel: netIndex?.networks.find((n) => n.id === netId)?.label ?? netKey,
     relationsOf: relationsOn && stripes && selectedCountry ? shortName(selectedCountry.name) : null,
     regionView: inFocus && usActive ? `${usStates!.measures.find((m) => m.id === stateMeasure)?.label ?? 'State data'} by US state, ${String(usStates!.measures.find((m) => m.id === stateMeasure)?.period ?? '')}`
