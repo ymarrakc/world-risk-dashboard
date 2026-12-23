@@ -1,7 +1,7 @@
 # Validation
 
 **Summary (2026-12-22, ship blockers):**
-- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 469 front-end tests. All pass.
+- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 473 front-end tests. All pass.
 - Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship blockers").
 - The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
@@ -9,7 +9,7 @@
 ```bash
 pytest                 # 322 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 469 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
+cd web && npm test     # 473 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -688,3 +688,9 @@ Before and after, taken in headless Chrome on `main` and on this branch: [`docs/
 **Hormuz in the README main image and demo step 5.** Suez has no estimate for 124 countries, Hormuz for 4. `demo.test.ts` used to require that the demo never shows Hormuz, because the coast question was open; it now requires Hormuz in the what-if step only, and that the Suez preset stays in the app. The replay and contagion steps keep Suez.
 
 **Full run after the second round:** 469 front-end tests, 322 pipeline tests (110 live checks deselected), build and bundle check (147 KB gzipped), and 629 of 629 browser checks: demo 182, personas 131, legend 85, replays 61, layout 55, contagion 45, currencies 30, moving between pages 25, country boxes 15. Only the new `coverage.json` differs from `main` in `web/public/data`; `countries.json` is byte-identical.
+
+### Globe start-up and the Panama caption (2026-12-22)
+
+**With "reduce motion" on, the globe often never finished starting.** *Cause:* react-globe.gl can report ready before React has attached the globe's ref. `onReady` in `GlobeView.tsx` then returned without setting up, and the globe reports only once, so an opened country did not move the globe and its panel stayed on loading bars. *Fix:* set-up runs once when both have happened, in either order (`startGate.ts`), with no timers and no special case for reduced motion. *Tests:* `startGate.test.ts`, and seven new steps in `views-browser-check.mjs`. On the build before the fix, map → France with reduced motion failed and Egypt opened directly failed 2 of 5 times; with the fix all 32 checks pass.
+
+**Panama alone no longer claims to show trade exposure.** Panama has no country estimate, so the map keeps the risk colors; the caption now says so (`mode.test.ts`).

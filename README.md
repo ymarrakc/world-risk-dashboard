@@ -98,7 +98,7 @@ Alliances, type of government, commodities, currencies, networks and scenarios a
 
 ## How it was checked
 
-- **Tests:** 322 pipeline tests and 469 front-end tests run on every push. Browser checks cover the site from desktop to phone width.
+- **Tests:** 322 pipeline tests and 473 front-end tests run on every push. Browser checks cover the site from desktop to phone width.
 - **Source data:** for five countries, 45 of 45 values matched a fresh download from the World Bank and IMF exactly.
 - **Outside benchmark:** across 125 countries, the score has a rank correlation of 0.53 with the OECD's country risk classification. That is moderate agreement, as expected, because the OECD measures something narrower: export-credit risk.
 
