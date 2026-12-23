@@ -49,6 +49,16 @@ for (const [label, h, cond] of [['Sources', '#/sources', PAGES[2][2]], ['How it 
   await sleep(900); check(await ev(cond), `"${label}" stays open after the demo has ended`)
   await step(`"${label}" -> map after the demo`, go('#/'), MAP)
 }
+// the globe finishes starting, also with "reduce motion" on: an opened country moves the globe and its panel fills in
+const DONE = (name, city) => `document.querySelector('aside.panel')?.textContent.includes('${name}') && !document.querySelector('.skeleton') && document.querySelector('.globe-wrap')?.textContent.includes('${city}')`
+const motion = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
+for (const [value, name] of [['reduce', 'reduce motion'], ['no-preference', 'normal motion']]) {
+  await motion(value); await load(''); await until(MAP); await sleep(1500)
+  await go('#/c/FRA')(); check(await until(DONE('France', 'Paris'), 8000), `${name}: map -> France moves the globe and fills the panel`)
+}
+await motion('reduce')
+for (let i = 1; i <= 5; i++) { await load('#/c/EGY'); await until(MAP); check(await until(DONE('Egypt', 'Cairo'), 8000), `reduce motion: Egypt opened directly (${i} of 5)`) }
+await motion('')
 check(errors.length === 0, `no console or page errors${errors.length ? `: ${[...new Set(errors)].slice(0, 3).join(' | ')}` : ''}`)
 console.log(`${checks.filter(([ok]) => ok).length} of ${checks.length} checks passed`)
 await send('Target.closeTarget', { targetId: target.id }); ws.close()

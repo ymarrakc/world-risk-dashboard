@@ -39,6 +39,8 @@ export interface CaptionInput extends ModeInput {
   countries: number
   scenarioLabel?: string
   scenarioKind?: 'maritime' | 'network' | null
+  /** false: none of the scenario's chokepoints has a country estimate, so the map keeps its Color by colors (Panama alone) */
+  scenarioEstimated?: boolean
   /** replay: its own caption (replays.ts replayCaption) and title for the pill */
   replayCaption?: string
   replayTitle?: string
@@ -63,6 +65,7 @@ export function captionFor(c: CaptionInput): string {
   if (m === 'networks' && c.contagion) return contagionCaption(c.contagion)
   if (m === 'networks') return `Networks: ${c.networkLabel ?? 'trade'}, links between countries (annual flows or recorded ties)`
   if (m === 'scenario' && c.replayActive && c.replayCaption) return c.replayCaption
+  if (m === 'scenario' && c.scenarioEstimated === false) return `Scenario: ${c.scenarioLabel ?? 'custom'}. No country estimate for this chokepoint; the map shows the risk score.`
   if (m === 'scenario') return `Scenario: ${c.scenarioLabel ?? 'custom'}, share of each country's trade ${c.scenarioKind === 'network' ? 'lost' : 'exposed'}`
   if (m === 'commodity') return `${c.commodityLabel ?? 'Commodity'}: share of world production by country`
   if (m === 'alliance') return `${c.blocName ?? 'Alliance'}: member countries highlighted`

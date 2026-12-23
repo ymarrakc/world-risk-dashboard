@@ -9,6 +9,7 @@ import { SURFACE } from '../colors'
 import { declutterBoxes, type MarkerDatum } from '../labels'
 import { escapeHtml } from '../format'
 import { reducedMotion } from '../motion'
+import { startGate } from '../startGate'
 import { polygonTransitionMs } from '../transition'
 import { makeClickGate } from '../focusMode'
 import type { OverlayPath } from '../hatch'
@@ -118,9 +119,7 @@ function GlobeView(props: Props) {
     c.enableDamping = true
   }, [props.autoRotate])
 
-  const onReady = () => {
-    const g = globeRef.current
-    if (!g) return
+  const start = (g: GlobeMethods) => {
     const c = g.controls()
     c.autoRotate = props.autoRotate
     c.autoRotateSpeed = 0.35
@@ -131,6 +130,12 @@ function GlobeView(props: Props) {
     if (!props.focus) g.pointOfView({ lat: 20, lng: 10, altitude: 2.4 }, 0)
     setReady(true)
   }
+  // The globe can report ready before React has attached globeRef, and it reports only once: start when both have happened.
+  const startRef = useRef(start)
+  startRef.current = start
+  const [startOnce] = useState(() => startGate<GlobeMethods>((g) => startRef.current(g)))
+  const onReady = () => startOnce.onReady(globeRef.current)
+  useEffect(() => { startOnce.onMount(globeRef.current) }, [startOnce])
 
   // click-to-fly
   useEffect(() => {
