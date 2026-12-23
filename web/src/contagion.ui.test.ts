@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CONTEXT_RAMP, NO_DATA, RISK_RAMP } from './colors'
-import { CONTAGION_LABEL, CONTAGION_NETWORKS, contagionAvailable, contagionCaption, IMPACT_NO_DATA, IMPACT_NONE, impactColor } from './contagionView'
+import { CONTAGION_LABEL, CONTAGION_NETWORKS, contagionAvailable, contagionCaption, IMPACT_NO_DATA, IMPACT_NONE, IMPACT_NOT_EST, impactColor } from './contagionView'
 import { deltaE } from './cvd'
 import { activeMode, captionFor, pillFor, type CaptionInput } from './mode'
 
@@ -37,6 +37,9 @@ describe('contagion: colors (impact is not risk)', () => {
     expect(impactColor(0.3, false)).toBe(CONTEXT_RAMP[5]); expect(impactColor(0.005, false)).toBe(CONTEXT_RAMP[0]); expect(impactColor(2, false)).toBe(CONTEXT_RAMP[6])
     expect(impactColor(0, false)).toBe(IMPACT_NONE); expect(impactColor(undefined, false)).toBe(IMPACT_NONE)
     expect(impactColor(0.3, true)).toBe(IMPACT_NO_DATA); expect(IMPACT_NO_DATA).toBe(NO_DATA)
+    // a direct hit that is not estimated is never drawn as "not reached"; a positive model impact keeps its color
+    expect(impactColor(0, false, true)).toBe(IMPACT_NOT_EST); expect([IMPACT_NONE, IMPACT_NO_DATA, ...CONTEXT_RAMP]).not.toContain(IMPACT_NOT_EST)
+    expect(impactColor(0.3, false, true)).toBe(CONTEXT_RAMP[5])
     for (const c of CONTEXT_RAMP) expect(RISK_RAMP).not.toContain(c)
     expect(deltaE(IMPACT_NONE, IMPACT_NO_DATA)).toBeGreaterThan(5)
   })
@@ -52,7 +55,7 @@ describe('contagion: one mode at a time and interaction (App wiring)', () => {
     expect(app).toContain("if (ctgOn && (netDim === '3d' || (netId != null && !contagionAvailable(netId)))) setCtgOn(false)") // 2D only in v1
   })
   it('while on, node color = model impact only, a click sets the origin and Shift-click adds or removes', () => {
-    expect(app).toMatch(/if \(ctgOn && ctgView\) return impactColor\(ctgView\.impact\[id\], ctgNoData\.has\(id\)\)/)
+    expect(app).toMatch(/if \(ctgOn && ctgView\) return impactColor\(ctgView\.impact\[id\], ctgNoData\.has\(id\), id in ctgView\.notEstimated\)/)
     expect(app).toContain('onNodeClick={ctgOn ? ctgClick : focusNode}')
     expect(app).toMatch(/if \(shift\) return cur\.some\(\(o\) => o\.iso3 === id\) \? cur\.filter\(\(o\) => o\.iso3 !== id\) : \[\.\.\.cur, \{ iso3: id, severity: 1 \}\]/)
     expect(app).toMatch(/return \[\{ iso3: id, severity: cur\.find/)

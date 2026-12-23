@@ -1,15 +1,15 @@
 # Validation
 
-**Summary (2026-12-21, ship pass):**
-- 315 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 385 front-end tests. All pass.
-- Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship pass").
+**Summary (2026-12-22, ship blockers):**
+- 322 offline pipeline tests (110 live checks deselected; run them with `pytest -m live`) and 469 front-end tests. All pass.
+- Headless-browser checks (`web/scripts/*-browser-check.mjs`) at 1440, 1100, 1024 and 390 px: layout, the live demo, legend, personas, currencies, replays, contagion (results in the sections below and in "Ship blockers").
 - The first summary (2026-12-08) counted 176 pipeline and 95 front-end tests; the sections below keep each feature's results as they were recorded.
 - CI runs the offline pipeline suite, the front-end suite and a production build on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ```bash
-pytest                 # 315 offline tests: parsers, score math, and the shipped data itself
+pytest                 # 322 offline tests: parsers, score math, and the shipped data itself
 pytest -m live         # 110 live checks (45 in the first build): shipped values vs. fresh, uncached source API calls
-cd web && npm test     # 385 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
+cd web && npm test     # 469 front-end tests (scoring parity, panel rendering, colors, relations, Sources page, demo, layout)
 ```
 
 Most tests run against **the JSON the app actually ships** (`web/public/data/`), not toy data. If a rebuild introduces a bad value, a broken join or an unsourced record, the suite fails.
@@ -301,7 +301,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 
 | Check | How | Result |
 |---|---|---|
-| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before`: overall, rank, coverage, pillars, raw pillars and sub-scores of all 193 countries compared as JSON with `data/validation/score_snapshot_pre_commodities.json` | Identical |
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before`: overall, rank, coverage, pillars, raw pillars and sub-scores of all 193 countries compared as JSON with `data/validation/score_snapshot_pre_commodities.json` | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
 | Panel untouched | `commodities.test.ts`: the country panel for 8 countries × 6 tabs is byte-identical to a markup snapshot taken before the feature; with commodity data, identical once the new collapsed section is removed | Pass (48 renders) |
 | Default view untouched | Headless Chrome: top bar and sidebar HTML compared before/after | Top bar identical; sidebar identical apart from the new collapsed "Commodities" card |
 | Ranges | shares in 0–1, top-5 shares sum ≤ 1, HHI in 0–1, commodity share in 0–1, rents ≥ 0, production shares > 0 (missing = absent, never 0) | Pass |
@@ -327,7 +327,7 @@ These were found by the checks above, or by inspecting the output, while the pro
 
 | Check | How | Result |
 |---|---|---|
-| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before` (all 193 countries: overall, rank, coverage, pillars, raw pillars, sub-scores) | Identical |
+| Score untouched | `test_scores_pillars_and_ranks_are_byte_identical_to_before` (all 193 countries: overall, rank, coverage, pillars, raw pillars, sub-scores) | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
 | Views untouched with Networks off | `network.test.ts`: the country panel (8 countries × 6 tabs, with the Commodities section) is byte-identical to a snapshot taken before; headless Chrome: sidebar HTML identical, top bar identical apart from the new "Networks" toggle (off, `aria-pressed="false"`) | Pass |
 | Edges | weights ≥ 0, no self-loops, endpoints in the node list, countries are UN members, hubs declared; shares in 0–1 | Pass (10 networks) |
 | Provenance | every network has source, URL, licence and year; sanctions edges carry their own sources and year | Pass |
@@ -624,3 +624,67 @@ Results: layout check 30 of 30. Re-run: demo 61/61 (1440), 61/61 (1024), 60/60 (
 | Data unchanged | `git diff --exit-code 0c9f636 -- pipeline data web/public/data` passes |
 
 **Fact-check fixes:** README (bundle 124 → 143 KB; test counts 155+/64+ → 315/385; the default screen and alliance picker now in the left rail; Commodities wording; the thin-data countries now provisional and hatched, not grey; the footer dates), METHODOLOGY (thin-data countries on the overall map), VALIDATION summary (test counts, live checks 45 → 110, coverage rule 60% → 80% with 17 insufficient, stale values 63 → 1,203 of 8,459), How it works (193 covered with 176 ranked and 17 thin data; the alliance picker in the left rail; the legend's layer row).
+
+## Ship blockers (2026-12-22, branch fix/ship-blockers)
+
+**Fix 1: a chokepoint estimate that does not exist is never shown as 0% or "none".** Found by reading the globe: with Suez and Bab-el-Mandeb closed, Germany, France, Spain, Egypt and Saudi Arabia were grey ("none"); with Hormuz closed, Saudi Arabia showed 1.0% and Iran 1.5%.
+
+| Check | How | Result |
+|---|---|---|
+| Coverage list | `test_coverage.py`: the shipped file equals what the pipeline step produces; for the two-list chokepoints every country is on a side or not estimated, never both; a country on a route side cannot be listed | Pass |
+| Curated coasts | `test_coverage.py`: on the drawn map (Natural Earth 1:110m), the countries with a coast on both sides of Hormuz, the Bosphorus and the Danish Straits are exactly the curated ones | Pass |
+| Status and numbers | `coverage.test.ts`: DEU, FRA, ESP, EGY, SAU not estimated for Suez; SAU, IRN, OMN and (since the second round) ARE for Hormuz; QAT, IRQ, BHR, KWT still 91.5, 88.7, 88.3 and 86.2%; every estimated country keeps exactly the `exposureOf` number | Pass |
+| Never 0% or "none" | `coverage.test.ts`: tooltip, table, list, CSV and legend over nine scenarios; `chokepoints.test.ts`: the chokepoint panel and the country line (Türkiye's stored 3.1% at the Bosphorus is no longer shown) | Pass |
+| Mixed scenario | Hormuz and Suez closed: Germany is not estimated, with its Hormuz part as "at least" | Pass |
+| Contagion unchanged | `coverage.test.ts`: linear and cascade results for Suez, Hormuz and Malacca match hashes computed with the code on main | Identical; `disruption.ts` and `contagion.ts` are byte-identical to main |
+
+*Known limits:* 122 of the 191 countries with trade data have no Suez estimate, because the route lists only cover the main users of that corridor. Under simulated color-blind vision the "not estimated" grey is close to one middle step of the exposure ramp; the hatch is the second cue. Countries too small for a hatch have the plain grey only.
+
+**Fix 2: country search.** Before: "UK" opened Ukraine, "US" opened Australia, "Korea" opened one of the two Koreas, and "South Korea", "Turkey" or a typo did nothing without a message.
+
+| Check | How | Result |
+|---|---|---|
+| Names people type | `names.test.ts`: a table of queries and the country each must open (short names, former names, abbreviations, accents, "&" and "and") | Pass |
+| Several matches | "Guinea" and "Niger" open the country with exactly that name; "Korea" and (since the second round) "Congo" list both countries to choose from | Pass |
+| No match | "zzzz" and one- or two-letter queries without an exact match say so; Taiwan, Kosovo and Palestine say they are not among the 193 UN member states covered | Pass |
+| No collisions | No alias equals the name, code or alias of another country | Pass |
+
+**Fixes 3 to 6: layout.** Each was reproduced in headless Chrome first, then added to `layout-browser-check.mjs`.
+
+| Bug | Before | Check now |
+|---|---|---|
+| What if panel | A 200 px box holding 1,205 px of content; no row of "See all" visible at 1440x900 | Grows with its content, one scrollbar; 13 rows visible at 1440 px, 9 at 1100, 8 at 1024; flows with the page on a phone |
+| Networks toolbar on a phone | A 175 px column over the graph | One 37 px row that scrolls sideways, in 2D and 3D; every button reachable |
+| Caret under "Geopolitical exposure" | Wrapped to a second line with a wide font | One line for BRA and IRN with Verdana in place of a wide Linux font |
+| Currencies at 1024 px | The table needed 402 px of 395 with a 15 px scrollbar | Fits at 1440, 1100 and 1024 px with a forced 15 px scrollbar |
+
+Before and after, taken in headless Chrome on `main` and on this branch: [`docs/screenshots/ship-blockers/`](docs/screenshots/ship-blockers/) (Suez and Hormuz on the globe, the What if panel, Networks on a phone).
+
+**Independent review of the whole diff** (a fresh read-only subagent, given only the brief and the diff). Two findings were reproduced in the browser before the fix.
+
+| Found | Fixed |
+|---|---|
+| Opening a country during a scenario repainted it in its risk color (US and Canada: population density) under the "Trade exposed" legend; the same on main | The opened country keeps the scenario color and hatch |
+| A hovered or selected not-estimated country rose above its hatch and looked plain grey | It stays flat below the hatch |
+| The country chokepoint line said "no chokepoint dependence ≥ 5%" for 37 countries that have one, because `chokepoints.json` stores only the 15 most dependent countries per chokepoint | The line now says exactly that: among, or not among, the 15 most dependent |
+| If `coverage.json` cannot load, panels said "Loading…" forever and the globe showed risk colors without a word | A message says no shares are shown and why |
+| Contagion round 0 colored a partial direct hit like an estimate | It has the "direct hit not estimated" color; the model numbers are unchanged |
+| The scenario headline vanished when no country could be ranked (Hormuz with Panama) | It says how many countries are not estimated |
+
+*Left as is:* Monaco and Liechtenstein are in `coverage.json` (they are in neither route list), but the What if panel counts them as "no data", so the chokepoint panel lists 124 countries for Suez and the What if panel 122.
+
+**Full run on the final build:** 460 front-end tests, 322 pipeline tests (110 live checks deselected), build and bundle check (146 KB gzipped), and 589 of 589 browser checks: demo 182 (61 + 61 + 60), personas 131, legend 85, replays 61, layout 55, contagion 45, currencies 30. `git diff main -- web/public/data` shows only the new `coverage.json`; scores, ranks and pillars are identical for all 193 countries.
+
+### Second round (2026-12-22)
+
+**Blank page when moving between the map and Compare, How it works or Sources.** *Cause:* `Dashboard` in `App.tsx` returned early for these pages above eleven hooks added with the live demo. React needs the same hooks on every render, so a change of view gave it fewer (error #300) or more (error #310) hooks and it removed the whole page. *Trigger:* on the map, press Compare to…, Sources or How it works; or open one of those addresses directly and go back to the map. *Fix:* the returns now stand below the last hook. *Tests:* `hookOrder.test.ts` fails if any hook stands below an early return (it listed the eleven before the fix); `views-browser-check.mjs` opens every page both ways, by link, Back button, footer and during the demo: 3 of 25 checks passed before the fix, 25 of 25 after.
+
+**The UAE is not estimated for Hormuz.** Fujairah lies outside the strait. `test_coverage.py` now looks at coast edges on the drawn map and finds the UAE with the other three by itself (the earlier test looked at single points and missed that coast). `exposure.json` is unchanged and the UAE stays in the Gulf route group, so no other country's number moved (`coverage.test.ts` pins India at 13.36% and compares every estimated country with `exposureOf`). Contagion keeps its numbers and says that the UAE's may be overstated.
+
+**Panama no longer turns every country "not estimated".** `coverage.test.ts`: for Hormuz, Suez, and both, adding Panama leaves the status, number, reason and rank of every country exactly as without it, and the line "Panama is not estimated. These figures leave it out." appears; Panama alone stays not estimated for every country, without a table. This replaces the earlier behaviour, and its test.
+
+**One name matching for every country box.** "Cut trade" and Contagion "Add origin" used their own exact comparison, so "UK" did nothing and said nothing. They now share `matchCountries` with the search ("Cut trade" lists choices per box). `search-browser-check.mjs` types into all five boxes; typing "Niger" in "Add origin" no longer adds Niger on the way to "Nigeria".
+
+**Hormuz in the README main image and demo step 5.** Suez has no estimate for 124 countries, Hormuz for 4. `demo.test.ts` used to require that the demo never shows Hormuz, because the coast question was open; it now requires Hormuz in the what-if step only, and that the Suez preset stays in the app. The replay and contagion steps keep Suez.
+
+**Full run after the second round:** 469 front-end tests, 322 pipeline tests (110 live checks deselected), build and bundle check (147 KB gzipped), and 629 of 629 browser checks: demo 182, personas 131, legend 85, replays 61, layout 55, contagion 45, currencies 30, moving between pages 25, country boxes 15. Only the new `coverage.json` differs from `main` in `web/public/data`; `countries.json` is byte-identical.

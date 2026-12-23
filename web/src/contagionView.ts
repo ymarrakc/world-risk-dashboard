@@ -11,6 +11,8 @@ export interface ContagionView {
   impact: Record<string, number>   // impact index per country in the current round (0 = not reached)
   noData: string[]                 // "no data in this network"
   origins: string[]                // white ring
+  /** chokepoint origin: countries whose direct hit is not estimated (their impact is understated); country -> reason */
+  notEstimated: Record<string, string>
   hot: string[]                    // edges passing on impact this round, as "supplier>buyer"
 }
 export type CtgModel = 'linear' | 'cascade'
@@ -24,8 +26,10 @@ export const IMPACT_BINS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
 export const IMPACT_RAMP = CONTEXT_RAMP
 export const IMPACT_NONE = '#4a5468'   // not reached in this run (impact 0)
 export const IMPACT_NO_DATA = NO_DATA  // no flows in this network
-export function impactColor(v: number | undefined, noData: boolean): string {
+export const IMPACT_NOT_EST = '#a9b1bf' // direct hit not estimated and nothing passed on yet: never "not reached"
+export function impactColor(v: number | undefined, noData: boolean, notEstimated = false): string {
   if (noData) return IMPACT_NO_DATA
+  if (notEstimated && !(v != null && v > 0)) return IMPACT_NOT_EST
   if (v == null || !(v > 0)) return IMPACT_NONE
   return IMPACT_RAMP[IMPACT_BINS.filter((b) => v >= b).length]
 }

@@ -129,7 +129,7 @@ select:focus, input:focus { outline: 2px solid #338ced; outline-offset: 1px; }
 .cov-value { font-size: 24px; font-weight: 600; }
 .coverage { text-align: right; }
 .callout { background: rgba(251,179,21,0.08); border: 1px solid rgba(251,179,21,0.35); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-top: 10px; }
-.pillar-row { display: grid; grid-template-columns: 140px 1fr 50px; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.pillar-row { display: grid; grid-template-columns: 150px 1fr 50px; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
 .pillar-value { text-align: right; font-variant-numeric: tabular-nums; }
 .bar-track { height: 8px; background: #1d2430; border-radius: 4px; overflow: hidden; }
 .bar-fill { height: 100%; background: #338ced; border-radius: 0 4px 4px 0; transition: width 0.4s ease; }
@@ -382,6 +382,7 @@ details.more[open] summary::before { content: '▾ '; }
 h3.grp { margin: 14px 0 4px; }
 details.pillar-sub > summary { list-style: none; cursor: pointer; }
 details.pillar-sub > summary::-webkit-details-marker { display: none; }
+details.pillar-sub > summary .pillar-label { white-space: nowrap; } /* the caret stays on the label's line with wider system fonts */
 details.pillar-sub > summary .pillar-label::after { content: ' ▸'; color: var(--text-2); font-size: 10px; }
 details.pillar-sub[open] > summary .pillar-label::after { content: ' ▾'; }
 .solv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline; }
@@ -406,6 +407,14 @@ details.pillar-sub[open] > summary .pillar-label::after { content: ' ▾'; }
 /* Stage 1.1: disputed areas (light-grey dotted hatching), clearly unlike the colored relation stripes */
 .swatch.dotted { background-color: #3a4252; background-image: radial-gradient(rgba(214,218,226,0.85) 0.8px, transparent 1.1px); background-size: 3px 3px; outline: 1px dashed rgba(214,218,226,0.6); outline-offset: -1px; }
 /* Stage 1.4: striped relation swatches */
+/* chokepoint exposure not estimated: same grey and dark hatch as on the globe */
+.swatch.not-est { background: repeating-linear-gradient(45deg, #1b2230 0 1.5px, #667080 1.5px 4.5px); }
+.dis-key-ne { white-space: nowrap; }
+.dis-ne { margin: 6px 0; font-size: 11.5px; }
+.dis-ne summary { cursor: pointer; font-weight: 600; }
+.dis-ne ul { margin: 4px 0; padding: 0; display: grid; gap: 5px; line-height: 1.45; }
+.dis-ne .row-link { border: none; background: none; padding: 0; }
+.headline-ne { margin: 2px 0 6px; }
 .swatch.striped { width: 16px; height: 11px; vertical-align: -1px; }
 .stripe-row { display: flex; align-items: center; gap: 6px; }
 /* Stage 1.2: the Alliance picker in the top bar */
@@ -435,7 +444,6 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .panel-actions { display: flex; align-items: flex-start; gap: 6px; }
 .compare-to { position: relative; }
 .compare-to input { width: 118px; font-size: 12px; padding: 3px 6px; }
-.compare-err { position: absolute; top: 100%; right: 0; font-size: 11px; color: var(--warn); white-space: nowrap; }
 /* Compare page redesign: neutral greys + teal (A) / lime (B) accents; stripe colors only in the Between-them cards */
 .compare { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; background: #0b0f17; padding: 10px 24px 40px; color: var(--text); }
 .compare .link-btn { color: #c9d1dc; }
@@ -565,7 +573,6 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
   background: rgba(18,25,37,0.92); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 5px 10px; z-index: 3; }
 .net-back { font-weight: 600; }
 .net-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-@media (max-width: 800px) { .net-toolbar { top: auto; bottom: 12px; flex-wrap: wrap; justify-content: center; max-width: 92vw; } }
 .net-rank-head select { flex: 1; min-width: 0; }
 .net-rank-head .info-btn { flex: none; }
 .net-shape { display: inline-block; width: 9px; height: 9px; background: #e8ecf2; margin-right: 4px; vertical-align: -1px; }
@@ -595,6 +602,9 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .dis-presets { display: flex; flex-wrap: wrap; gap: 5px; }
 .dis-presets .link-btn.on { background: rgba(248,113,113,0.18); border-color: rgba(248,113,113,0.7); color: #fecaca; }
 .dis-sub summary { cursor: pointer; color: var(--text-2); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+/* phone: the What if panel flows with the page (no scroll box inside it) */
+@media (max-width: 800px) { .sidebar.rail-panel.rail-whatif { max-height: none; overflow: visible; } }
+.dis-sub .dis-on { text-transform: none; letter-spacing: normal; font-weight: 500; color: #fecaca; }
 .dis-cps { margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
 .dis-cps label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .dis-cps select { background: var(--panel-2, #151b26); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }
@@ -612,8 +622,8 @@ details.more.persist summary:focus-visible { outline: 2px solid #56B4E9; outline
 .dis-table td:last-child.muted { text-align: left; }
 .dis-alt ul { margin: 4px 0; padding: 0; display: grid; gap: 4px; }
 .dis-legend .badge { margin-left: 6px; }
-/* the open Disruption card scrolls inside the sidebar; the Networks panel and the legend keep their height */
-.sidebar > .disruption-card.open { flex: 1 1 0; min-height: 200px; overflow-y: auto; }
+/* cards in a rail panel keep their height; the panel itself scrolls (one scrollbar) */
+.sidebar > .disruption-card { flex-shrink: 0; }
 .sidebar > .net-panel, .sidebar > .legend { flex-shrink: 0; }
 .sidebar > .net-panel { max-height: 46vh; }
 
@@ -650,6 +660,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .net-toolbar .link-btn.on { background: rgba(106,171,241,0.18); border-color: rgba(106,171,241,0.7); }
 .net-notice { font-size: 11.5px; color: var(--warn); }
 .net3d .net-toolbar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+/* phone: one compact row at the top of the graph that scrolls sideways (2D and 3D), so it never covers the graph */
+@media (max-width: 800px) {
+  .net-graph .net-toolbar { top: 4px; bottom: auto; left: 8px; right: 8px; transform: none; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding: 4px 6px; overflow-x: auto; scrollbar-width: none; }
+  .net-graph .net-toolbar > * { flex-shrink: 0; }
+}
 /* US states */
 .state-select { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
 .state-select select { background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; padding: 1px 4px; }
@@ -786,6 +801,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .fx-scroll { overflow-x: auto; }
 .fx-table td, .fx-table th { padding: 4px 2px; }
 .fx-table th { font-size: 11px; }
+@media (max-width: 1100px) and (min-width: 801px) { .fx-table td, .fx-table th { padding-left: 1px; padding-right: 1px; } } /* all seven columns fit next to a 15 px scrollbar */
 .fx-th { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .fx-th.plain { cursor: default; }
 .fx-code { background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; padding: 0; cursor: pointer; display: block; text-align: left; }
@@ -921,3 +937,12 @@ span.fx-code { cursor: default; }
 /* Commodities section: relative position after the share, and plain notes (small exporter, ships, mostly commodities but spread) */
 .cm-lead-sub { font-size: 12px; font-weight: 400; color: var(--text-2); }
 .cm-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
+/* Country search: "no match" / "choose one" note under the search boxes (fixed, on <body>), and the empty ranking filter */
+.search-note { position: fixed; z-index: 55; box-sizing: border-box; width: min(290px, calc(100vw - 16px)); overflow-y: auto; background: var(--card-solid); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 9px 11px; font-size: var(--fs-sm); line-height: 1.4; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.search-note p { margin: 0; overflow-wrap: anywhere; }
+.search-choices { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.search-choices button { background: none; border: none; border-radius: 6px; padding: 7px 8px; color: var(--accent); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.search-choices button:hover, .search-choices button:focus { background: rgba(106,171,241,0.14); }
+.search-choices button:focus-visible { outline: 2px solid #338ced; outline-offset: -2px; }
+.rank-empty { margin: 4px 0 8px; font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+.rank-empty:empty { margin: 0; }

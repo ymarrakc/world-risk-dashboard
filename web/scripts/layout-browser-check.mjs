@@ -56,10 +56,39 @@ try {
     check(rk.n === 8 && rk.outside.length === 0, `${w}: all 8 ranking headers inside the panel${rk.outside.length ? ` (outside: ${rk.outside.join(', ')})` : ''}`)
     check(rk.firstRows[0] === 'Denmark', `${w}: rank order starts with the official #1 (${rk.firstRows.join(', ')})`)
     if (w === 1440 || w === 1100) await shot(`after-ranking-${w}.png`)
+    // Currencies: all columns fit, also next to a classic 15 px scrollbar (macOS overlay scrollbars take no space, so force one)
+    if (w > 800) {
+      await load(w, h, '?panel=fx'); await until(`document.querySelectorAll('.fx-table tbody tr').length > 20`, 'the currencies')
+      await ev(`(() => { const s = document.createElement('style'); s.textContent = '::-webkit-scrollbar { width: 15px; height: 15px }'; document.head.append(s); return 0 })()`); await sleep(400)
+      const fx = JSON.parse(await ev(`(() => { const s = document.querySelector('.fx-scroll'), p = document.querySelector('.rail-panel'), l = s.querySelector('th:last-child').getBoundingClientRect(); return JSON.stringify({ bar: p.offsetWidth - p.clientWidth - 2, need: s.scrollWidth, have: s.clientWidth, cut: l.right > s.getBoundingClientRect().right + 0.5 }) })()`))
+      check(fx.bar === 15 && fx.need <= fx.have && !fx.cut, `${w}: the "1Y trend" column is not cut off with a ${fx.bar} px scrollbar (${fx.need} <= ${fx.have})`)
+      if (w === 1024) await shot('after-fx-1024.png')
+      // country panel: the caret stays on the line of "Geopolitical exposure", also with a wider system font (Linux; Verdana stands in for it)
+      for (const c of ['BRA', 'IRN']) {
+        await load(w, h, `#/c/${c}`); await until(`!!document.querySelector('.pillar-sub .pillar-label')`, 'the pillar bars')
+        const lines = await ev(`(() => { const l = document.querySelector('.pillar-sub .pillar-label'), one = document.querySelector('.pillar-row .pillar-label'); l.style.fontFamily = one.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif'; return l.getBoundingClientRect().height / one.getBoundingClientRect().height })()`)
+        const room = await ev(`(() => { const l = document.querySelector('.pillar-sub .pillar-label'); return document.querySelector('.pillar-sub .bar-track').getBoundingClientRect().left - (l.getBoundingClientRect().left + l.scrollWidth) })()`)
+        check(lines < 1.5 && room >= 0, `${w} ${c}: the caret stays on the label's line (${lines.toFixed(2)} lines) and clear of the bar (${Math.round(room)} px)`)
+      }
+      await load(w, h, '?panel=ranking')
+    }
     // the search placeholder fits its input (desktop sizes; on a phone the input is full width)
     const ph = JSON.parse(await ev(`(() => { const i = document.querySelector('.topbar input'); const cs = getComputedStyle(i); const c = document.createElement('canvas').getContext('2d'); c.font = cs.font
       return JSON.stringify({ need: Math.ceil(c.measureText(i.placeholder).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), have: i.clientWidth }) })()`))
     check(ph.have >= ph.need, `${w}: the search placeholder fits its input (${ph.need} <= ${ph.have} px)`)
+
+    // What if panel: as tall as its content up to its max height, one scrollbar; "See all" shows the ranked table at once
+    await load(w, h, '?scn=cp.bab_el_mandeb.100~cp.suez.100'); await until(`!!document.querySelector('.headline')`, 'the scenario headline')
+    await ev(`[...document.querySelectorAll('.headline button')].find((b) => b.textContent === 'See all').click()`)
+    await until(`document.querySelectorAll('.rail-panel .dis-table tbody tr').length >= 8`, 'the exposure table'); await sleep(400)
+    const wi = JSON.parse(await ev(`(() => { const p = document.querySelector('.rail-panel'), b = p.getBoundingClientRect(), scrollers = [p, ...p.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1)
+      const rows = [...p.querySelectorAll('.dis-table tbody tr')].filter((r) => { const q = r.getBoundingClientRect(); return q.top >= b.top && q.bottom <= Math.min(b.bottom, innerHeight) }).length
+      return JSON.stringify({ h: Math.round(b.height), rows, inner: scrollers.filter((e) => e !== p).length, own: scrollers.includes(p), ne: !!p.querySelector('.dis-ne') }) })()`))
+    check(wi.inner === 0, `${w}: no scroll box inside the What if panel`)
+    if (w > 800) check(wi.rows >= 8, `${w}: "See all" shows ${wi.rows} ranked countries without scrolling (at least 8; panel ${wi.h} px)`)
+    else check(!wi.own, `${w}: the What if panel flows with the page (no scroll box of its own)`)
+    check(wi.ne, `${w}: the "Not estimated" list is under the table`)
+    await shot(`after-whatif-${w}.png`)
 
     if (w > 800) {
       // 3D axis labels clear of the toolbar, the rail panel and the canvas edge, in the default camera
@@ -87,6 +116,12 @@ try {
         const ph2 = JSON.parse(await ev(`(() => { ${HIT}; const g = R('.net-graph')
           return JSON.stringify({ first: !!g && g.top >= 0 && g.top < innerHeight && g.height > 200, covered: hit(R('.rail-panel'), g), tbRail: hit(R('.net-toolbar'), R('.rail')) }) })()`))
         check(ph2.first && !ph2.covered, `390 ${dim}: the Networks canvas is in the first screen and not covered by the panel`)
+        // the graph toolbar is one compact row and leaves the graph free
+        const tb = JSON.parse(await ev(`(() => { const t = document.querySelector('.net-toolbar'), r = t.getBoundingClientRect(), g = document.querySelector('.net-graph').getBoundingClientRect(), kids = [...t.children].map((c) => c.getBoundingClientRect())
+          t.scrollLeft = 1e6; const last = t.lastElementChild.getBoundingClientRect(), end = t.getBoundingClientRect()
+          const out = { h: Math.round(r.height), share: r.height / g.height, oneRow: kids.every((k) => Math.abs(k.top + k.height / 2 - kids[0].top - kids[0].height / 2) < 4), inside: r.left >= 0 && r.right <= innerWidth, reach: last.right <= end.right + 1 }; t.scrollLeft = 0; return JSON.stringify(out) })()`))
+        check(tb.oneRow && tb.h <= 48 && tb.share < 0.1 && tb.inside, `390 ${dim}: the graph toolbar is one row (${tb.h} px, ${Math.round(tb.share * 100)}% of the graph)`)
+        check(tb.reach, `390 ${dim}: every toolbar button can be reached by scrolling the row sideways`)
         check(!ph2.tbRail, `390 ${dim}: the graph toolbar does not cover the rail`)
         await shot(`after-net-phone-${dim}.png`)
       }

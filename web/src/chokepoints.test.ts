@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { chokeTooltip, CHOKE_PREFIX, exposureOf, isChokeId, markerRadius, vesselMix, type ChokepointsFile } from './chokepoints'
 import ChokepointCard from './components/ChokepointCard'
+import { uncovered, type CoverageFile } from './coverage'
 import LayersMenu from './components/LayersMenu'
 
 const file = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'data', 'chokepoints.json'), 'utf8')) as ChokepointsFile
@@ -56,12 +57,28 @@ describe('chokepoint helpers', () => {
   })
 })
 
+const coverage = JSON.parse(readFileSync(join(__dirname, '../public/data/disruption/coverage.json'), 'utf8')) as CoverageFile
 describe('chokepoint card', () => {
+  it('never shows a share for a country without an estimate: Türkiye at the Bosphorus is listed as not estimated', () => {
+    const bos = byId('bosporus')
+    expect(bos.dependence.rows.some((r) => r.iso3 === 'TUR')).toBe(true) // the stored partial share (3.1%)
+    const html = renderToStaticMarkup(h(ChokepointCard, { c: bos, coverage, nameOf, onSelectCountry: () => {}, onClose: () => {} }))
+    const [shares, list] = html.split('Not estimated (2)')
+    expect(shares.split('Countries that depend on it')[1]).not.toContain('TUR')
+    expect(list).toContain('TUR'); expect(list).toContain('RUS'); expect(list).toContain('lies at the Bosphorus itself')
+    // before the coverage file has loaded, no share is shown at all
+    expect(renderToStaticMarkup(h(ChokepointCard, { c: bos, coverage: null, nameOf, onSelectCountry: () => {}, onClose: () => {} }))).toContain('Loading')
+  })
+  it('the "depends most on" line skips chokepoints without an estimate for the country', () => {
+    expect(exposureOf(file, 'TUR', [], 0.03, 9).map((x) => x.c.id)).toContain('bosporus')
+    expect(exposureOf(file, 'TUR', uncovered(coverage, 'TUR'), 0.03, 9).map((x) => x.c.id)).not.toContain('bosporus')
+    expect(uncovered(coverage, 'DEU').sort()).toEqual(['bab_el_mandeb', 'danish_straits', 'gibraltar', 'malacca', 'suez'])
+  })
   it('labels dependence as estimated and shows the not-estimated reason', () => {
-    const html = renderToStaticMarkup(h(ChokepointCard, { c: byId('hormuz'), nameOf, onSelectCountry: () => {}, onClose: () => {} }))
+    const html = renderToStaticMarkup(h(ChokepointCard, { c: byId('hormuz'), coverage, nameOf, onSelectCountry: () => {}, onClose: () => {} }))
     expect(html).toMatch(/estimated/i)
     expect(html).toContain('QAT')
-    const p = renderToStaticMarkup(h(ChokepointCard, { c: byId('panama'), nameOf, onSelectCountry: () => {}, onClose: () => {} }))
+    const p = renderToStaticMarkup(h(ChokepointCard, { c: byId('panama'), coverage, nameOf, onSelectCountry: () => {}, onClose: () => {} }))
     expect(p).toMatch(/not estimated|no estimate/i)
   })
 })

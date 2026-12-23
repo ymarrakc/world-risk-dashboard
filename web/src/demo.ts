@@ -43,6 +43,8 @@ export const EMPTY_SCENARIO: Scenario = { cp: {}, nodes: [], cuts: [], sanc: [] 
 /** The story's world view: Egypt and the Suez Canal near the middle of the globe. */
 export const SUEZ_VIEW: Pov = { lat: 24, lng: 32, altitude: 2.4 }
 export const SUEZ_CLOSE: Pov = { lat: 21, lng: 38, altitude: 1.6 }
+/** Step 5: the Gulf and the Indian Ocean. Hormuz, because its estimate covers most countries (Suez has none for 124). */
+export const HORMUZ_CLOSE: Pov = { lat: 23, lng: 56, altitude: 1.6 }
 
 export const DEFAULT_VIEW: DemoView = {
   measure: 'overall', bloc: '', layers: [], com: '', scenario: EMPTY_SCENARIO, replay: '', whatifTab: 'scenarios',
@@ -86,8 +88,8 @@ export const DEMO_STEPS: DemoStep[] = [
   { id: 'layers', title: 'Add layers', target: '.rail-panel', address: '?layers=conflict,maritime&panel=map',
     view: { layers: ['conflict', 'maritime'], panel: 'map', rotate: false },
     text: 'Turn on conflict events, or the main sea routes and chokepoints. You can also highlight an alliance.' },
-  { id: 'whatif', title: 'Ask "what if?"', target: '.rail-panel', address: '?scn=cp.bab_el_mandeb.100~cp.suez.100&panel=whatif&layers=maritime',
-    view: { scenario: preset('red_sea'), layers: ['maritime'], panel: 'whatif', camera: SUEZ_CLOSE, rotate: false },
+  { id: 'whatif', title: 'Ask "what if?"', target: '.rail-panel', address: '?scn=cp.hormuz.100&panel=whatif&layers=maritime',
+    view: { scenario: preset('hormuz'), layers: ['maritime'], panel: 'whatif', camera: HORMUZ_CLOSE, rotate: false },
     text: 'Close a sea route or cut trade, and see who is most exposed. This is an estimate, not a forecast.' },
   { id: 'replay', title: 'Replay a real event', target: '.rail-panel', address: '?replay=ever_given',
     view: { replay: 'ever_given', scenario: { ...EMPTY_SCENARIO, cp: { suez: 1 } }, whatifTab: 'replays', layers: ['maritime'], panel: 'whatif', camera: SUEZ_CLOSE, rotate: false },

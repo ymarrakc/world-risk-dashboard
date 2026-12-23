@@ -126,7 +126,7 @@ export default function ReplaysCard({ doc, failed, activeId, onOpen, onClose }: 
         <p className="rp-summary">{r.summary} <a href={r.summary_source} target="_blank" rel="noreferrer">Source ↗</a></p>
         <section className="rp-block" aria-label="What the model says">
           <h4>What the model says</h4>
-          <p className="rp-small">{r.scenario ? <>The map shows the existing What if scenario <b>{r.scenario_label}</b>: share of each country&apos;s 2024 trade exposed (estimate, not a forecast).{r.observed.kind === 'portwatch' && r.observed.headline === 'panama' ? ' Panama has no country exposure estimate, so the map keeps the risk colors.' : ''}</> : 'No model estimate for this replay; observed data only.'}</p>
+          <p className="rp-small">{r.scenario ? <>The map shows the existing What if scenario <b>{r.scenario_label}</b>: share of each country&apos;s 2024 trade exposed (estimate, not a forecast). {r.observed.kind === 'portwatch' && r.observed.headline !== 'panama' && 'Hatched grey countries are not estimated, which is not the same as zero.'}{r.observed.kind === 'portwatch' && r.observed.headline === 'panama' ? ' Panama has no country exposure estimate, so the map keeps the risk colors.' : ''}</> : 'No model estimate for this replay; observed data only.'}</p>
         </section>
         <section className="rp-block" aria-label="What actually happened">
           <h4>What actually happened

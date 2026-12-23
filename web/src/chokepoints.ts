@@ -38,12 +38,13 @@ export function markerRadius(capacity: number, maxCapacity: number): number {
   return 0.55 + 1.65 * Math.sqrt(capacity / maxCapacity)
 }
 
-/** The chokepoints a country depends on most (ESTIMATED), share ≥ min, largest first. */
-export function exposureOf(file: ChokepointsFile | null, iso3: string | null, min = 0.05, n = 3): { c: Chokepoint; share: number }[] {
+/** The chokepoints a country depends on most (ESTIMATED), share ≥ min, largest first. `skip`: the chokepoints with no
+ *  estimate for this country (coverage.ts uncovered()), whose stored partial share must not be shown. */
+export function exposureOf(file: ChokepointsFile | null, iso3: string | null, skip: string[] = [], min = 0.05, n = 3): { c: Chokepoint; share: number }[] {
   if (!file || !iso3) return []
   return file.chokepoints.flatMap((c) => {
     const r = c.dependence.rows.find((x) => x.iso3 === iso3)
-    return r && r.share >= min ? [{ c, share: r.share }] : []
+    return r && r.share >= min && !skip.includes(c.id) ? [{ c, share: r.share }] : []
   }).sort((a, b) => b.share - a.share).slice(0, n)
 }
 

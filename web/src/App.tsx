@@ -15,11 +15,12 @@ import {
 } from './network'
 import { commodityColor, loadCommodity, loadProfiles, pctText, shareMap, type CommodityDoc, type ProfilesFile } from './commodities'
 import TerritoryCard from './components/TerritoryCard'
-import DisruptionCard, { DisruptionLegend, exposureColor } from './components/DisruptionCard'
-import { PRESETS, activeBypasses, affectedRoutes, rankExposure, decodeScenario, encodeScenario, exposureOf as scenarioExposure, hasMaritime, hasNetwork, isEmpty, levelLabel,
+import DisruptionCard, { DisruptionLegend, EXPOSURE_NOT_EST, EXPOSURE_NOT_EST_HATCH, exposureColor } from './components/DisruptionCard'
+import { COVERAGE_FAILED, exposureText, leftOutNote, loadCoverage, rankEstimated, scenarioExposure, sharePct, uncovered, unestimated, type CoverageFile } from './coverage'
+import { PRESETS, activeBypasses, affectedRoutes, decodeScenario, encodeScenario, hasMaritime, hasNetwork, isEmpty, levelLabel,
   networkImpact, pairKey, removedEdge, sanctionCuts, type Edge, type ExposureFile, type RoutesWithBypasses, type Scenario } from './disruption'
 import { CHOKE_COLOR, maritimeFromLayers, ROUTE_COLOR, routesThrough, routeTooltip, smoothRoute, type RoutesFile } from './routes'
-import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, pctShare, type ChokepointsFile } from './chokepoints'
+import { CHOKE_PREFIX, chokeTooltip, exposureOf, isChokeId, markerRadius, type ChokepointsFile } from './chokepoints'
 import Info from './components/Info'
 import { Loading } from './components/Loading'
 import { reducedMotion } from './motion'
@@ -61,10 +62,10 @@ import {
   RELATION_RELATED, RELATION_SELF, withAlpha,
 } from './colors'
 import { relationView } from './relations'
-import { relationStripes, stripeLegend, stripeTooltip } from './relstripes'
+import { relationStripes, stripeLegend, stripeTooltip, type StripeInfo } from './relstripes'
 import { buildStripes, countryLocator, primaryStripeColor } from './stripesGeo'
 import { tradeColor, tradePhraseFor } from './trade'
-import { findCountry } from './names'
+import CountrySearch from './components/CountrySearch'
 import { overlayPaths, type OverlayPath } from './hatch'
 import { focusColor } from './focusMode'
 import { ALLIANCE_MEMBER, ALLIANCE_OTHER, allianceColor, allianceStatus, fullMembers, otherMembers, statusLabel } from './alliance'
@@ -156,7 +157,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // Phase 5: 'relations' colors the world by relation to the selected country (auto when zoomed out)
   const [colorMode, setColorMode] = useState<'risk' | 'relations'>('risk')
   const manualMode = useRef(false)
-  const [search, setSearch] = useState('')
   const [admin1, setAdmin1] = useState<Admin1File | null>(null)
   // Step 1 transition sequencing: fly first with the current shapes; when the flight ends, swap
   // the focus layers in all at once and fade them in (opacity only).
@@ -384,6 +384,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // ---------- Disruption ("what if"): an exposure estimate, not a forecast; never scored ----------
   const [scenario, setScenarioRaw] = useState<Scenario>(() => decodeScenario(params.get('scn')))
   const [exposureFile, setExposureFile] = useState<ExposureFile | null>(null)
+  const [coverage, setCoverage] = useState<CoverageFile | null>(null)
+  const [coverageFailed, setCoverageFailed] = useState(false)
   const [tradeEdges, setTradeEdges] = useState<Edge[] | null>(null)
   const [sanctionEdges, setSanctionEdges] = useState<Edge[] | null>(null)
   const [wantDisruption, setWantDisruption] = useState(false)
@@ -403,6 +405,13 @@ function Dashboard({ ds }: { ds: Dataset }) {
     fetch(`${import.meta.env.BASE_URL}data/disruption/exposure.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setExposureFile(d) }).catch(() => {})
     return () => { live = false }
   }, [disruptionOn, wantDisruption, exposureFile])
+  // which countries have no estimate: exposure numbers are only shown once this has loaded too (not estimated is never 0)
+  useEffect(() => {
+    if (!(disruptionOn || wantDisruption || showMaritime) || coverage) return
+    let live = true
+    loadCoverage(import.meta.env.BASE_URL).then((d) => { if (live) { setCoverage(d); setCoverageFailed(false) } }).catch(() => { if (live) setCoverageFailed(true) })
+    return () => { live = false }
+  }, [disruptionOn, wantDisruption, showMaritime, coverage])
   useEffect(() => {
     if (!hasNetwork(scenario) || tradeEdges) return
     let live = true
@@ -432,15 +441,24 @@ function Dashboard({ ds }: { ds: Dataset }) {
     ? networkImpact(tradeEdges, scnNodes, scnCuts) : null), [scenario, tradeEdges, sanctionEdges, scnNodes, scnCuts])
   // the globe shows chokepoint exposure when a chokepoint is disrupted, otherwise the trade lost in the network scenario
   const disruptMode: 'maritime' | 'network' | null = hasMaritime(scenario) ? 'maritime' : hasNetwork(scenario) ? 'network' : null
-  const disruptShares = useMemo<Map<string, number> | null>(() => {
+  const disruptShares = useMemo<Map<string, number | 'not_estimated'> | null>(() => {
     if (disruptMode === 'maritime') {
       // no estimate for any disrupted chokepoint (Panama, Taiwan Strait…): keep the risk map rather than paint "no exposure"
-      if (!exposureFile || !Object.keys(scenario.cp).some((id) => scenario.cp[id] > 0 && exposureFile.estimated.includes(id))) return null
-      return new Map(Object.entries(exposureFile.countries).map(([iso, c]) => [iso, scenarioExposure(c, scenario.cp).share]))
+      if (!exposureFile || !coverage || !Object.keys(scenario.cp).some((id) => scenario.cp[id] > 0 && exposureFile.estimated.includes(id))) return null
+      return new Map(Object.keys(exposureFile.countries).map((iso) => {
+        const x = scenarioExposure(exposureFile, coverage, scenario.cp, iso)
+        return [iso, x.result ? x.result.share : 'not_estimated'] as const // every country in the file has trade data
+      }))
     }
     if (disruptMode === 'network' && netImpact) return new Map(netImpact.nodes.map((n) => [n.id, n.removed ? 1 : n.lostShare]))
     return null
-  }, [disruptMode, exposureFile, scenario, netImpact])
+  }, [disruptMode, exposureFile, coverage, scenario, netImpact])
+  // "not estimated" countries: a dark hatch over their grey fill (one draw call, like the relation stripes)
+  const notEstStripes = useMemo(() => {
+    if (disruptMode !== 'maritime' || !disruptShares) return null
+    const info: StripeInfo = { hostile: null, coop: [EXPOSURE_NOT_EST_HATCH], shared: [], treaty: false, hostileText: [] }
+    return buildStripes(ds.geo.features, new Map([...disruptShares].filter(([, v]) => v === 'not_estimated').map(([iso]) => [iso, info]))).batches
+  }, [disruptMode, disruptShares, ds.geo.features])
   // a scenario flies the globe to its chokepoint (or the sanctioned / removed country) once, and stops the rotation
   const flownScenario = useRef('')
   const flyToRef = useRef<(iso3: string, altitude?: number) => void>(() => {})
@@ -556,7 +574,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const overallMeasure = useMemo(() => measures.find((m) => m.id === 'overall')!, [measures])
   const overallBins = useMemo(() => binsFor(overallMeasure, countries, scored), [overallMeasure, countries, scored])
   const netNodeColor = useCallback((id: string) => {
-    if (ctgOn && ctgView) return impactColor(ctgView.impact[id], ctgNoData.has(id)) // Contagion: node color = model impact, nothing else
+    if (ctgOn && ctgView) return impactColor(ctgView.impact[id], ctgNoData.has(id), id in ctgView.notEstimated) // Contagion: node color = model impact, nothing else
     const c = byIso.get(id)
     if (!c) return '#e8ecf2' // bloc / sender hubs
     if (c.insufficient) return INSUFFICIENT
@@ -596,8 +614,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const top = netDoc.edges.filter((e) => e.s === id || e.t === id).map((e) => ({ e, v: strength(e, netMode) ?? 0 }))
       .sort((x, y) => y.v - x.v).slice(0, 3)
       .map(({ e, v }) => `${netDoc.directed ? (e.s === id ? '→ ' : '← ') : ''}${netNameOf(e.s === id ? e.t : e.s)}${fmt(v) ? ` ${fmt(v)}` : ''}`)
-    return [netNameOf(id), risk, top.length ? `Top partners: ${top.slice(0, 2).join(', ')} · ${netDoc.year}` : `Top partners: no data · ${netDoc.year}`]
-  }, [netDoc, netNameOf, byIso, scored, meta.counts, netMode])
+    const unknown = ctgOn ? ctgView?.notEstimated[id] : undefined
+    return [netNameOf(id), risk, ...(unknown ? [`Direct hit not estimated: ${unknown}.`] : []), top.length ? `Top partners: ${top.slice(0, 2).join(', ')} · ${netDoc.year}` : `Top partners: no data · ${netDoc.year}`]
+  }, [netDoc, netNameOf, byIso, scored, meta.counts, netMode, ctgOn, ctgView])
   useEffect(() => {
     if (!networksOn) return
     const on = (e: KeyboardEvent) => {
@@ -676,7 +695,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const greyOthers = focusMode && colorMode === 'risk' && !!selected
   const colorOf = useCallback((iso3: string, unMember: boolean) => {
     // a disruption scenario recolors the globe by exposure (or trade lost) until "Back to risk score"
-    if (disruptShares) return unMember ? exposureColor(disruptShares.get(iso3), NOT_SCORED) : NOT_SCORED
+    if (disruptShares) {
+      const v = unMember ? disruptShares.get(iso3) : undefined
+      return v === 'not_estimated' ? EXPOSURE_NOT_EST : exposureColor(v, NOT_SCORED)
+    }
     // a selected commodity recolors the globe by share of world production until "Back to risk score"
     if (commodityShares) return commodityColor(commodityShares.get(iso3)?.share)
     // an alliance highlight overrides every coloring mode (risk, relations, focus) until "None"
@@ -687,21 +709,19 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const altitudeOf = useCallback((iso3: string, unMember: boolean) => {
     if (!unMember) return iso3 === hovered ? 0.012 : 0.006
-    if (relationsOn) return iso3 === hovered ? 0.015 : 0.012 // flat, so the stripes stay on top
+    if (relationsOn || disruptShares?.get(iso3) === 'not_estimated') return iso3 === hovered ? 0.015 : 0.012 // flat, so the stripes (or the not-estimated hatch) stay on top
     if (iso3 === hovered) return 0.07
     if (iso3 === selected) return 0.05
     if (blocMembers?.has(iso3)) return 0.03
     return 0.012
-  }, [hovered, selected, blocMembers, relationsOn])
+  }, [hovered, selected, blocMembers, relationsOn, disruptShares])
 
   const labelOf = useCallback((iso3: string, name: string, unMember: boolean) => {
     if (disruptShares && unMember) {
       const nm = escapeHtml(shortName(byIso.get(iso3)?.name ?? name))
-      if (disruptMode === 'maritime' && exposureFile) {
-        const c = exposureFile.countries[iso3]
-        const r = c ? scenarioExposure(c, scenario.cp) : null
-        const line = !r ? 'no data' : r.value > 0 ? `${(r.share * 100).toFixed(1)}% of its 2024 goods trade through the disrupted chokepoints (US$ ${(r.value / 1000).toFixed(1)}B)` : 'no trade assigned to the disrupted chokepoints'
-        return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span><div class="tip-muted">Approximate route assignment · ${escapeHtml(exposureFile.source)} ${exposureFile.year}</div></div>`
+      if (disruptMode === 'maritime' && exposureFile && coverage) {
+        const line = escapeHtml(exposureText(scenarioExposure(exposureFile, coverage, scenario.cp, iso3)))
+        return `<div class="tip"><b>${nm}</b> <span class="tip-muted">· ${line}</span>${escapeHtml(leftOutNote(exposureFile, coverage, scenario.cp)) && `<div>${escapeHtml(leftOutNote(exposureFile, coverage, scenario.cp))}</div>`}<div class="tip-muted">Approximate route assignment · ${escapeHtml(exposureFile.source)} ${exposureFile.year}</div></div>`
       }
       const n = netImpact?.nodes.find((x) => x.id === iso3)
       const line = !n ? 'no trade in the data' : n.removed ? 'removed in this scenario' : n.lost > 0 ? `loses ${(n.lostShare * 100).toFixed(1)}% of its trade (US$ ${(n.lost / 1e6).toFixed(1)}B)${n.isolated ? ' · isolated' : ''}` : 'no trade lost'
@@ -740,7 +760,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const meta2 = [s?.rank ? `Rank #${s.rank} of ${meta.counts.countries - meta.counts.insufficient}` : s?.thin && measure.id === 'overall' ? `Placed at #${s.placedRank} (thin data, not an official rank)` : '', src ? escapeHtml(src) : ''].filter(Boolean).join(' · ')
     return `<div class="tip"><b>${escapeHtml(shortName(c.name))}</b> <span class="tip-muted">· ${valueLine}</span>
       ${meta2 ? `<div class="tip-muted">${meta2}</div>` : ''}</div>`
-  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, scenario, netImpact, meta.counts])
+  }, [byIso, measure, scored, relationsOn, stripes, selected, ds.trade, nameOf, commodityShares, commodityDoc, disruptShares, disruptMode, exposureFile, coverage, scenario, netImpact, meta.counts])
 
   // ---------- selection ----------
   const flyTo = useCallback((iso3: string, altitude?: number) => {
@@ -950,9 +970,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
   const hasDensity = !!admin1?.sources.density
   const effectiveMode: RegionMode = hasDensity ? regionMode : 'plain'
   const focusRegions = useMemo(
-    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk' && !commodityId // a commodity colors whole countries
+    () => (focusData && focusData.regions.features.length > 1 && colorMode === 'risk' && !commodityId && !disruptShares // a commodity or a scenario colors whole countries
       ? { iso3: focusData.iso3, features: focusData.regions.features } : null),
-    [focusData, colorMode, commodityId],
+    [focusData, colorMode, commodityId, disruptShares],
   )
   const regionColorOf = useCallback((f: RegionFeature, idx: number) => {
     const sd = usActive ? usStates!.states[f.properties.code ?? ''] : undefined
@@ -1059,7 +1079,9 @@ function Dashboard({ ds }: { ds: Dataset }) {
     const r = routeHover ?? routeSel
     return new Set(r ? routesFile?.routes.find((x) => x.id === r)?.chokepoints ?? [] : [])
   }, [routeHover, routeSel, routesFile])
-  const chokeExposure = useMemo(() => (showChokepoints ? exposureOf(chokeFile, selected) : []), [showChokepoints, chokeFile, selected])
+  const chokeExposure = useMemo(() => (showChokepoints && coverage ? exposureOf(chokeFile, selected, uncovered(coverage, selected)) : []), [showChokepoints, chokeFile, coverage, selected])
+  /** the chokepoints with no estimate for the selected country, by name */
+  const chokeUnknown = useMemo(() => (showChokepoints ? uncovered(coverage, selected).map((id) => chokeFile?.chokepoints.find((c) => c.id === id)?.name ?? id) : []), [showChokepoints, chokeFile, coverage, selected])
   const chokePts = useMemo<PointDatum[]>(() => {
     if (!showChokepoints || !chokeFile) return []
     const maxCap = Math.max(...chokeFile.chokepoints.map((c) => c.traffic.last_12_months.capacity_dwt))
@@ -1120,11 +1142,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
 
   const stopRotate = useCallback(() => setAutoRotate(false), [])
   const allPoints = useMemo(() => (energyPts.length || chokePts.length ? [...conflictPoints, ...energyPts, ...chokePts] : conflictPoints), [conflictPoints, energyPts, chokePts])
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const hit = findCountry(countries, search)
-    if (hit) { select(hit.iso3); setSearch('') }
-  }
 
   const [wide, setWide] = useState(window.innerWidth > 800)
   useEffect(() => {
@@ -1132,18 +1149,6 @@ function Dashboard({ ds }: { ds: Dataset }) {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
-
-  if (view === 'how') return <Suspense fallback={<Loading what="page" full />}><HowItWorks ds={ds} onBack={() => setView('map')} /></Suspense>
-  if (view === 'sources') return <Suspense fallback={<Loading what="page" full />}><SourcesPage ds={ds} onBack={() => setView('map')} /></Suspense>
-  if (view === 'compare') {
-    const pair = parseCompareHash(hash)
-    if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
-      return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
-        <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
-    }
-    return <Suspense fallback={<Loading what="compare view" full />}><ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
-      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} /></Suspense>
-  }
 
   const groups = [...new Set(measures.map((m) => m.group))]
   const selectedCountry = selected ? byIso.get(selected) ?? null : null
@@ -1185,9 +1190,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {routesFile && <span className="route-line"><i className="route-swatch" style={{ background: ROUTE_COLOR }} /> Trade routes: stylized, hand-drawn, not vessel tracks · dashed = seasonal Arctic routes (minor in volume)
         {' '}<Info label="trade routes" sourceId="routes"><p>{routesFile.disclaimer} Hover a route for its name and chokepoints; click it to highlight its chokepoints (click again or press Esc to clear).</p></Info></span>}
       {routeSel && <button type="button" className="link-btn small" onClick={() => setRouteSel(null)}>Clear route highlight</button>}
-      {selected && byIso.get(selected) && <span className="choke-exp">{chokeExposure.length
-        ? <>{shortName(byIso.get(selected)!.name)} depends most on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${pctShare(x.share)}`).join(' · ')}</>
-        : <>{shortName(byIso.get(selected)!.name)}: no chokepoint dependence ≥ 5% in the estimates</>}</span>}
+      {selected && byIso.get(selected) && coverage && <span className="choke-exp">{chokeExposure.length
+        ? <>{shortName(byIso.get(selected)!.name)} is among the 15 most dependent countries on (white ring) <span className="badge info">estimated</span> {chokeExposure.map((x) => `${x.c.name} ${sharePct(x.share)}`).join(' · ')}</>
+        : <>{shortName(byIso.get(selected)!.name)}: not among the 15 most dependent countries of any chokepoint (at 5% of its trade or more)</>}
+        {chokeUnknown.length > 0 && <> · <b>not estimated</b> for {chokeUnknown.join(', ')}</>}</span>}
     </div>
   ) : null
   const allianceRow = bloc ? (
@@ -1225,16 +1231,18 @@ function Dashboard({ ds }: { ds: Dataset }) {
   // scenario headline: the top 3 exposed countries (maritime) or the biggest losers (network), as the What if panel computes them
   const headline = (() => {
     if (!disruptionOn) return null
+    if (disruptMode === 'maritime' && !coverage && coverageFailed) return { missing: 0, note: COVERAGE_FAILED, title: scenarioLabel, rows: [] }
     const usd = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : `$${m.toFixed(0)}M`)
-    if (disruptMode === 'maritime' && exposureFile) {
-      const top = rankExposure(exposureFile, scenario.cp).slice(0, 3)
-      if (!top.length) return null
-      return { title: `Most exposed: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
+    if (disruptMode === 'maritime' && exposureFile && coverage) {
+      const top = rankEstimated(exposureFile, coverage, scenario.cp).slice(0, 3)
+      const missing = unestimated(exposureFile, coverage, scenario.cp).length
+      if (!top.length && !(missing && disruptShares)) return null
+      return { missing, note: leftOutNote(exposureFile, coverage, scenario.cp), title: `${top.length ? 'Most exposed' : 'No ranking'}: ${scenarioLabel}`, rows: top.map((r) => ({ iso3: r.iso3, name: shortName(nameOf(r.iso3)), pct: `${(r.share * 100).toFixed(r.share < 0.1 ? 1 : 0)}%`, usd: usd(r.value) })) }
     }
     if (disruptMode === 'network' && netImpact) {
       const top = netImpact.nodes.filter((n) => n.lost > 0 && !n.removed).slice(0, 3)
       if (!top.length) return null
-      return { title: `Biggest losers: ${scenarioLabel}`, rows: top.map((n) => ({ iso3: n.id, name: shortName(nameOf(n.id)), pct: `${(n.lostShare * 100).toFixed(n.lostShare < 0.1 ? 1 : 0)}%`, usd: usd(n.lost / 1e3) })) }
+      return { missing: 0, note: '', title: `Biggest losers: ${scenarioLabel}`, rows: top.map((n) => ({ iso3: n.id, name: shortName(nameOf(n.id)), pct: `${(n.lostShare * 100).toFixed(n.lostShare < 0.1 ? 1 : 0)}%`, usd: usd(n.lost / 1e3) })) }
     }
     return null
   })()
@@ -1477,6 +1485,20 @@ function Dashboard({ ds }: { ds: Dataset }) {
   }, [demoOn])
 
   demoApi.current.start = startDemo; demoApi.current.go = goStep; demoApi.current.end = endDemo; demoApi.current.state = { on: demoOn, step: demoStep }
+  // the other pages replace the map. These returns stay below the last hook: React needs the same hooks on every render,
+  // so a hook after them blanks the page when the view changes (hookOrder.test.ts)
+  if (view === 'how') return <Suspense fallback={<Loading what="page" full />}><HowItWorks ds={ds} onBack={() => setView('map')} /></Suspense>
+  if (view === 'sources') return <Suspense fallback={<Loading what="page" full />}><SourcesPage ds={ds} onBack={() => setView('map')} /></Suspense>
+  if (view === 'compare') {
+    const pair = parseCompareHash(hash)
+    if (!pair || !validPair(pair.a, pair.b, new Set(byIso.keys()))) {
+      return <main className="compare"><p>{pair && pair.a === pair.b ? 'Pick two different countries to compare.' : 'Unknown country in the compare link.'}</p>
+        <button type="button" className="link-btn" onClick={() => setView('map')}>← Back to globe</button></main>
+    }
+    return <Suspense fallback={<Loading what="compare view" full />}><ComparePage ds={ds} a={pair.a} b={pair.b} weights={weights} setWeights={setWeights} scored={scored}
+      onBack={() => { window.location.hash = `#/c/${pair.a}` }} onSwap={() => { window.location.hash = compareHash(pair.b, pair.a) }} /></Suspense>
+  }
+
   const pillarLabels = (meta.pillar_labels ?? { economic: 'Economic', fiscal: 'Fiscal & external', governance: 'Governance', geopolitical: 'Geopolitical exposure' }) as Record<PillarId, string>
 
   return (
@@ -1525,7 +1547,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
         regionColorOf={regionColorOf}
         regionLabelOf={regionLabelOf}
         markers={allMarkers}
-        stripes={commodityId || networksOn ? null : stripeGeo?.batches ?? null}
+        stripes={commodityId || networksOn ? null : disruptShares ? notEstStripes : stripeGeo?.batches ?? null}
         underlay={underlay}
         transitioning={transitioning}
         onFlyEnd={onFlyEnd}
@@ -1571,12 +1593,10 @@ function Dashboard({ ds }: { ds: Dataset }) {
               <button type="button" aria-label={`Clear: ${pill}`} title="Clear (back to the overall risk map)" onClick={clearMode}>×</button>
             </span>
           )}
-          <form onSubmit={onSearch} className="ctl search">
-            <input list="country-list" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search a country…" aria-label="Search a country" />
+          <CountrySearch className="ctl search" countries={countries} onPick={select} placeholder="Search a country…" aria-label="Search a country">
             <datalist id="country-list">{countries.map((c) => <option key={c.iso3} value={c.name} />)}
               {countries.filter((c) => c.former_name).map((c) => <option key={`${c.iso3}-former`} value={c.former_name}>{`${c.former_name} (now ${c.name})`}</option>)}</datalist>
-          </form>
+          </CountrySearch>
           <button ref={demoBtn} type="button" className={`demo-btn ${demoOn ? 'on' : ''}`} aria-pressed={demoOn} onClick={() => (demoOn ? endDemo('restore') : startDemo())}
             title={demoOn ? 'End the demo and go back to your view' : 'A short live demo of what this site can do'}>
             {!demoOn && <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>}
@@ -1622,7 +1642,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
               networkLabel={netIndex?.networks.find((n) => n.id === netId)?.label ?? netId}
               networks={(netIndex?.networks ?? []).filter((n) => (CONTAGION_NETWORKS as readonly string[]).includes(n.id)).map((n) => ({ id: n.id, label: n.label }))}
               setNetwork={(id) => { if (id === 'trade') setNetKey('trade'); else { setNetKey('commodity'); setNetCommodity(id.replace('commodity_', '')) } }}
-              nameOf={(c) => shortName(netNameOf(c))} countries={countries.map((c) => ({ iso3: c.iso3, name: shortName(c.name), full: c.name }))} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
+              nameOf={(c) => shortName(netNameOf(c))} countries={countries} origins={ctgOrigins} setOrigins={setCtgOrigins} type={ctgType} setType={setCtgType}
               cp={ctgCp} setCp={setCtgCp} alpha={ctgAlpha} setAlpha={setCtgAlpha} model={ctgModel} setModel={setCtgModel}
               chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
               methodologyUrl={`${REPO}/blob/main/METHODOLOGY.md#20-contagion-a-stylized-exposure-model-not-a-forecast`}
@@ -1642,8 +1662,8 @@ function Dashboard({ ds }: { ds: Dataset }) {
           </div>}
           {railPanel === 'whatif' && whatifTab === 'replays' && <Suspense fallback={<Loading what="replays" panel />}><ReplaysCard doc={replaysDoc} failed={replaysFailed} activeId={replayId} onOpen={openReplay} onClose={closeReplay} /></Suspense>}
           {railPanel === 'whatif' && whatifTab === 'scenarios' && <DisruptionCard embedded scenario={scenario} setScenario={setScenario} chokepoints={(chokeFile?.chokepoints ?? []).map((c) => ({ id: c.id, name: c.name }))}
-            exposure={exposureFile} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
-            countries={countries.map((c) => ({ iso3: c.iso3, name: c.name }))} onSelect={select} onOpen={() => setWantDisruption(true)} />}
+            exposure={exposureFile} coverage={coverage} coverageFailed={coverageFailed} routes={routesFile as RoutesWithBypasses | null} netImpact={netImpact} nameOf={(c) => shortName(byIso.get(c)?.name ?? netNameOf(c))}
+            countries={countries} onSelect={select} onOpen={() => setWantDisruption(true)} />}
         </div>
       )}
 
@@ -1653,9 +1673,11 @@ function Dashboard({ ds }: { ds: Dataset }) {
         {headline && !networksOn && (
           <section className="headline" aria-label="Scenario results">
             <div className="headline-title">{headline.title}</div>
+            {headline.note && <p className="small" role="status">{headline.note}</p>}
             <ol>{headline.rows.map((r) => (
               <li key={r.iso3}><button type="button" className="link-btn row-link" onClick={() => select(r.iso3)}>{r.name}</button>
                 <span className="headline-val">{r.pct}</span><span className="muted">{r.usd}</span></li>))}</ol>
+            {headline.missing > 0 && <div className="muted small headline-ne">{headline.missing} countries are not estimated (hatched on the map), so they are not ranked.</div>}
             <button type="button" className="link-btn small" onClick={() => setRailPanel('whatif')}>See all</button>
             <span className="muted small"> · exposure estimate, not a forecast</span>
           </section>
@@ -1690,7 +1712,7 @@ function Dashboard({ ds }: { ds: Dataset }) {
       {territory && <TerritoryCard onClose={() => setTerritory(null)} />}
       {chokeId && chokeFile && !territory && (() => {
         const c = chokeFile.chokepoints.find((x) => x.id === chokeId)
-        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
+        return c ? <Suspense fallback={<Loading what="chokepoint" panel />}><ChokepointCard c={c} coverage={coverage} coverageFailed={coverageFailed} nameOf={(i) => shortName(byIso.get(i)?.name ?? i)} onSelectCountry={select} onClose={() => setChokeId(null)} /></Suspense> : null
       })()}
       {stateId && usStates && !territory && (
         <Suspense fallback={<Loading what="state data" panel />}><StatePanel file={usStates} id={stateId} onClose={() => setStateId(null)} /></Suspense>

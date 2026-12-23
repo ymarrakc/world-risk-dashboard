@@ -21,7 +21,7 @@ const EXPECT = [
   { pill: null, panel: null, country: 'Egypt', caption: 'Overall risk score' },
   { pill: null, panel: null, country: 'Egypt', caption: 'Relations of Egypt' },
   { pill: null, panel: 'Map and layers', country: null, caption: 'Overall risk score', tags: ['Conflict events', 'Chokepoints & routes'] },
-  { pill: 'What if: Suez and Bab-el-Mandeb closed', panel: 'What if (disruption)', country: null, caption: 'Scenario: Suez and Bab-el-Mandeb closed' },
+  { pill: 'What if: Strait of Hormuz closed', panel: 'What if (disruption)', country: null, caption: 'Scenario: Strait of Hormuz closed' },
   { pill: 'Replay: Ever Given blocks the Suez Canal', panel: 'What if (disruption)', country: null, caption: 'Replay: Ever Given blocks the Suez Canal' },
   { pill: 'Networks: Trade (all goods)', panel: 'Networks', country: null, caption: 'Networks: Trade (all goods)' },
   { pill: 'Contagion: Trade (all goods)', panel: 'Networks', country: null, caption: 'Contagion (stylized model, not a forecast): Trade (all goods), origin Suez Canal closed, alpha 0.5' },

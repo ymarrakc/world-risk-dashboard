@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Scored } from '../score'
 import { useSessionOpen } from '../ui'
 import type { Country, PillarId } from '../types'
-import { nameMatches } from '../names'
+import { matchCountries, noMatchMessage } from '../names'
 
 type SortKey = 'rank' | 'name' | 'overall' | PillarId | 'coverage'
 
@@ -43,6 +43,8 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
   const [q, setQ] = useState('')
   const [hideThin, setHideThin] = useState(false) // thin-data countries are shown by default (with a badge)
 
+  // matched against all countries, so a match that isn't listed is explained instead of falling through to a weaker one
+  const matches = useMemo(() => (q.trim() ? new Set(matchCountries(countries, q)) : null), [countries, q])
   const rows = useMemo(() => {
     const val = (c: Country, k: SortKey): number | string | null => {
       if (k === 'name') return c.name
@@ -52,10 +54,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
       if (k === 'coverage') return c.coverage
       return c.pillars[k]
     }
-    const needle = q.trim().toLowerCase()
-    const filtered = listed(countries, scored, hideThin).filter(
-      (c) => nameMatches(c, needle),
-    )
+    const filtered = listed(countries, scored, hideThin).filter((c) => !matches || matches.has(c))
     return filtered.sort((a, b) => {
       const va = val(a, sort.key), vb = val(b, sort.key)
       if (va === null && vb === null) return a.name.localeCompare(b.name)
@@ -64,7 +63,9 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
       const cmp = typeof va === 'string' ? va.localeCompare(vb as string) : (va as number) - (vb as number)
       return sort.desc ? -cmp : cmp
     })
-  }, [countries, scored, sort, q, hideThin])
+  }, [countries, scored, sort, matches, hideThin])
+  const emptyNote = rows.length || !matches ? '' : !matches.size ? noMatchMessage(q)
+    : `Not in this list: ${[...matches].map((c) => `${shortName(c.name)} (${scored.get(c.iso3)?.thin ? 'thin data, hidden' : 'not enough data to rank'})`).join(', ')}.`
   const nRanked = countries.filter((c) => scored.get(c.iso3)?.rank != null).length
   const nThin = countries.filter((c) => scored.get(c.iso3)?.thin).length
   const unranked = countries.filter((c) => c.insufficient && !scored.get(c.iso3)?.thin)
@@ -97,6 +98,7 @@ export default function RankTable({ countries, scored, selected, onSelect, highl
           <label className="rank-thin-toggle"><input type="checkbox" checked={hideThin} onChange={(e) => setHideThin(e.target.checked)} /> Hide thin-data countries</label>
         </div>
       )}
+      {open && <p className="rank-empty" role="status">{emptyNote}</p>}
       {open && <div className="table-scroll">
         <table className="rank-table">
           <thead>

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { RAIL } from './components/Rail'
 import { DEMO_KEY, DEMO_STEPS, DEFAULT_VIEW, fullView, markDemoSeen, OLD_TOUR_KEY, placeBox, shouldWelcome, demoSeen, clampStep, type Rect } from './demo'
-import { encodeScenario, isEmpty } from './disruption'
+import { encodeScenario, isEmpty, PRESETS } from './disruption'
 import { buildMeasures } from './measures'
 import { activeMode } from './mode'
 import type { Country, Meta } from './types'
@@ -32,11 +32,13 @@ describe('demo steps', () => {
   it('the scenario, replay and contagion steps say "estimate, not a forecast"', () => {
     for (const id of ['whatif', 'replay', 'contagion']) expect(DEMO_STEPS.find((s) => s.id === id)!.text).toContain('estimate, not a forecast')
   })
-  it('the story is Egypt and the Suez Canal; the Hormuz scenario is never used (item A1 is open)', () => {
-    const all = JSON.stringify(DEMO_STEPS)
-    expect(all).not.toMatch(/hormuz/i)
+  it('the story is Egypt and the Suez Canal; the what-if step closes Hormuz, whose estimate covers most countries', () => {
     expect(fullView(DEMO_STEPS[1]).country).toBe('EGY')
-    expect(fullView(DEMO_STEPS[4]).scenario.cp).toEqual({ suez: 1, bab_el_mandeb: 1 })
+    expect(fullView(DEMO_STEPS[4]).scenario.cp).toEqual({ hormuz: 1 })
+    expect(DEMO_STEPS.filter((s) => /hormuz/i.test(JSON.stringify(s))).map((s) => s.id)).toEqual(['whatif'])
+    expect(PRESETS.map((p) => p.id)).toContain('red_sea') // Suez stays available in the app
+    const missing = (id: string) => (J('disruption/coverage.json') as { chokepoints: Record<string, { not_estimated: unknown[] }> }).chokepoints[id].not_estimated.length
+    expect([missing('hormuz'), missing('suez')]).toEqual([4, 124])
     expect(fullView(DEMO_STEPS[7]).ctg?.cp).toEqual({ id: 'suez', r: 1 })
   })
   it('every value exists: measure, country, commodity file, network, replay, chokepoints, panels, tabs', () => {
